@@ -101,6 +101,12 @@ export interface DailyStatus {
   bonusSpins: number;
   /** True when today's advert for an extra daily spin is still available. */
   adSpinAvailable: boolean;
+  /** Chip-ad claims used today. */
+  adClaimsToday: number;
+  /** Ad credits ready today: one per finished paid game, up to three a day. */
+  adCredits: number;
+  /** True when the player can claim chip adverts now: a credit is ready and daily claims are left. */
+  adChipAvailable: boolean;
 }
 
 export interface FairState {
@@ -278,14 +284,24 @@ export interface AdStartResponse {
   ads: AdSlotInfo[];
   /** Chips paid for a 'chips' session. A 'spin' session pays 0 chips. */
   reward: number;
+  /** Chip claims still possible today: unused daily claims with an ad credit ready. */
   remainingToday: number;
   limit: number;
+  /** Chip claims already used today. */
+  claimedToday: number;
+  /** Ad credits ready to use now. */
+  credits: number;
 }
 
 export interface AdStatusView {
   reward: number;
+  /** Chip claims still possible today: unused daily claims with an ad credit ready. */
   remainingToday: number;
   limit: number;
+  /** Chip claims already used today. */
+  claimedToday: number;
+  /** Ad credits ready to use now. */
+  credits: number;
 }
 
 export interface GameEndPayload {

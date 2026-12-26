@@ -1,4 +1,4 @@
-import { DAILY_LOGIN_REWARDS, DAILY_WHEEL_SEGMENTS } from './catalog';
+import { AD_DAILY_LIMIT, DAILY_LOGIN_REWARDS, DAILY_WHEEL_SEGMENTS } from './catalog';
 import type { DailyReward, DailyStatus } from './types';
 
 export const DAILY_CYCLE_DAYS = 14;
@@ -23,6 +23,14 @@ export interface DailyRecord {
   bonusSpinDay?: string | null;
   /** UTC day key when the player last earned an extra daily spin from adverts. */
   adSpinDay?: string | null;
+  /** UTC day key of chip-ad claims. */
+  adDay?: string | null;
+  /** Chip-ad claims used on adDay. */
+  adCount?: number;
+  /** UTC day key when ad credits were earned. */
+  adCreditDay?: string | null;
+  /** Ad credits ready: one per finished paid game, up to AD_DAILY_LIMIT a day. */
+  adCredits?: number;
 }
 
 export function freshDailyRecord(): DailyRecord {
@@ -36,8 +44,40 @@ export function freshDailyRecord(): DailyRecord {
     lastMegaWheelPrize: null,
     bonusSpins: 0,
     bonusSpinDay: null,
-    adSpinDay: null
+    adSpinDay: null,
+    adDay: null,
+    adCount: 0,
+    adCreditDay: null,
+    adCredits: 0
   };
+}
+
+/** Chip-ad claims used today. */
+export function adClaimsToday(record: DailyRecord, now: number = Date.now()): number {
+  return record.adDay === utcDayKey(now) ? Math.max(0, record.adCount || 0) : 0;
+}
+
+/** Ad credits ready today. Credits do not carry over to the next day. */
+export function adCreditsToday(record: DailyRecord, now: number = Date.now()): number {
+  return record.adCreditDay === utcDayKey(now) ? Math.max(0, record.adCredits || 0) : 0;
+}
+
+/** Adds one ad credit for a finished paid game. The day total stops at AD_DAILY_LIMIT. */
+export function grantAdCredit(record: DailyRecord, now: number = Date.now()): number {
+  const today = utcDayKey(now);
+  const held = adCreditsToday(record, now);
+  record.adCreditDay = today;
+  record.adCredits = Math.min(AD_DAILY_LIMIT, held + 1);
+  return record.adCredits;
+}
+
+/** Uses one ad credit for a finished chip-ad break. Returns false when no credit is ready. */
+export function consumeAdCredit(record: DailyRecord, now: number = Date.now()): boolean {
+  const held = adCreditsToday(record, now);
+  if (held <= 0) return false;
+  record.adCreditDay = utcDayKey(now);
+  record.adCredits = held - 1;
+  return true;
 }
 
 /** Calendar day key in UTC, e.g. "2026-12-24". Daily resets use UTC midnight. */
@@ -64,6 +104,9 @@ export function computeDailyStatus(record: DailyRecord, now: number = Date.now()
   const wheelClaimedToday = !unlimitedSpins && record.lastWheelDate === today;
   const bonusSpins = record.bonusSpinDay === today ? Math.max(0, record.bonusSpins || 0) : 0;
   const adSpinAvailable = !unlimitedSpins && record.adSpinDay !== today;
+  const adClaims = adClaimsToday(record, now);
+  const adCredits = adCreditsToday(record, now);
+  const adChipAvailable = adCredits > 0 && adClaims < AD_DAILY_LIMIT;
 
   let streak = 0;
   let loginDay = 1;
@@ -89,7 +132,10 @@ export function computeDailyStatus(record: DailyRecord, now: number = Date.now()
     megaSpins: Math.max(0, record.megaSpins || 0),
     unlimitedSpins,
     bonusSpins,
-    adSpinAvailable
+    adSpinAvailable,
+    adClaimsToday: adClaims,
+    adCredits,
+    adChipAvailable
   };
 }
 

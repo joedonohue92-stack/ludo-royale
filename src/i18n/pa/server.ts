@@ -2,6 +2,7 @@ import type { Dict } from '../types';
 
 /** Common server messages shown to players (Punjabi). Keys match the server text exactly. */
 const server: Dict = {
+  'Finish a paid game to earn an ad credit.': 'ਇਸ਼ਤਿਹਾਰ ਕ੍ਰੈਡਿਟ ਲੈਣ ਲਈ ਇੱਕ ਪੇਡ ਗੇਮ ਪੂਰੀ ਕਰੋ।',
   'Your session has expired.': 'ਤੁਹਾਡਾ ਸੈਸ਼ਨ ਖਤਮ ਹੋ ਗਿਆ ਹੈ।',
   'Your session has expired. Please reload the app.': 'ਤੁਹਾਡਾ ਸੈਸ਼ਨ ਖਤਮ ਹੋ ਗਿਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਐਪ ਦੁਬਾਰਾ ਲੋਡ ਕਰੋ।',
   'Too many requests. Please wait a moment.': 'ਬਹੁਤ ਜ਼ਿਆਦਾ ਬੇਨਤੀਆਂ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਪਲ ਰੁਕੋ।',

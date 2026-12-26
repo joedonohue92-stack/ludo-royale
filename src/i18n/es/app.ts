@@ -2,6 +2,10 @@ import type { Dict } from '../types';
 
 /** App shell, navigation, adverts and age gate (Spanish). */
 const dict: Dict = {
+  'Daily ad rewards used. Come back tomorrow.': 'Recompensas de anuncios de hoy agotadas. Vuelve mañana.',
+  'Free Chips: finish a paid game to earn a credit': 'Fichas gratis: termina una partida de pago para ganar un crédito',
+  'Watch {count} ads for +{chips} chips · {left} left today': 'Mira {count} anuncios por +{chips} fichas · quedan {left} hoy',
+  'Watch ads for +{chips} chips': 'Mira anuncios por +{chips} fichas',
   '+20% XP at the Jackpot table': '+20% de XP en la mesa Jackpot',
   '+{chips} chips': '+{chips} fichas',
   '+{chips} chips after both ads': '+{chips} fichas al terminar los dos anuncios',

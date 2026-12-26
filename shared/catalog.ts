@@ -1,7 +1,7 @@
 import type { ChipPack, DailyReward, GameEmoji, StoreItem, TableTier } from './types';
 
-/** Chips a new profile starts with: ten Flamingo buy-ins, the same as the $0.99 pack. */
-export const STARTING_CHIPS = 1000;
+/** Chips a new profile starts with: five Flamingo buy-ins. */
+export const STARTING_CHIPS = 500;
 /** Quick Match searches this long for real players before bots fill the open seats. */
 export const QUICK_FILL_MIN_MS = 20000;
 export const QUICK_FILL_MAX_MS = 30000;
@@ -10,22 +10,22 @@ export const NO_MOVES_MS = 1500;
 /** The player gets this many timeouts; the next timeout removes them from the game. */
 export const MAX_TIMEOUTS = 5;
 
-/** Progressive login rewards, Day 1 to Day 14. */
+/** Progressive login rewards, Day 1 to Day 14. The full cycle pays 3,050 chips (average 218 a day). */
 export const DAILY_LOGIN_REWARDS: DailyReward[] = [
   { day: 1, chips: 100 },
-  { day: 2, chips: 125 },
-  { day: 3, chips: 150 },
-  { day: 4, chips: 175 },
-  { day: 5, chips: 200 },
-  { day: 6, chips: 250 },
-  { day: 7, chips: 400, label: 'Week 1 bonus' },
-  { day: 8, chips: 200 },
-  { day: 9, chips: 250 },
-  { day: 10, chips: 300 },
-  { day: 11, chips: 350 },
-  { day: 12, chips: 400 },
-  { day: 13, chips: 600 },
-  { day: 14, chips: 1000, label: 'Grand prize' }
+  { day: 2, chips: 100 },
+  { day: 3, chips: 125 },
+  { day: 4, chips: 150 },
+  { day: 5, chips: 175 },
+  { day: 6, chips: 200 },
+  { day: 7, chips: 350, label: 'Week 1 bonus' },
+  { day: 8, chips: 125 },
+  { day: 9, chips: 150 },
+  { day: 10, chips: 175 },
+  { day: 11, chips: 200 },
+  { day: 12, chips: 250 },
+  { day: 13, chips: 350 },
+  { day: 14, chips: 600, label: 'Grand prize' }
 ];
 
 export interface WheelSegment {
@@ -37,24 +37,27 @@ export interface WheelSegment {
   ink: string;
 }
 
-/** Daily wheel prizes. Weights add up to 100, so weight = percent chance. */
+/**
+ * Daily wheel prizes. Weights add up to 100, so weight = percent chance.
+ * The average prize is 211.5 chips. Prizes of 500 or more have an 8% chance in all.
+ */
 export const DAILY_WHEEL_SEGMENTS: WheelSegment[] = [
-  { id: 'wheel_100_a', label: '100', chips: 100, weight: 6, color: '#4b1296', ink: '#ffe9a8' },
-  { id: 'wheel_150_a', label: '150', chips: 150, weight: 7, color: '#ffd166', ink: '#2b1606' },
-  { id: 'wheel_100_b', label: '100', chips: 100, weight: 6, color: '#c2185b', ink: '#fff2dd' },
-  { id: 'wheel_200_a', label: '200', chips: 200, weight: 5, color: '#0fb5aa', ink: '#042322' },
-  { id: 'wheel_250_a', label: '250', chips: 250, weight: 6, color: '#7a1fd0', ink: '#ffe9a8' },
-  { id: 'wheel_150_b', label: '150', chips: 150, weight: 7, color: '#ffb703', ink: '#2b1606' },
-  { id: 'wheel_300', label: '300', chips: 300, weight: 10, color: '#d7263d', ink: '#fff2dd' },
-  { id: 'wheel_100_c', label: '100', chips: 100, weight: 6, color: '#19c3b8', ink: '#042322' },
-  { id: 'wheel_200_b', label: '200', chips: 200, weight: 6, color: '#5d14b8', ink: '#ffe9a8' },
-  { id: 'wheel_500', label: '500', chips: 500, weight: 8, color: '#ffe066', ink: '#2b1606' },
-  { id: 'wheel_150_c', label: '150', chips: 150, weight: 8, color: '#0e8f8a', ink: '#f2fffc' },
-  { id: 'wheel_250_b', label: '250', chips: 250, weight: 6, color: '#e83e8c', ink: '#fff2f8' },
-  { id: 'wheel_100_d', label: '100', chips: 100, weight: 6, color: '#6b21c9', ink: '#ffe9a8' },
-  { id: 'wheel_750', label: '750', chips: 750, weight: 5, color: '#00d4c8', ink: '#042322' },
-  { id: 'wheel_200_c', label: '200', chips: 200, weight: 5, color: '#ff5c8a', ink: '#2b0716' },
-  { id: 'wheel_1500', label: '1,500', chips: 1500, weight: 3, color: '#ffd76a', ink: '#2b1606' }
+  { id: 'wheel_100_a', label: '100', chips: 100, weight: 12, color: '#4b1296', ink: '#ffe9a8' },
+  { id: 'wheel_125_a', label: '125', chips: 125, weight: 10, color: '#ffd166', ink: '#2b1606' },
+  { id: 'wheel_175_a', label: '175', chips: 175, weight: 8, color: '#c2185b', ink: '#fff2dd' },
+  { id: 'wheel_200_a', label: '200', chips: 200, weight: 7, color: '#0fb5aa', ink: '#042322' },
+  { id: 'wheel_250_a', label: '250', chips: 250, weight: 5, color: '#7a1fd0', ink: '#ffe9a8' },
+  { id: 'wheel_350_a', label: '350', chips: 350, weight: 4, color: '#ffb703', ink: '#2b1606' },
+  { id: 'wheel_500_a', label: '500', chips: 500, weight: 3, color: '#d7263d', ink: '#fff2dd' },
+  { id: 'wheel_1000_a', label: '1,000', chips: 1000, weight: 2, color: '#19c3b8', ink: '#042322' },
+  { id: 'wheel_100_b', label: '100', chips: 100, weight: 13, color: '#5d14b8', ink: '#ffe9a8' },
+  { id: 'wheel_125_b', label: '125', chips: 125, weight: 10, color: '#ffe066', ink: '#2b1606' },
+  { id: 'wheel_175_b', label: '175', chips: 175, weight: 8, color: '#0e8f8a', ink: '#f2fffc' },
+  { id: 'wheel_200_b', label: '200', chips: 200, weight: 7, color: '#e83e8c', ink: '#fff2f8' },
+  { id: 'wheel_250_b', label: '250', chips: 250, weight: 4, color: '#6b21c9', ink: '#ffe9a8' },
+  { id: 'wheel_350_b', label: '350', chips: 350, weight: 4, color: '#00d4c8', ink: '#042322' },
+  { id: 'wheel_500_b', label: '500', chips: 500, weight: 2, color: '#ff5c8a', ink: '#2b0716' },
+  { id: 'wheel_1000_b', label: '1,000', chips: 1000, weight: 1, color: '#ffd76a', ink: '#2b1606' }
 ];
 
 export const DAILY_WHEEL_TOTAL_WEIGHT = DAILY_WHEEL_SEGMENTS.reduce(
@@ -71,7 +74,7 @@ export const WHEEL_SPIN_TURNS = 7;
 export const MEGA_WHEEL_MULTIPLIER = 5;
 /**
  * Three Mega Wheel spins for $1.99, the same price as the 2,500-chip Lucky Stack pack.
- * A Mega spin pays 1,358 chips on average (3 spins: 4,072), so the offer beats a
+ * A Mega spin pays 1,057.5 chips on average (3 spins: 3,172.5), so the offer beats a
  * direct chip pack on average but can pay as little as 1,500 chips in total.
  */
 export const MEGA_SPIN_PACK = {
@@ -212,12 +215,15 @@ export const CHIP_PACKS: ChipPack[] = [
   }
 ];
 
-/** Two full demo ads pay for two games at the lowest entry level. */
+/**
+ * Two full demo ads (20–30 seconds each) pay 100 chips: one Flamingo entry.
+ * A finished paid game earns one ad credit. A player can claim up to three times a day.
+ */
 export const AD_COUNT = 2;
 export const AD_MIN_SECONDS = 20;
 export const AD_MAX_SECONDS = 30;
-export const AD_DAILY_LIMIT = 5;
-export const AD_REWARD_CHIPS = TABLES[0].entry * 2;
+export const AD_DAILY_LIMIT = 3;
+export const AD_REWARD_CHIPS = 100;
 
 /** Extra daily spin advert: two short ads that take about 20 seconds in all. */
 export const SPIN_AD_COUNT = 2;
@@ -455,10 +461,10 @@ export function formatChips(amount: number): string {
 
 export const MAX_PLAYER_LEVEL = 99;
 
-/** Chips paid for reaching a level. Each level pays 100 chips more than the last. */
+/** Chips paid for reaching a level: 25 chips for each level number (50 at level 2, 250 at level 10). */
 export function levelUpChips(level: number): number {
   if (level <= 1) return 0;
-  return level * 100;
+  return level * 25;
 }
 
 /** Total level-up chips when a player moves up one or more levels at once. */

@@ -978,6 +978,31 @@ body {
   margin: 10px 0 0;
 }
 
+.ad-reward-card .ad-reward-copy {
+  flex: 1;
+}
+
+.ad-reward-card .ad-reward-title {
+  flex: none;
+}
+
+.ad-reward-card .ad-reward-balance {
+  line-height: 1.35;
+}
+
+.ad-reward-card-shop {
+  margin-top: 12px;
+}
+
+.low-chips-ad-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.lobby-body > .ad-banner {
+  margin-bottom: 10px;
+}
+
 @media (max-width: 365px) {
   .ad-reward-card {
     gap: 8px;

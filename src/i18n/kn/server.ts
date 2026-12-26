@@ -2,6 +2,7 @@ import type { Dict } from '../types';
 
 /** Common server messages shown to players (Kannada). Keys match the server text exactly. */
 const server: Dict = {
+  'Finish a paid game to earn an ad credit.': 'ಜಾಹೀರಾತು ಕ್ರೆಡಿಟ್ ಪಡೆಯಲು ಒಂದು ಪೇಡ್ ಗೇಮ್ ಮುಗಿಸಿ.',
   'Your session has expired.': 'ನಿಮ್ಮ ಸೆಷನ್ ಅವಧಿ ಮುಗಿದಿದೆ.',
   'Your session has expired. Please reload the app.': 'ನಿಮ್ಮ ಸೆಷನ್ ಅವಧಿ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಆ್ಯಪ್ ಮರುಲೋಡ್ ಮಾಡಿ.',
   'Too many requests. Please wait a moment.': 'ತುಂಬಾ ಹೆಚ್ಚು ವಿನಂತಿಗಳು. ದಯವಿಟ್ಟು ಒಂದು ಕ್ಷಣ ಕಾಯಿರಿ.',

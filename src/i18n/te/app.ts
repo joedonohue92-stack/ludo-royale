@@ -2,6 +2,10 @@ import type { Dict } from '../types';
 
 /** App shell, navigation, adverts and age gate (Telugu). */
 const dict: Dict = {
+  'Daily ad rewards used. Come back tomorrow.': 'ఈ రోజు యాడ్ రివార్డ్స్ అయిపోయాయి. రేపు మళ్లీ రండి.',
+  'Free Chips: finish a paid game to earn a credit': 'ఉచిత చిప్స్: క్రెడిట్ పొందడానికి ఒక పెయిడ్ గేమ్ పూర్తి చేయండి',
+  'Watch {count} ads for +{chips} chips · {left} left today': '{count} యాడ్స్ చూసి +{chips} చిప్స్ పొందండి · ఈ రోజు {left} మిగిలాయి',
+  'Watch ads for +{chips} chips': 'యాడ్స్ చూసి +{chips} చిప్స్ పొందండి',
   '+20% XP at the Jackpot table': 'జాక్‌పాట్ టేబుల్‌లో +20% XP',
   '+{chips} chips': '+{chips} చిప్స్',
   '+{chips} chips after both ads': 'రెండు యాడ్స్ తర్వాత +{chips} చిప్స్',

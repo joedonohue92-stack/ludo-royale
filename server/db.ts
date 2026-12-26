@@ -35,9 +35,6 @@ export interface ProfileRecord
   /** Player ids this profile asked to be friends with. */
   friendRequestOut: string[];
   blockedIds: string[];
-  /** UTC day key and claim count for rewarded demo ads. */
-  adDay?: string;
-  adCount?: number;
   suspendedUntil?: number | null;
   suspensionReason?: string | null;
   email?: string | null;
@@ -533,8 +530,6 @@ export function publicProfile(record: ProfileRecord): Profile {
     friendRequestIn,
     friendRequestOut,
     blockedIds,
-    adDay: _adDay,
-    adCount: _adCount,
     passwordHash: _passwordHash,
     googleSub: _googleSub,
     microsoftSub: _microsoftSub,

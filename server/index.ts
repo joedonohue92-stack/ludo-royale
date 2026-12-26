@@ -35,7 +35,15 @@ import {
   levelUpChipsBetween,
   megaSpinPrize
 } from '../shared/catalog';
-import { claimableLoginReward, pickWheelSegment, utcDayKey } from '../shared/daily';
+import {
+  adClaimsToday,
+  adCreditsToday,
+  claimableLoginReward,
+  consumeAdCredit,
+  grantAdCredit,
+  pickWheelSegment,
+  utcDayKey
+} from '../shared/daily';
 import { FAIR_ALGORITHM, FAIR_REJECTION_LIMIT } from '../shared/fair';
 import { maskProfanity, validateChatText, validateDisplayName } from '../shared/safety';
 import { normalizeCurrency } from '../shared/currency';
@@ -762,9 +770,21 @@ const SPIN_AD_MAX_MS = Math.max(SPIN_AD_MIN_MS, Number(process.env.SPIN_AD_MAX_M
 /** The advert for an extra daily spin can be watched once per UTC day. */
 const SPIN_AD_DAILY_LIMIT = 1;
 
+/** Chip-ad claims left today: the smaller of unused daily claims and earned ad credits. */
 function adRemainingToday(record: ProfileRecord): number {
-  const used = record.adDay === utcDayKey() ? record.adCount ?? 0 : 0;
-  return Math.max(0, AD_DAILY_LIMIT - used);
+  const claimsLeft = Math.max(0, AD_DAILY_LIMIT - adClaimsToday(record.daily));
+  return Math.min(claimsLeft, adCreditsToday(record.daily));
+}
+
+/** Chip-ad view for status, start and complete responses. */
+function adStatusFields(record: ProfileRecord) {
+  return {
+    reward: AD_REWARD_CHIPS,
+    remainingToday: adRemainingToday(record),
+    limit: AD_DAILY_LIMIT,
+    claimedToday: adClaimsToday(record.daily),
+    credits: adCreditsToday(record.daily)
+  };
 }
 
 /** Extra-spin adverts left today: one, unless the account never runs out of spins. */
@@ -782,11 +802,7 @@ function pruneAdSessions(now: number): void {
 app.get('/api/ads/status', requireAuth, (req, res) => {
   const id = (req as AuthedRequest).profileId!;
   const record = getRecord(id)!;
-  res.json({
-    reward: AD_REWARD_CHIPS,
-    remainingToday: adRemainingToday(record),
-    limit: AD_DAILY_LIMIT
-  });
+  res.json(adStatusFields(record));
 });
 
 app.post('/api/ads/start', requireAuth, (req, res) => {
@@ -806,10 +822,16 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
       });
       return;
     }
-  } else if (adRemainingToday(record) <= 0) {
+  } else if (adClaimsToday(record.daily, now) >= AD_DAILY_LIMIT) {
     res.status(429).json({
       error: 'You reached today’s ad reward limit. Come back tomorrow.',
       code: 'ad_limit'
+    });
+    return;
+  } else if (adCreditsToday(record.daily, now) <= 0) {
+    res.status(429).json({
+      error: 'Finish a paid game to earn an ad credit.',
+      code: 'ad_credit_required'
     });
     return;
   }
@@ -839,7 +861,9 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
     ads,
     reward: purpose === 'spin' ? 0 : AD_REWARD_CHIPS,
     remainingToday: purpose === 'spin' ? spinAdRemainingToday(record) : adRemainingToday(record),
-    limit: purpose === 'spin' ? SPIN_AD_DAILY_LIMIT : AD_DAILY_LIMIT
+    limit: purpose === 'spin' ? SPIN_AD_DAILY_LIMIT : AD_DAILY_LIMIT,
+    claimedToday: adClaimsToday(record.daily, now),
+    credits: adCreditsToday(record.daily, now)
   });
 });
 
@@ -884,15 +908,26 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
       purpose: 'spin',
       reward: 0,
       remainingToday: spinAdRemainingToday(record),
-      limit: SPIN_AD_DAILY_LIMIT
+      limit: SPIN_AD_DAILY_LIMIT,
+      claimedToday: adClaimsToday(record.daily, now),
+      credits: adCreditsToday(record.daily, now)
     });
     return;
   }
-  if (adRemainingToday(record) <= 0) {
+  const chipClaimsToday = adClaimsToday(record.daily, now);
+  if (chipClaimsToday >= AD_DAILY_LIMIT) {
     adSessions.delete(sessionId);
     res.status(429).json({
       error: 'You reached today’s ad reward limit. Come back tomorrow.',
       code: 'ad_limit'
+    });
+    return;
+  }
+  if (adCreditsToday(record.daily, now) <= 0) {
+    adSessions.delete(sessionId);
+    res.status(429).json({
+      error: 'Finish a paid game to earn an ad credit.',
+      code: 'ad_credit_required'
     });
     return;
   }
@@ -904,19 +939,17 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
     return;
   }
   adSessions.delete(sessionId);
-  const usedBefore = record.adDay === today ? record.adCount ?? 0 : 0;
-  record.adDay = today;
-  record.adCount = usedBefore + 1;
+  consumeAdCredit(record.daily, now);
+  record.daily.adDay = today;
+  record.daily.adCount = chipClaimsToday + 1;
   record.chips += AD_REWARD_CHIPS;
   saveRecord(record);
   sendProfile(record.id);
-  logEvent('ads.reward', { profileId: id, chips: AD_REWARD_CHIPS, claimsToday: record.adCount });
+  logEvent('ads.reward', { profileId: id, chips: AD_REWARD_CHIPS, claimsToday: record.daily.adCount });
   res.json({
     profile: publicProfile(record),
     purpose: 'chips',
-    reward: AD_REWARD_CHIPS,
-    remainingToday: adRemainingToday(record),
-    limit: AD_DAILY_LIMIT
+    ...adStatusFields(record)
   });
 });
 
@@ -2767,6 +2800,8 @@ function finishGame(game: GameRuntime): void {
     record.level = levelFromXp(record.xp);
     const levelUpBonus = levelUpChipsBetween(levelBefore, record.level);
     record.chips += levelUpBonus;
+    // Each finished paid game earns one ad credit for chip adverts, up to three a day.
+    grantAdCredit(record.daily);
 
     rewards[p.id] = {
       playerId: p.id,

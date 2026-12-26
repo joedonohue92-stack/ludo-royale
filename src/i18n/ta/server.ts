@@ -2,6 +2,7 @@ import type { Dict } from '../types';
 
 /** Common server messages shown to players (Tamil). Keys match the server text exactly. */
 const server: Dict = {
+  'Finish a paid game to earn an ad credit.': 'விளம்பர கிரெடிட் பெற ஒரு கட்டண விளையாட்டை முடிக்கவும்.',
   'Your session has expired.': 'உங்கள் அமர்வு காலாவதியானது.',
   'Your session has expired. Please reload the app.': 'உங்கள் அமர்வு காலாவதியானது. ஆப்பை மீளேற்றவும்.',
   'Too many requests. Please wait a moment.': 'அதிக கோரிக்கைகள். சிறிது காத்திருக்கவும்.',

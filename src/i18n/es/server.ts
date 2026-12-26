@@ -2,6 +2,7 @@ import type { Dict } from '../types';
 
 /** Common server messages shown to players (Spanish). Keys match the server text exactly. */
 const server: Dict = {
+  'Finish a paid game to earn an ad credit.': 'Termina una partida de pago para ganar un crédito de anuncio.',
   'Your session has expired.': 'Tu sesión ha caducado.',
   'Your session has expired. Please reload the app.': 'Tu sesión ha caducado. Recarga la app.',
   'Too many requests. Please wait a moment.': 'Demasiadas solicitudes. Espera un momento.',

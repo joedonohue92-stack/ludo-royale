@@ -368,6 +368,13 @@ export function CoinShopScreen({
         ))}
       </div>
 
+      <AdRewardCard
+        profile={profile}
+        onProfileChange={onProfileChange}
+        onToast={onToast}
+        className="ad-reward-card-shop"
+      />
+
       <div className="vault-note">
         <span className="vault-note-icon">
           <Gem size={19} />

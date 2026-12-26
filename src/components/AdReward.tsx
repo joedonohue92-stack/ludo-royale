@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, Crown, Gem, Gift, Sparkles, Tv } from 'lucide-react';
-import { AD_DAILY_LIMIT, formatChips } from '../../shared/catalog';
-import type { AdSlotInfo, AdStartResponse, AdStatusView, Profile } from '../../shared/types';
+import { AD_COUNT, AD_DAILY_LIMIT, AD_REWARD_CHIPS, formatChips } from '../../shared/catalog';
+import type { AdSlotInfo, AdStartResponse, Profile } from '../../shared/types';
 import { t as translateText, useI18n } from '../i18n';
 import { api } from '../lib/api';
 import { playSound } from '../lib/sound';
@@ -157,21 +157,18 @@ export function AdBreakPlayer({
   );
 }
 
-/** Watch-ads-for-chips card and ad player. Used on the lobby and in the Coin Shop. */
-export function AdRewardCard({
-  profile,
+/**
+ * Chip-ad state and UI shared by the Free Chips cards and the low-chips button.
+ * One claim needs an ad credit from a finished paid game. Three claims a day at most.
+ */
+export function useChipAdReward({
   onProfileChange,
-  onToast,
-  className = ''
+  onToast
 }: {
-  profile: Profile;
   onProfileChange: (profile: Profile) => void;
   onToast: (text: string, tone?: ToastTone) => void;
-  className?: string;
 }) {
-  const headingId = useId();
   const { t } = useI18n();
-  const [adStatus, setAdStatus] = useState<AdStatusView | null>(null);
   const [adSession, setAdSession] = useState<{
     sessionId: string;
     ads: AdSlotInfo[];
@@ -183,18 +180,6 @@ export function AdRewardCard({
     balance: number;
     remainingToday: number;
   } | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    api<AdStatusView>('/api/ads/status')
-      .then((res) => {
-        if (!cancelled) setAdStatus(res);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const finishAds = useCallback(
     async (sessionId: string) => {
@@ -211,7 +196,6 @@ export function AdRewardCard({
           balance: res.profile.chips,
           remainingToday: res.remainingToday
         });
-        setAdStatus({ reward: res.reward, remainingToday: res.remainingToday, limit: res.limit });
         onProfileChange(res.profile);
         playSound('prize');
       } catch (error) {
@@ -231,7 +215,6 @@ export function AdRewardCard({
       if (!first) throw new Error('No adverts are ready. Please try again.');
       setAdResult(null);
       setAdSession({ sessionId: res.sessionId, ads: res.ads, reward: res.reward });
-      setAdStatus({ reward: res.reward, remainingToday: res.remainingToday, limit: res.limit });
     } catch (error) {
       onToast(errorText(error), 'error');
     } finally {
@@ -239,35 +222,8 @@ export function AdRewardCard({
     }
   };
 
-  const adLimitReached = adStatus !== null && adStatus.remainingToday <= 0;
-  const adButtonLabel = adBusy
-    ? t('Starting ad')
-    : adLimitReached
-      ? t('Free Chips: daily ad rewards used')
-      : t('Free Chips: watch ads for {chips} chips', {
-          chips: formatChips(adStatus?.reward ?? 200)
-        });
-
-  return (
+  const flow = (
     <>
-      <section className={`ad-reward-card ${className}`} aria-labelledby={headingId}>
-        <span className="ad-reward-icon" aria-hidden="true">
-          <ChipIcon size={20} />
-        </span>
-        <h3 id={headingId} className="ad-reward-title">
-          {t('Free Chips')}
-        </h3>
-        <button
-          type="button"
-          className="ad-reward-btn"
-          aria-label={adButtonLabel}
-          disabled={adBusy || Boolean(adSession) || adLimitReached}
-          onClick={() => void startAds()}
-        >
-          <Tv size={20} strokeWidth={2.4} aria-hidden="true" />
-        </button>
-      </section>
-
       {adSession ? (
         <AdBreakPlayer
           sessionId={adSession.sessionId}
@@ -316,6 +272,73 @@ export function AdRewardCard({
           </div>
         </Modal>
       ) : null}
+    </>
+  );
+
+  return { startAds, adBusy, adSession, flow };
+}
+
+/** Watch-ads-for-chips card and ad player. Used on the lobby and in the Coin Shop. */
+export function AdRewardCard({
+  profile,
+  onProfileChange,
+  onToast,
+  className = ''
+}: {
+  profile: Profile;
+  onProfileChange: (profile: Profile) => void;
+  onToast: (text: string, tone?: ToastTone) => void;
+  className?: string;
+}) {
+  const headingId = useId();
+  const { t } = useI18n();
+  const ads = useChipAdReward({ onProfileChange, onToast });
+  const daily = profile.daily;
+  const claimsLeft = Math.max(0, AD_DAILY_LIMIT - daily.adClaimsToday);
+  const adLimitReached = claimsLeft <= 0;
+  const noCredit = daily.adCredits <= 0;
+  const adButtonLabel = ads.adBusy
+    ? t('Starting ad')
+    : adLimitReached
+      ? t('Free Chips: daily ad rewards used')
+      : noCredit
+        ? t('Free Chips: finish a paid game to earn a credit')
+        : t('Free Chips: watch ads for {chips} chips', {
+            chips: formatChips(AD_REWARD_CHIPS)
+          });
+  const offerLine = adLimitReached
+    ? t('Daily ad rewards used. Come back tomorrow.')
+    : noCredit
+      ? t('Finish a paid game to earn an ad credit.')
+      : t('Watch {count} ads for +{chips} chips · {left} left today', {
+          count: AD_COUNT,
+          chips: formatChips(AD_REWARD_CHIPS),
+          left: Math.min(claimsLeft, daily.adCredits)
+        });
+
+  return (
+    <>
+      <section className={`ad-reward-card ${className}`} aria-labelledby={headingId}>
+        <span className="ad-reward-icon" aria-hidden="true">
+          <ChipIcon size={20} />
+        </span>
+        <div className="ad-reward-copy">
+          <h3 id={headingId} className="ad-reward-title">
+            {t('Free Chips')}
+          </h3>
+          <span className="ad-reward-balance">{offerLine}</span>
+        </div>
+        <button
+          type="button"
+          className="ad-reward-btn"
+          aria-label={adButtonLabel}
+          disabled={ads.adBusy || Boolean(ads.adSession) || !daily.adChipAvailable}
+          onClick={() => void ads.startAds()}
+        >
+          <Tv size={20} strokeWidth={2.4} aria-hidden="true" />
+        </button>
+      </section>
+      {ads.flow}
     </>
   );
 }

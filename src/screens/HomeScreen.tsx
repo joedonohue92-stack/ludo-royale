@@ -8,10 +8,13 @@ import {
   Gift,
   Lock,
   Sparkles,
+  Tv,
   Users,
   Zap
 } from 'lucide-react';
 import {
+  AD_DAILY_LIMIT,
+  AD_REWARD_CHIPS,
   DAILY_LOGIN_REWARDS,
   MAX_PLAYER_LEVEL,
   TABLES,
@@ -23,8 +26,8 @@ import type { Profile, TableTier } from '../../shared/types';
 import { useI18n } from '../i18n';
 import type { StoreTab, ToastTone } from '../types';
 import type { WheelShowMode } from '../components/WheelShow';
-import { AdRewardCard } from '../components/AdReward';
-import { ChipIcon, Dice, TopBar } from '../components/ui';
+import { AdRewardCard, useChipAdReward } from '../components/AdReward';
+import { AdBanner, ChipIcon, Dice, TopBar } from '../components/ui';
 
 interface HomeScreenProps {
   profile: Profile;
@@ -54,6 +57,7 @@ export function HomeScreen({
   onToast
 }: HomeScreenProps) {
   const { t } = useI18n();
+  const chipAds = useChipAdReward({ onProfileChange, onToast });
   const [tierId, setTierId] = useState('fremont');
   const [code, setCode] = useState('');
   const selected = getTier(tierId) ?? TABLES[0];
@@ -112,6 +116,8 @@ export function HomeScreen({
       />
 
       <div className="screen-body lobby-body">
+        <AdBanner />
+
         <section className="hero-card">
           <div className="hero-pattern" aria-hidden="true" />
           <div className="hero-main">
@@ -322,9 +328,24 @@ export function HomeScreen({
                 <Lock size={13} /> {t('Reach level {level} to open this table.', { level: selected.minLevel })}
               </p>
             ) : isBroke ? (
-              <p className="inline-note inline-note-warn">
-                {t('Not enough chips for this table. Tap your balance to top up.')}
-              </p>
+              <>
+                <p className="inline-note inline-note-warn">
+                  {t('Not enough chips for this table. Tap your balance to top up.')}
+                </p>
+                {profile.daily.adChipAvailable ? (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm low-chips-ad-btn"
+                    disabled={chipAds.adBusy}
+                    onClick={() => void chipAds.startAds()}
+                  >
+                    <Tv size={15} aria-hidden="true" />{' '}
+                    {t('Watch ads for +{chips} chips', { chips: formatChips(AD_REWARD_CHIPS) })}
+                  </button>
+                ) : profile.daily.adClaimsToday < AD_DAILY_LIMIT ? (
+                  <p className="inline-note">{t('Finish a paid game to earn an ad credit.')}</p>
+                ) : null}
+              </>
             ) : null}
           </div>
         </section>
@@ -365,6 +386,7 @@ export function HomeScreen({
           {t('Play chips have no cash value. Enter a table to meet players from anywhere.')}
         </p>
       </div>
+      {chipAds.flow}
     </div>
   );
 }
