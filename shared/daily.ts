@@ -1,0 +1,102 @@
+import { DAILY_LOGIN_REWARDS, DAILY_WHEEL_SEGMENTS } from './catalog';
+import type { DailyReward, DailyStatus } from './types';
+
+export const DAILY_CYCLE_DAYS = 14;
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Internal saved progress for the daily wheel and login streak. */
+export interface DailyRecord {
+  streak: number;
+  lastClaimDate: string | null;
+  lastWheelDate: string | null;
+  spins: number;
+  lastWheelPrize: number | null;
+  /** Paid Mega Wheel spins still to use. */
+  megaSpins?: number;
+  /** Chips won on the most recent Mega Wheel spin. */
+  lastMegaWheelPrize?: number | null;
+  /** Account-only switch, set by hand: daily and Mega spins never run out. */
+  unlimitedSpins?: boolean;
+}
+
+export function freshDailyRecord(): DailyRecord {
+  return {
+    streak: 0,
+    lastClaimDate: null,
+    lastWheelDate: null,
+    spins: 0,
+    lastWheelPrize: null,
+    megaSpins: 0,
+    lastMegaWheelPrize: null
+  };
+}
+
+/** Calendar day key in UTC, e.g. "2026-12-24". Daily resets use UTC midnight. */
+export function utcDayKey(ts: number = Date.now()): string {
+  return new Date(ts).toISOString().slice(0, 10);
+}
+
+export function shiftDayKey(dayKey: string, deltaDays: number): string {
+  const [year, month, day] = dayKey.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, day + deltaDays)).toISOString().slice(0, 10);
+}
+
+export function nextUtcResetAt(now: number = Date.now()): number {
+  const date = new Date(now);
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1, 0, 0, 0, 0);
+}
+
+export function computeDailyStatus(record: DailyRecord, now: number = Date.now()): DailyStatus {
+  const today = utcDayKey(now);
+  const yesterday = shiftDayKey(today, -1);
+  const claimedToday = record.lastClaimDate === today;
+  const claimedYesterday = record.lastClaimDate === yesterday;
+  const unlimitedSpins = record.unlimitedSpins === true;
+  const wheelClaimedToday = !unlimitedSpins && record.lastWheelDate === today;
+
+  let streak = 0;
+  let loginDay = 1;
+  if (claimedToday) {
+    streak = Math.min(DAILY_CYCLE_DAYS, Math.max(1, record.streak || 1));
+    loginDay = streak;
+  } else if (claimedYesterday) {
+    streak = Math.min(DAILY_CYCLE_DAYS, Math.max(1, record.streak || 1));
+    loginDay = streak >= DAILY_CYCLE_DAYS ? 1 : streak + 1;
+  }
+
+  return {
+    today,
+    nextResetAt: nextUtcResetAt(now),
+    streak,
+    loginDay,
+    claimedToday,
+    claimAvailable: !claimedToday,
+    wheelClaimedToday,
+    wheelAvailable: unlimitedSpins || !wheelClaimedToday,
+    totalSpins: Math.max(0, record.spins || 0),
+    lastWheelPrize: wheelClaimedToday ? record.lastWheelPrize ?? null : null,
+    megaSpins: Math.max(0, record.megaSpins || 0),
+    unlimitedSpins
+  };
+}
+
+export function claimableLoginReward(
+  record: DailyRecord,
+  now: number = Date.now()
+): { day: number; reward: DailyReward } | null {
+  const status = computeDailyStatus(record, now);
+  if (!status.claimAvailable) return null;
+  const reward = DAILY_LOGIN_REWARDS[status.loginDay - 1];
+  if (!reward) return null;
+  return { day: status.loginDay, reward };
+}
+
+/** Maps a random ticket in [0, total weight) to a wheel segment. */
+export function pickWheelSegment(ticket: number): number {
+  let cursor = 0;
+  for (let index = 0; index < DAILY_WHEEL_SEGMENTS.length; index += 1) {
+    cursor += DAILY_WHEEL_SEGMENTS[index].weight;
+    if (ticket < cursor) return index;
+  }
+  return DAILY_WHEEL_SEGMENTS.length - 1;
+}

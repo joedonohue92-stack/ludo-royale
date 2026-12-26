@@ -1,0 +1,4162 @@
+import express from 'express';
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import crypto from 'node:crypto';
+import { Server } from 'socket.io';
+import type { Socket } from 'socket.io';
+import {
+  AD_COUNT,
+  AD_DAILY_LIMIT,
+  AD_MAX_SECONDS,
+  AD_MIN_SECONDS,
+  AD_REWARD_CHIPS,
+  CHIP_PACKS,
+  DAILY_WHEEL_SEGMENTS,
+  DAILY_WHEEL_TOTAL_WEIGHT,
+  MEGA_SPIN_PACK,
+  MAX_TIMEOUTS,
+  QUICK_FILL_MAX_MS,
+  QUICK_FILL_MIN_MS,
+  QUICK_PHRASES,
+  STORE_ITEMS,
+  TURN_SECONDS,
+  NO_MOVES_MS,
+  getGameEmoji,
+  getItem,
+  getPack,
+  getTier,
+  hasItemAccess,
+  levelFromXp,
+  levelUpChipsBetween,
+  megaSpinPrize
+} from '../shared/catalog';
+import { claimableLoginReward, pickWheelSegment, utcDayKey } from '../shared/daily';
+import { FAIR_ALGORITHM, FAIR_REJECTION_LIMIT } from '../shared/fair';
+import { maskProfanity, validateChatText, validateDisplayName } from '../shared/safety';
+import { normalizeCurrency } from '../shared/currency';
+import {
+  CLOCKWISE,
+  ROOM_SEAT_COLORS,
+  allFinished,
+  applyMove,
+  finishedCount,
+  legalMovesFor,
+  nextColor,
+  pickBestMove,
+  progressScore
+} from '../shared/ludo';
+import type {
+  Ack,
+  ChatMessage,
+  EndReward,
+  FairGameRecord,
+  GameEndPayload,
+  GamePlayer,
+  GameRemovedPayload,
+  GameState,
+  PlayerColor,
+  PlayerStatsView,
+  Profile,
+  RoomClosedPayload,
+  RoomSeat,
+  RoomState,
+  Standing,
+  TableTier
+} from '../shared/types';
+import {
+  closeDb,
+  createModerator,
+  createModeratorSession,
+  createProfile,
+  dbHealthy,
+  deleteModerator,
+  deleteModeratorSession,
+  deleteLiveGame,
+  deleteLiveRoom,
+  deleteProfile,
+  findProfileByEmail,
+  findProfileByGoogleSub,
+  findProfileByMicrosoftSub,
+  findProfileByRecoveryCode,
+  findProfileByToken,
+  generateRecoveryCode,
+  getModeratorById,
+  getModeratorBySession,
+  getModeratorByUsername,
+  getRecord,
+  hashToken,
+  lastPurchaseAt,
+  linkAuthIdentity,
+  listModerators,
+  listPurchases,
+  listReports,
+  listSuspendedProfiles,
+  markModeratorLogin,
+  moderatorCount,
+  normalizeEmail,
+  loadLiveGames,
+  loadLiveRooms,
+  normalizeRecoveryCode,
+  profileCount,
+  publicProfile,
+  recentPurchaseCount,
+  recordMegaSpinPurchase,
+  recordReport,
+  recordTestPurchase,
+  recoveryCodeLength,
+  reportCounts,
+  resolveReport,
+  rotateSessionToken,
+  saveLiveGame,
+  saveLiveRoom,
+  saveRecord,
+  searchProfiles,
+  setRecoveryCode,
+  touchSession,
+  transaction
+} from './db';
+import type { ProfileRecord, ReportStatus, StoredReport } from './db';
+
+const PORT = Number(process.env.PORT || 3000);
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const ENV_FLAG_OFF = (value: string | undefined) =>
+  value !== undefined && ['0', 'false', 'off', 'no'].includes(value.trim().toLowerCase());
+
+/** Test checkout stays on for local builds and is off in production unless enabled. */
+const TEST_CHECKOUT_ENABLED = process.env.TEST_PURCHASES_ENABLED
+  ? !ENV_FLAG_OFF(process.env.TEST_PURCHASES_ENABLED)
+  : !IS_PRODUCTION;
+const TEST_PURCHASE_DAILY_LIMIT = Math.max(1, Number(process.env.TEST_PURCHASE_DAILY_LIMIT) || 10);
+const TEST_PURCHASE_COOLDOWN_MS = 1500;
+/** How long a disconnected player keeps their seat before a bot replaces them. */
+const DISCONNECT_GRACE_MS = Math.max(200, Number(process.env.DISCONNECT_GRACE_MS) || 90_000);
+/** How long a disconnected private-room seat is held for reconnection. */
+const ROOM_RESERVE_MS = Math.max(200, Number(process.env.ROOM_RESERVE_MS) || 120_000);
+/** Short gate so every human device can add its seed before roll 1. */
+const SEED_WAIT_MS = Math.max(50, Number(process.env.SEED_WAIT_MS) || 1200);
+const ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+);
+/** Optional public support address shown in the app and on the legal pages. */
+const SUPPORT_EMAIL = (() => {
+  const value = (process.env.SUPPORT_EMAIL ?? '').trim();
+  return /^[^\s<>"'@]+@[^\s<>"'@]+\.[^\s<>"'@]+$/.test(value) ? value : '';
+})();
+/** Shared root admin password. Named moderators can still sign in while it is unset. */
+const ADMIN_TOKEN = (process.env.ADMIN_TOKEN ?? '').trim();
+/** Optional Google and Microsoft sign-in. Each button stays off until its keys are set. */
+const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID ?? '').trim();
+const GOOGLE_CLIENT_SECRET = (process.env.GOOGLE_CLIENT_SECRET ?? '').trim();
+const GOOGLE_REDIRECT_URI = (process.env.GOOGLE_REDIRECT_URI ?? '').trim();
+const MICROSOFT_CLIENT_ID = (process.env.MICROSOFT_CLIENT_ID ?? '').trim();
+const MICROSOFT_CLIENT_SECRET = (process.env.MICROSOFT_CLIENT_SECRET ?? '').trim();
+const MICROSOFT_REDIRECT_URI = (process.env.MICROSOFT_REDIRECT_URI ?? '').trim();
+const MICROSOFT_TENANT_RAW = (process.env.MICROSOFT_TENANT_ID ?? 'common').trim() || 'common';
+const MICROSOFT_TENANT_ID = /^[A-Za-z0-9.-]{1,64}$/.test(MICROSOFT_TENANT_RAW)
+  ? MICROSOFT_TENANT_RAW
+  : 'common';
+/** Public address of the app. Render sets RENDER_EXTERNAL_URL for web services. */
+const APP_URL = (process.env.APP_URL ?? process.env.RENDER_EXTERNAL_URL ?? '').trim().replace(/\/+$/, '');
+const GOOGLE_AUTH_ENABLED = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
+const MICROSOFT_AUTH_ENABLED = Boolean(MICROSOFT_CLIENT_ID && MICROSOFT_CLIENT_SECRET);
+
+function logEvent(event: string, data: Record<string, unknown> = {}): void {
+  console.log(JSON.stringify({ ts: new Date().toISOString(), event, ...data }));
+}
+
+function isSuspendedRecord(record: ProfileRecord, now = Date.now()): boolean {
+  return typeof record.suspendedUntil === 'number' && record.suspendedUntil > now;
+}
+
+function suspensionError(record: ProfileRecord): string | null {
+  if (!isSuspendedRecord(record)) return null;
+  const until = new Date(record.suspendedUntil as number).toISOString().replace('T', ' ').slice(0, 16);
+  return `Your account is suspended until ${until} UTC.${record.suspensionReason ? ` Reason: ${record.suspensionReason}` : ''}`;
+}
+
+function isOriginAllowed(
+  origin: string | undefined,
+  host: string | undefined,
+  fetchSite: string | string[] | undefined = undefined,
+  allowUnmatched = false
+): boolean {
+  if (!origin) return true;
+  try {
+    const parsed = new URL(origin);
+    if (host && parsed.host === host) return true;
+    if (ALLOWED_ORIGINS.has(parsed.origin)) return true;
+  } catch {
+    return false;
+  }
+  // Browsers mark same-origin requests even when a reverse proxy rewrites Host.
+  const site = Array.isArray(fetchSite) ? fetchSite[0] : fetchSite;
+  if (site === 'cross-site') return false;
+  if (site === 'same-origin' || site === 'same-site') return true;
+  // Socket.IO needs the fallback because some browsers send no Fetch Metadata
+  // on WebSocket upgrades and a proxy can rewrite Host. Socket auth still
+  // requires the secret bearer token, so another site cannot connect as a player.
+  return allowUnmatched;
+}
+
+interface RateBucket {
+  count: number;
+  resetAt: number;
+}
+
+const rateBuckets = new Map<string, RateBucket>();
+const socketRateLog = new Map<string, Map<string, number[]>>();
+const lastChatAt = new Map<string, number>();
+
+interface GoogleOAuthState {
+  profileId: string;
+  redirectUri: string;
+  expiresAt: number;
+}
+
+interface GoogleLoginCode {
+  profileId: string;
+  expiresAt: number;
+}
+
+/** Short-lived OAuth states and one-time login codes for each provider. */
+const googleOAuthStates = new Map<string, GoogleOAuthState>();
+const googleLoginCodes = new Map<string, GoogleLoginCode>();
+const microsoftOAuthStates = new Map<string, GoogleOAuthState>();
+const microsoftLoginCodes = new Map<string, GoogleLoginCode>();
+
+/** Sliding-window limiter for HTTP and socket actions. */
+function takeRate(key: string, limit: number, windowMs: number): boolean {
+  const now = Date.now();
+  const bucket = rateBuckets.get(key);
+  if (!bucket || bucket.resetAt <= now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (bucket.count >= limit) return false;
+  bucket.count += 1;
+  return true;
+}
+
+/** Per-profile sliding-window limiter for socket events. */
+function allowSocket(profileId: string, action: string, limit: number, windowMs: number): boolean {
+  const now = Date.now();
+  let profileMap = socketRateLog.get(profileId);
+  if (!profileMap) {
+    profileMap = new Map();
+    socketRateLog.set(profileId, profileMap);
+  }
+  const hits = (profileMap.get(action) ?? []).filter((ts) => now - ts < windowMs);
+  if (hits.length >= limit) {
+    profileMap.set(action, hits);
+    return false;
+  }
+  hits.push(now);
+  profileMap.set(action, hits);
+  return true;
+}
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [key, bucket] of rateBuckets) {
+    if (bucket.resetAt <= now) rateBuckets.delete(key);
+  }
+  for (const [profileId, profileMap] of socketRateLog) {
+    for (const [action, hits] of profileMap) {
+      const alive = hits.filter((ts) => now - ts < 10 * 60 * 1000);
+      if (alive.length) profileMap.set(action, alive);
+      else profileMap.delete(action);
+    }
+    if (profileMap.size === 0) socketRateLog.delete(profileId);
+  }
+  for (const [state, entry] of googleOAuthStates) {
+    if (entry.expiresAt <= now) googleOAuthStates.delete(state);
+  }
+  for (const [code, entry] of googleLoginCodes) {
+    if (entry.expiresAt <= now) googleLoginCodes.delete(code);
+  }
+  for (const [state, entry] of microsoftOAuthStates) {
+    if (entry.expiresAt <= now) microsoftOAuthStates.delete(state);
+  }
+  for (const [code, entry] of microsoftLoginCodes) {
+    if (entry.expiresAt <= now) microsoftLoginCodes.delete(code);
+  }
+  for (const [profileId, ts] of lastChatAt) {
+    if (now - ts >= 10 * 60 * 1000) lastChatAt.delete(profileId);
+  }
+}, 60_000).unref();
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server, {
+  ...(ALLOWED_ORIGINS.size > 0 ? { cors: { origin: [...ALLOWED_ORIGINS] } } : {}),
+  serveClient: false,
+  maxHttpBufferSize: 16 * 1024,
+  // Short heartbeat: a phone that drops off the network is noticed in seconds,
+  // not after the full turn clock.
+  pingInterval: 10_000,
+  pingTimeout: 10_000,
+  allowRequest: (req, callback) => {
+    if (!isOriginAllowed(req.headers.origin, req.headers.host, req.headers['sec-fetch-site'], true)) {
+      logEvent('socket.origin.reject', { origin: req.headers.origin, host: req.headers.host });
+      callback('Origin not allowed.', false);
+      return;
+    }
+    callback(null, true);
+  }
+});
+
+app.disable('x-powered-by');
+if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
+
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self' ws: wss:",
+  "manifest-src 'self'",
+  "worker-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'"
+].join('; ');
+
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+  if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  next();
+});
+
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+  }
+  const allowed = isOriginAllowed(origin, req.headers.host, req.headers['sec-fetch-site']);
+  if (req.method === 'OPTIONS') {
+    if (!allowed) {
+      res.status(403).json({ error: 'Request origin is not allowed.' });
+      return;
+    }
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    res.setHeader(
+      'Access-Control-Allow-Headers',
+      'Content-Type, x-session-token, x-admin-token, Authorization'
+    );
+    res.setHeader('Access-Control-Max-Age', '600');
+    res.status(204).end();
+    return;
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD' && !allowed) {
+    logEvent('origin.reject', {
+      origin: req.headers.origin,
+      host: req.headers.host,
+      forwardedHost: req.headers['x-forwarded-host'],
+      site: req.headers['sec-fetch-site']
+    });
+    res.status(403).json({ error: 'Request origin is not allowed.' });
+    return;
+  }
+  next();
+});
+
+app.use('/api', (req, res, next) => {
+  if (req.path === '/health' || req.path === '/ready' || req.path === '/config') {
+    next();
+    return;
+  }
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const token = req.header('x-session-token');
+  const identity = token
+    ? `t:${crypto.createHash('sha256').update(token).digest('hex').slice(0, 16)}`
+    : `ip:${ip}`;
+  if (!takeRate(`api:${identity}`, 240, 60_000)) {
+    res.setHeader('Retry-After', '30');
+    res.status(429).json({ error: 'Too many requests. Please wait a moment.' });
+    return;
+  }
+  next();
+});
+
+app.use(express.json({ limit: '32kb' }));
+
+/* -------------------------------------------------------------------------- */
+/*  HTTP API                                                                  */
+/* -------------------------------------------------------------------------- */
+
+interface AuthedRequest extends express.Request {
+  profileId?: string;
+}
+
+const requireAuth: express.RequestHandler = (req, res, next) => {
+  const token = req.header('x-session-token');
+  const record = findProfileByToken(token);
+  if (!record) {
+    res.status(401).json({ error: 'Your session has expired. Please reload the app.' });
+    return;
+  }
+  touchSession(record);
+  (req as AuthedRequest).profileId = record.id;
+  next();
+};
+
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    time: Date.now(),
+    uptimeSec: Math.round(process.uptime()),
+    db: dbHealthy(),
+    profiles: profileCount(),
+    games: games.size,
+    rooms: rooms.size,
+    sockets: io.engine.clientsCount
+  });
+});
+
+app.get('/api/ready', (_req, res) => {
+  const ready = dbHealthy();
+  res.status(ready ? 200 : 503).json({ ok: ready, time: Date.now() });
+});
+
+app.get('/api/config', (_req, res) => {
+  res.json({
+    testCheckout: TEST_CHECKOUT_ENABLED,
+    supportEmail: SUPPORT_EMAIL,
+    googleAuth: GOOGLE_AUTH_ENABLED,
+    microsoftAuth: MICROSOFT_AUTH_ENABLED
+  });
+});
+
+/* Client-side errors are logged with structured events for the host's log viewer. */
+app.post('/api/client-error', (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (takeRate(`client-error:${ip}`, 20, 10 * 60 * 1000)) {
+    const message = String(req.body?.message ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 400);
+    const source = String(req.body?.source ?? '').slice(0, 160);
+    const page = String(req.body?.page ?? '').slice(0, 160);
+    if (message) logEvent('client.error', { message, source, page });
+  }
+  res.status(204).end();
+});
+
+app.post('/api/session', (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  const token = typeof req.body?.token === 'string' ? req.body.token : '';
+  let record = token ? findProfileByToken(token) : undefined;
+  if (record) {
+    touchSession(record);
+    res.json({ profile: publicProfile(record), token });
+    return;
+  }
+  if (!takeRate(`session-create:${ip}`, 60, 60 * 60 * 1000)) {
+    res.setHeader('Retry-After', '120');
+    res.status(429).json({ error: 'Too many new sessions from this connection. Please try again later.' });
+    return;
+  }
+  const created = createProfile();
+  logEvent('session.create', { profileId: created.record.id });
+  res.json({ profile: publicProfile(created.record), token: created.token });
+});
+
+app.get('/api/profile', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  res.json({ profile: publicProfile(record) });
+});
+
+app.patch('/api/profile', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  const nameCheck = validateDisplayName(String(req.body?.name ?? ''));
+  if (!nameCheck.ok) {
+    res.status(400).json({ error: nameCheck.error });
+    return;
+  }
+  record.name = nameCheck.text;
+  saveRecord(record);
+  res.json({ profile: publicProfile(record) });
+});
+
+/** Download everything stored about this profile as a JSON file. */
+app.get('/api/profile/export', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  res.json({
+    exportedAt: new Date().toISOString(),
+    profile: publicProfile(record),
+    purchases: listPurchases(id),
+    fairGames: record.fairGames ?? []
+  });
+});
+
+app.post('/api/profile/equip', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  const slot = String(req.body?.slot ?? '');
+  const itemId = String(req.body?.itemId ?? '');
+  if (slot !== 'board' && slot !== 'dice' && slot !== 'avatar') {
+    res.status(400).json({ error: 'Unknown item slot.' });
+    return;
+  }
+  const item = getItem(itemId);
+  if (!item || item.type !== slot) {
+    res.status(400).json({ error: 'That item cannot go in this slot.' });
+    return;
+  }
+  if (!hasItemAccess(record, item)) {
+    res.status(403).json({ error: 'This item is still locked.' });
+    return;
+  }
+  record.equipped[item.type] = item.id;
+  saveRecord(record);
+  res.json({ profile: publicProfile(record) });
+});
+
+app.post('/api/store/buy', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  const item = getItem(String(req.body?.itemId ?? ''));
+  if (!item) {
+    res.status(404).json({ error: 'That item is not in the store.' });
+    return;
+  }
+  if (hasItemAccess(record, item)) {
+    res.status(409).json({ error: 'You already have this item.' });
+    return;
+  }
+  if (item.unlockLevel && !record.owned.includes(item.id)) {
+    res.status(400).json({ error: `Reach level ${item.unlockLevel} to unlock ${item.name}.` });
+    return;
+  }
+  if (item.vaultOnly && !record.vaultUnlocked) {
+    res.status(403).json({
+      error: 'The Vault opens after any chip purchase. Buy a chip pack to unlock it.',
+      code: 'vault_locked'
+    });
+    return;
+  }
+  if (item.priceChips <= 0) {
+    res.status(400).json({ error: 'This item cannot be bought with chips.' });
+    return;
+  }
+  if (record.chips < item.priceChips) {
+    res.status(400).json({ error: 'Not enough chips. Visit the Coin Shop to top up.' });
+    return;
+  }
+  transaction(() => {
+    record.chips -= item.priceChips;
+    record.owned.push(item.id);
+    record.equipped[item.type] = item.id;
+    saveRecord(record);
+  });
+  res.json({ profile: publicProfile(record), item });
+});
+
+app.post('/api/wallet/test-purchase', requireAuth, (req, res) => {
+  if (!TEST_CHECKOUT_ENABLED) {
+    res.status(403).json({
+      error: 'Chip packs are not on sale right now.',
+      code: 'test_checkout_disabled'
+    });
+    return;
+  }
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  const packId = String(req.body?.packId ?? '');
+  const megaSpins = packId === MEGA_SPIN_PACK.id;
+  const pack = megaSpins ? undefined : getPack(packId);
+  if (!pack && !megaSpins) {
+    res.status(404).json({ error: 'That chip pack does not exist.' });
+    return;
+  }
+  const now = Date.now();
+  if (!takeRate(`purchase:${id}`, 10, 60 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many purchases. Please wait before trying again.' });
+    return;
+  }
+  if (now - lastPurchaseAt(id) < TEST_PURCHASE_COOLDOWN_MS) {
+    res.status(429).json({ error: 'Please wait a moment before your next purchase.' });
+    return;
+  }
+  if (recentPurchaseCount(id, now - 24 * 60 * 60 * 1000) >= TEST_PURCHASE_DAILY_LIMIT) {
+    res.status(429).json({ error: 'Daily purchase limit reached. Come back tomorrow.' });
+    return;
+  }
+  const currency = normalizeCurrency(req.body?.currency);
+  const purchase = pack
+    ? recordTestPurchase(record, pack, currency)
+    : recordMegaSpinPurchase(record, currency);
+  logEvent('purchase.test', {
+    profileId: id,
+    packId: purchase.packId,
+    priceUsd: purchase.priceUsd,
+    currency: purchase.currency,
+    priceLocal: purchase.priceLocal
+  });
+  res.json({ profile: publicProfile(record), purchase });
+});
+
+app.delete('/api/profile', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const active = activeGameFor(id);
+  if (active) removeHumanFromGame(active, id, 'forfeit');
+  removeFromQueues(id);
+  removeProfileFromRooms(id);
+  pendingNotices.delete(id);
+  profileGames.delete(id);
+  const sockets = profileSockets.get(id);
+  if (sockets) {
+    for (const socketId of sockets) {
+      const sock = io.sockets.sockets.get(socketId);
+      if (!sock) continue;
+      sock.emit('account:deleted');
+      sock.disconnect(true);
+    }
+  }
+  profileSockets.delete(id);
+  deleteProfile(id);
+  logEvent('account.delete', { profileId: id });
+  res.json({ ok: true });
+});
+
+/* ------------------------------ Daily rewards ----------------------------- */
+
+app.post('/api/daily/wheel', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  const mega = req.body?.mega === true;
+  // Account-only switch: this profile never runs out of daily or Mega spins.
+  const unlimited = record.daily.unlimitedSpins === true;
+  const today = utcDayKey();
+  if (mega) {
+    if (!unlimited && (record.daily.megaSpins || 0) <= 0) {
+      res.status(409).json({
+        error: 'You have no Mega spins left. Get three more from the Mega Wheel offer.',
+        code: 'no_mega_spins'
+      });
+      return;
+    }
+  } else if (!unlimited && record.daily.lastWheelDate === today) {
+    res.status(409).json({
+      error: "You already spun today's wheel. Come back tomorrow.",
+      code: 'wheel_used'
+    });
+    return;
+  }
+  // crypto.randomInt is a cryptographic random number generator with no bias.
+  const segmentIndex = pickWheelSegment(crypto.randomInt(0, DAILY_WHEEL_TOTAL_WEIGHT));
+  const segment = DAILY_WHEEL_SEGMENTS[segmentIndex];
+  const prize = mega ? megaSpinPrize(segment.chips) : segment.chips;
+  if (mega) {
+    if (!unlimited) record.daily.megaSpins = (record.daily.megaSpins || 0) - 1;
+    record.daily.lastMegaWheelPrize = prize;
+  } else {
+    if (!unlimited) {
+      record.daily.lastWheelDate = today;
+      record.daily.lastWheelPrize = segment.chips;
+    }
+    record.daily.spins = (record.daily.spins || 0) + 1;
+  }
+  record.chips += prize;
+  saveRecord(record);
+  sendProfile(record.id);
+  res.json({ profile: publicProfile(record), segmentIndex, prize, label: segment.label });
+});
+
+app.post('/api/daily/claim', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  const now = Date.now();
+  const claim = claimableLoginReward(record.daily, now);
+  if (!claim) {
+    res.status(409).json({
+      error: 'Today’s login reward is already claimed. Come back tomorrow.',
+      code: 'claimed'
+    });
+    return;
+  }
+  record.chips += claim.reward.chips;
+  record.daily.streak = claim.day;
+  record.daily.lastClaimDate = utcDayKey(now);
+  saveRecord(record);
+  sendProfile(record.id);
+  res.json({ profile: publicProfile(record), day: claim.day, reward: claim.reward });
+});
+
+/* -------------------------- Rewarded demo adverts ------------------------- */
+
+interface AdSession {
+  profileId: string;
+  durationsMs: number[];
+  totalMs: number;
+  startedAt: number;
+  expiresAt: number;
+}
+
+const adSessions = new Map<string, AdSession>();
+const AD_SESSION_GRACE_MS = 3 * 60 * 1000;
+/** Small allowance for client timer drift, in favour of the player. */
+const AD_EARLY_TOLERANCE_MS = 1500;
+
+function adRemainingToday(record: ProfileRecord): number {
+  const used = record.adDay === utcDayKey() ? record.adCount ?? 0 : 0;
+  return Math.max(0, AD_DAILY_LIMIT - used);
+}
+
+function pruneAdSessions(now: number): void {
+  for (const [sessionId, session] of adSessions) {
+    if (session.expiresAt <= now) adSessions.delete(sessionId);
+  }
+}
+
+app.get('/api/ads/status', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  res.json({
+    reward: AD_REWARD_CHIPS,
+    remainingToday: adRemainingToday(record),
+    limit: AD_DAILY_LIMIT
+  });
+});
+
+app.post('/api/ads/start', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  const now = Date.now();
+  if (adRemainingToday(record) <= 0) {
+    res.status(429).json({
+      error: 'You reached today’s ad reward limit. Come back tomorrow.',
+      code: 'ad_limit'
+    });
+    return;
+  }
+  if (!takeRate(`ads:${id}`, 10, 10 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many ad sessions. Please wait a moment.' });
+    return;
+  }
+  pruneAdSessions(now);
+  const durationsMs = Array.from(
+    { length: AD_COUNT },
+    () => crypto.randomInt(AD_MIN_SECONDS, AD_MAX_SECONDS + 1) * 1000
+  );
+  const totalMs = durationsMs.reduce((sum, ms) => sum + ms, 0);
+  const sessionId = crypto.randomBytes(12).toString('hex');
+  adSessions.set(sessionId, {
+    profileId: id,
+    durationsMs,
+    totalMs,
+    startedAt: now,
+    expiresAt: now + totalMs + AD_SESSION_GRACE_MS
+  });
+  const ads = durationsMs.map((ms, index) => ({ index: index + 1, seconds: ms / 1000 }));
+  res.json({
+    sessionId,
+    ads,
+    reward: AD_REWARD_CHIPS,
+    remainingToday: adRemainingToday(record),
+    limit: AD_DAILY_LIMIT
+  });
+});
+
+app.post('/api/ads/complete', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  const now = Date.now();
+  pruneAdSessions(now);
+  const sessionId = String(req.body?.sessionId ?? '');
+  const session = adSessions.get(sessionId);
+  if (!session || session.profileId !== id) {
+    res.status(400).json({ error: 'This ad session has ended. Please start again.', code: 'ad_expired' });
+    return;
+  }
+  if (adRemainingToday(record) <= 0) {
+    adSessions.delete(sessionId);
+    res.status(429).json({
+      error: 'You reached today’s ad reward limit. Come back tomorrow.',
+      code: 'ad_limit'
+    });
+    return;
+  }
+  if (now - session.startedAt + AD_EARLY_TOLERANCE_MS < session.totalMs) {
+    res.status(400).json({
+      error: 'The adverts were not watched in full. Please watch both to the end.',
+      code: 'ad_incomplete'
+    });
+    return;
+  }
+  adSessions.delete(sessionId);
+  const today = utcDayKey(now);
+  const usedBefore = record.adDay === today ? record.adCount ?? 0 : 0;
+  record.adDay = today;
+  record.adCount = usedBefore + 1;
+  record.chips += AD_REWARD_CHIPS;
+  saveRecord(record);
+  sendProfile(record.id);
+  logEvent('ads.reward', { profileId: id, chips: AD_REWARD_CHIPS, claimsToday: record.adCount });
+  res.json({
+    profile: publicProfile(record),
+    reward: AD_REWARD_CHIPS,
+    remainingToday: adRemainingToday(record),
+    limit: AD_DAILY_LIMIT
+  });
+});
+
+/* ------------------------------ Dice fairness ----------------------------- */
+
+app.get('/api/fairness', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  res.json({ algorithm: FAIR_ALGORITHM, games: record.fairGames ?? [] });
+});
+
+/* -------------------------- Email and Google sign-in ---------------------- */
+
+const EMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
+
+function validateEmail(raw: unknown): { ok: true; email: string } | { ok: false; error: string } {
+  const email = normalizeEmail(String(raw ?? ''));
+  if (!email || email.length > 254 || email.includes('..') || !EMAIL_PATTERN.test(email)) {
+    return { ok: false, error: 'Enter a valid email address.' };
+  }
+  return { ok: true, email };
+}
+
+function validateNewPassword(password: string): string | null {
+  if (password.length < 8) return 'Use at least 8 characters for your password.';
+  if (password.length > 128) return 'Password must be 128 characters or fewer.';
+  return null;
+}
+
+/** Scrypt password hash with a random salt. Format: scrypt$salt$hash. */
+function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(password, salt, 64);
+  return `scrypt$${salt.toString('hex')}$${hash.toString('hex')}`;
+}
+
+function verifyPassword(password: string, stored: string): boolean {
+  if (!stored.startsWith('scrypt$')) return false;
+  const [, saltHex, hashHex] = stored.split('$');
+  if (!saltHex || !hashHex || !/^[0-9a-f]+$/i.test(saltHex) || !/^[0-9a-f]+$/i.test(hashHex)) return false;
+  try {
+    const expected = Buffer.from(hashHex, 'hex');
+    const actual = crypto.scryptSync(password, Buffer.from(saltHex, 'hex'), expected.length);
+    return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+  } catch {
+    return false;
+  }
+}
+
+function googleRedirectUri(req: express.Request): string {
+  if (GOOGLE_REDIRECT_URI) return GOOGLE_REDIRECT_URI;
+  if (APP_URL) return `${APP_URL}/api/auth/google/callback`;
+  return `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+}
+
+function microsoftRedirectUri(req: express.Request): string {
+  if (MICROSOFT_REDIRECT_URI) return MICROSOFT_REDIRECT_URI;
+  if (APP_URL) return `${APP_URL}/api/auth/microsoft/callback`;
+  return `${req.protocol}://${req.get('host')}/api/auth/microsoft/callback`;
+}
+
+/** Sign this device in as target. Same-profile linking keeps the current token. */
+function authSessionForDevice(
+  currentRecord: ProfileRecord,
+  currentToken: string,
+  target: ProfileRecord
+): { profile: Profile; token: string } {
+  if (target.id === currentRecord.id) {
+    return { profile: publicProfile(target), token: currentToken };
+  }
+  const token = rotateSessionToken(target);
+  notifyAccountMoved(target.id);
+  return { profile: publicProfile(target), token };
+}
+
+/** Create an email + password login on the current guest profile. */
+app.post('/api/auth/email/register', requireAuth, (req, res) => {
+  const record = getRecord((req as AuthedRequest).profileId!)!;
+  const token = req.header('x-session-token')!;
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!takeRate(`auth-email:${ip}`, 20, 10 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many account attempts. Please wait a few minutes and try again.' });
+    return;
+  }
+  const emailCheck = validateEmail(req.body?.email);
+  if (!emailCheck.ok) {
+    res.status(400).json({ error: emailCheck.error });
+    return;
+  }
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const passwordError = validateNewPassword(password);
+  if (passwordError) {
+    res.status(400).json({ error: passwordError });
+    return;
+  }
+  if (record.email || record.passwordHash) {
+    res.status(409).json({
+      error: 'This account already has an email. Sign out first to use another email.',
+      code: 'account_has_email'
+    });
+    return;
+  }
+  if (findProfileByEmail(emailCheck.email)) {
+    res.status(409).json({
+      error: 'An account already exists for this email. Sign in instead.',
+      code: 'email_in_use'
+    });
+    return;
+  }
+  record.email = emailCheck.email;
+  record.passwordHash = hashPassword(password);
+  if (!linkAuthIdentity(record, 'email', emailCheck.email)) {
+    record.email = null;
+    record.passwordHash = null;
+    res.status(409).json({
+      error: 'An account already exists for this email. Sign in instead.',
+      code: 'email_in_use'
+    });
+    return;
+  }
+  saveRecord(record);
+  logEvent('account.email.create', { profileId: record.id });
+  res.json({ profile: publicProfile(record), token });
+});
+
+/** Sign in with an email + password on this device. */
+app.post('/api/auth/email/login', requireAuth, (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!takeRate(`auth-login-ip:${ip}`, 30, 10 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many sign-in attempts. Please wait a few minutes and try again.' });
+    return;
+  }
+  const emailCheck = validateEmail(req.body?.email);
+  if (!emailCheck.ok) {
+    res.status(400).json({ error: emailCheck.error });
+    return;
+  }
+  if (!takeRate(`auth-login-email:${emailCheck.email}`, 10, 10 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many sign-in attempts for this email. Please wait a few minutes.' });
+    return;
+  }
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const target = findProfileByEmail(emailCheck.email);
+  const valid = Boolean(target?.passwordHash && password.length <= 128 && verifyPassword(password, target.passwordHash));
+  if (!target || !valid) {
+    if (target && !target.passwordHash && (target.googleSub || target.microsoftSub)) {
+      const provider = target.googleSub ? 'Google' : 'Microsoft';
+      res.status(401).json({
+        error: `This email uses ${provider} sign-in. Continue with ${provider} instead.`,
+        code: provider === 'Google' ? 'use_google' : 'use_microsoft'
+      });
+      return;
+    }
+    res.status(401).json({ error: 'Email or password is not correct.' });
+    return;
+  }
+  const currentRecord = getRecord((req as AuthedRequest).profileId!)!;
+  const currentToken = req.header('x-session-token')!;
+  const session = authSessionForDevice(currentRecord, currentToken, target);
+  if (target.id !== currentRecord.id) logEvent('account.email.signin', { profileId: target.id });
+  res.json(session);
+});
+
+/** Leave the signed-in account on this device and continue as a new guest. */
+app.post('/api/auth/signout', requireAuth, (req, res) => {
+  const record = getRecord((req as AuthedRequest).profileId!)!;
+  if (!record.email && !record.googleSub && !record.microsoftSub && !record.passwordHash) {
+    res.status(400).json({ error: 'This is already a guest account.', code: 'guest_account' });
+    return;
+  }
+  const created = createProfile();
+  rotateSessionToken(record);
+  logEvent('account.signout', { profileId: record.id });
+  res.json({ profile: publicProfile(created.record), token: created.token });
+});
+
+/** Start Google OAuth. Returns the Google URL so the app can navigate to it. */
+app.post('/api/auth/google/start', requireAuth, (req, res) => {
+  if (!GOOGLE_AUTH_ENABLED) {
+    res.status(503).json({
+      error: 'Google sign-in is not set up on this server yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.',
+      code: 'google_not_configured'
+    });
+    return;
+  }
+  const profileId = (req as AuthedRequest).profileId!;
+  if (!takeRate(`auth-google:${profileId}`, 10, 10 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many Google sign-in attempts. Please wait a few minutes.' });
+    return;
+  }
+  const redirectUri = googleRedirectUri(req);
+  const state = crypto.randomBytes(24).toString('base64url');
+  googleOAuthStates.set(state, { profileId, redirectUri, expiresAt: Date.now() + 10 * 60 * 1000 });
+  const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+  url.searchParams.set('client_id', GOOGLE_CLIENT_ID);
+  url.searchParams.set('redirect_uri', redirectUri);
+  url.searchParams.set('response_type', 'code');
+  url.searchParams.set('scope', 'openid email profile');
+  url.searchParams.set('state', state);
+  url.searchParams.set('prompt', 'select_account');
+  url.searchParams.set('access_type', 'online');
+  res.json({ url: url.toString() });
+});
+
+/** Google redirects here after the player picks an account. */
+app.get('/api/auth/google/callback', async (req, res) => {
+  const fail = (code: string) => res.redirect(`/?auth_error=${encodeURIComponent(code)}`);
+  const state = typeof req.query.state === 'string' ? req.query.state : '';
+  const stored = state ? googleOAuthStates.get(state) : undefined;
+  if (state) googleOAuthStates.delete(state);
+  if (!stored || stored.expiresAt <= Date.now()) {
+    fail('google_expired');
+    return;
+  }
+  const oauthError = typeof req.query.error === 'string' ? req.query.error : '';
+  if (oauthError) {
+    fail(oauthError === 'access_denied' ? 'google_denied' : 'google_failed');
+    return;
+  }
+  const code = typeof req.query.code === 'string' ? req.query.code : '';
+  if (!code) {
+    fail('google_failed');
+    return;
+  }
+  try {
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: GOOGLE_CLIENT_ID,
+        client_secret: GOOGLE_CLIENT_SECRET,
+        redirect_uri: stored.redirectUri,
+        grant_type: 'authorization_code'
+      })
+    });
+    if (!tokenRes.ok) {
+      logEvent('auth.google.token.fail', { status: tokenRes.status });
+      fail('google_failed');
+      return;
+    }
+    const tokenData = (await tokenRes.json()) as { access_token?: string };
+    if (!tokenData.access_token) {
+      fail('google_failed');
+      return;
+    }
+    const infoRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+    });
+    if (!infoRes.ok) {
+      logEvent('auth.google.userinfo.fail', { status: infoRes.status });
+      fail('google_failed');
+      return;
+    }
+    const info = (await infoRes.json()) as {
+      sub?: string;
+      email?: string;
+      email_verified?: boolean | string;
+      name?: string;
+      given_name?: string;
+    };
+    const sub = typeof info.sub === 'string' ? info.sub : '';
+    const emailCheck = validateEmail(info.email);
+    const verified = info.email_verified === true || info.email_verified === 'true';
+    if (!sub || !emailCheck.ok || !verified) {
+      fail('google_unverified');
+      return;
+    }
+
+    let target = findProfileByGoogleSub(sub);
+    let createdFresh = false;
+    if (!target) {
+      const byEmail = findProfileByEmail(emailCheck.email);
+      if (byEmail) {
+        if (!linkAuthIdentity(byEmail, 'google', sub)) {
+          fail('google_failed');
+          return;
+        }
+        byEmail.googleSub = sub;
+        if (!byEmail.email) byEmail.email = emailCheck.email;
+        saveRecord(byEmail);
+        target = byEmail;
+      } else {
+        const current = getRecord(stored.profileId);
+        const canAttach = Boolean(
+          current && !current.email && !current.passwordHash && !current.googleSub && !current.microsoftSub
+        );
+        if (canAttach) {
+          target = current!;
+        } else {
+          target = createProfile().record;
+          createdFresh = true;
+        }
+        if (!linkAuthIdentity(target, 'google', sub) || !linkAuthIdentity(target, 'email', emailCheck.email)) {
+          if (createdFresh) deleteProfile(target.id);
+          fail('google_failed');
+          return;
+        }
+        target.googleSub = sub;
+        target.email = emailCheck.email;
+        if (createdFresh) {
+          const rawName =
+            typeof info.given_name === 'string'
+              ? info.given_name
+              : typeof info.name === 'string'
+                ? info.name
+                : '';
+          const nameCheck = validateDisplayName(rawName);
+          if (nameCheck.ok) target.name = nameCheck.text;
+        }
+        saveRecord(target);
+      }
+    } else if (!target.email) {
+      target.email = emailCheck.email;
+      saveRecord(target);
+    }
+
+    const loginCode = crypto.randomBytes(24).toString('base64url');
+    googleLoginCodes.set(loginCode, { profileId: target.id, expiresAt: Date.now() + 2 * 60 * 1000 });
+    logEvent('auth.google.signin', { profileId: target.id, created: createdFresh });
+    res.redirect(`/?google_login=${encodeURIComponent(loginCode)}`);
+  } catch (error) {
+    console.error('Google sign-in failed:', error instanceof Error ? error.message : error);
+    fail('google_failed');
+  }
+});
+
+/** Exchange the one-time code from the Google callback for this device's session. */
+app.post('/api/auth/google/exchange', requireAuth, (req, res) => {
+  const code = typeof req.body?.code === 'string' ? req.body.code : '';
+  const entry = code ? googleLoginCodes.get(code) : undefined;
+  if (code) googleLoginCodes.delete(code);
+  if (!entry || entry.expiresAt <= Date.now()) {
+    res.status(400).json({ error: 'Google sign-in expired. Please try again.', code: 'google_expired' });
+    return;
+  }
+  const currentRecord = getRecord((req as AuthedRequest).profileId!)!;
+  const target = getRecord(entry.profileId);
+  if (!target) {
+    res.status(404).json({ error: 'That account could not be found.', code: 'account_missing' });
+    return;
+  }
+  const currentToken = req.header('x-session-token')!;
+  const session = authSessionForDevice(currentRecord, currentToken, target);
+  if (target.id !== currentRecord.id) logEvent('account.google.signin', { profileId: target.id });
+  res.json(session);
+});
+
+/** Start Microsoft sign-in (Outlook, Hotmail, Live and Microsoft 365 accounts). */
+app.post('/api/auth/microsoft/start', requireAuth, (req, res) => {
+  if (!MICROSOFT_AUTH_ENABLED) {
+    res.status(503).json({
+      error: 'Microsoft sign-in is not set up on this server yet. Add MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET.',
+      code: 'microsoft_not_configured'
+    });
+    return;
+  }
+  const profileId = (req as AuthedRequest).profileId!;
+  if (!takeRate(`auth-microsoft:${profileId}`, 10, 10 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many Microsoft sign-in attempts. Please wait a few minutes.' });
+    return;
+  }
+  const redirectUri = microsoftRedirectUri(req);
+  const state = crypto.randomBytes(24).toString('base64url');
+  microsoftOAuthStates.set(state, { profileId, redirectUri, expiresAt: Date.now() + 10 * 60 * 1000 });
+  const url = new URL(`https://login.microsoftonline.com/${MICROSOFT_TENANT_ID}/oauth2/v2.0/authorize`);
+  url.searchParams.set('client_id', MICROSOFT_CLIENT_ID);
+  url.searchParams.set('response_type', 'code');
+  url.searchParams.set('redirect_uri', redirectUri);
+  url.searchParams.set('response_mode', 'query');
+  url.searchParams.set('scope', 'openid email profile User.Read');
+  url.searchParams.set('state', state);
+  url.searchParams.set('prompt', 'select_account');
+  res.json({ url: url.toString() });
+});
+
+/** Microsoft redirects here after the player signs in. */
+app.get('/api/auth/microsoft/callback', async (req, res) => {
+  const fail = (code: string) => res.redirect(`/?auth_error=${encodeURIComponent(code)}`);
+  const state = typeof req.query.state === 'string' ? req.query.state : '';
+  const stored = state ? microsoftOAuthStates.get(state) : undefined;
+  if (state) microsoftOAuthStates.delete(state);
+  if (!stored || stored.expiresAt <= Date.now()) {
+    fail('microsoft_expired');
+    return;
+  }
+  const oauthError = typeof req.query.error === 'string' ? req.query.error : '';
+  if (oauthError) {
+    fail(oauthError === 'access_denied' ? 'microsoft_denied' : 'microsoft_failed');
+    return;
+  }
+  const code = typeof req.query.code === 'string' ? req.query.code : '';
+  if (!code) {
+    fail('microsoft_failed');
+    return;
+  }
+  try {
+    const tokenRes = await fetch(`https://login.microsoftonline.com/${MICROSOFT_TENANT_ID}/oauth2/v2.0/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: MICROSOFT_CLIENT_ID,
+        client_secret: MICROSOFT_CLIENT_SECRET,
+        redirect_uri: stored.redirectUri,
+        grant_type: 'authorization_code'
+      })
+    });
+    if (!tokenRes.ok) {
+      logEvent('auth.microsoft.token.fail', { status: tokenRes.status });
+      fail('microsoft_failed');
+      return;
+    }
+    const tokenData = (await tokenRes.json()) as { access_token?: string };
+    if (!tokenData.access_token) {
+      fail('microsoft_failed');
+      return;
+    }
+    const infoRes = await fetch(
+      'https://graph.microsoft.com/v1.0/me?$select=id,mail,userPrincipalName,givenName,displayName',
+      { headers: { Authorization: `Bearer ${tokenData.access_token}` } }
+    );
+    if (!infoRes.ok) {
+      logEvent('auth.microsoft.userinfo.fail', { status: infoRes.status });
+      fail('microsoft_failed');
+      return;
+    }
+    const info = (await infoRes.json()) as {
+      id?: string;
+      mail?: string | null;
+      userPrincipalName?: string | null;
+      givenName?: string;
+      displayName?: string;
+    };
+    const sub = typeof info.id === 'string' ? info.id : '';
+    const emailCheck = validateEmail(info.mail || info.userPrincipalName || '');
+    if (!sub || !emailCheck.ok) {
+      fail('microsoft_unverified');
+      return;
+    }
+
+    let target = findProfileByMicrosoftSub(sub);
+    let createdFresh = false;
+    if (!target) {
+      const byEmail = findProfileByEmail(emailCheck.email);
+      if (byEmail) {
+        if (!linkAuthIdentity(byEmail, 'microsoft', sub)) {
+          fail('microsoft_failed');
+          return;
+        }
+        byEmail.microsoftSub = sub;
+        if (!byEmail.email) byEmail.email = emailCheck.email;
+        saveRecord(byEmail);
+        target = byEmail;
+      } else {
+        const current = getRecord(stored.profileId);
+        const canAttach = Boolean(
+          current && !current.email && !current.passwordHash && !current.googleSub && !current.microsoftSub
+        );
+        if (canAttach) {
+          target = current!;
+        } else {
+          target = createProfile().record;
+          createdFresh = true;
+        }
+        if (!linkAuthIdentity(target, 'microsoft', sub) || !linkAuthIdentity(target, 'email', emailCheck.email)) {
+          if (createdFresh) deleteProfile(target.id);
+          fail('microsoft_failed');
+          return;
+        }
+        target.microsoftSub = sub;
+        target.email = emailCheck.email;
+        if (createdFresh) {
+          const rawName =
+            typeof info.givenName === 'string'
+              ? info.givenName
+              : typeof info.displayName === 'string'
+                ? info.displayName
+                : '';
+          const nameCheck = validateDisplayName(rawName);
+          if (nameCheck.ok) target.name = nameCheck.text;
+        }
+        saveRecord(target);
+      }
+    } else if (!target.email) {
+      target.email = emailCheck.email;
+      saveRecord(target);
+    }
+
+    const loginCode = crypto.randomBytes(24).toString('base64url');
+    microsoftLoginCodes.set(loginCode, { profileId: target.id, expiresAt: Date.now() + 2 * 60 * 1000 });
+    logEvent('auth.microsoft.signin', { profileId: target.id, created: createdFresh });
+    res.redirect(`/?microsoft_login=${encodeURIComponent(loginCode)}`);
+  } catch (error) {
+    console.error('Microsoft sign-in failed:', error instanceof Error ? error.message : error);
+    fail('microsoft_failed');
+  }
+});
+
+/** Exchange the one-time code from the Microsoft callback for this device's session. */
+app.post('/api/auth/microsoft/exchange', requireAuth, (req, res) => {
+  const code = typeof req.body?.code === 'string' ? req.body.code : '';
+  const entry = code ? microsoftLoginCodes.get(code) : undefined;
+  if (code) microsoftLoginCodes.delete(code);
+  if (!entry || entry.expiresAt <= Date.now()) {
+    res.status(400).json({ error: 'Microsoft sign-in expired. Please try again.', code: 'microsoft_expired' });
+    return;
+  }
+  const currentRecord = getRecord((req as AuthedRequest).profileId!)!;
+  const target = getRecord(entry.profileId);
+  if (!target) {
+    res.status(404).json({ error: 'That account could not be found.', code: 'account_missing' });
+    return;
+  }
+  const currentToken = req.header('x-session-token')!;
+  const session = authSessionForDevice(currentRecord, currentToken, target);
+  if (target.id !== currentRecord.id) logEvent('account.microsoft.signin', { profileId: target.id });
+  res.json(session);
+});
+
+/* --------------------------- Account recovery ---------------------------- */
+
+/** Create (or replace) the one recovery code for this profile. The code is shown once. */
+app.post('/api/account/recovery', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  if (!takeRate(`recovery-create:${id}`, 5, 60 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many recovery codes created. Please wait an hour.' });
+    return;
+  }
+  const code = generateRecoveryCode();
+  setRecoveryCode(record, code);
+  logEvent('account.recovery.create', { profileId: id });
+  res.json({ code, profile: publicProfile(record) });
+});
+
+/** Move the profile to a new device with its recovery code and a fresh session token. */
+app.post('/api/account/recover', (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!takeRate(`recover:${ip}`, 10, 60 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many recovery attempts. Please wait an hour.' });
+    return;
+  }
+  const code = normalizeRecoveryCode(String(req.body?.code ?? ''));
+  if (code.length !== recoveryCodeLength()) {
+    res.status(400).json({ error: 'Enter a valid 16-character recovery code.' });
+    return;
+  }
+  const record = findProfileByRecoveryCode(code);
+  if (!record) {
+    res.status(404).json({ error: 'That recovery code is not valid.' });
+    return;
+  }
+  const token = rotateSessionToken(record);
+  const sockets = profileSockets.get(record.id);
+  if (sockets) {
+    for (const socketId of [...sockets]) {
+      const sock = io.sockets.sockets.get(socketId);
+      if (!sock) continue;
+      sock.emit('account:moved');
+      sock.disconnect(true);
+    }
+  }
+  logEvent('account.recover', { profileId: record.id });
+  res.json({ profile: publicProfile(record), token });
+});
+
+/* ------------------------------- Admin API ------------------------------- */
+
+/** A named moderator session lasts 12 hours. */
+const ADMIN_SESSION_MS = 12 * 60 * 60 * 1000;
+const DUMMY_MODERATOR_HASH = hashPassword(crypto.randomBytes(16).toString('hex'));
+
+interface AdminActor {
+  /** Name written to report history and server logs. */
+  name: string;
+  /** True only for the shared ADMIN_TOKEN. Root can manage moderator accounts. */
+  root: boolean;
+  tokenHash?: string;
+}
+
+type AdminRequest = express.Request & { adminActor?: AdminActor };
+
+function adminActor(req: express.Request): AdminActor {
+  const actor = (req as AdminRequest).adminActor;
+  if (!actor) throw new Error('Admin route is missing its guard.');
+  return actor;
+}
+
+/** Accepts the root ADMIN_TOKEN or a signed-in named moderator's session token. */
+const adminGuard: express.RequestHandler = (req, res, next) => {
+  const rootGiven = String(req.header('x-admin-token') ?? '');
+  const bearer = String(req.header('authorization') ?? '')
+    .replace(/^Bearer\s+/i, '')
+    .trim();
+  let actor: AdminActor | null = null;
+  if (
+    ADMIN_TOKEN &&
+    rootGiven &&
+    rootGiven.length === ADMIN_TOKEN.length &&
+    crypto.timingSafeEqual(Buffer.from(rootGiven), Buffer.from(ADMIN_TOKEN))
+  ) {
+    actor = { name: 'admin token', root: true };
+  } else {
+    for (const candidate of [rootGiven, bearer]) {
+      if (!candidate || candidate.length > 200) continue;
+      const tokenHash = hashToken(candidate);
+      const moderator = getModeratorBySession(tokenHash);
+      if (moderator) {
+        actor = { name: `@${moderator.username}`, root: false, tokenHash };
+        break;
+      }
+    }
+  }
+  if (!actor) {
+    if (!ADMIN_TOKEN && moderatorCount() === 0) {
+      res.status(503).json({ error: 'Admin access is turned off. Set ADMIN_TOKEN on the server.' });
+      return;
+    }
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    if (!takeRate(`admin-fail:${ip}`, 20, 15 * 60 * 1000)) {
+      res.status(429).json({ error: 'Too many failed admin attempts. Try again later.' });
+      return;
+    }
+    logEvent('admin.auth.fail', { ip });
+    res.status(403).json({ error: 'Admin sign-in is not valid.' });
+    return;
+  }
+  (req as AdminRequest).adminActor = actor;
+  next();
+};
+
+/** Only the shared admin token can add or remove moderator accounts. */
+function requireRootAdmin(req: express.Request, res: express.Response): boolean {
+  if (adminActor(req).root) return true;
+  res.status(403).json({ error: 'Only the admin token can manage moderator accounts.' });
+  return false;
+}
+
+app.post('/api/admin/login', (req, res) => {
+  if (!ADMIN_TOKEN && moderatorCount() === 0) {
+    res.status(503).json({ error: 'Admin access is turned off. Set ADMIN_TOKEN on the server.' });
+    return;
+  }
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!takeRate(`admin-login:${ip}`, 10, 10 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many sign-in attempts. Try again later.' });
+    return;
+  }
+  const username = String(req.body?.username ?? '').trim().toLowerCase();
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const moderator = username ? getModeratorByUsername(username) : null;
+  // Always run the slow password hash, even for an unknown username.
+  const passwordOk =
+    password.length > 0 &&
+    password.length <= 128 &&
+    verifyPassword(password, moderator?.passwordHash ?? DUMMY_MODERATOR_HASH);
+  const valid = Boolean(moderator && passwordOk);
+  if (!moderator || !valid) {
+    logEvent('admin.login.fail', { ip, username });
+    res.status(401).json({ error: 'Username or password is not valid.' });
+    return;
+  }
+  const token = crypto.randomBytes(32).toString('hex');
+  const expiresAt = Date.now() + ADMIN_SESSION_MS;
+  createModeratorSession(hashToken(token), moderator.id, expiresAt);
+  markModeratorLogin(moderator.id);
+  logEvent('admin.login', { moderator: moderator.username, ip });
+  res.json({ ok: true, token, username: moderator.username, expiresAt });
+});
+
+app.post('/api/admin/logout', adminGuard, (req, res) => {
+  const actor = adminActor(req);
+  if (!actor.root && actor.tokenHash) deleteModeratorSession(actor.tokenHash);
+  res.json({ ok: true });
+});
+
+function adminProfileView(record: ProfileRecord) {
+  return {
+    id: record.id,
+    name: record.name,
+    level: record.level,
+    chips: record.chips,
+    createdAt: record.createdAt,
+    games: record.stats.games,
+    wins: record.stats.wins,
+    suspended: isSuspendedRecord(record),
+    suspendedUntil: record.suspendedUntil ?? null,
+    suspensionReason: record.suspensionReason ?? null
+  };
+}
+
+function adminReportView(report: StoredReport) {
+  const reporter = getRecord(report.reporterId);
+  const target = getRecord(report.targetId);
+  return {
+    ...report,
+    reporter: reporter ? adminProfileView(reporter) : null,
+    target: target ? adminProfileView(target) : null
+  };
+}
+
+app.get('/api/admin/overview', adminGuard, (req, res) => {
+  const requested = String(req.query.status ?? 'open');
+  const status: ReportStatus | 'all' =
+    requested === 'resolved' || requested === 'dismissed' || requested === 'all' ? requested : 'open';
+  const reports = listReports(status).map(adminReportView);
+  const suspended = listSuspendedProfiles().map(adminProfileView);
+  const actor = adminActor(req);
+  res.json({
+    status,
+    reports,
+    counts: reportCounts(),
+    suspended,
+    testCheckout: TEST_CHECKOUT_ENABLED,
+    actor: { name: actor.name, root: actor.root }
+  });
+});
+
+app.get('/api/admin/moderators', adminGuard, (req, res) => {
+  if (!requireRootAdmin(req, res)) return;
+  res.json({
+    moderators: listModerators().map((moderator) => ({
+      id: moderator.id,
+      username: moderator.username,
+      createdAt: moderator.createdAt,
+      createdBy: moderator.createdBy,
+      lastLoginAt: moderator.lastLoginAt
+    }))
+  });
+});
+
+app.post('/api/admin/moderators', adminGuard, (req, res) => {
+  if (!requireRootAdmin(req, res)) return;
+  const username = String(req.body?.username ?? '').trim().toLowerCase();
+  if (!/^[a-z0-9_.-]{3,24}$/.test(username)) {
+    res.status(400).json({
+      error: 'Username must be 3–24 characters: letters, numbers, dot, dash or underscore.'
+    });
+    return;
+  }
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (password.length < 10 || password.length > 128) {
+    res.status(400).json({ error: 'Moderator password must be 10–128 characters.' });
+    return;
+  }
+  if (getModeratorByUsername(username)) {
+    res.status(409).json({ error: 'That username is already taken.' });
+    return;
+  }
+  const id = `mod_${crypto.randomBytes(8).toString('hex')}`;
+  if (!createModerator(id, username, hashPassword(password), 'admin token')) {
+    res.status(409).json({ error: 'That username is already taken.' });
+    return;
+  }
+  logEvent('admin.moderator.create', { moderator: username });
+  res.json({
+    ok: true,
+    moderator: {
+      id,
+      username,
+      createdAt: Date.now(),
+      createdBy: 'admin token',
+      lastLoginAt: null
+    }
+  });
+});
+
+app.delete('/api/admin/moderators/:id', adminGuard, (req, res) => {
+  if (!requireRootAdmin(req, res)) return;
+  const id = String(req.params.id);
+  const moderator = getModeratorById(id);
+  if (!moderator || !deleteModerator(id)) {
+    res.status(404).json({ error: 'Moderator not found.' });
+    return;
+  }
+  logEvent('admin.moderator.delete', { moderator: moderator.username });
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/profiles', adminGuard, (req, res) => {
+  const query = String(req.query.q ?? '').slice(0, 60);
+  res.json({ profiles: searchProfiles(query).map(adminProfileView) });
+});
+
+app.post('/api/admin/reports/:id', adminGuard, (req, res) => {
+  const status = req.body?.action === 'dismiss' ? 'dismissed' : 'resolved';
+  const actor = adminActor(req);
+  if (!resolveReport(String(req.params.id), status, actor.name)) {
+    res.status(404).json({ error: 'Report not found.' });
+    return;
+  }
+  logEvent('admin.report.resolve', { reportId: req.params.id, status, actor: actor.name });
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/profiles/:id/suspend', adminGuard, (req, res) => {
+  const record = getRecord(String(req.params.id));
+  if (!record) {
+    res.status(404).json({ error: 'Profile not found.' });
+    return;
+  }
+  const days = Math.min(365, Math.max(1, Math.round(Number(req.body?.days) || 3)));
+  const reason =
+    maskProfanity(
+      String(req.body?.reason ?? '')
+        .replace(/[\u0000-\u001f\u007f]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+    ).slice(0, 120) || 'Breach of the Terms of Use';
+  record.suspendedUntil = Date.now() + days * 24 * 60 * 60 * 1000;
+  record.suspensionReason = reason;
+  saveRecord(record);
+
+  // Remove the player from live play right away.
+  const game = activeGameFor(record.id);
+  if (game) removeHumanFromGame(game, record.id, 'forfeit');
+  removeFromQueues(record.id);
+  const sockets = profileSockets.get(record.id);
+  if (sockets) {
+    for (const socketId of [...sockets]) {
+      const sock = io.sockets.sockets.get(socketId);
+      if (!sock) continue;
+      leaveRoom(sock);
+      sock.emit('account:suspended', { suspendedUntil: record.suspendedUntil, reason });
+    }
+  }
+  removeProfileFromRooms(record.id);
+  sendProfile(record.id);
+  logEvent('admin.suspend', { profileId: record.id, days, actor: adminActor(req).name });
+  res.json({ ok: true, profile: adminProfileView(record) });
+});
+
+app.post('/api/admin/profiles/:id/unsuspend', adminGuard, (req, res) => {
+  const record = getRecord(String(req.params.id));
+  if (!record) {
+    res.status(404).json({ error: 'Profile not found.' });
+    return;
+  }
+  record.suspendedUntil = null;
+  record.suspensionReason = null;
+  saveRecord(record);
+  sendProfile(record.id);
+  logEvent('admin.unsuspend', { profileId: record.id, actor: adminActor(req).name });
+  res.json({ ok: true, profile: adminProfileView(record) });
+});
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API route not found.' });
+});
+
+/* Hashed build assets never change. HTML and service worker files must never
+   be cached by a proxy, so phones pick up a new build on the next open. */
+const assetGzipCache = new Map<string, { mtimeMs: number; buffer: Buffer }>();
+
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  if (!req.path.startsWith('/assets/') || !/\.(js|css)$/.test(req.path)) return next();
+  if (!/\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) return next();
+  const filePath = path.resolve(DIST_DIR, `.${req.path}`);
+  if (!filePath.startsWith(`${DIST_DIR}${path.sep}`)) return next();
+  let stat: fs.Stats;
+  try {
+    stat = fs.statSync(filePath);
+  } catch {
+    return next();
+  }
+  if (!stat.isFile()) return next();
+  let entry = assetGzipCache.get(filePath);
+  if (!entry || entry.mtimeMs !== stat.mtimeMs) {
+    entry = { mtimeMs: stat.mtimeMs, buffer: zlib.gzipSync(fs.readFileSync(filePath), { level: 9 }) };
+    assetGzipCache.set(filePath, entry);
+  }
+  res.setHeader(
+    'Content-Type',
+    req.path.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8'
+  );
+  res.setHeader('Content-Encoding', 'gzip');
+  res.setHeader('Vary', 'Accept-Encoding');
+  res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  res.setHeader('Content-Length', String(entry.buffer.length));
+  res.status(200);
+  if (req.method === 'HEAD') res.end();
+  else res.end(entry.buffer);
+});
+
+const staticHeaders = (res: express.Response, filePath: string) => {
+  const name = path.basename(filePath);
+  if (name === 'index.html' || name === 'sw.js' || name === 'registerSW.js' || name.endsWith('.webmanifest')) {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  } else {
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+  }
+};
+
+app.use(express.static(DIST_DIR, { index: false, setHeaders: staticHeaders }));
+const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
+if (PUBLIC_DIR !== DIST_DIR && fs.existsSync(PUBLIC_DIR)) {
+  app.use(express.static(PUBLIC_DIR, { index: false, setHeaders: staticHeaders }));
+}
+
+/* Public legal pages, admin console and their files work before or after a build. */
+function resolveAssetFile(...parts: string[]): string | null {
+  const candidates = [path.join(DIST_DIR, ...parts), path.join(PUBLIC_DIR, ...parts)];
+  return candidates.find((candidate) => fs.existsSync(candidate)) ?? null;
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => {
+    if (ch === '&') return '&amp;';
+    if (ch === '<') return '&lt;';
+    if (ch === '>') return '&gt;';
+    if (ch === '"') return '&quot;';
+    return '&#39;';
+  });
+}
+
+function sendLegalPage(res: express.Response, name: 'privacy' | 'terms'): boolean {
+  const file = resolveAssetFile('legal', `${name}.html`);
+  if (!file) return false;
+  const contact = SUPPORT_EMAIL ? escapeHtml(SUPPORT_EMAIL) : 'the support contact shown in the app';
+  const html = fs.readFileSync(file, 'utf8').replaceAll('{{SUPPORT_EMAIL}}', contact);
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.type('html').send(html);
+  return true;
+}
+
+app.get('/privacy', (_req, res, next) => {
+  if (!sendLegalPage(res, 'privacy')) next();
+});
+
+app.get('/terms', (_req, res, next) => {
+  if (!sendLegalPage(res, 'terms')) next();
+});
+
+app.get(['/admin', '/admin/'], (_req, res, next) => {
+  const file = resolveAssetFile('admin.html');
+  if (!file) {
+    next();
+    return;
+  }
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.sendFile(file);
+});
+
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api') || req.path.startsWith('/socket.io')) {
+    next();
+    return;
+  }
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.sendFile(path.join(DIST_DIR, 'index.html'));
+});
+
+/* Never leak stack traces. Malformed JSON gets a plain 400. */
+app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const error = err as { type?: string; status?: number; statusCode?: number; message?: string };
+  if (error?.type === 'entity.parse.failed' || (err instanceof SyntaxError && (error.status ?? error.statusCode) === 400)) {
+    res.status(400).json({ error: 'Invalid JSON body.' });
+    return;
+  }
+  if (error?.type === 'entity.too.large') {
+    res.status(413).json({ error: 'Request body is too large.' });
+    return;
+  }
+  console.error('Unhandled request error:', error?.message ?? err);
+  res.status(500).json({ error: 'Something went wrong. Please try again.' });
+});
+
+/* -------------------------------------------------------------------------- */
+/*  Game runtime                                                              */
+/* -------------------------------------------------------------------------- */
+
+interface GameFairRuntime {
+  serverSeed: string;
+  serverSeedHash: string;
+  clientSeed: string | null;
+  contributions: Map<string, string>; // human profile id -> random device seed
+  playerSeeds: number;
+  rolls: number[];
+}
+
+interface GameRuntime {
+  state: GameState;
+  humanIds: string[];
+  chat: ChatMessage[];
+  fair: GameFairRuntime;
+  turnTimer: NodeJS.Timeout | null;
+  botTimer: NodeJS.Timeout | null;
+  passTimer: NodeJS.Timeout | null;
+  cleanupTimer: NodeJS.Timeout | null;
+  seedTimer: NodeJS.Timeout | null;
+  seedReady: boolean;
+  pendingRollBy: string | null;
+  offlineTimers: Map<string, NodeJS.Timeout>;
+  offlineSince: Map<string, number>;
+  epoch: number;
+}
+
+interface PersistedGame {
+  state: GameState;
+  humanIds: string[];
+  chat: ChatMessage[];
+  fair: {
+    serverSeed: string;
+    serverSeedHash: string;
+    clientSeed: string | null;
+    contributions: [string, string][];
+    playerSeeds: number;
+    rolls: number[];
+  };
+  offlineSince: [string, number][];
+  seedReady: boolean;
+  updatedAt: number;
+}
+
+interface RoomRuntime {
+  state: RoomState;
+  sockets: Map<string, string>; // human profile id -> socket id
+  timer: NodeJS.Timeout | null;
+  reserveTimers: Map<string, NodeJS.Timeout>;
+}
+
+interface PersistedRoom {
+  state: RoomState;
+  createdAt: number;
+  updatedAt: number;
+}
+
+interface QueueEntry {
+  profileId: string;
+  socketId: string;
+  joinedAt: number;
+}
+
+interface QueueRuntime {
+  entries: QueueEntry[];
+  timer: NodeJS.Timeout | null;
+  fillAt: number;
+}
+
+const games = new Map<string, GameRuntime>();
+const profileGames = new Map<string, string>();
+const rooms = new Map<string, RoomRuntime>();
+/** Finished private game id -> rematch room code, so a double tap reuses one room. */
+const rematchRooms = new Map<string, string>();
+const queues = new Map<string, QueueRuntime>();
+const profileSockets = new Map<string, Set<string>>();
+const pendingNotices = new Map<string, GameRemovedPayload>();
+
+/** Tell every open socket for a profile that another device took over its session. */
+function notifyAccountMoved(profileId: string): void {
+  const sockets = profileSockets.get(profileId);
+  if (!sockets) return;
+  for (const socketId of [...sockets]) {
+    const sock = io.sockets.sockets.get(socketId);
+    if (!sock) continue;
+    sock.emit('account:moved');
+    sock.disconnect(true);
+  }
+}
+
+const BOT_POOL = [
+  { name: 'Rita Rivers', avatarId: 'avatar_vip', level: 4 },
+  { name: 'Marco Gold', avatarId: 'avatar_tycoon', level: 6 },
+  { name: 'Nia Spades', avatarId: 'avatar_roller', level: 3 },
+  { name: 'Theo Bluff', avatarId: 'avatar_lucky', level: 5 },
+  { name: 'Lola Luxe', avatarId: 'avatar_duchess', level: 7 },
+  { name: 'Sam Seven', avatarId: 'avatar_ace', level: 2 }
+];
+
+const gameRoom = (id: string) => `game:${id}`;
+const roomChannel = (code: string) => `room:${code}`;
+
+function sendProfile(profileId: string): void {
+  const record = getRecord(profileId);
+  if (!record) return;
+  const sockets = profileSockets.get(profileId);
+  if (!sockets) return;
+  const profile = publicProfile(record);
+  for (const socketId of sockets) {
+    io.to(socketId).emit('profile:update', profile);
+  }
+}
+
+function makeBotPlayer(color: PlayerColor, usedNames: Set<string>): GamePlayer {
+  const choices = BOT_POOL.filter((b) => !usedNames.has(b.name));
+  const pick = (choices.length ? choices : BOT_POOL)[crypto.randomInt(0, Math.max(1, choices.length || BOT_POOL.length))];
+  usedNames.add(pick.name);
+  return {
+    id: newBotId(),
+    name: pick.name,
+    avatarId: pick.avatarId,
+    level: pick.level,
+    color,
+    isBot: true,
+    tokens: [-1, -1, -1, -1],
+    captured: 0,
+    connected: true,
+    timeouts: 0
+  };
+}
+
+function sortClockwise(players: GamePlayer[]): GamePlayer[] {
+  return [...players].sort((a, b) => CLOCKWISE.indexOf(a.color) - CLOCKWISE.indexOf(b.color));
+}
+
+function humanPlayer(record: ProfileRecord, color: PlayerColor): GamePlayer {
+  return {
+    id: record.id,
+    name: record.name,
+    avatarId: record.equipped.avatar,
+    level: record.level,
+    color,
+    isBot: false,
+    tokens: [-1, -1, -1, -1],
+    captured: 0,
+    connected: true,
+    timeouts: 0
+  };
+}
+
+/* ----------------------------- Player stats ----------------------------- */
+
+/** Bots have no saved record, so give each bot persona steady career stats. */
+function botStatsView(player: GamePlayer): PlayerStatsView {
+  const baseName = player.name.replace(' (bot)', '');
+  let hash = 2166136261;
+  for (let i = 0; i < baseName.length; i += 1) {
+    hash ^= baseName.charCodeAt(i);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  const level = player.level || 1;
+  const games = 30 + level * 9 + (hash % 25);
+  const wins = Math.round((games * (16 + (hash % 25))) / 100);
+  return {
+    playerId: player.id,
+    name: baseName,
+    avatarId: player.avatarId,
+    color: player.color,
+    isBot: true,
+    level,
+    games,
+    wins,
+    losses: games - wins,
+    winRate: Math.round((wins / games) * 100),
+    kills: Math.round(games * (1.2 + ((hash >>> 8) % 20) / 10)),
+    bestStreak: 1 + ((hash >>> 5) % Math.max(2, Math.min(6, level)))
+  };
+}
+
+function statsViewFor(player: GamePlayer): PlayerStatsView {
+  if (player.isBot) return botStatsView(player);
+  const record = getRecord(player.id);
+  if (!record) return botStatsView(player);
+  const games = record.stats.games;
+  const wins = Math.min(games, record.stats.wins);
+  return {
+    playerId: player.id,
+    name: record.name,
+    avatarId: record.equipped.avatar,
+    color: player.color,
+    isBot: false,
+    level: record.level,
+    games,
+    wins,
+    losses: Math.max(0, games - wins),
+    winRate: games > 0 ? Math.round((wins / games) * 100) : 0,
+    kills: record.stats.captured,
+    bestStreak: record.stats.bestStreak
+  };
+}
+
+function hasActiveGame(profileId: string): boolean {
+  return profileGames.has(profileId);
+}
+
+function activeGameFor(profileId: string): GameRuntime | undefined {
+  const gameId = profileGames.get(profileId);
+  if (!gameId) return undefined;
+  const game = games.get(gameId);
+  if (!game || game.state.phase === 'finished') return undefined;
+  return game;
+}
+
+function currentPlayer(game: GameRuntime): GamePlayer | undefined {
+  return game.state.players.find((p) => p.color === game.state.turnColor);
+}
+
+/* --------------------------- Fair dice helpers --------------------------- */
+
+function sha256Hex(value: string): string {
+  return crypto.createHash('sha256').update(value).digest('hex');
+}
+
+/** Same formula as shared/fair.ts (checked there with WebCrypto). */
+function fairDieFromSeeds(serverSeed: string, gameId: string, rollSeq: number, clientSeed: string): number {
+  const key = Buffer.from(serverSeed, 'hex');
+  for (let attempt = 0; attempt < 128; attempt += 1) {
+    const digest = crypto
+      .createHmac('sha256', key)
+      .update(`${gameId}:${rollSeq}:${clientSeed}:${attempt}`)
+      .digest();
+    const value = digest.readUInt32BE(0);
+    if (value < FAIR_REJECTION_LIMIT) return (value % 6) + 1;
+  }
+  throw new Error('Could not derive a fair die.');
+}
+
+/** Locks the public client seed on roll 1, mixing in every player seed received. */
+function lockFairClientSeed(game: GameRuntime): void {
+  if (game.fair.clientSeed) return;
+  if (game.fair.contributions.size > 0) {
+    const parts = [...game.fair.contributions.entries()]
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+      .map(([profileId, seed]) => `${profileId}:${seed}`);
+    game.fair.clientSeed = sha256Hex(
+      `ludo-royale-client-seed-v1|${game.state.id}|${parts.join('|')}`
+    );
+    game.fair.playerSeeds = game.fair.contributions.size;
+  } else {
+    // Fallback if no player device sent a seed before the first roll.
+    game.fair.clientSeed = crypto.randomBytes(32).toString('hex');
+    game.fair.playerSeeds = 0;
+  }
+  game.state.fair.clientSeed = game.fair.clientSeed;
+  game.state.fair.playerSeeds = game.fair.playerSeeds;
+}
+
+function makeRuntime(
+  players: GamePlayer[],
+  tier: TableTier,
+  opts: { quick: boolean; roomCode: string; humanIds: string[]; isPrivate?: boolean }
+): GameRuntime {
+  const ordered = sortClockwise(players);
+  const serverSeed = crypto.randomBytes(32).toString('hex');
+  const isPrivate = Boolean(opts.isPrivate);
+  const state: GameState = {
+    id: `g_${crypto.randomUUID()}`,
+    roomCode: opts.roomCode,
+    tierId: tier.id,
+    // Private rooms are free play: no entry fee and an empty pot.
+    entry: isPrivate ? 0 : tier.entry,
+    // Only human entries go into the pot. Bots play for fun and never mint chips.
+    pot: isPrivate ? 0 : tier.entry * Math.max(1, opts.humanIds.length),
+    players: ordered,
+    turnColor: ordered[0].color,
+    phase: 'roll',
+    dice: null,
+    rollSeq: 0,
+    legalMoves: [],
+    // No turn clock runs until the seed ceremony ends and roll 1 is open.
+    turnDeadline: 0,
+    consecutiveSixes: 0,
+    message: null,
+    winnerId: null,
+    quick: opts.quick,
+    private: isPrivate,
+    fair: {
+      algorithm: FAIR_ALGORITHM,
+      serverSeedHash: sha256Hex(serverSeed),
+      clientSeed: null,
+      playerSeeds: 0,
+      rollCount: 0
+    },
+    createdAt: Date.now()
+  };
+  return {
+    state,
+    humanIds: [...opts.humanIds],
+    chat: [],
+    fair: {
+      serverSeed,
+      serverSeedHash: state.fair.serverSeedHash,
+      clientSeed: null,
+      contributions: new Map(),
+      playerSeeds: 0,
+      rolls: []
+    },
+    turnTimer: null,
+    botTimer: null,
+    passTimer: null,
+    cleanupTimer: null,
+    seedTimer: null,
+    seedReady: false,
+    pendingRollBy: null,
+    offlineTimers: new Map(),
+    offlineSince: new Map(),
+    epoch: 0
+  };
+}
+
+function attachHumansToGame(game: GameRuntime): void {
+  const room = gameRoom(game.state.id);
+  for (const playerId of game.humanIds) {
+    profileGames.set(playerId, game.state.id);
+    const sockets = profileSockets.get(playerId);
+    if (!sockets) continue;
+    for (const socketId of sockets) {
+      const sock = io.sockets.sockets.get(socketId);
+      if (sock) sock.join(room);
+    }
+  }
+}
+
+function emitGameStart(game: GameRuntime): void {
+  game.state.serverNow = Date.now();
+  const payload = { state: game.state, chat: game.chat };
+  for (const playerId of game.humanIds) {
+    const sockets = profileSockets.get(playerId);
+    if (!sockets) continue;
+    for (const socketId of sockets) {
+      io.to(socketId).emit('game:start', payload);
+    }
+  }
+}
+
+function persistGame(game: GameRuntime): void {
+  if (game.state.phase === 'finished' || !games.has(game.state.id)) {
+    deleteLiveGame(game.state.id);
+    return;
+  }
+  const snapshot: PersistedGame = {
+    state: game.state,
+    humanIds: game.humanIds,
+    chat: game.chat,
+    fair: {
+      serverSeed: game.fair.serverSeed,
+      serverSeedHash: game.fair.serverSeedHash,
+      clientSeed: game.fair.clientSeed,
+      contributions: [...game.fair.contributions.entries()],
+      playerSeeds: game.fair.playerSeeds,
+      rolls: game.fair.rolls
+    },
+    offlineSince: [...game.offlineSince.entries()],
+    seedReady: game.seedReady,
+    updatedAt: Date.now()
+  };
+  try {
+    saveLiveGame(game.state.id, snapshot);
+  } catch (error) {
+    console.error('Could not save live game snapshot.', game.state.id, error);
+  }
+}
+
+function launchGame(game: GameRuntime): void {
+  games.set(game.state.id, game);
+  attachHumansToGame(game);
+  emitGameStart(game);
+  persistGame(game);
+  startSeedGate(game);
+}
+
+/** Hold roll 1 briefly so every human device can add its seed first. */
+function startSeedGate(game: GameRuntime): void {
+  if (game.seedReady) {
+    scheduleTurn(game);
+    return;
+  }
+  if (allHumanSeedsIn(game)) {
+    finishSeedGate(game);
+    return;
+  }
+  if (game.seedTimer) clearTimeout(game.seedTimer);
+  game.seedTimer = setTimeout(() => finishSeedGate(game), SEED_WAIT_MS);
+  game.seedTimer.unref?.();
+}
+
+function allHumanSeedsIn(game: GameRuntime): boolean {
+  return game.humanIds.length > 0 && game.humanIds.every((id) => game.fair.contributions.has(id));
+}
+
+function finishSeedGate(game: GameRuntime): void {
+  if (game.seedReady || game.state.phase === 'finished') return;
+  if (game.seedTimer) {
+    clearTimeout(game.seedTimer);
+    game.seedTimer = null;
+  }
+  lockFairClientSeed(game);
+  game.seedReady = true;
+  game.state.turnDeadline = Date.now() + TURN_WAIT_MS;
+  persistGame(game);
+  emitState(game);
+  scheduleTurn(game);
+  const pending = game.pendingRollBy;
+  game.pendingRollBy = null;
+  if (pending && currentPlayer(game)?.id === pending && game.state.phase === 'roll') {
+    performRoll(game);
+  }
+}
+
+function emitState(game: GameRuntime): void {
+  game.state.serverNow = Date.now();
+  persistGame(game);
+  io.to(gameRoom(game.state.id)).emit('game:state', game.state);
+}
+
+function clearOfflineTimer(game: GameRuntime, profileId: string): void {
+  const timer = game.offlineTimers.get(profileId);
+  if (timer) clearTimeout(timer);
+  game.offlineTimers.delete(profileId);
+  game.offlineSince.delete(profileId);
+}
+
+function clearGameTimers(game: GameRuntime): void {
+  game.epoch += 1;
+  if (game.turnTimer) clearTimeout(game.turnTimer);
+  if (game.botTimer) clearTimeout(game.botTimer);
+  if (game.passTimer) clearTimeout(game.passTimer);
+  if (game.seedTimer) clearTimeout(game.seedTimer);
+  for (const timer of game.offlineTimers.values()) clearTimeout(timer);
+  game.turnTimer = null;
+  game.botTimer = null;
+  game.passTimer = null;
+  game.seedTimer = null;
+  game.offlineTimers.clear();
+  game.offlineSince.clear();
+}
+
+// Bots think at a natural pace. BOT_PACE lets local test runs speed that up
+// without changing the 10-second human turn clock.
+const BOT_PACE = Math.min(1, Math.max(0.02, Number(process.env.BOT_PACE) || 1));
+// The short pause before an automatic pass. Override only for automated tests.
+const NO_MOVES_WAIT_MS = Math.max(5, Number(process.env.NO_MOVES_WAIT_MS) || NO_MOVES_MS);
+// The human turn clock. Override only for automated tests.
+const TURN_WAIT_MS = Math.max(20, Number(process.env.TURN_WAIT_MS) || TURN_SECONDS * 1000);
+// Quick Match fill window: 20 to 30 seconds. Override only for automated tests.
+const QUICK_FILL_MIN = Math.max(20, Number(process.env.QUICK_FILL_MIN_MS) || QUICK_FILL_MIN_MS);
+const QUICK_FILL_MAX = Math.max(QUICK_FILL_MIN, Number(process.env.QUICK_FILL_MAX_MS) || QUICK_FILL_MAX_MS);
+// Hold a finished move on screen briefly before the next player can roll.
+const PASS_DELAY_MS = Math.max(0, Number(process.env.TURN_PASS_MS ?? 1000));
+
+function scheduleTurn(game: GameRuntime): void {
+  if (game.state.phase === 'finished' || !game.seedReady || game.passTimer) return;
+  if (game.turnTimer) clearTimeout(game.turnTimer);
+  if (game.botTimer) clearTimeout(game.botTimer);
+  const epoch = (game.epoch += 1);
+  const delay = Math.max(0, game.state.turnDeadline - Date.now());
+  game.turnTimer = setTimeout(() => {
+    if (game.epoch === epoch) onTurnTimeout(game);
+  }, delay + 20);
+
+  const player = currentPlayer(game);
+  // Bots and disconnected humans are played automatically at a natural pace.
+  // After a roll, wait past the dice rattle so every player can read the number
+  // before the bot moves or passes.
+  if (player && (player.isBot || !player.connected)) {
+    const botDelay =
+      (game.state.phase === 'roll'
+        ? 950 + Math.random() * 350
+        : 2200 + Math.random() * 400) * BOT_PACE;
+    game.botTimer = setTimeout(() => {
+      if (game.epoch === epoch) botAct(game);
+    }, botDelay);
+  }
+}
+
+// Safety net: a live, seeded game always has its turn clock or a hand-over
+// timer armed. If a table is ever left without one, or a clock runs well past
+// its deadline, re-arm it and say so in the log so no turn can sit still.
+setInterval(() => {
+  const now = Date.now();
+  for (const game of games.values()) {
+    const state = game.state;
+    if (!games.has(state.id) || state.phase === 'finished' || !game.seedReady) continue;
+    const stuck =
+      !game.turnTimer && !game.passTimer && !game.seedTimer
+        ? 'no timer'
+        : !game.passTimer && state.turnDeadline > 0 && now - state.turnDeadline > 2500
+          ? 'overdue'
+          : '';
+    if (!stuck) continue;
+    logEvent('game.timer.rearmed', {
+      gameId: state.id,
+      phase: state.phase,
+      turn: state.turnColor,
+      why: stuck
+    });
+    scheduleTurn(game);
+  }
+}, 5000).unref?.();
+
+function addSystemMessage(game: GameRuntime, player: GamePlayer, text: string): void {
+  const message: ChatMessage = {
+    id: `sys_${crypto.randomUUID()}`,
+    playerId: 'system',
+    name: 'Table',
+    color: player.color,
+    avatarId: player.avatarId,
+    text,
+    kind: 'system',
+    ts: Date.now()
+  };
+  game.chat.push(message);
+  if (game.chat.length > 100) game.chat.shift();
+  persistGame(game);
+  io.to(gameRoom(game.state.id)).emit('game:chat', message);
+}
+
+function onTurnTimeout(game: GameRuntime): void {
+  const state = game.state;
+  if (!games.has(state.id) || state.phase === 'finished') return;
+  const player = currentPlayer(game);
+  if (!player) return;
+
+  // One turn clock covers the whole turn: roll if needed, then play the best move.
+  const autoPlay = () => {
+    const phaseNow = (): 'roll' | 'move' | 'no-moves' | 'finished' => state.phase;
+    if (phaseNow() === 'roll') {
+      performRoll(game);
+      if (phaseNow() !== 'move') return;
+    }
+    if (phaseNow() === 'move') {
+      const move = pickBestMove(state.legalMoves);
+      if (move) performMove(game, move.tokenIndex);
+      else passTurn(game);
+    } else if (phaseNow() === 'no-moves') {
+      passTurn(game);
+    }
+  };
+
+  // Bots, disconnected seats and no-move passes never use a timeout.
+  if (player.isBot || !player.connected || state.phase === 'no-moves') {
+    autoPlay();
+    return;
+  }
+
+  player.timeouts = (player.timeouts ?? 0) + 1;
+  if (player.timeouts > MAX_TIMEOUTS) {
+    removeHumanFromGame(game, player.id, 'timeouts');
+    return;
+  }
+
+  addSystemMessage(
+    game,
+    player,
+    `${player.name} timed out (${player.timeouts}/${MAX_TIMEOUTS}).${
+      player.timeouts === MAX_TIMEOUTS ? ' Next timeout removes them.' : ''
+    }`
+  );
+  autoPlay();
+}
+
+/** Acts for bots and for humans who are offline (their seat is held for a while). */
+function botAct(game: GameRuntime): void {
+  const state = game.state;
+  if (!games.has(state.id) || state.phase === 'finished') return;
+  const player = currentPlayer(game);
+  if (!player || (!player.isBot && player.connected)) return;
+  if (state.phase === 'roll') {
+    performRoll(game);
+  } else if (state.phase === 'move') {
+    const move = pickBestMove(state.legalMoves);
+    if (move) performMove(game, move.tokenIndex);
+  } else if (state.phase === 'no-moves') {
+    passTurn(game);
+  }
+}
+
+function performRoll(game: GameRuntime): void {
+  const state = game.state;
+  if (state.phase !== 'roll' || !game.seedReady) return;
+  const player = currentPlayer(game);
+  if (!player) return;
+
+  // Every roll is derived only from the committed server seed, the public
+  // client seed, the game ID and the roll number. Board state is not an input.
+  lockFairClientSeed(game);
+  state.rollSeq += 1;
+  const die = fairDieFromSeeds(
+    game.fair.serverSeed,
+    state.id,
+    state.rollSeq,
+    game.fair.clientSeed as string
+  );
+  game.fair.rolls.push(die);
+  state.fair.clientSeed = game.fair.clientSeed;
+  state.fair.playerSeeds = game.fair.playerSeeds;
+  state.fair.rollCount = game.fair.rolls.length;
+  state.dice = die;
+
+  if (die === 6) state.consecutiveSixes += 1;
+  else state.consecutiveSixes = 0;
+
+  if (state.consecutiveSixes >= 3) {
+    state.phase = 'no-moves';
+    state.legalMoves = [];
+    state.turnDeadline = Date.now() + NO_MOVES_WAIT_MS;
+    state.message = 'Three 6s in a row — the turn passes.';
+    emitState(game);
+    scheduleTurn(game);
+    return;
+  }
+
+  const moves = legalMovesFor(player, state.players, die);
+  if (moves.length) {
+    state.phase = 'move';
+    state.legalMoves = moves;
+    state.turnDeadline = Date.now() + TURN_WAIT_MS;
+    state.message = die === 6 ? 'A six! Pick a token to move.' : null;
+  } else {
+    state.phase = 'no-moves';
+    state.legalMoves = [];
+    state.turnDeadline = Date.now() + NO_MOVES_WAIT_MS;
+    state.message = die === 6 ? 'Rolled a 6 — no token can move.' : 'No token can move.';
+  }
+  emitState(game);
+  scheduleTurn(game);
+}
+
+function performMove(game: GameRuntime, tokenIndex: number): void {
+  const state = game.state;
+  if (state.phase !== 'move') return;
+  const player = currentPlayer(game);
+  if (!player) return;
+  const move = state.legalMoves.find((m) => m.tokenIndex === tokenIndex);
+  if (!move) return;
+
+  const die = state.dice ?? 0;
+  const captureCount = move.captures.length;
+  applyMove(state.players, player.color, move);
+
+  if (allFinished(player)) {
+    finishGame(game, player);
+    return;
+  }
+
+  const extraTurn = die === 6 || captureCount > 0 || move.finishes;
+  if (extraTurn) {
+    if (die !== 6) state.consecutiveSixes = 0;
+    state.phase = 'roll';
+    state.legalMoves = [];
+    state.turnDeadline = Date.now() + TURN_WAIT_MS;
+    state.message = move.finishes
+      ? 'Token home! Roll again.'
+      : captureCount > 0
+        ? 'Capture! Roll again.'
+        : 'A six! Roll again.';
+    emitState(game);
+    scheduleTurn(game);
+    return;
+  }
+
+  passTurn(game);
+}
+
+function passTurn(game: GameRuntime): void {
+  const state = game.state;
+  if (state.phase === 'finished') return;
+  // A no-move roll already sat on the table. A played move gets a short hold so
+  // every player sees the roll and sees the token land before the turn moves.
+  const delay = state.phase === 'no-moves' ? 0 : PASS_DELAY_MS;
+
+  game.epoch += 1;
+  if (game.turnTimer) clearTimeout(game.turnTimer);
+  if (game.botTimer) clearTimeout(game.botTimer);
+  if (game.passTimer) clearTimeout(game.passTimer);
+  game.turnTimer = null;
+  game.botTimer = null;
+  game.passTimer = null;
+
+  const handOver = () => {
+    if (state.phase === 'finished' || !games.has(state.id)) return;
+    state.turnColor = nextColor(state.players, state.turnColor);
+    state.phase = 'roll';
+    state.dice = null;
+    state.legalMoves = [];
+    state.consecutiveSixes = 0;
+    state.message = null;
+    state.turnDeadline = Date.now() + TURN_WAIT_MS;
+    emitState(game);
+    scheduleTurn(game);
+  };
+
+  if (delay <= 0) {
+    handOver();
+    return;
+  }
+
+  state.legalMoves = [];
+  state.message = 'Turn over — next player up.';
+  // No clock runs during the hand-over. handOver() starts the next player's
+  // timer only when they can roll.
+  state.turnDeadline = 0;
+  emitState(game);
+  game.passTimer = setTimeout(() => {
+    game.passTimer = null;
+    handOver();
+  }, delay);
+  game.passTimer.unref?.();
+}
+
+function finishGame(game: GameRuntime, winner: GamePlayer): void {
+  const state = game.state;
+  if (state.phase === 'finished') return;
+
+  state.phase = 'finished';
+  state.legalMoves = [];
+  state.winnerId = winner.id;
+  state.turnDeadline = 0;
+  state.message = `${winner.name} takes the pot!`;
+  clearGameTimers(game);
+  lockFairClientSeed(game);
+
+  const tier = getTier(state.tierId);
+  const ordered = [...state.players].sort((a, b) => {
+    if (a.id === winner.id) return -1;
+    if (b.id === winner.id) return 1;
+    const byFinished = finishedCount(b) - finishedCount(a);
+    if (byFinished !== 0) return byFinished;
+    return progressScore(b) - progressScore(a);
+  });
+
+  const standings: Standing[] = ordered.map((p, index) => ({
+    playerId: p.id,
+    name: p.name,
+    color: p.color,
+    avatarId: p.avatarId,
+    isBot: p.isBot,
+    finished: finishedCount(p),
+    progress: progressScore(p),
+    placement: index + 1,
+    won: p.id === winner.id
+  }));
+
+  const rewards: Record<string, EndReward> = {};
+  const changedHumans: string[] = [];
+
+  for (const p of state.players) {
+    const standing = standings.find((s) => s.playerId === p.id)!;
+    const won = p.id === winner.id;
+
+    if (p.isBot) {
+      rewards[p.id] = {
+        playerId: p.id,
+        won,
+        placement: standing.placement,
+        chipsDelta: 0,
+        xpGained: 0,
+        levelBefore: p.level,
+        levelAfter: p.level,
+        levelUpChips: 0
+      };
+      continue;
+    }
+
+    const record = getRecord(p.id);
+    if (!record) {
+      rewards[p.id] = {
+        playerId: p.id,
+        won,
+        placement: standing.placement,
+        chipsDelta: 0,
+        xpGained: 0,
+        levelBefore: p.level,
+        levelAfter: p.level,
+        levelUpChips: 0
+      };
+      continue;
+    }
+
+    if (state.private) {
+      // Private rooms are for fun only: no chips, no XP, no level-up bonus, no stats.
+      rewards[p.id] = {
+        playerId: p.id,
+        won,
+        placement: standing.placement,
+        chipsDelta: 0,
+        xpGained: 0,
+        levelBefore: record.level,
+        levelAfter: record.level,
+        levelUpChips: 0
+      };
+      changedHumans.push(p.id);
+      continue;
+    }
+
+    const levelBefore = record.level;
+    const xpGained = (won ? 150 : 40) + (tier?.xpBonus ?? 0);
+    const chipsDelta = (won ? state.pot : 0) - state.entry;
+
+    if (won) {
+      record.chips += state.pot;
+      record.stats.wins += 1;
+      record.stats.chipsWon += state.pot;
+      record.stats.streak += 1;
+      record.stats.bestStreak = Math.max(record.stats.bestStreak, record.stats.streak);
+    } else {
+      record.stats.streak = 0;
+    }
+    record.stats.games += 1;
+    record.stats.captured += p.captured;
+    record.xp += xpGained;
+    record.level = levelFromXp(record.xp);
+    const levelUpBonus = levelUpChipsBetween(levelBefore, record.level);
+    record.chips += levelUpBonus;
+
+    rewards[p.id] = {
+      playerId: p.id,
+      won,
+      placement: standing.placement,
+      chipsDelta,
+      xpGained,
+      levelBefore,
+      levelAfter: record.level,
+      levelUpChips: levelUpBonus
+    };
+    changedHumans.push(p.id);
+  }
+
+  if (changedHumans.length) {
+    const fairBase: Omit<FairGameRecord, 'won'> = {
+      id: state.id,
+      tierId: state.tierId,
+      finishedAt: Date.now(),
+      playerCount: state.players.length,
+      algorithm: FAIR_ALGORITHM,
+      serverSeed: game.fair.serverSeed,
+      serverSeedHash: game.fair.serverSeedHash,
+      clientSeed: game.fair.clientSeed as string,
+      playerSeeds: game.fair.playerSeeds,
+      rolls: [...game.fair.rolls]
+    };
+    transaction(() => {
+      for (const profileId of changedHumans) {
+        const record = getRecord(profileId);
+        if (!record) continue;
+        const won = rewards[profileId]?.won ?? false;
+        record.fairGames = [{ ...fairBase, won }, ...(record.fairGames ?? [])].slice(0, 12);
+        saveRecord(record);
+      }
+      deleteLiveGame(state.id);
+    });
+  } else {
+    deleteLiveGame(state.id);
+  }
+
+  for (const profileId of game.humanIds) {
+    profileGames.delete(profileId);
+    pendingNotices.delete(profileId);
+  }
+  for (const profileId of changedHumans) sendProfile(profileId);
+  logEvent('game.finish', { gameId: state.id, winnerId: winner.id, humans: changedHumans.length });
+
+  state.serverNow = Date.now();
+  const payload: GameEndPayload = { state, standings, rewards };
+  io.to(gameRoom(state.id)).emit('game:end', payload);
+
+  game.cleanupTimer = setTimeout(() => {
+    const current = games.get(state.id);
+    if (current === game) games.delete(state.id);
+    rematchRooms.delete(state.id);
+  }, 2 * 60 * 1000);
+}
+
+function removeHumanFromGame(
+  game: GameRuntime,
+  profileId: string,
+  reason: 'forfeit' | 'timeouts' | 'disconnected',
+  sourceSocketId?: string
+): void {
+  const state = game.state;
+  const player = state.players.find((p) => p.id === profileId && !p.isBot);
+  if (!player) return;
+
+  clearOfflineTimer(game, profileId);
+  const oldName = player.name;
+  player.isBot = true;
+  // Give the bot a fresh id so it cannot expose or collide with the real profile.
+  player.id = newBotId();
+  player.connected = true;
+  player.name = `${oldName} (bot)`;
+  game.humanIds = game.humanIds.filter((id) => id !== profileId);
+  profileGames.delete(profileId);
+
+  // Settle the abandoned seat: one loss, no XP, and the entry stays in the pot.
+  // Private rooms are casual: no stats change and no chips are lost.
+  const isPrivateGame = state.private;
+  lockFairClientSeed(game);
+  try {
+    transaction(() => {
+      const record = getRecord(profileId);
+      if (record) {
+        if (!isPrivateGame) {
+          record.stats.games += 1;
+          record.stats.streak = 0;
+          record.stats.captured += player.captured;
+        }
+        const fairRecord: FairGameRecord = {
+          id: state.id,
+          tierId: state.tierId,
+          finishedAt: Date.now(),
+          playerCount: state.players.length,
+          won: false,
+          algorithm: FAIR_ALGORITHM,
+          serverSeed: game.fair.serverSeed,
+          serverSeedHash: game.fair.serverSeedHash,
+          clientSeed: game.fair.clientSeed as string,
+          playerSeeds: game.fair.playerSeeds,
+          rolls: [...game.fair.rolls]
+        };
+        record.fairGames = [fairRecord, ...(record.fairGames ?? [])].slice(0, 12);
+        saveRecord(record);
+      }
+      persistGame(game);
+    });
+  } catch (error) {
+    console.error('Could not settle abandoned player record.', profileId, error);
+  }
+  if (getRecord(profileId)) sendProfile(profileId);
+
+  const entryNote = isPrivateGame ? '' : ' Your entry stayed in the pot.';
+  const notice: GameRemovedPayload = {
+    reason,
+    gameId: state.id,
+    message:
+      reason === 'timeouts'
+        ? `You timed out ${MAX_TIMEOUTS + 1} times and a bot took over your seat.${entryNote}`
+        : reason === 'disconnected'
+          ? `You were offline too long and a bot took over your seat.${entryNote}`
+          : `You left the game. A bot took over your seat.${entryNote}`
+  };
+
+  const sockets = profileSockets.get(profileId);
+  const hasSockets = Boolean(sockets && sockets.size > 0);
+  if (reason !== 'forfeit' && !hasSockets) pendingNotices.set(profileId, notice);
+  if (sockets) {
+    for (const socketId of sockets) {
+      const sock = io.sockets.sockets.get(socketId);
+      if (!sock) continue;
+      if (reason !== 'forfeit' || sock.id !== sourceSocketId) sock.emit('game:removed', notice);
+      sock.leave(gameRoom(state.id));
+    }
+  }
+
+  if (game.humanIds.length === 0) {
+    clearGameTimers(game);
+    if (game.cleanupTimer) clearTimeout(game.cleanupTimer);
+    deleteLiveGame(state.id);
+    games.delete(state.id);
+    logEvent('game.abandoned', { gameId: state.id, reason });
+    return;
+  }
+
+  // If the removed player's clock had just run out, give the bot a fresh clock.
+  if (state.turnColor === player.color && state.phase !== 'no-moves') {
+    state.turnDeadline = Date.now() + TURN_WAIT_MS;
+  }
+
+  emitState(game);
+  addSystemMessage(
+    game,
+    player,
+    reason === 'timeouts'
+      ? `${oldName} was removed after ${MAX_TIMEOUTS + 1} timeouts. A bot takes over.`
+      : reason === 'disconnected'
+        ? `${oldName} stayed offline. A bot takes over their seat.`
+        : `${oldName} left. A bot takes over.`
+  );
+  scheduleTurn(game);
+}
+
+/** Marks a human seat offline and replaces it with a bot after the reconnect grace period. */
+function markPlayerOffline(game: GameRuntime, profileId: string): void {
+  const player = game.state.players.find((p) => p.id === profileId && !p.isBot);
+  if (!player || !game.humanIds.includes(profileId)) return;
+  if (player.connected === false && game.offlineTimers.has(profileId)) return;
+  player.connected = false;
+  const now = Date.now();
+  game.offlineSince.set(profileId, now);
+  const existing = game.offlineTimers.get(profileId);
+  if (existing) clearTimeout(existing);
+  const graceSeconds = Math.round(DISCONNECT_GRACE_MS / 1000);
+  const timer = setTimeout(() => {
+    const current = games.get(game.state.id);
+    if (current !== game) return;
+    if (game.state.phase === 'finished') return;
+    const still = game.state.players.find((p) => p.id === profileId && !p.isBot);
+    if (!still || still.connected) return;
+    logEvent('player.replace.bot', { gameId: game.state.id, profileId, reason: 'disconnected' });
+    removeHumanFromGame(game, profileId, 'disconnected');
+  }, DISCONNECT_GRACE_MS);
+  timer.unref?.();
+  game.offlineTimers.set(profileId, timer);
+  logEvent('game.seat.offline', {
+    gameId: game.state.id,
+    profileId,
+    phase: game.state.phase,
+    turn: game.state.turnColor,
+    myTurn: game.state.turnColor === player.color,
+    clockLeftMs: Math.max(0, game.state.turnDeadline - now)
+  });
+  addSystemMessage(game, player, `${player.name} disconnected. Their seat is held for ${graceSeconds}s so they can rejoin.`);
+  emitState(game);
+  scheduleTurn(game);
+}
+
+/** Returns a reconnecting human to their seat if the grace period has not ended. */
+function markPlayerOnline(game: GameRuntime, profileId: string): boolean {
+  const player = game.state.players.find((p) => p.id === profileId && !p.isBot);
+  if (!player || !game.humanIds.includes(profileId)) return false;
+  const wasOffline = !player.connected;
+  const offlineAt = game.offlineSince.get(profileId);
+  clearOfflineTimer(game, profileId);
+  player.connected = true;
+  if (wasOffline) {
+    logEvent('game.seat.online', {
+      gameId: game.state.id,
+      profileId,
+      phase: game.state.phase,
+      turn: game.state.turnColor,
+      offlineMs: offlineAt ? Date.now() - offlineAt : 0
+    });
+    addSystemMessage(game, player, `${player.name} is back at the table.`);
+    if (
+      currentPlayer(game)?.id === profileId &&
+      game.state.phase !== 'no-moves' &&
+      game.state.phase !== 'finished' &&
+      !game.passTimer
+    ) {
+      game.state.turnDeadline = Date.now() + TURN_WAIT_MS;
+    }
+    emitState(game);
+    scheduleTurn(game);
+  }
+  return true;
+}
+
+function newBotId(): string {
+  return `bot_${crypto.randomUUID().slice(0, 8)}`;
+}
+
+function humanSeat(record: ProfileRecord, color: PlayerColor, connected = true): RoomSeat {
+  return {
+    id: record.id,
+    name: record.name,
+    avatarId: record.equipped.avatar,
+    level: record.level,
+    color,
+    isBot: false,
+    connected
+  };
+}
+
+function botRoomSeat(player: GamePlayer): RoomSeat {
+  return {
+    id: player.id,
+    name: player.name.replace(/ \(bot\)$/, ''),
+    avatarId: player.avatarId,
+    level: player.level,
+    color: player.color,
+    isBot: true,
+    connected: true
+  };
+}
+
+function openRoom(
+  hostId: string,
+  tierId: string,
+  players: RoomSeat[],
+  sockets: Map<string, string>
+): RoomRuntime {
+  const code = generateRoomCode();
+  const room: RoomRuntime = {
+    state: { code, hostId, tierId, entry: 0, players, maxPlayers: 4, createdAt: Date.now() },
+    sockets,
+    timer: null,
+    reserveTimers: new Map()
+  };
+  room.timer = setTimeout(() => {
+    if (rooms.get(code) === room) closeRoom(room, 'The room expired after 30 minutes of waiting.');
+  }, 30 * 60 * 1000);
+  room.timer.unref?.();
+  rooms.set(code, room);
+  return room;
+}
+
+function takeSeatColor(seats: RoomSeat[]): PlayerColor | null {
+  const used = new Set(seats.map((s) => s.color));
+  return ROOM_SEAT_COLORS.find((color) => !used.has(color)) ?? null;
+}
+
+function generateRoomCode(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    let code = '';
+    for (let i = 0; i < 5; i += 1) code += alphabet[crypto.randomInt(0, alphabet.length)];
+    if (!rooms.has(code)) return code;
+  }
+  // Same five-character shape as the join form expects. The room limit is far
+  // below 9,000, so this loop always finds a free code.
+  for (let n = 0; n < 9000; n += 1) {
+    const code = `R${1000 + ((crypto.randomInt(0, 9000) + n) % 9000)}`;
+    if (!rooms.has(code)) return code;
+  }
+  return `R${crypto.randomInt(1000, 10000)}`;
+}
+
+function persistRoom(room: RoomRuntime): void {
+  if (!rooms.has(room.state.code)) {
+    deleteLiveRoom(room.state.code);
+    return;
+  }
+  const snapshot: PersistedRoom = {
+    state: room.state,
+    createdAt: room.state.createdAt,
+    updatedAt: Date.now()
+  };
+  try {
+    saveLiveRoom(room.state.code, snapshot);
+  } catch (error) {
+    console.error('Could not save live room snapshot.', room.state.code, error);
+  }
+}
+
+function broadcastRoom(room: RoomRuntime): void {
+  persistRoom(room);
+  io.to(roomChannel(room.state.code)).emit('room:update', room.state);
+}
+
+function closeRoom(room: RoomRuntime, message: string): void {
+  if (room.timer) clearTimeout(room.timer);
+  for (const timer of room.reserveTimers.values()) clearTimeout(timer);
+  room.reserveTimers.clear();
+  rooms.delete(room.state.code);
+  deleteLiveRoom(room.state.code);
+  io.to(roomChannel(room.state.code)).emit('room:closed', { message } satisfies RoomClosedPayload);
+}
+
+function clearRoomReserve(room: RoomRuntime, profileId: string): void {
+  const timer = room.reserveTimers.get(profileId);
+  if (timer) clearTimeout(timer);
+  room.reserveTimers.delete(profileId);
+}
+
+function removeSeatFromRoom(room: RoomRuntime, profileId: string): boolean {
+  clearRoomReserve(room, profileId);
+  const before = room.state.players.length;
+  room.state.players = room.state.players.filter((p) => p.id !== profileId || p.isBot);
+  if (room.state.players.length === before) return false;
+  const humans = room.state.players.filter((p) => !p.isBot);
+  if (humans.length === 0) {
+    closeRoom(room, 'The room was closed.');
+    return true;
+  }
+  if (room.state.hostId === profileId) room.state.hostId = humans[0].id;
+  broadcastRoom(room);
+  return true;
+}
+
+/** Hold a disconnected room seat for a while so the player can come back. */
+function scheduleRoomReserve(room: RoomRuntime, profileId: string): void {
+  clearRoomReserve(room, profileId);
+  const code = room.state.code;
+  const timer = setTimeout(() => {
+    room.reserveTimers.delete(profileId);
+    const current = rooms.get(code);
+    if (current !== room || room.sockets.has(profileId)) return;
+    const seat = room.state.players.find((p) => p.id === profileId && !p.isBot);
+    if (!seat) return;
+    removeSeatFromRoom(room, profileId);
+  }, ROOM_RESERVE_MS);
+  timer.unref?.();
+  room.reserveTimers.set(profileId, timer);
+}
+
+/** Detach a socket on disconnect but keep the human seat reserved. */
+function detachRoomSocket(socket: Socket): void {
+  const code = socket.data.roomCode as string | undefined;
+  if (!code) return;
+  const room = rooms.get(code);
+  const profileId = socket.data.profileId as string;
+  socket.data.roomCode = undefined;
+  socket.leave(roomChannel(code));
+  if (!room) return;
+  if (room.sockets.get(profileId) !== socket.id) return;
+  room.sockets.delete(profileId);
+  const seat = room.state.players.find((p) => p.id === profileId && !p.isBot);
+  if (!seat) {
+    broadcastRoom(room);
+    return;
+  }
+  seat.connected = false;
+  scheduleRoomReserve(room, profileId);
+  broadcastRoom(room);
+}
+
+/** Explicit leave: remove the seat right away. */
+function leaveRoom(socket: Socket): void {
+  const code = socket.data.roomCode as string | undefined;
+  if (!code) return;
+  const room = rooms.get(code);
+  const profileId = socket.data.profileId as string;
+  socket.data.roomCode = undefined;
+  socket.leave(roomChannel(code));
+  if (!room) return;
+
+  if (room.sockets.get(profileId) === socket.id) room.sockets.delete(profileId);
+  if (room.sockets.has(profileId)) {
+    broadcastRoom(room);
+    return;
+  }
+  removeSeatFromRoom(room, profileId);
+}
+
+/** Remove a deleted account from any private room seat list. */
+function removeProfileFromRooms(profileId: string): void {
+  for (const room of [...rooms.values()]) {
+    removeSeatFromRoom(room, profileId);
+  }
+}
+
+/** Take a profile out of every room, across all tabs. */
+function leaveRoomsForProfile(profileId: string, keepCode?: string): void {
+  const sockets = profileSockets.get(profileId);
+  if (sockets) {
+    for (const socketId of sockets) {
+      const sock = io.sockets.sockets.get(socketId);
+      if (!sock) continue;
+      const code = sock.data.roomCode as string | undefined;
+      if (!code || code === keepCode) continue;
+      sock.data.roomCode = undefined;
+      sock.leave(roomChannel(code));
+    }
+  }
+  for (const room of [...rooms.values()]) {
+    if (room.state.code === keepCode) continue;
+    if (room.sockets.get(profileId)) room.sockets.delete(profileId);
+    removeSeatFromRoom(room, profileId);
+  }
+}
+
+/** Reattach a reconnecting socket to its reserved room seat. */
+function resumeRoomForSocket(socket: Socket, profileId: string): RoomState | null {
+  for (const room of rooms.values()) {
+    const seat = room.state.players.find((p) => p.id === profileId && !p.isBot);
+    if (!seat) continue;
+    const code = room.state.code;
+    if (socket.data.roomCode && socket.data.roomCode !== code) leaveRoom(socket);
+    clearRoomReserve(room, profileId);
+    seat.connected = true;
+    room.sockets.set(profileId, socket.id);
+    socket.data.roomCode = code;
+    socket.join(roomChannel(code));
+    broadcastRoom(room);
+    return room.state;
+  }
+  return null;
+}
+
+function isQueued(profileId: string): boolean {
+  for (const queue of queues.values()) {
+    if (queue.entries.some((entry) => entry.profileId === profileId)) return true;
+  }
+  return false;
+}
+
+/** What a waiting player needs to show the search state. */
+function queueSnapshot(tierId: string, queue: QueueRuntime) {
+  const now = Date.now();
+  const fillAt = queue.fillAt > now ? queue.fillAt : null;
+  return {
+    tierId,
+    players: queue.entries.length,
+    fillAt,
+    fillMs: fillAt ? fillAt - now : 0,
+    serverNow: now
+  };
+}
+
+function broadcastQueue(tierId: string, queue: QueueRuntime): void {
+  const payload = queueSnapshot(tierId, queue);
+  for (const entry of queue.entries) {
+    const sock = io.sockets.sockets.get(entry.socketId);
+    if (sock) sock.emit('queue:update', payload);
+  }
+}
+
+function removeFromQueues(profileId: string): void {
+  for (const [tierId, queue] of [...queues.entries()]) {
+    const before = queue.entries.length;
+    queue.entries = queue.entries.filter((e) => e.profileId !== profileId);
+    if (queue.entries.length === before) continue;
+    if (queue.entries.length === 0) {
+      if (queue.timer) clearTimeout(queue.timer);
+      queue.timer = null;
+      queue.fillAt = 0;
+      queues.delete(tierId);
+      continue;
+    }
+    // Bots only fill spare seats when at least two real players are waiting.
+    if (queue.entries.length < 2) {
+      if (queue.timer) clearTimeout(queue.timer);
+      queue.timer = null;
+      queue.fillAt = 0;
+    }
+    broadcastQueue(tierId, queue);
+  }
+}
+
+/** Random wait, 20 to 30 seconds, for one player's Quick Match search. */
+function quickFillDelay(): number {
+  return QUICK_FILL_MIN + crypto.randomInt(0, QUICK_FILL_MAX - QUICK_FILL_MIN + 1);
+}
+
+function startQuickMatch(tierId: string): void {
+  const queue = queues.get(tierId);
+  if (!queue) return;
+  if (queue.timer) clearTimeout(queue.timer);
+  queue.timer = null;
+
+  const tier = getTier(tierId);
+  if (!tier) {
+    queues.delete(tierId);
+    return;
+  }
+  const valid: { entry: QueueEntry; record: ProfileRecord; socket: Socket }[] = [];
+  const seenProfiles = new Set<string>();
+  for (const entry of queue.entries.slice(0, 4)) {
+    if (seenProfiles.has(entry.profileId)) continue;
+    const sock = io.sockets.sockets.get(entry.socketId);
+    const record = getRecord(entry.profileId);
+    let error: string | null = null;
+    if (!sock) error = null; // They are gone. Nothing to tell them.
+    else if (!record) error = 'Your session has expired. Please reload the app.';
+    else if (isSuspendedRecord(record)) error = suspensionError(record);
+    else if (hasActiveGame(record.id)) error = 'You are already in a game.';
+    else if (record.level < tier.minLevel) error = `Reach level ${tier.minLevel} to play at the ${tier.name}.`;
+    else if (record.chips < tier.entry) error = 'Not enough chips for this table. Top up in the Coin Shop.';
+
+    if (!sock) continue;
+    if (error || !record) {
+      sock.emit('queue:error', { message: error ?? 'Could not join the table.' });
+      continue;
+    }
+    seenProfiles.add(entry.profileId);
+    valid.push({ entry, record, socket: sock });
+    if (valid.length >= 4) break;
+  }
+
+  if (valid.length < 2) {
+    // Never start a solo game against bots from Quick Match. Keep one waiting
+    // player in the lobby until someone else joins, or until they back out.
+    queue.entries = valid.map((v) => v.entry);
+    queue.fillAt = 0;
+    if (queue.entries.length === 0) {
+      queues.delete(tierId);
+      return;
+    }
+    broadcastQueue(tierId, queue);
+    return;
+  }
+
+  queues.delete(tierId);
+  const humans = valid.slice(0, 4);
+  const usedNames = new Set<string>();
+  const players: GamePlayer[] = [];
+  const usedColors = new Set<PlayerColor>();
+
+  humans.forEach(({ record }, index) => {
+    const color = CLOCKWISE[index];
+    usedColors.add(color);
+    players.push(humanPlayer(record, color));
+  });
+  for (const color of CLOCKWISE) {
+    if (usedColors.has(color)) continue;
+    if (players.length >= 4) break;
+    players.push(makeBotPlayer(color, usedNames));
+  }
+  transaction(() => {
+    for (const { record } of humans) {
+      record.chips -= tier.entry;
+      saveRecord(record);
+    }
+  });
+
+  const code = `Q${crypto.randomInt(1000, 10000)}`;
+  const game = makeRuntime(players, tier, {
+    quick: true,
+    roomCode: code,
+    humanIds: humans.map((h) => h.record.id)
+  });
+
+  for (const h of humans) sendProfile(h.record.id);
+  launchGame(game);
+}
+
+function startBotMatch(socket: Socket, tier: TableTier): { ok: boolean; error?: string } {
+  const record = getRecord(socket.data.profileId as string);
+  if (!record) return { ok: false, error: 'Your session has expired.' };
+  const blocked = suspensionError(record);
+  if (blocked) return { ok: false, error: blocked };
+  if (hasActiveGame(record.id)) return { ok: false, error: 'Finish your current game first.' };
+  if (record.level < tier.minLevel) {
+    return { ok: false, error: `Reach level ${tier.minLevel} to play at the ${tier.name}.` };
+  }
+  if (record.chips < tier.entry) {
+    return { ok: false, error: 'Not enough chips for this table. Top up in the Coin Shop.' };
+  }
+
+  leaveRoomsForProfile(record.id);
+  removeFromQueues(record.id);
+  transaction(() => {
+    record.chips -= tier.entry;
+    saveRecord(record);
+  });
+
+  const usedNames = new Set<string>();
+  const players: GamePlayer[] = [humanPlayer(record, 'red')];
+  for (const color of CLOCKWISE) {
+    if (color === 'red') continue;
+    players.push(makeBotPlayer(color, usedNames));
+  }
+  const code = `B${crypto.randomInt(1000, 10000)}`;
+  const game = makeRuntime(players, tier, {
+    quick: false,
+    roomCode: code,
+    humanIds: [record.id]
+  });
+  sendProfile(record.id);
+  socket.data.roomCode = undefined;
+  launchGame(game);
+  return { ok: true };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Socket.IO                                                                 */
+/* -------------------------------------------------------------------------- */
+
+io.use((socket, next) => {
+  const token = socket.handshake.auth?.token;
+  const record = findProfileByToken(typeof token === 'string' ? token : '');
+  if (!record) {
+    next(new Error('unauthorized'));
+    return;
+  }
+  touchSession(record);
+  socket.data.profileId = record.id;
+  next();
+});
+
+io.on('connection', (socket) => {
+  const profileId = socket.data.profileId as string;
+  let sockets = profileSockets.get(profileId);
+  if (!sockets) {
+    sockets = new Set();
+    profileSockets.set(profileId, sockets);
+  }
+  sockets.add(socket.id);
+
+  const respond = (ack: ((res: Ack) => void) | undefined, res: Ack) => {
+    if (typeof ack === 'function') ack(res);
+  };
+
+  /* ----------------------------- Matchmaking ----------------------------- */
+
+  socket.on('queue:join', (payload: { tierId?: string }, ack?: (res: Ack) => void) => {
+    if (!allowSocket(profileId, 'queue', 8, 10_000)) {
+      return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
+    }
+    const tier = getTier(String(payload?.tierId ?? ''));
+    if (!tier) return respond(ack, { ok: false, error: 'That table does not exist.' });
+    const record = getRecord(profileId);
+    if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+    const suspendedNotice = suspensionError(record);
+    if (suspendedNotice) return respond(ack, { ok: false, error: suspendedNotice });
+    if (hasActiveGame(profileId)) return respond(ack, { ok: false, error: 'Finish your current game first.' });
+    if (record.level < tier.minLevel) {
+      return respond(ack, { ok: false, error: `Reach level ${tier.minLevel} to play at the ${tier.name}.` });
+    }
+    if (record.chips < tier.entry) {
+      return respond(ack, { ok: false, error: 'Not enough chips for this table. Top up in the Coin Shop.' });
+    }
+
+    leaveRoomsForProfile(profileId);
+    removeFromQueues(profileId);
+
+    const now = Date.now();
+    let queue = queues.get(tier.id);
+    if (!queue) {
+      queue = { entries: [], timer: null, fillAt: 0 };
+      queues.set(tier.id, queue);
+    }
+    if (queue.entries.length >= 4) {
+      return respond(ack, { ok: false, error: 'That table is filling. Try again in a moment.' });
+    }
+
+    queue.entries.push({ profileId, socketId: socket.id, joinedAt: now });
+    // A single player waits with no clock. Once at least two real players are
+    // here, each gets 20 to 30 seconds from their own search before bots fill.
+    if (queue.entries.length >= 2) {
+      const delay = quickFillDelay();
+      queue.fillAt = Math.max(queue.fillAt, now + delay);
+      if (queue.timer) clearTimeout(queue.timer);
+      queue.timer = setTimeout(() => startQuickMatch(tier.id), Math.max(0, queue.fillAt - Date.now()));
+    }
+    respond(ack, { ok: true, ...queueSnapshot(tier.id, queue) });
+    broadcastQueue(tier.id, queue);
+
+    if (queue.entries.length >= 4) {
+      setImmediate(() => startQuickMatch(tier.id));
+    }
+  });
+
+  socket.on('queue:leave', (_payload: unknown, ack?: (res: Ack) => void) => {
+    removeFromQueues(profileId);
+    respond(ack, { ok: true });
+  });
+
+  socket.on('bots:start', (payload: { tierId?: string }, ack?: (res: Ack) => void) => {
+    if (!allowSocket(profileId, 'bots:start', 6, 10_000)) {
+      return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
+    }
+    const tier = getTier(String(payload?.tierId ?? ''));
+    if (!tier) return respond(ack, { ok: false, error: 'That table does not exist.' });
+    const result = startBotMatch(socket, tier);
+    respond(ack, result);
+  });
+
+  /* ------------------------------ Private rooms ------------------------- */
+
+  socket.on('room:create', (payload: { tierId?: string }, ack?: (res: Ack) => void) => {
+    if (!allowSocket(profileId, 'room:create', 10, 10 * 60 * 1000)) {
+      return respond(ack, { ok: false, error: 'Too many rooms created. Please wait a few minutes.' });
+    }
+    if (rooms.size >= 500) return respond(ack, { ok: false, error: 'Too many open rooms right now. Try again shortly.' });
+    const tier = getTier(String(payload?.tierId ?? ''));
+    if (!tier) return respond(ack, { ok: false, error: 'That table does not exist.' });
+    const record = getRecord(profileId);
+    if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+    const suspendedNotice = suspensionError(record);
+    if (suspendedNotice) return respond(ack, { ok: false, error: suspendedNotice });
+    if (hasActiveGame(profileId)) return respond(ack, { ok: false, error: 'Finish your current game first.' });
+    // Private rooms are free to set up, so there is no level or chip gate here.
+
+    leaveRoomsForProfile(profileId);
+    removeFromQueues(profileId);
+
+    const room = openRoom(
+      record.id,
+      tier.id,
+      [humanSeat(record, ROOM_SEAT_COLORS[0])],
+      new Map([[profileId, socket.id]])
+    );
+    const code = room.state.code;
+    socket.data.roomCode = code;
+    socket.join(roomChannel(code));
+    persistRoom(room);
+    respond(ack, { ok: true, room: room.state });
+  });
+
+  socket.on('room:resume', (_payload: unknown, ack?: (res: Ack & { room?: RoomState }) => void) => {
+    const room = resumeRoomForSocket(socket, profileId);
+    if (!room) return respond(ack, { ok: true });
+    respond(ack, { ok: true, room });
+  });
+
+  socket.on('room:join', (payload: { code?: string }, ack?: (res: Ack) => void) => {
+    if (!allowSocket(profileId, 'room:join', 15, 10_000)) {
+      return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
+    }
+    const code = String(payload?.code ?? '').trim().toUpperCase();
+    if (!code) return respond(ack, { ok: false, error: 'Enter a room code.' });
+    const room = rooms.get(code);
+    if (!room) return respond(ack, { ok: false, error: 'Room not found. Check the code and try again.' });
+
+    const record = getRecord(profileId);
+    if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+    const suspendedNotice = suspensionError(record);
+    if (suspendedNotice) return respond(ack, { ok: false, error: suspendedNotice });
+    if (hasActiveGame(profileId)) return respond(ack, { ok: false, error: 'Finish your current game first.' });
+
+    // One profile, one seat: take over the existing seat instead of adding another.
+    const existingSeat = room.state.players.find((p) => p.id === profileId && !p.isBot);
+    if (existingSeat) {
+      leaveRoomsForProfile(profileId, code);
+      removeFromQueues(profileId);
+      clearRoomReserve(room, profileId);
+      existingSeat.connected = true;
+      existingSeat.name = record.name;
+      existingSeat.avatarId = record.equipped.avatar;
+      existingSeat.level = record.level;
+      room.sockets.set(profileId, socket.id);
+      socket.data.roomCode = code;
+      socket.join(roomChannel(code));
+      broadcastRoom(room);
+      return respond(ack, { ok: true, room: room.state });
+    }
+
+    if (room.state.players.length >= room.state.maxPlayers) {
+      return respond(ack, { ok: false, error: 'This room is full.' });
+    }
+
+    leaveRoomsForProfile(profileId, code);
+    removeFromQueues(profileId);
+
+    const color = takeSeatColor(room.state.players);
+    if (!color) return respond(ack, { ok: false, error: 'This room is full.' });
+    room.state.players.push(humanSeat(record, color));
+    room.sockets.set(profileId, socket.id);
+    socket.data.roomCode = code;
+    socket.join(roomChannel(code));
+    broadcastRoom(room);
+    respond(ack, { ok: true, room: room.state });
+  });
+
+  socket.on('room:addBot', (_payload: unknown, ack?: (res: Ack) => void) => {
+    const code = socket.data.roomCode as string | undefined;
+    const room = code ? rooms.get(code) : undefined;
+    if (!room) return respond(ack, { ok: false, error: 'You are not in a room.' });
+    if (room.state.hostId !== profileId) return respond(ack, { ok: false, error: 'Only the host can add bots.' });
+    if (room.state.players.length >= room.state.maxPlayers) {
+      return respond(ack, { ok: false, error: 'The room is already full.' });
+    }
+    const color = takeSeatColor(room.state.players);
+    if (!color) return respond(ack, { ok: false, error: 'There are no free seats.' });
+    const usedNames = new Set(room.state.players.map((p) => p.name));
+    if (!allowSocket(profileId, 'room:addBot', 30, 60_000)) {
+      return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
+    }
+    const bot = makeBotPlayer(color, usedNames);
+    room.state.players.push(botRoomSeat(bot));
+    broadcastRoom(room);
+    respond(ack, { ok: true, room: room.state });
+  });
+
+  socket.on('room:leave', (_payload: unknown, ack?: (res: Ack) => void) => {
+    leaveRoom(socket);
+    respond(ack, { ok: true });
+  });
+
+  socket.on('room:start', (_payload: unknown, ack?: (res: Ack) => void) => {
+    const code = socket.data.roomCode as string | undefined;
+    const room = code ? rooms.get(code) : undefined;
+    if (!room) return respond(ack, { ok: false, error: 'You are not in a room.' });
+    if (room.state.hostId !== profileId) return respond(ack, { ok: false, error: 'Only the host can start the game.' });
+    if (room.state.players.length < 2) return respond(ack, { ok: false, error: 'Add a friend or a bot before you start.' });
+
+    const tier = getTier(room.state.tierId);
+    if (!tier) return respond(ack, { ok: false, error: 'This room has an unknown table.' });
+
+    // Defensive: every human profile can hold only one seat at the table.
+    const seenHumans = new Set<string>();
+    const humanSeats: RoomSeat[] = [];
+    for (const seat of room.state.players) {
+      if (seat.isBot) continue;
+      if (seenHumans.has(seat.id)) continue;
+      seenHumans.add(seat.id);
+      humanSeats.push(seat);
+    }
+    for (const seat of humanSeats) {
+      const record = getRecord(seat.id);
+      if (!record) return respond(ack, { ok: false, error: `${seat.name} is no longer available.` });
+      const blocked = suspensionError(record);
+      if (blocked) return respond(ack, { ok: false, error: `${seat.name}: ${blocked}` });
+      if (!seat.connected) {
+        return respond(ack, { ok: false, error: `${seat.name} is reconnecting. Wait for them or try again shortly.` });
+      }
+      if (hasActiveGame(seat.id)) {
+        return respond(ack, { ok: false, error: `${seat.name} is already in another game.` });
+      }
+    }
+    for (const seat of humanSeats) {
+      leaveRoomsForProfile(seat.id, room.state.code);
+      removeFromQueues(seat.id);
+    }
+
+    const players: GamePlayer[] = room.state.players.map((seat) => {
+      if (seat.isBot) {
+        return {
+          id: seat.id,
+          name: seat.name,
+          avatarId: seat.avatarId,
+          level: seat.level,
+          color: seat.color,
+          isBot: true,
+          tokens: [-1, -1, -1, -1],
+          captured: 0,
+          connected: true,
+          timeouts: 0
+        };
+      }
+      const record = getRecord(seat.id)!;
+      return humanPlayer(record, seat.color);
+    });
+
+    if (room.timer) clearTimeout(room.timer);
+    for (const timer of room.reserveTimers.values()) clearTimeout(timer);
+    room.reserveTimers.clear();
+    rooms.delete(room.state.code);
+    deleteLiveRoom(room.state.code);
+
+    const game = makeRuntime(players, tier, {
+      quick: false,
+      roomCode: room.state.code,
+      humanIds: humanSeats.map((s) => s.id),
+      isPrivate: true
+    });
+    for (const socketId of room.sockets.values()) {
+      const sock = io.sockets.sockets.get(socketId);
+      if (!sock) continue;
+      sock.leave(roomChannel(room.state.code));
+      if (sock.data.roomCode === room.state.code) sock.data.roomCode = undefined;
+    }
+
+    respond(ack, { ok: true });
+    launchGame(game);
+  });
+
+  /* -------------------------------- Gameplay ----------------------------- */
+
+  socket.on('player:stats', (payload: { playerId?: string }, ack?: (res: Ack) => void) => {
+    const targetId = String(payload?.playerId ?? '');
+    const game = activeGameFor(profileId);
+    const seated = game?.state.players.find((p) => p.id === targetId);
+    if (seated) return respond(ack, { ok: true, stats: statsViewFor(seated) });
+    if (targetId === profileId) {
+      const record = getRecord(profileId);
+      if (record) {
+        const self = {
+          id: record.id,
+          name: record.name,
+          avatarId: record.equipped.avatar,
+          level: record.level,
+          color: 'red' as PlayerColor,
+          isBot: false,
+          tokens: [],
+          captured: 0,
+          connected: true,
+          timeouts: 0
+        };
+        return respond(ack, { ok: true, stats: statsViewFor(self) });
+      }
+    }
+    respond(ack, { ok: false, error: 'That player is not at your table.' });
+  });
+
+  socket.on('friend:add', (payload: { playerId?: string }, ack?: (res: Ack) => void) => {
+    const targetId = String(payload?.playerId ?? '');
+    const record = getRecord(profileId);
+    if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+    if (targetId === profileId) {
+      return respond(ack, { ok: false, error: 'You cannot add yourself.' });
+    }
+    const game = activeGameFor(profileId);
+    const seated = game?.state.players.find((p) => p.id === targetId);
+    if (!seated) {
+      return respond(ack, { ok: false, error: 'You can add players from your current table.' });
+    }
+    const target = getRecord(targetId);
+    if (!target) {
+      return respond(ack, { ok: false, error: 'Bots cannot be added as friends.' });
+    }
+    if (!Array.isArray(record.friendIds)) record.friendIds = [];
+    if (!allowSocket(profileId, 'friend', 20, 60_000)) {
+      return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
+    }
+    if (!record.friendIds.includes(targetId)) {
+      record.friendIds.push(targetId);
+      saveRecord(record);
+      sendProfile(profileId);
+    }
+    respond(ack, { ok: true, friends: publicProfile(record).friends });
+  });
+
+  socket.on('friend:remove', (payload: { playerId?: string }, ack?: (res: Ack) => void) => {
+    const targetId = String(payload?.playerId ?? '');
+    const record = getRecord(profileId);
+    if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+    const before = record.friendIds ?? [];
+    const next = before.filter((id) => id !== targetId);
+    if (next.length !== before.length) {
+      record.friendIds = next;
+      saveRecord(record);
+      sendProfile(profileId);
+    }
+    respond(ack, { ok: true, friends: publicProfile(record).friends });
+  });
+
+  /* ------------------------------ Moderation ----------------------------- */
+
+  socket.on('moderation:block', (payload: { playerId?: string }, ack?: (res: Ack) => void) => {
+    const targetId = String(payload?.playerId ?? '');
+    const record = getRecord(profileId);
+    if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+    if (targetId === profileId) return respond(ack, { ok: false, error: 'You cannot block yourself.' });
+    const target = getRecord(targetId);
+    if (!target) return respond(ack, { ok: false, error: 'Bots cannot be blocked.' });
+    const game = activeGameFor(profileId);
+    const seated = game?.state.players.some((p) => p.id === targetId);
+    if (!seated) return respond(ack, { ok: false, error: 'You can only block players from your current table.' });
+    if (!Array.isArray(record.blockedIds)) record.blockedIds = [];
+    if (!record.blockedIds.includes(targetId)) {
+      record.blockedIds.push(targetId);
+      saveRecord(record);
+      sendProfile(profileId);
+    }
+    logEvent('moderation.block', { profileId, targetId });
+    respond(ack, { ok: true, blocked: publicProfile(record).blocked });
+  });
+
+  socket.on('moderation:unblock', (payload: { playerId?: string }, ack?: (res: Ack) => void) => {
+    const targetId = String(payload?.playerId ?? '');
+    const record = getRecord(profileId);
+    if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+    const before = record.blockedIds ?? [];
+    const next = before.filter((id) => id !== targetId);
+    if (next.length !== before.length) {
+      record.blockedIds = next;
+      saveRecord(record);
+      sendProfile(profileId);
+    }
+    respond(ack, { ok: true, blocked: publicProfile(record).blocked });
+  });
+
+  socket.on(
+    'moderation:report',
+    (payload: { playerId?: string; reason?: string; messageId?: string }, ack?: (res: Ack) => void) => {
+      const targetId = String(payload?.playerId ?? '');
+      const record = getRecord(profileId);
+      if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+      if (!allowSocket(profileId, 'report', 5, 60 * 60 * 1000)) {
+        return respond(ack, { ok: false, error: 'Too many reports. Please wait before reporting again.' });
+      }
+      const game = activeGameFor(profileId);
+      const seated = game?.state.players.find((p) => p.id === targetId && !p.isBot);
+      if (!seated || !game) {
+        return respond(ack, { ok: false, error: 'You can only report players from your current table.' });
+      }
+      const reason =
+        maskProfanity(
+          String(payload?.reason ?? 'Unspecified')
+            .replace(/[\u0000-\u001f\u007f]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+        ).slice(0, 200) || 'Unspecified';
+      const messageId = payload?.messageId ? String(payload.messageId).slice(0, 80) : null;
+      const message = messageId ? game.chat.find((m) => m.id === messageId) : undefined;
+      const report = recordReport({
+        reporterId: profileId,
+        targetId,
+        gameId: game.state.id,
+        messageId,
+        text: message ? message.text : '',
+        reason
+      });
+      logEvent('moderation.report', {
+        reportId: report.id,
+        reporterId: profileId,
+        targetId,
+        gameId: game.state.id,
+        reason
+      });
+      respond(ack, { ok: true });
+    }
+  );
+
+  socket.on('game:resume', (_payload: unknown, ack?: (res: Ack) => void) => {
+    const game = activeGameFor(profileId);
+    if (!game) {
+      const notice = pendingNotices.get(profileId);
+      if (notice) {
+        pendingNotices.delete(profileId);
+        return respond(ack, { ok: true, removed: notice });
+      }
+      return respond(ack, { ok: true });
+    }
+    if (!markPlayerOnline(game, profileId)) return respond(ack, { ok: true });
+    socket.join(gameRoom(game.state.id));
+    game.state.serverNow = Date.now();
+    respond(ack, { ok: true, state: game.state, chat: game.chat });
+  });
+
+  socket.on('game:roll', (_payload: unknown, ack?: (res: Ack) => void) => {
+    if (!allowSocket(profileId, 'game:act', 25, 5000)) {
+      return respond(ack, { ok: false, error: 'Too many actions. Please slow down.' });
+    }
+    const game = activeGameFor(profileId);
+    if (!game) return respond(ack, { ok: false, error: 'No active game.' });
+    const state = game.state;
+    const player = currentPlayer(game);
+    if (state.phase !== 'roll') return respond(ack, { ok: false, error: 'You cannot roll right now.' });
+    if (!player || player.id !== profileId) return respond(ack, { ok: false, error: 'It is not your turn.' });
+    if (!player.connected) return respond(ack, { ok: false, error: 'Reconnect before you roll.' });
+    if (!game.seedReady) {
+      // The roll waits for the seed ceremony, then lands without another tap.
+      game.pendingRollBy = profileId;
+      return respond(ack, { ok: true });
+    }
+    performRoll(game);
+    respond(ack, { ok: true });
+  });
+
+  socket.on('fair:contribute', (payload: { gameId?: string; seed?: string }, ack?: (res: Ack) => void) => {
+    const game = activeGameFor(profileId);
+    if (!game) return respond(ack, { ok: false, error: 'No active game.' });
+    if (String(payload?.gameId ?? '') !== game.state.id) {
+      return respond(ack, { ok: false, error: 'That game is not active.' });
+    }
+    const player = game.state.players.find((p) => p.id === profileId && !p.isBot);
+    if (!player) return respond(ack, { ok: false, error: 'You are not seated at this table.' });
+    if (game.fair.clientSeed) return respond(ack, { ok: true, locked: true });
+    const seed = String(payload?.seed ?? '').trim().toLowerCase();
+    if (!/^[0-9a-f]{32,64}$/.test(seed)) {
+      return respond(ack, { ok: false, error: 'Client seed must be 32–64 hex characters.' });
+    }
+    if (!game.fair.contributions.has(profileId)) game.fair.contributions.set(profileId, seed);
+    persistGame(game);
+    if (!game.seedReady && allHumanSeedsIn(game)) finishSeedGate(game);
+    respond(ack, { ok: true });
+  });
+
+  socket.on('game:move', (payload: { tokenIndex?: number }, ack?: (res: Ack) => void) => {
+    if (!allowSocket(profileId, 'game:act', 25, 5000)) {
+      return respond(ack, { ok: false, error: 'Too many actions. Please slow down.' });
+    }
+    const game = activeGameFor(profileId);
+    if (!game) return respond(ack, { ok: false, error: 'No active game.' });
+    const state = game.state;
+    const player = currentPlayer(game);
+    if (state.phase !== 'move') return respond(ack, { ok: false, error: 'No move is open right now.' });
+    if (!player || player.id !== profileId) return respond(ack, { ok: false, error: 'It is not your turn.' });
+    if (!player.connected) return respond(ack, { ok: false, error: 'Reconnect before you move.' });
+    const tokenIndex = Number(payload?.tokenIndex);
+    if (!Number.isInteger(tokenIndex) || !state.legalMoves.some((m) => m.tokenIndex === tokenIndex)) {
+      return respond(ack, { ok: false, error: 'That token cannot move.' });
+    }
+    performMove(game, tokenIndex);
+    respond(ack, { ok: true });
+  });
+
+  socket.on('game:chat', (payload: { text?: string; kind?: string }, ack?: (res: Ack) => void) => {
+    const game = activeGameFor(profileId);
+    if (!game) return respond(ack, { ok: false, error: 'No active game.' });
+    const player = game.state.players.find((p) => p.id === profileId && !p.isBot);
+    if (!player) return respond(ack, { ok: false, error: 'You are not seated at this table.' });
+    const chatRecord = getRecord(profileId);
+    const chatBlocked = chatRecord ? suspensionError(chatRecord) : null;
+    if (chatBlocked) return respond(ack, { ok: false, error: chatBlocked });
+
+    const now = Date.now();
+    const last = lastChatAt.get(profileId) ?? 0;
+    if (now - last < 650) return respond(ack, { ok: false, error: 'One message at a time.' });
+
+    const raw = typeof payload?.text === 'string' ? payload.text : '';
+    const kind: 'text' | 'phrase' = payload?.kind === 'phrase' && QUICK_PHRASES.includes(raw.trim()) ? 'phrase' : 'text';
+    const textCheck = validateChatText(raw, kind);
+    if (!textCheck.ok) return respond(ack, { ok: false, error: textCheck.error });
+    const text = textCheck.text;
+
+    lastChatAt.set(profileId, now);
+    const message: ChatMessage = {
+      id: `c_${crypto.randomUUID()}`,
+      playerId: player.id,
+      name: player.name,
+      color: player.color,
+      avatarId: player.avatarId,
+      text,
+      kind,
+      ts: now
+    };
+    game.chat.push(message);
+    if (game.chat.length > 100) game.chat.shift();
+    persistGame(game);
+    io.to(gameRoom(game.state.id)).emit('game:chat', message);
+    respond(ack, { ok: true });
+  });
+
+  socket.on('game:emoji', (payload: { emojiId?: string; targetId?: string }, ack?: (res: Ack) => void) => {
+    const game = activeGameFor(profileId);
+    if (!game) return respond(ack, { ok: false, error: 'No active game.' });
+    if (game.state.phase === 'finished') return respond(ack, { ok: false, error: 'This game has ended.' });
+    const player = game.state.players.find((p) => p.id === profileId && !p.isBot);
+    if (!player) return respond(ack, { ok: false, error: 'You are not seated at this table.' });
+    const record = getRecord(profileId);
+    if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+    const chatBlocked = suspensionError(record);
+    if (chatBlocked) return respond(ack, { ok: false, error: chatBlocked });
+
+    const emoji = getGameEmoji(String(payload?.emojiId ?? ''));
+    if (!emoji) return respond(ack, { ok: false, error: 'That emoji is not available.' });
+
+    const target = game.state.players.find((p) => p.id === String(payload?.targetId ?? ''));
+    if (!target || target.id === player.id) {
+      return respond(ack, { ok: false, error: 'Pick another player first.' });
+    }
+
+    const now = Date.now();
+    const last = lastChatAt.get(profileId) ?? 0;
+    if (now - last < 650) return respond(ack, { ok: false, error: 'One message at a time.' });
+    if (record.chips < emoji.cost) {
+      return respond(ack, {
+        ok: false,
+        error: `Not enough chips. This emoji costs ${emoji.cost} chips.`
+      });
+    }
+
+    transaction(() => {
+      record.chips -= emoji.cost;
+      saveRecord(record);
+    });
+    lastChatAt.set(profileId, now);
+    const message: ChatMessage = {
+      id: `c_${crypto.randomUUID()}`,
+      playerId: player.id,
+      name: player.name,
+      color: player.color,
+      avatarId: player.avatarId,
+      text: emoji.emoji,
+      kind: 'emoji',
+      emojiId: emoji.id,
+      targetId: target.id,
+      targetName: target.name,
+      ts: now
+    };
+    game.chat.push(message);
+    if (game.chat.length > 100) game.chat.shift();
+    persistGame(game);
+    io.to(gameRoom(game.state.id)).emit('game:chat', message);
+    sendProfile(profileId);
+    respond(ack, { ok: true });
+  });
+
+  socket.on('game:forfeit', (_payload: unknown, ack?: (res: Ack) => void) => {
+    const game = activeGameFor(profileId);
+    if (!game) {
+      profileGames.delete(profileId);
+      return respond(ack, { ok: true });
+    }
+    removeHumanFromGame(game, profileId, 'forfeit', socket.id);
+    respond(ack, { ok: true });
+  });
+
+  socket.on('game:rematch', (payload: { gameId?: string }, ack?: (res: Ack & { room?: RoomState }) => void) => {
+    if (!allowSocket(profileId, 'game:rematch', 5, 60 * 1000)) {
+      return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
+    }
+    const gameId = String(payload?.gameId ?? '');
+    const oldGame = games.get(gameId);
+    if (!oldGame || oldGame.state.phase !== 'finished' || !oldGame.state.private) {
+      return respond(ack, { ok: false, error: 'That private game is no longer open for a rematch.' });
+    }
+    const requester = getRecord(profileId);
+    if (!requester || !oldGame.humanIds.includes(profileId)) {
+      return respond(ack, { ok: false, error: 'You were not in that private game.' });
+    }
+    const blocked = suspensionError(requester);
+    if (blocked) return respond(ack, { ok: false, error: blocked });
+    if (hasActiveGame(profileId)) {
+      return respond(ack, { ok: false, error: 'Finish your current game first.' });
+    }
+
+    // A double tap returns the same rematch room instead of opening a second one.
+    const existingCode = rematchRooms.get(gameId);
+    if (existingCode) {
+      const existing = rooms.get(existingCode);
+      const existingSeat = existing?.state.players.find((p) => p.id === profileId && !p.isBot);
+      if (existing && existingSeat) {
+        removeFromQueues(profileId);
+        if (socket.data.roomCode !== existingCode) leaveRoom(socket);
+        existingSeat.connected = true;
+        clearRoomReserve(existing, profileId);
+        existing.sockets.set(profileId, socket.id);
+        socket.data.roomCode = existingCode;
+        socket.join(roomChannel(existingCode));
+        broadcastRoom(existing);
+        respond(ack, { ok: true, room: existing.state });
+        return;
+      }
+      rematchRooms.delete(gameId);
+    }
+
+    const tier = getTier(oldGame.state.tierId);
+    if (!tier) return respond(ack, { ok: false, error: 'That table no longer exists.' });
+    if (rooms.size >= 500) {
+      return respond(ack, { ok: false, error: 'Too many open rooms right now. Try again shortly.' });
+    }
+
+    // Bring back the same table: the requester, every other human still online
+    // and free, and the bots from the finished game. Guests who left are skipped.
+    const seatedElsewhere = new Set<string>();
+    for (const other of rooms.values()) {
+      for (const seat of other.state.players) if (!seat.isBot) seatedElsewhere.add(seat.id);
+    }
+    const seats: RoomSeat[] = [];
+    const socketFor = new Map<string, string>();
+    for (const player of oldGame.state.players) {
+      if (player.isBot) {
+        seats.push(botRoomSeat(player));
+        continue;
+      }
+      if (player.id === profileId) {
+        seats.push(humanSeat(requester, player.color));
+        socketFor.set(requester.id, socket.id);
+        continue;
+      }
+      const record = getRecord(player.id);
+      if (!record || isSuspendedRecord(record)) continue;
+      if (seatedElsewhere.has(record.id) || hasActiveGame(record.id) || isQueued(record.id)) {
+        continue;
+      }
+      const sockets = profileSockets.get(record.id);
+      const onlineId = sockets ? [...sockets].find((id) => io.sockets.sockets.has(id)) : undefined;
+      if (!onlineId) continue;
+      seats.push(humanSeat(record, player.color));
+      socketFor.set(record.id, onlineId);
+    }
+    // Check everything before leaving the requester's current room or queue.
+    if (!seats.some((seat) => !seat.isBot && seat.id === requester.id)) {
+      return respond(ack, { ok: false, error: 'Could not set up the rematch. Try again.' });
+    }
+
+    leaveRoom(socket);
+    removeFromQueues(profileId);
+
+    const room = openRoom(requester.id, tier.id, seats, socketFor);
+    const code = room.state.code;
+    rematchRooms.set(gameId, code);
+    for (const socketId of socketFor.values()) {
+      const sock = io.sockets.sockets.get(socketId);
+      if (!sock) continue;
+      sock.data.roomCode = code;
+      sock.join(roomChannel(code));
+    }
+    persistRoom(room);
+    broadcastRoom(room);
+    logEvent('room.rematch', {
+      room: code,
+      fromGame: gameId,
+      host: profileId,
+      humans: socketFor.size
+    });
+    respond(ack, { ok: true, room: room.state });
+  });
+
+  /* ------------------------------- Disconnect ----------------------------- */
+
+  socket.on('disconnect', () => {
+    const set = profileSockets.get(profileId);
+    if (set) {
+      set.delete(socket.id);
+      if (set.size === 0) profileSockets.delete(profileId);
+    }
+    const lastSocket = !profileSockets.has(profileId);
+
+    if (!lastSocket) {
+      // Another tab or device is still connected. Move the room binding if needed.
+      const code = socket.data.roomCode as string | undefined;
+      if (code) {
+        const room = rooms.get(code);
+        if (room && room.sockets.get(profileId) === socket.id) {
+          const nextId = [...(profileSockets.get(profileId) ?? [])][0];
+          const nextSock = nextId ? io.sockets.sockets.get(nextId) : undefined;
+          if (nextId && nextSock) {
+            room.sockets.set(profileId, nextId);
+            nextSock.data.roomCode = code;
+            nextSock.join(roomChannel(code));
+          } else {
+            room.sockets.delete(profileId);
+          }
+        }
+      }
+      return;
+    }
+
+    removeFromQueues(profileId);
+    if (socket.data.roomCode) detachRoomSocket(socket);
+    const game = activeGameFor(profileId);
+    if (game) markPlayerOffline(game, profileId);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/*  Restore after a restart                                                   */
+/* -------------------------------------------------------------------------- */
+
+function restoreRuntime(): void {
+  for (const { id, data } of loadLiveGames()) {
+    const snap = data as Partial<PersistedGame>;
+    if (!snap?.state || !Array.isArray(snap.state.players) || snap.state.phase === 'finished') {
+      deleteLiveGame(id);
+      continue;
+    }
+    const state = snap.state;
+    state.private = Boolean(state.private);
+    const humanIds = (snap.humanIds ?? []).filter((pid) => {
+      const seat = state.players.find((p) => p.id === pid && !p.isBot);
+      return Boolean(seat) && Boolean(getRecord(pid));
+    });
+    const game: GameRuntime = {
+      state,
+      humanIds,
+      chat: Array.isArray(snap.chat) ? snap.chat : [],
+      fair: {
+        serverSeed: snap.fair?.serverSeed ?? crypto.randomBytes(32).toString('hex'),
+        serverSeedHash: snap.fair?.serverSeedHash ?? state.fair.serverSeedHash,
+        clientSeed: snap.fair?.clientSeed ?? null,
+        contributions: new Map(
+          Array.isArray(snap.fair?.contributions) ? snap.fair!.contributions : []
+        ),
+        playerSeeds: snap.fair?.playerSeeds ?? 0,
+        rolls: Array.isArray(snap.fair?.rolls) ? snap.fair!.rolls : []
+      },
+      turnTimer: null,
+      botTimer: null,
+      passTimer: null,
+      cleanupTimer: null,
+      seedTimer: null,
+      seedReady: Boolean(snap.seedReady),
+      pendingRollBy: null,
+      offlineTimers: new Map(),
+      offlineSince: new Map(),
+      epoch: 0
+    };
+    const storedOffline = new Map<string, number>(snap.offlineSince ?? []);
+    for (const player of state.players) {
+      if (player.isBot) {
+        if (player.id.startsWith('p_')) player.id = newBotId();
+        player.connected = true;
+        continue;
+      }
+      if (!humanIds.includes(player.id)) {
+        player.isBot = true;
+        player.id = newBotId();
+        player.connected = true;
+        player.name = player.name.endsWith(' (bot)') ? player.name : `${player.name} (bot)`;
+        continue;
+      }
+      profileGames.set(player.id, state.id);
+      player.connected = false;
+      game.offlineSince.set(player.id, storedOffline.get(player.id) ?? Date.now());
+    }
+    games.set(state.id, game);
+    // A snapshot taken during the hand-over pause has no clock. Finish the
+    // hand-over now so a restart never stalls the next player or adds a timeout.
+    if (state.phase === 'move' && state.legalMoves.length === 0) {
+      state.turnColor = nextColor(state.players, state.turnColor);
+      state.phase = 'roll';
+      state.dice = null;
+      state.consecutiveSixes = 0;
+      state.message = null;
+    }
+    state.turnDeadline =
+      Date.now() + (state.phase === 'no-moves' ? NO_MOVES_WAIT_MS : TURN_WAIT_MS);
+
+    for (const pid of [...humanIds]) {
+      const offlineAt = game.offlineSince.get(pid) ?? Date.now();
+      const remaining = Math.max(0, DISCONNECT_GRACE_MS - (Date.now() - offlineAt));
+      const timer = setTimeout(() => {
+        const current = games.get(state.id);
+        if (current !== game || game.state.phase === 'finished') return;
+        const still = game.state.players.find((p) => p.id === pid && !p.isBot);
+        if (!still || still.connected) return;
+        removeHumanFromGame(game, pid, 'disconnected');
+      }, remaining);
+      timer.unref?.();
+      game.offlineTimers.set(pid, timer);
+    }
+    persistGame(game);
+    if (game.seedReady) scheduleTurn(game);
+    else startSeedGate(game);
+    logEvent('game.restore', { gameId: state.id, humans: humanIds.length });
+  }
+
+  for (const { code, data } of loadLiveRooms()) {
+    const snap = data as Partial<PersistedRoom>;
+    if (!snap?.state || !Array.isArray(snap.state.players)) {
+      deleteLiveRoom(code);
+      continue;
+    }
+    snap.state.entry = 0;
+    const room: RoomRuntime = {
+      state: snap.state,
+      sockets: new Map(),
+      timer: null,
+      reserveTimers: new Map()
+    };
+    room.state.players = room.state.players
+      .filter((seat) => seat.isBot || Boolean(getRecord(seat.id)))
+      .map((seat) =>
+        seat.isBot
+          ? { ...seat, id: seat.id.startsWith('p_') ? newBotId() : seat.id, connected: true }
+          : { ...seat, connected: false }
+      );
+    const humans = room.state.players.filter((seat) => !seat.isBot);
+    if (!humans.length) {
+      deleteLiveRoom(code);
+      continue;
+    }
+    if (!humans.some((seat) => seat.id === room.state.hostId)) room.state.hostId = humans[0].id;
+    const remaining = Math.max(0, 30 * 60 * 1000 - (Date.now() - room.state.createdAt));
+    room.timer = setTimeout(() => {
+      if (rooms.get(code) === room) closeRoom(room, 'The room expired after 30 minutes of waiting.');
+    }, remaining);
+    rooms.set(code, room);
+    for (const seat of humans) {
+      if (!seat.connected) scheduleRoomReserve(room, seat.id);
+    }
+    persistRoom(room);
+    logEvent('room.restore', { code });
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Start and graceful shutdown                                               */
+/* -------------------------------------------------------------------------- */
+
+restoreRuntime();
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Ludo Royale server running on http://0.0.0.0:${PORT}`);
+});
+
+let shuttingDown = false;
+function shutdown(signal: string): void {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logEvent('shutdown', { signal, games: games.size, rooms: rooms.size });
+  for (const game of games.values()) persistGame(game);
+  for (const room of rooms.values()) persistRoom(room);
+  for (const game of games.values()) clearGameTimers(game);
+  for (const queue of queues.values()) {
+    if (queue.timer) clearTimeout(queue.timer);
+  }
+  for (const room of rooms.values()) {
+    if (room.timer) clearTimeout(room.timer);
+    for (const timer of room.reserveTimers.values()) clearTimeout(timer);
+  }
+  const finish = () => {
+    try {
+      closeDb();
+    } catch {
+      // Closing an already closed database is fine.
+    }
+    process.exit(0);
+  };
+  io.close(() => {
+    server.close(() => finish());
+  });
+  setTimeout(finish, 3000).unref();
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
+// These exports help local simulation scripts and keep the catalog referenced.
+export { CHIP_PACKS, STORE_ITEMS };

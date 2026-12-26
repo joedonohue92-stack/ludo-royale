@@ -1,0 +1,376 @@
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import {
+  Crown,
+  Dices,
+  Gem,
+  House,
+  Plus,
+  ShoppingBag,
+  Sparkles,
+  UserRound,
+  Users
+} from 'lucide-react';
+import { avatarImage } from '../../shared/catalog';
+import type { Profile } from '../../shared/types';
+
+/* --------------------------------- Brand --------------------------------- */
+
+export function BrandMark({ small = false }: { small?: boolean }) {
+  return (
+    <div className={`brand ${small ? 'brand-small' : ''}`}>
+      <span className="brand-emblem" aria-hidden="true">
+        <Crown size={small ? 15 : 18} strokeWidth={2.3} />
+      </span>
+      <span className="brand-name">
+        Ludo <b>Royale</b>
+      </span>
+    </div>
+  );
+}
+
+export function ChipIcon({ size = 18, className = '' }: { size?: number; className?: string }) {
+  return (
+    <span
+      className={`chip-icon ${className}`}
+      style={{ width: size, height: size, fontSize: size }}
+      aria-hidden="true"
+    />
+  );
+}
+
+export function Avatar({
+  avatarId,
+  size = 40,
+  ring,
+  className = '',
+  alt = ''
+}: {
+  avatarId: string;
+  size?: number;
+  ring?: string;
+  className?: string;
+  alt?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  const src = avatarImage(avatarId || 'avatar_ace');
+
+  useEffect(() => {
+    setFailed(false);
+  }, [avatarId]);
+
+  return (
+    <span
+      className={`avatar ${ring ? `avatar-ring-${ring}` : ''} ${className}`}
+      style={{ width: size, height: size }}
+    >
+      {failed ? (
+        <span className="avatar-fallback" aria-hidden="true">
+          ♠
+        </span>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </span>
+  );
+}
+
+/* --------------------------------- Dice ---------------------------------- */
+
+const PIP_MAP: Record<number, number[]> = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8]
+};
+
+const PIP_CELLS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+
+export function Dice({
+  value,
+  styleId = 'dice_ivory',
+  size = 'md',
+  popKey = 0,
+  rolling = false,
+  className = ''
+}: {
+  value: number | null;
+  styleId?: string;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  popKey?: number;
+  rolling?: boolean;
+  className?: string;
+}) {
+  const theme = styleId.replace(/^dice_/, '');
+  const [rattleFace, setRattleFace] = useState(1);
+
+  /* While the die rattles, flash through faces so it never reveals the result early.
+     Each tick picks a different face than the one before, so the die visibly tumbles. */
+  useEffect(() => {
+    if (!rolling) return;
+    const rollFace = () =>
+      setRattleFace((previous) => {
+        const next = 1 + Math.floor(Math.random() * 6);
+        return next === previous ? (next % 6) + 1 : next;
+      });
+    rollFace();
+    const id = window.setInterval(rollFace, 60);
+    return () => window.clearInterval(id);
+  }, [rolling]);
+
+  const shown = rolling ? rattleFace : value;
+  const pips = shown ? PIP_MAP[shown] ?? [] : [];
+  const stateClass = rolling
+    ? 'die-rolling'
+    : shown === null
+      ? 'die-idle'
+      : popKey > 0
+        ? 'die-pop'
+        : '';
+  return (
+    <div
+      // Keep the same element through a rattle so the shake does not restart
+      // when the server sends the roll. Remount on the number for the pop.
+      key={rolling ? 'rolling' : popKey}
+      className={`die die-${theme} die-${size} ${stateClass} ${className}`}
+      role="img"
+      aria-label={rolling ? 'Dice rolling' : shown ? `Dice showing ${shown}` : 'Dice'}
+    >
+      {shown === null ? (
+        <span className="die-question">?</span>
+      ) : (
+        <div className="die-pips">
+          {PIP_CELLS.map((index) => (
+            <span key={index} className="pip-cell">
+              {pips.includes(index) ? <span className="pip" /> : null}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------- Ad banner ------------------------------- */
+
+const ADS = [
+  {
+    icon: Sparkles,
+    title: 'Weekend Boost',
+    text: '+20% XP at the Jackpot table',
+    color: '#f6cf87'
+  },
+  {
+    icon: Gem,
+    title: 'New in the Vault',
+    text: 'The Diamond Empire board is here',
+    color: '#9fe6ff'
+  },
+  {
+    icon: Users,
+    title: 'Bring the crew',
+    text: 'Private rooms with friends',
+    color: '#ffb5c8'
+  }
+];
+
+export function AdBanner() {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % ADS.length), 6500);
+    return () => window.clearInterval(id);
+  }, []);
+  const ad = ADS[index];
+  const Icon = ad.icon;
+  return (
+    <div className="ad-banner" role="complementary" aria-label="Advertisement">
+      <span className="ad-tag">SPONSORED</span>
+      <div className="ad-creative" key={index}>
+        <span className="ad-icon" style={{ color: ad.color }}>
+          <Icon size={16} strokeWidth={2.2} />
+        </span>
+        <span className="ad-copy">
+          <strong>{ad.title}</strong>
+          <span>{ad.text}</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------------- Modal --------------------------------- */
+
+export function Modal({
+  children,
+  onClose,
+  className = '',
+  dismissable = true
+}: {
+  children: ReactNode;
+  onClose?: () => void;
+  className?: string;
+  dismissable?: boolean;
+}) {
+  useEffect(() => {
+    if (!onClose) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && dismissable) onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, dismissable]);
+
+  return createPortal(
+    <div
+      className="modal-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && dismissable) onClose?.();
+      }}
+    >
+      <div className={`modal-card ${className}`} role="dialog" aria-modal="true">
+        {children}
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+/* --------------------------------- Top bar ------------------------------- */
+
+export function TopBar({
+  profile,
+  onChips,
+  onProfile,
+  showAvatar = true
+}: {
+  profile: Profile;
+  onChips: () => void;
+  onProfile: () => void;
+  showAvatar?: boolean;
+}) {
+  return (
+    <header className="topbar">
+      <BrandMark />
+      <div className="topbar-right">
+        <button
+          type="button"
+          className="chip-pill"
+          onClick={onChips}
+          aria-label={`${profile.chips.toLocaleString('en-US')} chips. Open the Coin Shop.`}
+        >
+          <ChipIcon size={18} />
+          <span className="chip-pill-num">{profile.chips.toLocaleString('en-US')}</span>
+          <span className="chip-pill-plus" aria-hidden="true">
+            <Plus size={13} strokeWidth={2.8} />
+          </span>
+        </button>
+        {showAvatar ? (
+          <button type="button" className="avatar-btn" onClick={onProfile} aria-label="Open your profile">
+            <Avatar avatarId={profile.equipped.avatar} size={36} />
+          </button>
+        ) : null}
+      </div>
+    </header>
+  );
+}
+
+/* ------------------------------- Bottom nav ------------------------------ */
+
+export type TabId = 'home' | 'store' | 'profile';
+
+const NAV_ITEMS: { id: TabId; label: string; icon: typeof House }[] = [
+  { id: 'home', label: 'Lobby', icon: House },
+  { id: 'store', label: 'Shop', icon: ShoppingBag },
+  { id: 'profile', label: 'Profile', icon: UserRound }
+];
+
+export function BottomNav({
+  active,
+  onChange
+}: {
+  active: TabId;
+  onChange: (tab: TabId) => void;
+}) {
+  return (
+    <nav className="bottom-nav" aria-label="Main navigation">
+      <div className="bottom-nav-inner">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const isActive = item.id === active;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`nav-btn ${isActive ? 'nav-btn-active' : ''}`}
+              onClick={() => onChange(item.id)}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <Icon size={20} strokeWidth={isActive ? 2.4 : 1.9} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+/* ---------------------------- Decorative extras -------------------------- */
+
+export function BoardSwatch({
+  swatch,
+  boardId = '',
+  size = 96
+}: {
+  swatch: string[];
+  boardId?: string;
+  size?: number | string;
+}) {
+  const bg = swatch[0] ?? '#0e4d3a';
+  const panel = swatch[1] ?? '#e6b968';
+  const frame = swatch[2] ?? panel;
+  const theme = boardId.replace(/^board_/, '');
+  const style = {
+    width: size,
+    height: size,
+    '--sw-bg': bg,
+    '--sw-panel': panel,
+    '--sw-frame': frame
+  } as CSSProperties;
+  const cells = [
+    'red', 'bg', 'p', 'bg', 'green',
+    'bg', 'bg', 'p', 'bg', 'bg',
+    'p', 'p', 'e', 'p', 'p',
+    'bg', 'bg', 'p', 'bg', 'bg',
+    'blue', 'bg', 'p', 'bg', 'yellow'
+  ];
+  return (
+    <span className={`board-swatch ${theme ? `theme-${theme}` : ''}`} style={style} aria-hidden="true">
+      {cells.map((cell, index) => (
+        <span key={index} className={`sw-cell sw-${cell}`} />
+      ))}
+    </span>
+  );
+}
+
+export function LevelPill({ level }: { level: number }) {
+  return (
+    <span className="level-pill">
+      <Crown size={11} strokeWidth={2.4} />
+      LV {level}
+    </span>
+  );
+}
+
+export function DicesGlyph() {
+  return <Dices size={16} />;
+}

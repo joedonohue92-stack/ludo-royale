@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#15042c" />
+    <title>Moderation console · Ludo Royale</title>
+    <link rel="stylesheet" href="/admin.css" />
+  </head>
+  <body>
+    <main class="admin">
+      <header class="admin-head">
+        <div>
+          <span class="kicker">LUDO ROYALE</span>
+          <h1>Moderation console</h1>
+        </div>
+        <a class="link" href="/">Open the game</a>
+      </header>
+
+      <form id="login-form" class="card login-card">
+        <h2>Moderator sign in</h2>
+        <label for="mod-username">Username</label>
+        <input
+          id="mod-username"
+          type="text"
+          autocomplete="username"
+          maxlength="24"
+          placeholder="Moderator username"
+        />
+        <label for="mod-password">Password</label>
+        <input
+          id="mod-password"
+          type="password"
+          autocomplete="current-password"
+          maxlength="128"
+          placeholder="Moderator password"
+        />
+        <button type="submit">Sign in</button>
+        <p class="login-divider">or use the admin token</p>
+        <label for="admin-token">Admin token</label>
+        <input
+          id="admin-token"
+          type="password"
+          autocomplete="off"
+          placeholder="Set on the server as ADMIN_TOKEN"
+        />
+        <button type="button" id="token-login-btn" class="secondary">Open console with admin token</button>
+        <p class="hint">
+          Sessions stay in this browser tab only. Named moderator sessions last 12 hours.
+        </p>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+
+      <section id="console" hidden>
+        <div class="toolbar">
+          <nav class="tabs" aria-label="Report status">
+            <button type="button" data-status="open" class="tab">Open <span id="count-open">0</span></button>
+            <button type="button" data-status="resolved" class="tab">Resolved <span id="count-resolved">0</span></button>
+            <button type="button" data-status="dismissed" class="tab">Dismissed <span id="count-dismissed">0</span></button>
+            <button type="button" data-status="all" class="tab">All</button>
+          </nav>
+          <div class="toolbar-right">
+            <span id="whoami" class="who"></span>
+            <button type="button" id="refresh-btn" class="secondary">Refresh</button>
+            <button type="button" id="signout-btn" class="secondary">Sign out</button>
+          </div>
+        </div>
+        <p id="status-line" class="status" role="status"></p>
+        <div class="grid">
+          <section class="card">
+            <h2>Reports</h2>
+            <div id="reports" class="list"></div>
+          </section>
+          <section class="card">
+            <h2>Suspended players</h2>
+            <div id="suspended" class="list"></div>
+            <h2 class="mt">Find a player</h2>
+            <form id="search-form" class="search-form">
+              <input id="search-input" placeholder="Name or profile ID" autocomplete="off" />
+              <button type="submit">Search</button>
+            </form>
+            <div id="search-results" class="list"></div>
+            <div id="moderators-card" hidden>
+              <h2 class="mt">Moderators</h2>
+              <p class="hint">
+                Moderators can review reports and suspend players. Their username is saved with every
+                action. Only the admin token can add or remove them.
+              </p>
+              <form id="moderator-form" class="search-form mt">
+                <input
+                  id="moderator-username"
+                  type="text"
+                  maxlength="24"
+                  autocomplete="off"
+                  placeholder="Username"
+                  aria-label="New moderator username"
+                  required
+                />
+                <input
+                  id="moderator-password"
+                  type="password"
+                  minlength="10"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  placeholder="Password (10+ characters)"
+                  aria-label="New moderator password"
+                  required
+                />
+                <button type="submit">Add</button>
+              </form>
+              <p id="moderator-error" class="error" role="alert"></p>
+              <div id="moderators" class="list"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <script src="/admin.js" defer></script>
+  </body>
+</html>

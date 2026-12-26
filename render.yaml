@@ -1,0 +1,21 @@
+# Render Blueprint for Ludo Royale (free plan).
+# In Render: New > Blueprint, pick the repository that contains this file, then Apply.
+# Free web services have no persistent disk: profiles, chips and games reset on
+# every deploy, restart or spin-down. See README "Deploy on Render (free plan)".
+services:
+  - type: web
+    name: ludo-royale
+    runtime: node
+    plan: free
+    region: oregon
+    autoDeploy: true
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/ready
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"

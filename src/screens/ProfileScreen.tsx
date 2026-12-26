@@ -1,0 +1,1272 @@
+import { useState, type FormEvent } from 'react';
+import {
+  AlertTriangle,
+  ChevronRight,
+  Copy,
+  Crosshair,
+  Download,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  FileText,
+  KeyRound,
+  Flame,
+  Gamepad2,
+  Info,
+  LogIn,
+  LogOut,
+  Mail,
+  Pencil,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  Trash2,
+  Trophy,
+  UserMinus,
+  UserPlus,
+  Volume2,
+  VolumeX
+} from 'lucide-react';
+import {
+  MAX_PLAYER_LEVEL,
+  MAX_TIMEOUTS,
+  STORE_ITEMS,
+  formatChips,
+  getItem,
+  levelUpChips,
+  xpProgress
+} from '../../shared/catalog';
+import type { Profile, StoreItem } from '../../shared/types';
+import { validateDisplayName } from '../../shared/safety';
+import { api, clearSavedToken } from '../lib/api';
+import type { StoreTab, ToastTone } from '../types';
+import { Avatar, BoardSwatch, ChipIcon, Dice, Modal, TopBar } from '../components/ui';
+
+interface ProfileScreenProps {
+  profile: Profile;
+  soundOn: boolean;
+  supportEmail: string;
+  googleAuth: boolean;
+  microsoftAuth: boolean;
+  onToggleSound: () => void;
+  onProfileChange: (profile: Profile) => void;
+  onAccountSession: (profile: Profile, token: string, notice?: string) => void;
+  onRemoveFriend: (playerId: string) => Promise<{ ok: boolean; error?: string }>;
+  onUnblockPlayer: (playerId: string) => Promise<{ ok: boolean; error?: string }>;
+  onRestoreAccount: (code: string) => Promise<{ ok: boolean; error?: string }>;
+  onToast: (text: string, tone?: ToastTone) => void;
+  onOpenStore: (tab: StoreTab) => void;
+  onOpenFairness: () => void;
+}
+
+const RULES = [
+  'Each player starts with four tokens in their yard.',
+  'Roll a 6 to move a token onto your coloured start square.',
+  'Move clockwise by the number on the dice. Tokens can share a square; there are no blockades.',
+  'Land on an opponent on a normal square to send them back to their yard.',
+  'Start squares and star squares are safe. No token can be captured there.',
+  'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.',
+  `You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After ${MAX_TIMEOUTS} timeouts, the next one removes you from the game and a bot takes over.`,
+  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.',
+  'Get all four tokens to the centre first to win the pot.'
+];
+
+function equippedPreview(slot: 'board' | 'dice' | 'avatar', profile: Profile): StoreItem | undefined {
+  const id = profile.equipped[slot];
+  return getItem(id) ?? STORE_ITEMS.find((item) => item.type === slot && item.default);
+}
+
+function MicrosoftGlyph() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 21 21" aria-hidden="true" focusable="false">
+      <rect x="1" y="1" width="9" height="9" fill="#F25022" />
+      <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
+      <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
+      <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
+    </svg>
+  );
+}
+
+function GoogleGlyph() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        fill="#4285F4"
+        d="M22.5 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.75h3.56c2.08-1.92 3.22-4.74 3.22-8.08Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.75c-.98.66-2.24 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.12A6.6 6.6 0 0 1 5.5 12c0-.74.13-1.45.34-2.12V7.04H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.96l3.66-2.84Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.04l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z"
+      />
+    </svg>
+  );
+}
+
+export function ProfileScreen({
+  profile,
+  soundOn,
+  supportEmail,
+  googleAuth,
+  microsoftAuth,
+  onToggleSound,
+  onProfileChange,
+  onAccountSession,
+  onRemoveFriend,
+  onUnblockPlayer,
+  onRestoreAccount,
+  onToast,
+  onOpenStore,
+  onOpenFairness
+}: ProfileScreenProps) {
+  const xp = xpProgress(profile.xp);
+  const winRate = profile.stats.games > 0 ? Math.round((profile.stats.wins / profile.stats.games) * 100) : 0;
+  const nextUnlock = STORE_ITEMS.find((item) => item.unlockLevel === xp.level + 1);
+  const boardItem = equippedPreview('board', profile);
+  const diceItem = equippedPreview('dice', profile);
+  const avatarItem = equippedPreview('avatar', profile);
+
+  const [nameOpen, setNameOpen] = useState(false);
+  const [nameValue, setNameValue] = useState(profile.name);
+  const [nameError, setNameError] = useState('');
+  const [nameBusy, setNameBusy] = useState(false);
+  const [friendBusyId, setFriendBusyId] = useState('');
+  const [unblockBusyId, setUnblockBusyId] = useState('');
+  const [legalOpen, setLegalOpen] = useState<'privacy' | 'terms' | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [recoveryOpen, setRecoveryOpen] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState('');
+  const [recoveryBusy, setRecoveryBusy] = useState(false);
+  const [recoveryError, setRecoveryError] = useState('');
+  const [restoreOpen, setRestoreOpen] = useState(false);
+  const [restoreValue, setRestoreValue] = useState('');
+  const [restoreBusy, setRestoreBusy] = useState(false);
+  const [restoreError, setRestoreError] = useState('');
+  const [exportBusy, setExportBusy] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'create' | 'signin'>('create');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authShowPassword, setAuthShowPassword] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [signOutBusy, setSignOutBusy] = useState(false);
+  const suspended = typeof profile.suspendedUntil === 'number' && profile.suspendedUntil > Date.now();
+
+  const handleRemoveFriend = async (playerId: string, name: string) => {
+    if (friendBusyId) return;
+    setFriendBusyId(playerId);
+    const result = await onRemoveFriend(playerId);
+    setFriendBusyId('');
+    if (result.ok) onToast(`${name} removed from friends.`, 'success');
+    else onToast(result.error ?? 'Could not remove friend.', 'error');
+  };
+
+  const handleUnblock = async (playerId: string, name: string) => {
+    if (unblockBusyId) return;
+    setUnblockBusyId(playerId);
+    const result = await onUnblockPlayer(playerId);
+    setUnblockBusyId('');
+    if (result.ok) onToast(`${name} unblocked.`, 'success');
+    else onToast(result.error ?? 'Could not unblock player.', 'error');
+  };
+
+  const openRecovery = () => {
+    setRecoveryCode('');
+    setRecoveryError('');
+    setRecoveryOpen(true);
+  };
+
+  const createRecoveryCode = async () => {
+    if (recoveryBusy) return;
+    setRecoveryBusy(true);
+    setRecoveryError('');
+    try {
+      const res = await api<{ code: string; profile: Profile }>('/api/account/recovery', { method: 'POST' });
+      setRecoveryCode(res.code);
+      onProfileChange(res.profile);
+    } catch (error) {
+      setRecoveryError(error instanceof Error ? error.message : 'Could not create a recovery code.');
+    } finally {
+      setRecoveryBusy(false);
+    }
+  };
+
+  const copyRecoveryCode = async () => {
+    try {
+      await navigator.clipboard.writeText(recoveryCode);
+      onToast('Recovery code copied.', 'success');
+    } catch {
+      onToast('Select the code and copy it by hand.', 'info');
+    }
+  };
+
+  const openRestore = () => {
+    setRestoreValue('');
+    setRestoreError('');
+    setRestoreOpen(true);
+  };
+
+  const handleRestore = async (event: FormEvent) => {
+    event.preventDefault();
+    if (restoreBusy) return;
+    if (!restoreValue.trim()) {
+      setRestoreError('Enter your recovery code.');
+      return;
+    }
+    setRestoreBusy(true);
+    setRestoreError('');
+    const result = await onRestoreAccount(restoreValue.trim());
+    setRestoreBusy(false);
+    if (result.ok) {
+      setRestoreOpen(false);
+      setRestoreValue('');
+    } else {
+      setRestoreError(result.error ?? 'Could not restore that account.');
+    }
+  };
+
+  const handleExportData = async () => {
+    if (exportBusy) return;
+    setExportBusy(true);
+    try {
+      const data = await api<Record<string, unknown>>('/api/profile/export');
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ludo-royale-data-${profile.id}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      onToast('Your data file was downloaded.', 'success');
+    } catch (error) {
+      onToast(error instanceof Error ? error.message : 'Could not export your data.', 'error');
+    } finally {
+      setExportBusy(false);
+    }
+  };
+
+  const openAuth = (mode: 'create' | 'signin' = 'create') => {
+    setAuthMode(mode);
+    setAuthEmail('');
+    setAuthPassword('');
+    setAuthShowPassword(false);
+    setAuthError('');
+    setAuthOpen(true);
+  };
+
+  const closeAuth = () => {
+    if (authBusy) return;
+    setAuthOpen(false);
+    setAuthError('');
+    setAuthPassword('');
+  };
+
+  const switchAuthMode = (mode: 'create' | 'signin') => {
+    if (authBusy) return;
+    setAuthMode(mode);
+    setAuthError('');
+  };
+
+  const submitAuth = async (event: FormEvent) => {
+    event.preventDefault();
+    if (authBusy) return;
+    const email = authEmail.trim();
+    if (!email) {
+      setAuthError('Enter your email address.');
+      return;
+    }
+    if (authPassword.length < 8) {
+      setAuthError('Use at least 8 characters for your password.');
+      return;
+    }
+    setAuthBusy(true);
+    setAuthError('');
+    try {
+      const path = authMode === 'create' ? '/api/auth/email/register' : '/api/auth/email/login';
+      const res = await api<{ profile: Profile; token: string }>(path, {
+        method: 'POST',
+        body: { email, password: authPassword }
+      });
+      const notice = authMode === 'create' ? 'Account created. Your progress is saved.' : 'Signed in.';
+      setAuthBusy(false);
+      setAuthOpen(false);
+      setAuthPassword('');
+      onAccountSession(res.profile, res.token, notice);
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      if (code === 'email_in_use') setAuthMode('signin');
+      setAuthError(error instanceof Error ? error.message : 'Could not continue.');
+      setAuthBusy(false);
+    }
+  };
+
+  const startProvider = async (provider: 'google' | 'microsoft') => {
+    if (authBusy) return;
+    const label = provider === 'google' ? 'Google' : 'Microsoft';
+    if (provider === 'google' ? !googleAuth : !microsoftAuth) {
+      setAuthError(
+        provider === 'google'
+          ? 'Google sign-in is not set up on this server yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.'
+          : 'Microsoft sign-in is not set up on this server yet. Add MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET.'
+      );
+      return;
+    }
+    setAuthBusy(true);
+    setAuthError('');
+    try {
+      const res = await api<{ url: string }>(`/api/auth/${provider}/start`, { method: 'POST' });
+      window.location.assign(res.url);
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : `Could not start ${label} sign-in.`);
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    if (signOutBusy) return;
+    setSignOutBusy(true);
+    try {
+      const res = await api<{ profile: Profile; token: string }>('/api/auth/signout', { method: 'POST' });
+      onAccountSession(res.profile, res.token, 'Signed out. You are now playing as a guest.');
+    } catch (error) {
+      onToast(error instanceof Error ? error.message : 'Could not sign out.', 'error');
+      setSignOutBusy(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteBusy) return;
+    setDeleteBusy(true);
+    setDeleteError('');
+    try {
+      await api('/api/profile', { method: 'DELETE' });
+      clearSavedToken();
+      window.location.reload();
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : 'Could not delete your account.');
+      setDeleteBusy(false);
+    }
+  };
+
+  const joined = new Date(profile.createdAt).toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric'
+  });
+
+  const openName = () => {
+    setNameValue(profile.name);
+    setNameError('');
+    setNameOpen(true);
+  };
+
+  const saveName = async (event: FormEvent) => {
+    event.preventDefault();
+    if (nameBusy) return;
+    const nameCheck = validateDisplayName(nameValue);
+    if (!nameCheck.ok) {
+      setNameError(nameCheck.error);
+      return;
+    }
+    setNameBusy(true);
+    setNameError('');
+    try {
+      const res = await api<{ profile: Profile }>('/api/profile', {
+        method: 'PATCH',
+        body: { name: nameCheck.text }
+      });
+      onProfileChange(res.profile);
+      setNameOpen(false);
+      onToast('Display name updated.', 'success');
+    } catch (error) {
+      setNameError(error instanceof Error ? error.message : 'Could not update your name.');
+    } finally {
+      setNameBusy(false);
+    }
+  };
+
+  return (
+    <div className="screen profile-screen">
+      <TopBar
+        profile={profile}
+        onChips={() => onOpenStore('coins')}
+        onProfile={() => undefined}
+        showAvatar={false}
+      />
+
+      <div className="screen-body profile-body">
+        {suspended ? (
+          <div className="suspension-banner" role="alert">
+            <AlertTriangle size={18} aria-hidden="true" />
+            <div>
+              <strong>Account suspended</strong>
+              <span>
+                You cannot join tables or use chat until{' '}
+                {new Date(profile.suspendedUntil as number).toLocaleString('en-US', {
+                  dateStyle: 'medium',
+                  timeStyle: 'short'
+                })}.
+                {profile.suspensionReason ? ` Reason: ${profile.suspensionReason}.` : ''}
+              </span>
+            </div>
+          </div>
+        ) : null}
+        <section className="profile-hero">
+          <div className="profile-avatar-wrap">
+            <Avatar avatarId={profile.equipped.avatar} size={92} className="profile-avatar" />
+            <span className="profile-level-badge">{xp.level}</span>
+          </div>
+          <div className="profile-identity">
+            <span className="kicker">MEMBER SINCE {joined.toUpperCase()}</span>
+            <h1>{profile.name}</h1>
+            <button type="button" className="name-edit-btn" onClick={openName}>
+              <Pencil size={13} /> Change name
+            </button>
+          </div>
+          <div className="profile-chips">
+            <ChipIcon size={22} />
+            <span>
+              <strong>{formatChips(profile.chips)}</strong>
+              <small>chips</small>
+            </span>
+          </div>
+        </section>
+
+        <section className="level-card">
+          <div className="level-card-head">
+            <div>
+              <span className="kicker">PLAYER LEVEL</span>
+              <h2>Level {xp.level}</h2>
+            </div>
+            <span className="level-xp">
+              {xp.inLevel} / {xp.needed} XP
+            </span>
+          </div>
+          <div className="progress-track progress-track-lg">
+            <span style={{ width: `${xp.pct}%` }} />
+          </div>
+          <div className="level-card-foot">
+            <span>
+              {xp.level >= MAX_PLAYER_LEVEL
+                ? 'Top level reached'
+                : `${xp.toNext} XP to reach level ${xp.level + 1}`}
+            </span>
+            {nextUnlock ? (
+              <span className="next-unlock">
+                <Sparkles size={13} /> Next unlock: {nextUnlock.name}
+              </span>
+            ) : (
+              <span className="next-unlock">Keep rolling to climb the ranks.</span>
+            )}
+          </div>
+          {xp.level < MAX_PLAYER_LEVEL ? (
+            <p className="level-reward-hint">
+              <ChipIcon size={13} /> Reach level {xp.level + 1} to earn +
+              {formatChips(levelUpChips(xp.level + 1))} chips.
+            </p>
+          ) : null}
+        </section>
+
+        <section className="account-card" aria-labelledby="account-heading">
+          <div className="account-head">
+            <span className="account-icon" aria-hidden="true">
+              {profile.email ? <ShieldCheck size={20} /> : <Mail size={20} />}
+            </span>
+            <div className="account-copy">
+              <span className="kicker">YOUR ACCOUNT</span>
+              <h2 id="account-heading">{profile.email ? 'Signed in' : 'Playing as a guest'}</h2>
+              {profile.email ? (
+                <>
+                  <p className="account-email">{profile.email}</p>
+                  <div className="account-badges">
+                    {profile.hasGoogle ? <span className="account-badge">Google linked</span> : null}
+                    {profile.hasMicrosoft ? <span className="account-badge">Microsoft linked</span> : null}
+                    {profile.hasPassword ? (
+                      <span className="account-badge">Email + password</span>
+                    ) : null}
+                  </div>
+                </>
+              ) : (
+                <p className="account-note">
+                  Add any email address to keep your chips, level and friends on any device. Gmail, Outlook,
+                  Yahoo, iCloud and other providers all work. Your guest progress stays with you.
+                </p>
+              )}
+            </div>
+          </div>
+          {profile.email ? (
+            <button
+              type="button"
+              className="btn btn-secondary btn-block"
+              onClick={() => void handleSignOut()}
+              disabled={signOutBusy}
+            >
+              <LogOut size={16} /> {signOutBusy ? 'Signing out…' : 'Sign out'}
+            </button>
+          ) : (
+            <button type="button" className="btn btn-gold btn-block" onClick={() => openAuth('create')}>
+              <LogIn size={16} /> Create account or sign in
+            </button>
+          )}
+        </section>
+
+        <section className="stats-grid" aria-label="Your stats">
+          <div className="stat-tile">
+            <span className="stat-icon"><Gamepad2 size={18} /></span>
+            <strong>{profile.stats.games}</strong>
+            <span>Games played</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-icon"><Trophy size={18} /></span>
+            <strong>{profile.stats.wins}</strong>
+            <span>Wins</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-icon"><Target size={18} /></span>
+            <strong>{winRate}%</strong>
+            <span>Win rate</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-icon"><ChipIcon size={18} /></span>
+            <strong>{formatChips(profile.stats.chipsWon)}</strong>
+            <span>Chips won</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-icon"><Flame size={18} /></span>
+            <strong>{profile.stats.bestStreak}</strong>
+            <span>Best win streak</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-icon"><Crosshair size={18} /></span>
+            <strong>{profile.stats.captured}</strong>
+            <span>Tokens captured</span>
+          </div>
+        </section>
+
+        <section className="friends-card" aria-labelledby="friends-heading">
+          <div className="section-heading">
+            <div>
+              <span className="kicker">YOUR CIRCLE</span>
+              <h2 id="friends-heading">Friends</h2>
+            </div>
+            <span className="section-note">
+              {profile.friends.length ? `${profile.friends.length} added` : 'None yet'}
+            </span>
+          </div>
+          {profile.friends.length ? (
+            <div className="friends-list">
+              {profile.friends.map((friend) => (
+                <div key={friend.playerId} className="friend-row">
+                  <Avatar avatarId={friend.avatarId} size={40} />
+                  <div className="friend-copy">
+                    <strong>{friend.name}</strong>
+                    <small>Level {friend.level}</small>
+                  </div>
+                  <button
+                    type="button"
+                    className="friend-remove-btn"
+                    onClick={() => void handleRemoveFriend(friend.playerId, friend.name)}
+                    disabled={friendBusyId === friend.playerId}
+                    aria-label={`Remove ${friend.name} from friends`}
+                  >
+                    <UserMinus size={14} />
+                    {friendBusyId === friend.playerId ? 'Removing…' : 'Remove'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="friends-empty">
+              <span className="friends-empty-icon" aria-hidden="true">
+                <UserPlus size={19} />
+              </span>
+              <p>
+                No friends yet. Tap a player’s picture at a table, then choose <strong>Add friend</strong>.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {profile.blocked.length ? (
+          <section className="friends-card" aria-labelledby="blocked-heading">
+            <div className="section-heading">
+              <div>
+                <span className="kicker">MODERATION</span>
+                <h2 id="blocked-heading">Blocked players</h2>
+              </div>
+              <span className="section-note">{profile.blocked.length} blocked</span>
+            </div>
+            <div className="friends-list">
+              {profile.blocked.map((entry) => (
+                <div key={entry.playerId} className="friend-row">
+                  <Avatar avatarId={entry.avatarId} size={40} />
+                  <div className="friend-copy">
+                    <strong>{entry.name}</strong>
+                    <small>Chat hidden at your tables</small>
+                  </div>
+                  <button
+                    type="button"
+                    className="friend-remove-btn"
+                    onClick={() => void handleUnblock(entry.playerId, entry.name)}
+                    disabled={unblockBusyId === entry.playerId}
+                    aria-label={`Unblock ${entry.name}`}
+                  >
+                    <UserMinus size={14} />
+                    {unblockBusyId === entry.playerId ? 'Unblocking…' : 'Unblock'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <section className="looks-section" aria-labelledby="looks-heading">
+          <div className="section-heading">
+            <div>
+              <span className="kicker">YOUR LOOK</span>
+              <h2 id="looks-heading">At the table</h2>
+            </div>
+            <button type="button" className="text-link" onClick={() => onOpenStore('boards')}>
+              Boutique <ChevronRight size={14} />
+            </button>
+          </div>
+          <div className="looks-grid">
+            <button type="button" className="look-tile" onClick={() => onOpenStore('boards')}>
+              <span className="look-preview">
+                {boardItem ? <BoardSwatch swatch={boardItem.swatch} boardId={boardItem.id} size={54} /> : null}
+              </span>
+              <span className="look-meta">
+                <small>Board</small>
+                <strong>{boardItem?.name ?? 'Emerald Classic'}</strong>
+              </span>
+              <Pencil size={13} className="look-edit" />
+            </button>
+            <button type="button" className="look-tile" onClick={() => onOpenStore('dice')}>
+              <span className="look-preview">
+                <Dice value={5} styleId={profile.equipped.dice} size="md" />
+              </span>
+              <span className="look-meta">
+                <small>Dice</small>
+                <strong>{diceItem?.name ?? 'Casino Ivory'}</strong>
+              </span>
+              <Pencil size={13} className="look-edit" />
+            </button>
+            <button type="button" className="look-tile" onClick={() => onOpenStore('avatars')}>
+              <span className="look-preview">
+                <Avatar avatarId={profile.equipped.avatar} size={48} />
+              </span>
+              <span className="look-meta">
+                <small>Avatar</small>
+                <strong>{avatarItem?.name ?? 'Lucky Ace'}</strong>
+              </span>
+              <Pencil size={13} className="look-edit" />
+            </button>
+          </div>
+        </section>
+
+        <section className="settings-card">
+          <div className="setting-row">
+            <span className="setting-icon">
+              {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
+            </span>
+            <div className="setting-copy">
+              <strong>Sound effects</strong>
+              <small>Dice, captures and wins.</small>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={soundOn}
+              aria-label="Sound effects"
+              className={`switch ${soundOn ? 'switch-on' : ''}`}
+              onClick={onToggleSound}
+            >
+              <span />
+            </button>
+          </div>
+          <div className="setting-divider" />
+          <button type="button" className="setting-row setting-row-button" onClick={openRecovery}>
+            <span className="setting-icon">
+              <KeyRound size={18} />
+            </span>
+            <div className="setting-copy">
+              <strong>Back up account</strong>
+              <small>
+                {profile.hasRecoveryCode
+                  ? 'Recovery code is set. Create a new one to replace it.'
+                  : 'Create a recovery code to open this profile on another device.'}
+              </small>
+            </div>
+            <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
+          </button>
+          <div className="setting-divider" />
+          <button type="button" className="setting-row setting-row-button" onClick={openRestore}>
+            <span className="setting-icon">
+              <KeyRound size={18} />
+            </span>
+            <div className="setting-copy">
+              <strong>Restore account</strong>
+              <small>Have a recovery code? Move that account to this device.</small>
+            </div>
+            <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
+          </button>
+          <div className="setting-divider" />
+          <button
+            type="button"
+            className="setting-row setting-row-button"
+            disabled={exportBusy}
+            onClick={() => void handleExportData()}
+          >
+            <span className="setting-icon">
+              <Download size={18} />
+            </span>
+            <div className="setting-copy">
+              <strong>Download my data</strong>
+              <small>{exportBusy ? 'Preparing your file…' : 'Get a JSON copy of your profile and game history.'}</small>
+            </div>
+            <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
+          </button>
+          <div className="setting-divider" />
+          <button type="button" className="setting-row setting-row-button" onClick={onOpenFairness}>
+            <span className="setting-icon">
+              <ShieldCheck size={18} />
+            </span>
+            <div className="setting-copy">
+              <strong>Dice fairness</strong>
+              <small>Reveal seeds and verify every roll from your past games.</small>
+            </div>
+            <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
+          </button>
+          <div className="setting-divider" />
+          <button type="button" className="setting-row setting-row-button" onClick={() => setLegalOpen('privacy')}>
+            <span className="setting-icon">
+              <FileText size={18} />
+            </span>
+            <div className="setting-copy">
+              <strong>Privacy Policy</strong>
+              <small>What we store, why we store it, and how to delete it.</small>
+            </div>
+            <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
+          </button>
+          <div className="setting-divider" />
+          <button type="button" className="setting-row setting-row-button" onClick={() => setLegalOpen('terms')}>
+            <span className="setting-icon">
+              <ShieldCheck size={18} />
+            </span>
+            <div className="setting-copy">
+              <strong>Terms of Use</strong>
+              <small>18+ free-play rules, fair play and purchase terms.</small>
+            </div>
+            <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
+          </button>
+          <div className="setting-divider" />
+          <div className="setting-row setting-row-static">
+            <span className="setting-icon">
+              <Info size={18} />
+            </span>
+            <div className="setting-copy">
+              <strong>18+ · Play chips only</strong>
+              <small>Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.</small>
+            </div>
+          </div>
+          <div className="setting-divider" />
+          <button
+            type="button"
+            className="setting-row setting-row-button setting-row-danger"
+            onClick={() => {
+              setDeleteError('');
+              setDeleteOpen(true);
+            }}
+          >
+            <span className="setting-icon">
+              <Trash2 size={18} />
+            </span>
+            <div className="setting-copy">
+              <strong>Delete account</strong>
+              <small>Erase your profile, stats, friends, sign-in details and purchase history.</small>
+            </div>
+            <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
+          </button>
+        </section>
+
+        <section className="rules-card" aria-labelledby="rules-heading">
+          <div className="section-heading">
+            <div>
+              <span className="kicker">HOUSE RULES</span>
+              <h2 id="rules-heading">How to play</h2>
+            </div>
+          </div>
+          <ol className="rules-list">
+            {RULES.map((rule, index) => (
+              <li key={rule}>
+                <span className="rule-num">{index + 1}</span>
+                <span>{rule}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      {legalOpen ? (
+        <Modal onClose={() => setLegalOpen(null)} className="legal-modal">
+          <span className="modal-kicker">
+            {legalOpen === 'privacy' ? 'PRIVACY POLICY' : 'TERMS OF USE'}
+          </span>
+          <h2>{legalOpen === 'privacy' ? 'Privacy Policy' : 'Terms of Use'}</h2>
+          <div className="legal-copy">
+            {legalOpen === 'privacy' ? (
+              <>
+                <p>
+                  Ludo Royale uses a guest account stored on this device, or an account with an email address
+                  that you choose to add. We keep a random account ID, your display name, game stats,
+                  friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and
+                  purchase records.
+                </p>
+                <p>
+                  If you add an email or use Google or Microsoft sign-in, we also keep your email address and
+                  either a one-way hash of your password or your Google or Microsoft account ID. We also keep
+                  table chat while a game is open, and moderation reports for safety. We do not collect your
+                  real name, phone number or card details.
+                </p>
+                <p>
+                  Data is used only to run the game, keep play fair and handle abuse. We do not sell personal
+                  data. You can remove the people on your friends list at any time, and you can delete your
+                  whole account from this screen.
+                </p>
+                <p>
+                  Questions about your data can be sent to{' '}
+                  {supportEmail ? (
+                    <a className="legal-page-link" href={`mailto:${supportEmail}`}>
+                      {supportEmail}
+                    </a>
+                  ) : (
+                    'the support contact listed in the app'
+                  )}
+                  . This is a play-chips-only game for adults aged 18 and over.
+                </p>
+                <p>
+                  <a className="legal-page-link" href="/privacy" target="_blank" rel="noopener noreferrer">
+                    Open the full Privacy Policy <ExternalLink size={12} />
+                  </a>
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips,
+                  cosmetics and Vault items have no cash value and cannot be exchanged for money. You can
+                  play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.
+                </p>
+                <p>
+                  Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat.
+                  We may remove players who break the rules. Timeouts and disconnects are covered by the game
+                  rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat
+                  and the entry stays in the pot.
+                </p>
+                <p>
+                  Dice rolls use a committed server seed and a public client seed. You can check every past
+                  roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted
+                  service or of any particular result.
+                </p>
+                <p>
+                  Chip pack prices and the payment method are shown before you pay. Purchases of chips and
+                  cosmetics are final, except where the law requires a refund. Cosmetics have no cash value.
+                </p>
+                <p>
+                  We may suspend accounts that break these rules. A suspended player cannot join tables or
+                  use chat. Questions can be sent to{' '}
+                  {supportEmail ? (
+                    <a className="legal-page-link" href={`mailto:${supportEmail}`}>
+                      {supportEmail}
+                    </a>
+                  ) : (
+                    'the support contact listed in the app'
+                  )}
+                  .
+                </p>
+                <p>
+                  <a className="legal-page-link" href="/terms" target="_blank" rel="noopener noreferrer">
+                    Open the full Terms of Use <ExternalLink size={12} />
+                  </a>
+                </p>
+              </>
+            )}
+          </div>
+          <button type="button" className="btn btn-secondary btn-block" onClick={() => setLegalOpen(null)}>
+            Close
+          </button>
+        </Modal>
+      ) : null}
+
+      {deleteOpen ? (
+        <Modal
+          onClose={() => {
+            if (!deleteBusy) setDeleteOpen(false);
+          }}
+          dismissable={!deleteBusy}
+          className="confirm-modal"
+        >
+          <span className="modal-kicker">DELETE ACCOUNT</span>
+          <h2>Delete this account?</h2>
+          <p className="confirm-desc">
+            This erases your profile, stats, chips, cosmetics, friends, blocked list, sign-in details and
+            purchase history. It cannot be undone. Any game or room you are in will hand your seat to
+            a bot.
+          </p>
+          {deleteError ? (
+            <p className="form-error" role="alert">
+              {deleteError}
+            </p>
+          ) : null}
+          <div className="modal-actions">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              disabled={deleteBusy}
+              onClick={() => setDeleteOpen(false)}
+            >
+              Keep account
+            </button>
+            <button
+              type="button"
+              className="btn btn-danger"
+              disabled={deleteBusy}
+              onClick={() => void handleDeleteAccount()}
+            >
+              {deleteBusy ? 'Deleting…' : 'Delete for good'}
+            </button>
+          </div>
+        </Modal>
+      ) : null}
+
+      {recoveryOpen ? (
+        <Modal
+          onClose={() => {
+            if (!recoveryBusy) setRecoveryOpen(false);
+          }}
+          dismissable={!recoveryBusy}
+          className="confirm-modal"
+        >
+          <span className="modal-kicker">ACCOUNT RECOVERY</span>
+          <h2>Back up this account</h2>
+          <p className="confirm-desc">
+            A recovery code lets you open this profile on another device. Keep it private: anyone with
+            the code can take over this account. Creating a new code replaces the old one.
+          </p>
+          {recoveryCode ? (
+            <>
+              <div className="recovery-code-box" aria-live="polite">
+                {recoveryCode}
+              </div>
+              <p className="fine-print">
+                Write this code down now. It is not shown again. Restoring the account signs out the old
+                device.
+              </p>
+              <div className="modal-actions">
+                <button type="button" className="btn btn-gold" onClick={() => void copyRecoveryCode()}>
+                  <Copy size={15} /> Copy code
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => {
+                    setRecoveryOpen(false);
+                    setRecoveryCode('');
+                  }}
+                >
+                  Done
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {recoveryError ? (
+                <p className="form-error" role="alert">
+                  {recoveryError}
+                </p>
+              ) : null}
+              <div className="modal-actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={recoveryBusy}
+                  onClick={() => setRecoveryOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-gold"
+                  disabled={recoveryBusy}
+                  onClick={() => void createRecoveryCode()}
+                >
+                  {recoveryBusy ? 'Creating…' : profile.hasRecoveryCode ? 'Replace code' : 'Create code'}
+                </button>
+              </div>
+            </>
+          )}
+        </Modal>
+      ) : null}
+
+      {restoreOpen ? (
+        <Modal
+          onClose={() => {
+            if (!restoreBusy) setRestoreOpen(false);
+          }}
+          dismissable={!restoreBusy}
+          className="confirm-modal"
+        >
+          <span className="modal-kicker">RESTORE ACCOUNT</span>
+          <h2>Move an account to this device</h2>
+          <form onSubmit={handleRestore}>
+            <p className="confirm-desc">
+              Enter the recovery code from your other device. This device switches to that profile, and
+              the old device is signed out and starts as a new guest.
+            </p>
+            <label className="sr-only" htmlFor="recovery-code-input">
+              Recovery code
+            </label>
+            <input
+              id="recovery-code-input"
+              className="text-input recovery-input"
+              value={restoreValue}
+              onChange={(event) =>
+                setRestoreValue(
+                  event.target.value
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9-]/g, '')
+                    .slice(0, 19)
+                )
+              }
+              placeholder="XXXX-XXXX-XXXX-XXXX"
+              maxLength={19}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              autoFocus
+            />
+            {restoreError ? (
+              <p className="form-error" role="alert">
+                {restoreError}
+              </p>
+            ) : null}
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={restoreBusy}
+                onClick={() => setRestoreOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn btn-gold"
+                disabled={restoreBusy || !restoreValue.trim()}
+              >
+                {restoreBusy ? 'Restoring…' : 'Restore account'}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      ) : null}
+
+      {authOpen ? (
+        <Modal
+          onClose={closeAuth}
+          dismissable={!authBusy}
+          className="confirm-modal auth-modal"
+        >
+          <span className="modal-kicker">YOUR ACCOUNT</span>
+                        <h2>{authMode === 'create' ? 'Create your account' : 'Welcome back'}</h2>
+          <p className="confirm-desc">
+            {authMode === 'create'
+              ? 'Use any email address and a password to keep your chips, level and friends on any device. Your guest progress moves with you.'
+              : 'Sign in with your email and password to open your account on this device.'}
+          </p>
+
+          <div className="auth-tabs" role="tablist" aria-label="Account option">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={authMode === 'create'}
+              className={`auth-tab ${authMode === 'create' ? 'auth-tab-active' : ''}`}
+              onClick={() => switchAuthMode('create')}
+              disabled={authBusy}
+            >
+              Create account
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={authMode === 'signin'}
+              className={`auth-tab ${authMode === 'signin' ? 'auth-tab-active' : ''}`}
+              onClick={() => switchAuthMode('signin')}
+              disabled={authBusy}
+            >
+              Sign in
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="btn google-btn btn-block"
+            onClick={() => void startProvider('google')}
+            disabled={authBusy || !googleAuth}
+          >
+            <GoogleGlyph /> Continue with Google
+          </button>
+          {!googleAuth ? (
+            <p className="fine-print auth-google-note">Google sign-in is not available on this server yet.</p>
+          ) : null}
+          <button
+            type="button"
+            className="btn microsoft-btn btn-block"
+            onClick={() => void startProvider('microsoft')}
+            disabled={authBusy || !microsoftAuth}
+          >
+            <MicrosoftGlyph /> Continue with Microsoft
+          </button>
+          {!microsoftAuth ? (
+            <p className="fine-print auth-google-note">
+              Microsoft sign-in is not available on this server yet. Email works with every provider.
+            </p>
+          ) : null}
+
+          <div className="auth-or" aria-hidden="true">
+            <span>or use any email address</span>
+          </div>
+
+          <form className="auth-form" onSubmit={submitAuth}>
+            <label className="auth-label" htmlFor="auth-email">
+              Email address
+            </label>
+            <input
+              id="auth-email"
+              type="email"
+              className="text-input"
+              value={authEmail}
+              onChange={(event) => setAuthEmail(event.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={254}
+              autoFocus
+            />
+            <label className="auth-label" htmlFor="auth-password">
+              Password
+            </label>
+            <div className="auth-password-wrap">
+              <input
+                id="auth-password"
+                type={authShowPassword ? 'text' : 'password'}
+                className="text-input"
+                value={authPassword}
+                onChange={(event) => setAuthPassword(event.target.value)}
+                placeholder={authMode === 'create' ? 'At least 8 characters' : 'Your password'}
+                autoComplete={authMode === 'create' ? 'new-password' : 'current-password'}
+                minLength={8}
+                maxLength={128}
+              />
+              <button
+                type="button"
+                className="auth-eye"
+                onClick={() => setAuthShowPassword((value) => !value)}
+                aria-label={authShowPassword ? 'Hide password' : 'Show password'}
+              >
+                {authShowPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+            {authMode === 'create' ? (
+              <p className="auth-hint">
+                Works with any email provider. Use at least 8 characters and a password you do not use elsewhere.
+              </p>
+            ) : null}
+            {authError ? (
+              <p className="form-error" role="alert">
+                {authError}
+              </p>
+            ) : null}
+            <button type="submit" className="btn btn-gold btn-block btn-lg" disabled={authBusy}>
+              {authBusy ? 'Please wait…' : authMode === 'create' ? 'Create account' : 'Sign in'}
+            </button>
+          </form>
+
+          <button
+            type="button"
+            className="btn btn-ghost btn-block auth-later"
+            onClick={closeAuth}
+            disabled={authBusy}
+          >
+            Not now
+          </button>
+          <p className="fine-print center-fineprint">
+            By continuing you agree to the Terms of Use and Privacy Policy in Profile. We use your email
+            only for sign-in and account support.
+          </p>
+        </Modal>
+      ) : null}
+
+      {nameOpen ? (
+        <Modal
+          onClose={() => {
+            if (!nameBusy) setNameOpen(false);
+          }}
+          dismissable={!nameBusy}
+          className="name-modal"
+        >
+          <span className="modal-kicker">DISPLAY NAME</span>
+          <h2>What should the table call you?</h2>
+          <form onSubmit={saveName}>
+            <label className="sr-only" htmlFor="display-name-input">
+              Display name
+            </label>
+            <input
+              id="display-name-input"
+              className="text-input"
+              value={nameValue}
+              onChange={(event) => setNameValue(event.target.value)}
+              maxLength={16}
+              autoComplete="nickname"
+              placeholder="Your name"
+              autoFocus
+            />
+            <div className="input-hint">
+              2–16 characters. Letters, numbers, spaces and simple punctuation. No offensive words or
+              contact details.
+            </div>
+            {nameError ? (
+              <p className="form-error" role="alert">
+                {nameError}
+              </p>
+            ) : null}
+            <button type="submit" className="btn btn-gold btn-block btn-lg" disabled={nameBusy}>
+              {nameBusy ? 'Saving…' : 'Save name'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-block"
+              disabled={nameBusy}
+              onClick={() => setNameOpen(false)}
+            >
+              Cancel
+            </button>
+          </form>
+        </Modal>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,88 @@
+:root {
+  color-scheme: dark;
+  --bg: #15042c;
+  --card: #241044;
+  --line: rgba(255, 214, 130, 0.24);
+  --gold: #ffe08f;
+  --ink: #f6efff;
+  --muted: #c4addf;
+  --danger: #ff8f8f;
+  --ok: #7ee0b0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px 14px 48px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.admin { max-width: 1120px; margin: 0 auto; }
+.admin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.kicker { color: var(--gold); letter-spacing: 0.14em; font-size: 0.7rem; font-weight: 700; }
+h1 { margin: 2px 0 0; font-size: 1.5rem; color: #fff4d8; }
+h2 { margin: 0 0 10px; font-size: 1rem; color: var(--gold); }
+h2.mt { margin-top: 22px; }
+.link { color: var(--gold); font-weight: 600; text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.login-card { max-width: 420px; display: grid; gap: 10px; }
+.login-card h2 { margin: 0; }
+.login-divider { margin: 6px 0 0; color: var(--muted); font-size: 0.78rem; text-align: center; }
+.login-card label { font-weight: 600; color: var(--muted); }
+input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #180733;
+  color: var(--ink);
+  font: inherit;
+}
+input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+button {
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--gold);
+  color: #2a0b55;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.06); }
+button:disabled { opacity: 0.55; cursor: default; }
+button.secondary { background: transparent; color: var(--ink); border-color: var(--line); }
+button.danger { background: #b33a4a; color: #fff; }
+button.small { padding: 6px 10px; font-size: 0.8rem; }
+.hint, .status { color: var(--muted); font-size: 0.8rem; margin: 0; }
+.error { color: var(--danger); margin: 0; min-height: 1.2em; }
+.toolbar { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab { background: transparent; color: var(--ink); border-color: var(--line); }
+.tab.active { background: var(--gold); color: #2a0b55; }
+.toolbar-right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.who { color: var(--muted); font-size: 0.78rem; }
+.status { margin-bottom: 12px; min-height: 1.2em; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+.list { display: grid; gap: 10px; }
+.empty { color: var(--muted); font-size: 0.86rem; padding: 8px 0; }
+.item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #1c0a3a; display: grid; gap: 8px; }
+.item-head { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+.item-title { font-weight: 700; }
+.item-meta { color: var(--muted); font-size: 0.78rem; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; border: 1px solid var(--line); }
+.pill-open { color: var(--gold); }
+.pill-resolved { color: var(--ok); }
+.pill-dismissed { color: var(--muted); }
+.pill-suspended { color: var(--danger); border-color: rgba(255, 143, 143, 0.4); }
+.quote { border-left: 3px solid var(--line); padding-left: 10px; color: #f0e3ff; font-size: 0.88rem; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.actions input { width: auto; padding: 6px 8px; font-size: 0.8rem; }
+.actions input.reason { flex: 1 1 160px; }
+.actions input.days { width: 64px; }
+.search-form { display: flex; gap: 6px; margin-bottom: 10px; }
+.search-form input { flex: 1; }

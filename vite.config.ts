@@ -1,0 +1,44 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+
+export default defineConfig({
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      // Send cookies with the manifest request so it also loads behind
+      // authenticated previews and private hosting.
+      useCredentials: true,
+      includeAssets: ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'Ludo Royale',
+        short_name: 'Ludo Royale',
+        description: 'A casino-style Ludo game with online rooms, stakes, chips and style.',
+        theme_color: '#2a0b55',
+        background_color: '#2a0b55',
+        display: 'standalone',
+        orientation: 'portrait',
+        start_url: '/',
+        scope: '/',
+        categories: ['games', 'entertainment'],
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,png,jpg,jpeg,svg,woff2}'],
+        globIgnores: ['admin.html', 'admin.js', 'admin.css', 'legal/**'],
+        navigateFallbackDenylist: [/^\/api/, /^\/socket\.io/, /^\/admin/, /^\/privacy/, /^\/terms/],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true
+      }
+    })
+  ],
+  server: {
+    host: '0.0.0.0'
+  }
+});

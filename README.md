@@ -1,0 +1,146 @@
+# Ludo Royale
+
+Mobile-first, installable Ludo PWA with real-time rooms, matchmaking, play chips, cosmetics and provably fair dice. Play chips only: no cash-out.
+
+## Run locally
+
+```bash
+npm ci
+npm run build
+npm start          # serves the PWA and Socket.IO on http://0.0.0.0:3000
+```
+
+For UI work, run `npm run dev` (Vite on port 5173) and point it at the API if needed.
+
+```bash
+npm test           # node:test integration + fairness tests
+npm run typecheck
+```
+
+## Storage
+
+- Profiles, friends, blocked players, purchases, moderation reports and live game/room snapshots live in SQLite (`data/ludo.sqlite`, WAL mode) through Node's built-in `node:sqlite` module (Node 24+).
+- On first start, an existing `data/db.json` is migrated once and its bearer tokens are replaced with SHA-256 hashes. The old file is kept as `data/db.json.migrated`.
+- Back up `data/ludo.sqlite*` together. For multi-instance production, replace `server/db.ts` with a shared database (Postgres) and share live game/room snapshots across instances.
+
+## Environment variables
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `3000` | HTTP + Socket.IO port |
+| `DATA_DIR` | `./data` | SQLite directory (mount a volume in production) |
+| `NODE_ENV` | – | `production` turns test checkout off by default |
+| `TEST_PURCHASES_ENABLED` | on unless production | Label of the test chip-purchase endpoint (`0` disables it) |
+| `TEST_PURCHASE_DAILY_LIMIT` | `10` | Max test purchases per profile per 24 h |
+| `DISCONNECT_GRACE_MS` | `90000` | Time a disconnected game seat is held before a bot takes over |
+| `ROOM_RESERVE_MS` | `120000` | Time a disconnected private-room seat is held |
+| `SEED_WAIT_MS` | `1200` | Seed ceremony window before roll 1 |
+| `SESSION_TTL_DAYS` | `180` | Sliding session lifetime |
+| `ALLOWED_ORIGINS` | same host | Comma-separated extra origins allowed for API/Socket.IO |
+| `TRUST_PROXY` | – | Set `1` behind a TLS reverse proxy (enables HSTS + client IPs) |
+| `GOOGLE_CLIENT_ID` | – | Google OAuth web client ID (Google sign-in turns on with the secret) |
+| `GOOGLE_CLIENT_SECRET` | – | Google OAuth web client secret |
+| `GOOGLE_REDIRECT_URI` | derived | Google OAuth callback URL (`https://your-domain/api/auth/google/callback`) |
+| `MICROSOFT_CLIENT_ID` | – | Microsoft OAuth application client ID (Microsoft sign-in turns on with the secret) |
+| `MICROSOFT_CLIENT_SECRET` | – | Microsoft OAuth client secret |
+| `MICROSOFT_TENANT_ID` | `common` | Microsoft tenant: `common` accepts work, school and personal accounts |
+| `MICROSOFT_REDIRECT_URI` | derived | Microsoft OAuth callback URL (`https://your-domain/api/auth/microsoft/callback`) |
+| `APP_URL` | request host | Public base URL used for OAuth callbacks when no redirect URI is set |
+| `ADMIN_TOKEN` | – | Password for the `/admin` moderation console and for managing moderator accounts; admin routes stay off while it is empty and no moderators exist |
+| `SUPPORT_EMAIL` | – | Public support address shown in the app and on the legal pages |
+| `BACKUP_DIR` | `data/backups` | Where backup files are written |
+| `BACKUP_KEEP` | `14` | Number of recent backups to keep |
+| `BOT_PACE`, `TURN_WAIT_MS`, `NO_MOVES_WAIT_MS`, `TURN_PASS_MS`, `QUICK_FILL_MIN_MS`, `QUICK_FILL_MAX_MS` | normal | Test overrides for timing |
+
+`.env.example` lists every variable. The server reads them from the process environment. To load a local `.env` file, run `node --env-file=.env --import tsx server/index.ts`; with Docker, use `--env-file .env`.
+
+## Reconnect policy
+
+When a player disconnects from a live game, their seat is held for `DISCONNECT_GRACE_MS` (90 s by default). Auto-play covers their turns while they are offline. If they reconnect before the window ends, they get their seat back. After the window, a bot takes over the seat, the entry stays in the pot, one loss is recorded, and a fairness record is kept. The same idea reserves private-room seats for `ROOM_RESERVE_MS`. Private rooms are free to set up and play: no entry fee is charged, and private games give no XP or chip rewards and do not change player stats. After a private game ends, **Play again** opens a new free private room with the same table: the players still online and the bots from that game. The person who taps it becomes the host.
+
+## Text safety
+
+Display names and table chat reject offensive words, including leet, stretched and spaced-out forms. Chat also rejects emails, phone numbers, links, social handles and contact requests. The rules live in `shared/safety.ts`; the server enforces them and the client shows the same messages instantly.
+
+## Accounts, sign-in, recovery and data export
+
+Guest sessions live on one device. In Profile, **Back up account** creates a 16-character recovery code (shown once, stored only as a one-way hash). **Restore account** on another device moves the profile there and signs out the old device. Creating a new code replaces the old one. Recovery attempts are rate-limited and old session tokens stop working after a restore. **Download my data** exports the profile, purchases and fairness history as JSON.
+
+### Email, Google and Microsoft sign-in
+
+The **Account** card in Profile lets a guest create an account with **any email address** and a password (8–128 characters, stored as a scrypt hash) without losing chips, level or friends. Gmail, Outlook, Yahoo, iCloud, company email and other providers all work. **Sign in** moves the device to an existing email account and signs out other devices. **Sign out** starts a fresh guest profile on the device. Privacy text, data export and account deletion include the email and sign-in links. Email + password does not send verification or password-reset emails yet; use the recovery code flow for backup.
+
+Google sign-in is optional and the button stays disabled until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. In Google Cloud Console, create an OAuth client of type **Web application**, add the authorized redirect URI `https://your-domain.example/api/auth/google/callback` (use `http://localhost:3000/api/auth/google/callback` for local tests), then set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and either `GOOGLE_REDIRECT_URI` or `APP_URL`. Google returns a verified email address. The server links it to an existing email account with the same address, or to the current guest profile. OAuth state and one-time login codes are single-use and short-lived.
+
+Microsoft sign-in is optional too. Set `MICROSOFT_CLIENT_ID` and `MICROSOFT_CLIENT_SECRET` to turn on **Continue with Microsoft** for Outlook, Hotmail, Live and Microsoft 365 accounts. In the Microsoft Entra admin center, open **App registrations → New registration → Web**, add the redirect URI `https://your-domain.example/api/auth/microsoft/callback` (use `http://localhost:3000/api/auth/microsoft/callback` for local tests), then set the keys and either `MICROSOFT_REDIRECT_URI` or `APP_URL`. `MICROSOFT_TENANT_ID` defaults to `common`; set your tenant ID to limit sign-in to one organisation. The server reads the account email from Microsoft Graph and links it to an existing email account or the current guest profile.
+
+## Moderation console and suspensions
+
+Set `ADMIN_TOKEN` to a long random value, then open `/admin`. The admin token opens the console and can add named moderator accounts (username plus a password of 10 or more characters). Each moderator signs in with their own details and gets a 12-hour session. Moderators can review and resolve or dismiss reports, search players, suspend a player for 1–365 days with a reason, and unsuspend them. Their username (`@name`) is saved on every report they handle and in the server log. Removing a moderator in the console ends their sessions at once. The console lists open, resolved and dismissed reports and searches players. Suspending a player removes them from live games (a bot takes over and the game counts as a loss), removes them from queues and rooms, and blocks new tables and chat until the suspension ends. Suspended players see a banner in Profile and get a notice in the app.
+
+Moderation reports are stored in SQLite with status, handler and timestamp. Reports, profile and game data are kept until the account is deleted or no longer needed; see the Privacy Policy for the retention summary.
+
+## Legal pages and support email
+
+Public pages are served at `/privacy` and `/terms` and are linked from the legal modals in Profile. Set `SUPPORT_EMAIL` to show a real contact address in the app and on both pages. The pages in `public/legal/` are clear starting templates; have a lawyer review them for your launch markets before you publish.
+
+## Backups, logs and restarts
+
+```bash
+npm run backup                      # consistent SQLite copy + integrity check in data/backups
+npm run restore -- data/backups/ludo-YYYYMMDDTHHMMSSZ.sqlite   # stop the server first
+```
+
+- `npm run backup` runs `VACUUM INTO`, checks `PRAGMA integrity_check`, and keeps the newest `BACKUP_KEEP` files. Run it on a timer (cron or your host's scheduler) and copy backups off the server. Test a restore before launch.
+- Prefer a graceful stop (`SIGTERM`/`SIGINT`) so live games and rooms are persisted; restore skips nothing and the server resumes saved snapshots.
+- Server events are one JSON object per line on stdout (`logEvent`). Ship stdout to your host's log viewer. Malformed requests, rate limits, origin rejects, admin actions, account recoveries and client errors (`POST /api/client-error`) are logged there.
+- `GET /api/health` and `GET /api/ready` are ready for uptime checks and the Docker health check.
+
+## Docker
+
+```bash
+docker build -t ludo-royale .
+docker run -p 3000:3000 -v ludo-data:/app/data ludo-royale
+```
+
+## Deploy on Render (free plan)
+
+`render.yaml` in the repo root is a Render Blueprint that runs the game as a Node web service on the free plan:
+
+| Setting | Value |
+| --- | --- |
+| Runtime | Node (`NODE_VERSION=24`) |
+| Build command | `npm ci --include=dev && npm run build` |
+| Start command | `npm start` |
+| Health check | `/api/ready` |
+| Environment | `NODE_ENV=production`, `TRUST_PROXY=1` |
+| Region | `oregon` (change it in `render.yaml` before Apply if you want: `ohio`, `virginia`, `frankfurt`, `singapore`) |
+
+Steps:
+
+1. Put this folder in a GitHub repository. Render deploys the repository's default branch.
+2. In Render, choose **New → Blueprint**, pick the repository, and click **Apply**.
+3. Wait for the first deploy to finish. Render shows the public address: `https://<service-name>.onrender.com` (for example `https://ludo-royale.onrender.com`).
+
+The server reads `PORT` from the host, listens on `0.0.0.0`, and uses Render's `RENDER_EXTERNAL_URL` as the app address when `APP_URL` is not set.
+
+Free plan limits:
+
+- **No disk.** The SQLite file is on the temporary filesystem. Every deploy, restart or spin-down erases all profiles, chips and live games. A returning player gets a new guest profile.
+- **Sleep.** The service stops after 15 minutes with no traffic. The next visit takes about one minute while it starts again.
+- **Test checkout is off** in production (`TEST_PURCHASES_ENABLED`), so chip packs cannot be bought.
+- **Sign-in.** Email sign-up works with no keys. Google and Microsoft sign-in stay off until their keys are added.
+- To keep data later, use a paid instance with a disk mounted at `/data` and set `DATA_DIR=/data`.
+
+## Before a paid launch
+
+Still open after the code changes in this repo:
+
+- **Real payments:** test checkout shows fixed local price points for 23 currencies (for example $0.99, £0.99, €0.99, ₹99, ¥150) with a currency picker, in the style of app-store price tiers. Connect a payment provider with live local-currency pricing, webhooks, receipts, refunds and purchase history; keep `TEST_PURCHASES_ENABLED=0` until it is verified. Choose a provider that accepts play-chip sales in each market.
+- **Email verification and password reset:** email + password and Google sign-in now work. Sending verification or password-reset emails needs an email provider and credentials; add templates and rate limits when you connect one.
+- **Push notifications:** turn reminders and disconnect alerts need Web Push (VAPID keys) and a notification opt-in; they are not built yet.
+- **Hosting setup:** domain, HTTPS, `TRUST_PROXY=1`, `ALLOWED_ORIGINS`, `APP_URL` (or `GOOGLE_REDIRECT_URI`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_TOKEN`, `SUPPORT_EMAIL`, backup timer, uptime alerts and log shipping are deployment steps.
+- **Multiple app instances:** move from single-node SQLite and in-memory live state to Postgres and a shared Socket.IO adapter (Redis) before running more than one server.
+- **Store packaging:** native wrapper/TWA, in-app purchase for digital chips, and store policy checks for casino-style and random paid items.
+- **Legal review and real-device testing:** have a lawyer review the legal templates and check iOS Safari and Android Chrome (install, background timers, network drops, reconnect).
+- **Moderation at scale:** add more languages/terms to `shared/safety.ts` if needed and set a report review rota. Named moderator accounts are in place; each moderator signs in with their own username and password.
