@@ -1,6 +1,7 @@
 import type { ChipPack, DailyReward, GameEmoji, StoreItem, TableTier } from './types';
 
-export const STARTING_CHIPS = 5000;
+/** Chips a new profile starts with: ten Flamingo buy-ins, the same as the $0.99 pack. */
+export const STARTING_CHIPS = 1000;
 /** Quick Match searches this long for real players before bots fill the open seats. */
 export const QUICK_FILL_MIN_MS = 20000;
 export const QUICK_FILL_MAX_MS = 30000;

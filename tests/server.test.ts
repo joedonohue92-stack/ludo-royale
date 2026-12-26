@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { io, type Socket } from 'socket.io-client';
 import type { Ack, GameEndPayload, GameState, RoomState } from '../shared/types';
 import { CURRENCIES, PACK_PRICE_TIERS_USD, formatLocalPrice, localPrice } from '../shared/currency';
-import { DAILY_WHEEL_SEGMENTS } from '../shared/catalog';
+import { DAILY_WHEEL_SEGMENTS, STARTING_CHIPS } from '../shared/catalog';
 
 test('local prices use familiar price points instead of raw exchange rates', () => {
   assert.equal(localPrice(0.99, 'USD'), 0.99);
@@ -275,8 +275,8 @@ test('one seat per profile, human-only pot, reconnect before bot takeover', asyn
 
   // Neither human was charged.
   const [profileA, profileB] = await Promise.all([getProfile(server.url, a.token), getProfile(server.url, b.token)]);
-  assert.equal(profileA.body.profile.chips, 5000);
-  assert.equal(profileB.body.profile.chips, 5000);
+  assert.equal(profileA.body.profile.chips, STARTING_CHIPS);
+  assert.equal(profileB.body.profile.chips, STARTING_CHIPS);
 
   // Both devices add a fair seed so the ceremony locks the client seed.
   const seed = 'ab'.repeat(16);
@@ -335,7 +335,7 @@ test('one seat per profile, human-only pot, reconnect before bot takeover', asyn
   assert.ok(fairness.games.some((game) => game.id === stateA.id && game.won === false));
   const bAfter = await getProfile(server.url, b.token);
   assert.equal(bAfter.body.profile.stats.games, 0);
-  assert.equal(bAfter.body.profile.chips, 5000);
+  assert.equal(bAfter.body.profile.chips, STARTING_CHIPS);
 });
 
 test('private rooms are free at any level: no entry fee and no pot', async (t) => {
@@ -370,8 +370,8 @@ test('private rooms are free at any level: no entry fee and no pot', async (t) =
   assert.equal(stateB.private, true);
 
   const [profileA, profileB] = await Promise.all([getProfile(server.url, a.token), getProfile(server.url, b.token)]);
-  assert.equal(profileA.body.profile.chips, 5000);
-  assert.equal(profileB.body.profile.chips, 5000);
+  assert.equal(profileA.body.profile.chips, STARTING_CHIPS);
+  assert.equal(profileB.body.profile.chips, STARTING_CHIPS);
 });
 
 test('HTTP hardening, purchase limits, test checkout gate and account deletion', async (t) => {
@@ -422,7 +422,7 @@ test('HTTP hardening, purchase limits, test checkout gate and account deletion',
     profile: { chips: number; vaultUnlocked: boolean };
     purchase: { currency: string; priceLocal: number; priceUsd: number };
   };
-  assert.equal(firstBody.profile.chips, 6000);
+  assert.equal(firstBody.profile.chips, STARTING_CHIPS + 1000);
   assert.equal(firstBody.profile.vaultUnlocked, true);
   assert.equal(firstBody.purchase.currency, 'GBP');
   assert.equal(firstBody.purchase.priceLocal, 0.99);
@@ -488,13 +488,13 @@ test('Mega Wheel: three paid spins pay 5x prizes and count down', async (t) => {
     profile: { chips: number; vaultUnlocked: boolean; daily: { megaSpins: number } };
     purchase: { packId: string; priceUsd: number };
   };
-  assert.equal(bought.profile.chips, 5000);
+  assert.equal(bought.profile.chips, STARTING_CHIPS);
   assert.equal(bought.profile.vaultUnlocked, false);
   assert.equal(bought.profile.daily.megaSpins, 3);
   assert.equal(bought.purchase.packId, 'mega_spin_3');
   assert.equal(bought.purchase.priceUsd, 1.99);
 
-  let chips = 5000;
+  let chips = STARTING_CHIPS;
   for (let left = 2; left >= 0; left -= 1) {
     const spin = await wheel({ mega: true });
     assert.equal(spin.status, 200);
@@ -559,7 +559,7 @@ test('unlimited spins: a flagged profile has no daily or Mega spin limits, other
   };
 
   // Free wheel: repeated spins all pay out and the wheel stays ready.
-  let chips = 5000;
+  let chips = STARTING_CHIPS;
   for (let i = 0; i < 2; i += 1) {
     const spin = await wheel(player.token, {});
     assert.equal(spin.status, 200);
@@ -675,7 +675,7 @@ test('quick match never starts with one human, and fills bots only with two huma
   assert.equal(solo.fillAt, null);
   await sleep(600);
   assert.equal(soloStarts, 0, 'a solo searcher must not get a bot game');
-  assert.equal((await getProfile(server.url, a.token)).body.profile.chips, 5000);
+  assert.equal((await getProfile(server.url, a.token)).body.profile.chips, STARTING_CHIPS);
   sa.off('game:start', onSoloStart);
 
   // When a second human joins, bots fill the spare seats after the window.
@@ -697,8 +697,8 @@ test('quick match never starts with one human, and fills bots only with two huma
     getProfile(server.url, a.token),
     getProfile(server.url, b.token)
   ]);
-  assert.equal(profileA.body.profile.chips, 4900);
-  assert.equal(profileB.body.profile.chips, 4900);
+  assert.equal(profileA.body.profile.chips, STARTING_CHIPS - 100);
+  assert.equal(profileB.body.profile.chips, STARTING_CHIPS - 100);
 });
 
 test('friend requests wait for an answer and only an accept links both players', async (t) => {
@@ -868,7 +868,7 @@ test('timeouts remove the player, settle one loss, keep the entry and send a not
   assert.match(removed.message, /timed out/i);
 
   const profile = await getProfile(server.url, player.token);
-  assert.equal(profile.body.profile.chips, 4900);
+  assert.equal(profile.body.profile.chips, STARTING_CHIPS - 100);
   assert.ok(profile.body.profile.stats.games >= 1);
   const fairness = (await (
     await fetch(`${server.url}/api/fairness`, { headers: { 'x-session-token': player.token } })
@@ -931,19 +931,19 @@ test('table emojis cost chips, broadcast to the table and reject bad ids', async
   const opponent = state.players.find((p) => p.id !== player.profile.id);
   assert.ok(opponent);
 
-  // Entry was taken; chips are 4,900 now.
+  // Entry was taken.
   const before = await getProfile(server.url, player.token);
-  assert.equal(before.body.profile.chips, 4900);
+  assert.equal(before.body.profile.chips, STARTING_CHIPS - 100);
 
   const bad = await emitAck(socket, 'game:emoji', { emojiId: 'not-an-emoji' });
   assert.equal(bad.ok, false);
   assert.match(bad.error ?? '', /not available/i);
-  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, 4900);
+  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 100);
 
   const noTarget = await emitAck(socket, 'game:emoji', { emojiId: 'laugh' });
   assert.equal(noTarget.ok, false);
   assert.match(noTarget.error ?? '', /pick another player/i);
-  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, 4900);
+  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 100);
 
   const seenPromise = waitForEvent<{
     kind: string;
@@ -961,7 +961,7 @@ test('table emojis cost chips, broadcast to the table and reject bad ids', async
   assert.equal(seen.playerId, player.profile.id);
   assert.equal(seen.targetId, opponent.id);
   assert.equal(seen.targetName, opponent.name);
-  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, 4895);
+  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 105);
 
   // The shared chat rate limit also covers emojis.
   const tooFast = await emitAck(socket, 'game:emoji', { emojiId: 'jackpot', targetId: opponent.id });
@@ -971,7 +971,7 @@ test('table emojis cost chips, broadcast to the table and reject bad ids', async
   await sleep(700);
   const costly = await emitAck(socket, 'game:emoji', { emojiId: 'jackpot', targetId: opponent.id });
   assert.equal(costly.ok, true, JSON.stringify(costly));
-  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, 4885);
+  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 115);
 });
 
 test('email sign-up, sign-in, guest progress and sign-out', async (t) => {
@@ -1464,7 +1464,7 @@ test('a live game survives a graceful restart', async (t) => {
   assert.equal(me!.isBot, false);
   assert.equal(me!.connected, true);
   const profile = await getProfile(server.url, player.token);
-  assert.equal(profile.body.profile.chips, 4900);
+  assert.equal(profile.body.profile.chips, STARTING_CHIPS - 100);
 });
 
 test('private rematch reopens a free room with the same table', async (t) => {
@@ -1578,7 +1578,7 @@ test('private rematch reopens a free room with the same table', async (t) => {
   assert.equal(again.room?.code, rematch.room!.code);
 
   const after = await getProfile(server.url, host.token);
-  assert.equal(after.body.profile.chips, 5000);
+  assert.equal(after.body.profile.chips, STARTING_CHIPS);
 
   // A suspended player cannot reopen the table.
   const suspend = await fetch(`${server.url}/api/admin/profiles/${host.profile.id}/suspend`, {
@@ -1745,9 +1745,9 @@ test('play goes on for second place after the first finish, and second place get
     getProfile(server.url, b.token),
     getProfile(server.url, c.token)
   ]);
-  assert.equal(pa.body.profile.chips, 5000 + payload.rewards[a.profile.id].chipsDelta + payload.rewards[a.profile.id].levelUpChips);
-  assert.equal(pb.body.profile.chips, 5000 + payload.rewards[b.profile.id].chipsDelta + payload.rewards[b.profile.id].levelUpChips);
-  assert.equal(pc.body.profile.chips, 5000 + payload.rewards[c.profile.id].chipsDelta + payload.rewards[c.profile.id].levelUpChips);
+  assert.equal(pa.body.profile.chips, STARTING_CHIPS + payload.rewards[a.profile.id].chipsDelta + payload.rewards[a.profile.id].levelUpChips);
+  assert.equal(pb.body.profile.chips, STARTING_CHIPS + payload.rewards[b.profile.id].chipsDelta + payload.rewards[b.profile.id].levelUpChips);
+  assert.equal(pc.body.profile.chips, STARTING_CHIPS + payload.rewards[c.profile.id].chipsDelta + payload.rewards[c.profile.id].levelUpChips);
 });
 
 test('ALLOWED_ORIGINS permits a listed origin and still rejects others', async (t) => {
