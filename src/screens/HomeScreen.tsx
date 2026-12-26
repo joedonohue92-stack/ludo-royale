@@ -176,7 +176,7 @@ export function HomeScreen({
               <span className="kicker">CHOOSE YOUR STAKES</span>
               <h2 id="tables-heading">Pick a table</h2>
             </div>
-            <span className="section-note">Winner takes the pot</span>
+            <span className="section-note">1st takes the pot · 2nd gets entry back</span>
           </div>
 
           <div className="tier-scroll" role="list" aria-label="Table tiers">

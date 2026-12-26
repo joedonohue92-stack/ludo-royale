@@ -160,7 +160,8 @@ export function nextColor(players: GamePlayer[], current: PlayerColor): PlayerCo
   const start = CLOCKWISE.indexOf(current);
   for (let i = 1; i <= CLOCKWISE.length; i += 1) {
     const candidate = CLOCKWISE[(start + i) % CLOCKWISE.length];
-    if (players.some((p) => p.color === candidate)) return candidate;
+    // A player with all four tokens home is out of the turn order.
+    if (players.some((p) => p.color === candidate && !allFinished(p))) return candidate;
   }
   return current;
 }

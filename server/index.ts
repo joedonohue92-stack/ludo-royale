@@ -2452,7 +2452,7 @@ function performMove(game: GameRuntime, tokenIndex: number): void {
   applyMove(state.players, player.color, move);
 
   if (allFinished(player)) {
-    finishGame(game, player);
+    playerFinished(game, player);
     return;
   }
 
@@ -2475,7 +2475,7 @@ function performMove(game: GameRuntime, tokenIndex: number): void {
   passTurn(game);
 }
 
-function passTurn(game: GameRuntime): void {
+function passTurn(game: GameRuntime, message = 'Turn over — next player up.'): void {
   const state = game.state;
   if (state.phase === 'finished') return;
   // A no-move roll already sat on the table. A played move gets a short hold so
@@ -2509,7 +2509,7 @@ function passTurn(game: GameRuntime): void {
   }
 
   state.legalMoves = [];
-  state.message = 'Turn over — next player up.';
+  state.message = message;
   // No clock runs during the hand-over. handOver() starts the next player's
   // timer only when they can roll.
   state.turnDeadline = 0;
@@ -2521,22 +2521,41 @@ function passTurn(game: GameRuntime): void {
   game.passTimer.unref?.();
 }
 
-function finishGame(game: GameRuntime, winner: GamePlayer): void {
+/**
+ * A player brought all four tokens home. The first one takes first place and
+ * the pot; the game plays on until a second player finishes (second place),
+ * unless only one player or no human is left in the race.
+ */
+function playerFinished(game: GameRuntime, player: GamePlayer): void {
+  const state = game.state;
+  const firstPlace = !state.winnerId;
+  if (firstPlace) state.winnerId = player.id;
+  const racing = state.players.filter((p) => !allFinished(p));
+  const humansRacing = racing.filter((p) => !p.isBot);
+  if (!firstPlace || racing.length <= 1 || humansRacing.length === 0) {
+    finishGame(game);
+    return;
+  }
+  addSystemMessage(game, player, `${player.name} finished first! The game plays on for second place.`);
+  passTurn(game, `${player.name} finished first — play on for second place.`);
+}
+
+function finishGame(game: GameRuntime): void {
   const state = game.state;
   if (state.phase === 'finished') return;
 
+  const first = state.players.find((p) => p.id === state.winnerId) ?? null;
   state.phase = 'finished';
   state.legalMoves = [];
-  state.winnerId = winner.id;
   state.turnDeadline = 0;
-  state.message = `${winner.name} takes the pot!`;
+  state.message = first ? `${first.name} takes first place!` : 'Game over.';
   clearGameTimers(game);
   lockFairClientSeed(game);
 
   const tier = getTier(state.tierId);
   const ordered = [...state.players].sort((a, b) => {
-    if (a.id === winner.id) return -1;
-    if (b.id === winner.id) return 1;
+    if (a.id === state.winnerId) return -1;
+    if (b.id === state.winnerId) return 1;
     const byFinished = finishedCount(b) - finishedCount(a);
     if (byFinished !== 0) return byFinished;
     return progressScore(b) - progressScore(a);
@@ -2551,15 +2570,20 @@ function finishGame(game: GameRuntime, winner: GamePlayer): void {
     finished: finishedCount(p),
     progress: progressScore(p),
     placement: index + 1,
-    won: p.id === winner.id
+    won: p.id === state.winnerId
   }));
+
+  // Second place gets the entry fee back out of the pot. Bots and private rooms get nothing.
+  const secondStanding = standings.find((s) => s.placement === 2);
+  const second = secondStanding ? state.players.find((p) => p.id === secondStanding.playerId) : undefined;
+  const secondRefund = !state.private && second && !second.isBot ? state.entry : 0;
 
   const rewards: Record<string, EndReward> = {};
   const changedHumans: string[] = [];
 
   for (const p of state.players) {
     const standing = standings.find((s) => s.playerId === p.id)!;
-    const won = p.id === winner.id;
+    const won = p.id === state.winnerId;
 
     if (p.isBot) {
       rewards[p.id] = {
@@ -2570,7 +2594,8 @@ function finishGame(game: GameRuntime, winner: GamePlayer): void {
         xpGained: 0,
         levelBefore: p.level,
         levelAfter: p.level,
-        levelUpChips: 0
+        levelUpChips: 0,
+        refund: 0
       };
       continue;
     }
@@ -2585,7 +2610,8 @@ function finishGame(game: GameRuntime, winner: GamePlayer): void {
         xpGained: 0,
         levelBefore: p.level,
         levelAfter: p.level,
-        levelUpChips: 0
+        levelUpChips: 0,
+        refund: 0
       };
       continue;
     }
@@ -2600,7 +2626,8 @@ function finishGame(game: GameRuntime, winner: GamePlayer): void {
         xpGained: 0,
         levelBefore: record.level,
         levelAfter: record.level,
-        levelUpChips: 0
+        levelUpChips: 0,
+        refund: 0
       };
       changedHumans.push(p.id);
       continue;
@@ -2608,14 +2635,24 @@ function finishGame(game: GameRuntime, winner: GamePlayer): void {
 
     const levelBefore = record.level;
     const xpGained = (won ? 150 : 40) + (tier?.xpBonus ?? 0);
-    const chipsDelta = (won ? state.pot : 0) - state.entry;
+    let chipsDelta = -state.entry;
+    let refund = 0;
 
     if (won) {
-      record.chips += state.pot;
+      // The winner takes the pot minus the entry fee paid back to second place.
+      const prize = Math.max(0, state.pot - secondRefund);
+      record.chips += prize;
       record.stats.wins += 1;
-      record.stats.chipsWon += state.pot;
+      record.stats.chipsWon += prize;
       record.stats.streak += 1;
       record.stats.bestStreak = Math.max(record.stats.bestStreak, record.stats.streak);
+      chipsDelta = prize - state.entry;
+    } else if (standing.placement === 2 && secondRefund > 0) {
+      // Second place gets the buy-in back.
+      record.chips += secondRefund;
+      record.stats.streak = 0;
+      refund = secondRefund;
+      chipsDelta = secondRefund - state.entry;
     } else {
       record.stats.streak = 0;
     }
@@ -2634,7 +2671,8 @@ function finishGame(game: GameRuntime, winner: GamePlayer): void {
       xpGained,
       levelBefore,
       levelAfter: record.level,
-      levelUpChips: levelUpBonus
+      levelUpChips: levelUpBonus,
+      refund
     };
     changedHumans.push(p.id);
   }
@@ -2667,11 +2705,12 @@ function finishGame(game: GameRuntime, winner: GamePlayer): void {
   }
 
   for (const profileId of game.humanIds) {
-    profileGames.delete(profileId);
+    // A player who left with first place early may already sit at a new table.
+    if (profileGames.get(profileId) === state.id) profileGames.delete(profileId);
     pendingNotices.delete(profileId);
   }
   for (const profileId of changedHumans) sendProfile(profileId);
-  logEvent('game.finish', { gameId: state.id, winnerId: winner.id, humans: changedHumans.length });
+  logEvent('game.finish', { gameId: state.id, winnerId: state.winnerId, humans: changedHumans.length });
 
   state.serverNow = Date.now();
   const payload: GameEndPayload = { state, standings, rewards };
@@ -2693,6 +2732,20 @@ function removeHumanFromGame(
   const state = game.state;
   const player = state.players.find((p) => p.id === profileId && !p.isBot);
   if (!player) return;
+
+  // A seat that already finished first has no turns left. Never replace it with a bot
+  // or count it as a loss: the seat stays for the final payout.
+  if (allFinished(player)) {
+    clearOfflineTimer(game, profileId);
+    player.connected = false;
+    if (profileGames.get(profileId) === state.id) profileGames.delete(profileId);
+    if (reason === 'forfeit' && sourceSocketId) {
+      io.sockets.sockets.get(sourceSocketId)?.leave(gameRoom(state.id));
+    }
+    addSystemMessage(game, player, `${player.name} left the table with first place.`);
+    emitState(game);
+    return;
+  }
 
   clearOfflineTimer(game, profileId);
   const oldName = player.name;
@@ -2788,6 +2841,11 @@ function removeHumanFromGame(
         ? `${oldName} stayed offline. A bot takes over their seat.`
         : `${oldName} left. A bot takes over.`
   );
+  // With first place set and no human left racing for it, second place is settled now.
+  if (state.winnerId && state.players.every((p) => p.isBot || allFinished(p))) {
+    finishGame(game);
+    return;
+  }
   scheduleTurn(game);
 }
 
@@ -2799,6 +2857,11 @@ function markPlayerOffline(game: GameRuntime, profileId: string): void {
   player.connected = false;
   const now = Date.now();
   game.offlineSince.set(profileId, now);
+  // First place is already secured and there are no turns left to cover: no bot takeover.
+  if (allFinished(player)) {
+    emitState(game);
+    return;
+  }
   const existing = game.offlineTimers.get(profileId);
   if (existing) clearTimeout(existing);
   const graceSeconds = Math.round(DISCONNECT_GRACE_MS / 1000);
@@ -4195,6 +4258,8 @@ function restoreRuntime(): void {
       Date.now() + (state.phase === 'no-moves' ? NO_MOVES_WAIT_MS : TURN_WAIT_MS);
 
     for (const pid of [...humanIds]) {
+      const seat = state.players.find((p) => p.id === pid && !p.isBot);
+      if (seat && allFinished(seat)) continue;
       const offlineAt = game.offlineSince.get(pid) ?? Date.now();
       const remaining = Math.max(0, DISCONNECT_GRACE_MS - (Date.now() - offlineAt));
       const timer = setTimeout(() => {

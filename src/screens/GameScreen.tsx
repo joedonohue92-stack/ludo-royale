@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ChevronUp,
   Clock,
+  Coins,
   Crosshair,
   Crown,
   Flame,
@@ -36,6 +37,7 @@ import {
   xpProgress
 } from '../../shared/catalog';
 import { validateChatText } from '../../shared/safety';
+import { FINISH } from '../../shared/ludo';
 import type {
   ChatMessage,
   GameEndPayload,
@@ -137,6 +139,7 @@ export function GameScreen({
   const localPlayer = game.players.find((player) => player.id === profile.id);
   const winner = game.players.find((player) => player.id === game.winnerId);
   const localWon = game.winnerId === profile.id;
+  const localFinished = Boolean(localPlayer && localPlayer.tokens.every((t) => t === FINISH));
   const isMyTurn = Boolean(localPlayer && current && localPlayer.id === current.id && !localPlayer.isBot);
   // The die rattles three times on every roll before it shows the real number.
   const [diceRolling, setDiceRolling] = useState(false);
@@ -1062,11 +1065,13 @@ export function GameScreen({
       {confirmLeave && !endData ? (
         <Modal onClose={() => setConfirmLeave(false)} className="confirm-modal">
           <span className="modal-kicker">LEAVE TABLE</span>
-          <h2>Forfeit this game?</h2>
+          <h2>{localFinished ? 'Leave the table?' : 'Forfeit this game?'}</h2>
           <p className="confirm-desc">
-            {game.private
-              ? 'A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.'
-              : 'Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.'}
+            {localFinished
+              ? 'You already brought all four tokens home. You keep first place, and your prize is paid when the game ends.'
+              : game.private
+                ? 'A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.'
+                : 'Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.'}
           </p>
           <div className="modal-actions">
             <button type="button" className="btn btn-secondary" onClick={() => setConfirmLeave(false)}>
@@ -1080,7 +1085,7 @@ export function GameScreen({
                 onForfeit();
               }}
             >
-              Forfeit &amp; leave
+              {localFinished ? 'Leave table' : 'Forfeit & leave'}
             </button>
           </div>
         </Modal>
@@ -1487,8 +1492,8 @@ export function GameScreen({
               {reward.won
                 ? endData.state.private
                   ? 'You win!'
-                  : 'You took the pot!'
-                : `${winner?.name ?? 'The winner'} ${endData.state.private ? 'wins.' : 'takes the pot.'}`}
+                  : 'You took first place!'
+                : `${winner?.name ?? 'The winner'} ${endData.state.private ? 'wins.' : 'took first place.'}`}
             </h2>
             <p>
               {tier?.name} ·{' '}
@@ -1523,6 +1528,16 @@ export function GameScreen({
                   <span>Level {profile.level}</span>
                 </div>
               </div>
+
+              {reward.refund > 0 && !reward.won ? (
+                <div className="levelup-banner refund-banner">
+                  <Coins size={19} />
+                  <div>
+                    <strong>Second place: your {formatChips(reward.refund)} chip entry is back.</strong>
+                    <span>The winner takes the rest of the pot.</span>
+                  </div>
+                </div>
+              ) : null}
 
               {reward.levelAfter > reward.levelBefore ? (
                 <div className="levelup-banner">
@@ -1571,6 +1586,8 @@ export function GameScreen({
                   <span className="standing-winner">
                     <Crown size={12} /> Winner
                   </span>
+                ) : standing.placement === 2 && !standing.isBot && !endData.state.private && endData.state.entry > 0 ? (
+                  <span className="standing-second">Entry back</span>
                 ) : null}
               </div>
             ))}

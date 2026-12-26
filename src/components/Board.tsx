@@ -796,6 +796,8 @@ export function Board({
           const isLocal = player.id === localPlayerId;
           const home = player.tokens.filter((t) => t === FINISH).length;
           const timeoutsUsed = Math.min(MAX_TIMEOUTS, Math.max(0, player.timeouts ?? 0));
+          // The first player home keeps a 1ST flag while the table plays on for second place.
+          const firstPlace = Boolean(game.winnerId && game.winnerId === player.id);
           return (
             <div
               key={`badge-${player.id}`}
@@ -840,15 +842,21 @@ export function Board({
                     </span>
                   ) : null}
                 </span>
-                {active ? <span className="yard-turn-flag">TURN</span> : null}
+                {active ? (
+                  <span className="yard-turn-flag">TURN</span>
+                ) : firstPlace && game.phase !== 'finished' ? (
+                  <span className="yard-turn-flag yard-first-flag">1ST</span>
+                ) : null}
                 <span className="yard-badge-pill">
                   <strong>{isLocal ? 'You' : shortName(player.name)}</strong>
                   <small>
-                    {player.isBot
-                      ? `Bot · ${home}/4`
-                      : !player.connected
-                        ? 'Reconnecting…'
-                        : `${home}/4 home`}
+                    {firstPlace && game.phase !== 'finished'
+                      ? '1st place'
+                      : player.isBot
+                        ? `Bot · ${home}/4`
+                        : !player.connected
+                          ? 'Reconnecting…'
+                          : `${home}/4 home`}
                   </small>
                 </span>
               </button>

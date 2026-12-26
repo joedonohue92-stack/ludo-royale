@@ -73,7 +73,7 @@ const RULES = [
   'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.',
   `You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After ${MAX_TIMEOUTS} timeouts, the next one removes you from the game and a bot takes over.`,
   'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.',
-  'Get all four tokens to the centre first to win the pot.'
+  'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.'
 ];
 
 function equippedPreview(slot: 'board' | 'dice' | 'avatar', profile: Profile): StoreItem | undefined {

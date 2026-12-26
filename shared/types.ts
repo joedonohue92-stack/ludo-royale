@@ -256,6 +256,8 @@ export interface EndReward {
   levelAfter: number;
   /** Extra chips paid for every level gained at the end of this game. */
   levelUpChips: number;
+  /** Entry fee paid back to second place (0 when nothing is paid back). */
+  refund: number;
 }
 
 export interface AdSlotInfo {

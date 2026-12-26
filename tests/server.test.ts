@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { io, type Socket } from 'socket.io-client';
-import type { Ack, GameState, RoomState } from '../shared/types';
+import type { Ack, GameEndPayload, GameState, RoomState } from '../shared/types';
 import { CURRENCIES, PACK_PRICE_TIERS_USD, formatLocalPrice, localPrice } from '../shared/currency';
 import { DAILY_WHEEL_SEGMENTS } from '../shared/catalog';
 
@@ -1590,6 +1590,164 @@ test('private rematch reopens a free room with the same table', async (t) => {
   const denied = await emitAck<Ack>(socket, 'game:rematch', { gameId: state.id });
   assert.equal(denied.ok, false);
   assert.match(denied.error ?? '', /suspended/i);
+});
+
+test('play goes on for second place after the first finish, and second place gets the entry back', async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-second-'));
+  const port = await freePort();
+  const env = {
+    QUICK_FILL_MIN_MS: '200',
+    QUICK_FILL_MAX_MS: '200',
+    DISCONNECT_GRACE_MS: '20000',
+    TURN_WAIT_MS: '500'
+  };
+  let server = await startServer(env, { dataDir, port });
+  t.after(async () => {
+    await server.stop();
+    await rm(dataDir, { recursive: true, force: true }).catch(() => undefined);
+  });
+
+  const a = await createSession(server.url);
+  const b = await createSession(server.url);
+  const c = await createSession(server.url);
+  let sa = await connectSocket(server.url, a.token);
+  let sb = await connectSocket(server.url, b.token);
+  let sc = await connectSocket(server.url, c.token);
+
+  // Three humans at one paid table: entry 100 each, pot 300.
+  const starts = [sa, sb, sc].map((socket) => waitForEvent<{ state: GameState }>(socket, 'game:start', undefined, 5000));
+  for (const socket of [sa, sb, sc]) {
+    const joined = await emitAck<Ack & { players?: number }>(socket, 'queue:join', { tierId: 'fremont' });
+    assert.equal(joined.ok, true, JSON.stringify(joined));
+  }
+  const [{ state: stateA }, { state: stateB }] = await Promise.all(starts);
+  assert.equal(stateA.id, stateB.id);
+  assert.equal(stateA.players.filter((p) => !p.isBot).length, 3);
+  assert.equal(stateA.pot, 300);
+  sa.disconnect();
+  sb.disconnect();
+  sc.disconnect();
+  await server.stop();
+
+  // Put A and B one step from home so the table reaches first and second place quickly.
+  const db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
+  try {
+    const row = db.prepare('SELECT data FROM live_games WHERE id = ?').get(stateA.id) as
+      | { data: string }
+      | undefined;
+    assert.ok(row, 'live game snapshot should exist');
+    const snap = JSON.parse(row.data);
+    const seatA = snap.state.players.find((p: { id: string }) => p.id === a.profile.id);
+    const seatB = snap.state.players.find((p: { id: string }) => p.id === b.profile.id);
+    assert.ok(seatA && seatB);
+    for (const seat of snap.state.players) seat.tokens = [-1, -1, -1, -1];
+    seatA.tokens = [56, 56, 56, 55];
+    seatB.tokens = [56, 56, 55, 55];
+    snap.state.turnColor = seatA.color;
+    snap.state.phase = 'move';
+    snap.state.dice = 1;
+    snap.state.legalMoves = [
+      { tokenIndex: 3, from: 55, to: 56, captures: [], finishes: true, entersBoard: false, entersLane: false }
+    ];
+    snap.state.consecutiveSixes = 0;
+    snap.state.message = null;
+    snap.state.winnerId = null;
+    snap.seedReady = true;
+    snap.offlineSince = [];
+    db.prepare('UPDATE live_games SET data = ?, updated_at = ? WHERE id = ?').run(
+      JSON.stringify(snap),
+      Date.now(),
+      stateA.id
+    );
+  } finally {
+    db.close();
+  }
+
+  server = await startServer(env, { dataDir, port });
+  sa = await connectSocket(server.url, a.token);
+  sb = await connectSocket(server.url, b.token);
+  t.after(() => {
+    sa.disconnect();
+    sb.disconnect();
+  });
+
+  const box: { ended: GameEndPayload | null } = { ended: null };
+  let latest: GameState | null = null;
+  sb.on('game:state', (s: GameState) => {
+    latest = s;
+  });
+  sb.on('game:end', (payload: GameEndPayload) => {
+    box.ended = payload;
+  });
+  const resumeA = await emitAck<Ack & { state?: GameState }>(sa, 'game:resume');
+  const resumeB = await emitAck<Ack & { state?: GameState }>(sb, 'game:resume');
+  assert.equal(resumeA.ok, true, server.logs());
+  assert.equal(resumeB.ok, true, server.logs());
+  latest = resumeB.state ?? null;
+  await sleep(40);
+
+  // A finishes: first place is set, but the game must not end while B can still take second place.
+  const moveA = await emitAck(sa, 'game:move', { tokenIndex: 3 });
+  assert.equal(moveA.ok, true, JSON.stringify(moveA));
+  await sleep(500);
+  assert.equal(box.ended, null, 'the game must play on for second place');
+  const afterFirst = latest as GameState | null;
+  assert.ok(afterFirst, 'the table should send state after the first finish');
+  assert.equal(afterFirst!.winnerId, a.profile.id);
+  assert.notEqual(afterFirst!.phase, 'finished');
+
+  // B rolls and moves until the last tokens are home (second place).
+  const seatB = resumeB.state!.players.find((p) => p.id === b.profile.id)!;
+  let actedKey = '';
+  const started = Date.now();
+  while (!box.ended && Date.now() - started < 20000) {
+    const now = latest;
+    if (now && now.turnColor === seatB.color && now.phase !== 'finished') {
+      if (now.phase === 'roll') {
+        const key = `roll:${now.rollSeq}`;
+        if (actedKey !== key) {
+          actedKey = key;
+          await emitAck(sb, 'game:roll').catch(() => undefined);
+        }
+      } else if (now.phase === 'move' && now.dice !== null) {
+        const key = `move:${now.rollSeq}`;
+        if (actedKey !== key) {
+          actedKey = key;
+          const pick = now.legalMoves.find((m) => m.finishes) ?? now.legalMoves[0];
+          if (pick) await emitAck(sb, 'game:move', { tokenIndex: pick.tokenIndex }).catch(() => undefined);
+        }
+      }
+    }
+    await sleep(25);
+  }
+  assert.ok(box.ended, `the game should end when second place is decided\n${server.logs()}`);
+  const payload = box.ended!;
+  assert.equal(payload.state.phase, 'finished');
+  assert.equal(payload.state.winnerId, a.profile.id);
+  assert.equal(payload.standings[0].playerId, a.profile.id);
+  assert.equal(payload.standings[0].placement, 1);
+  assert.equal(payload.standings[1].playerId, b.profile.id);
+  assert.equal(payload.standings[1].placement, 2);
+
+  // Pot 300: second place gets the 100 entry back, the winner takes the other 200, third loses the entry.
+  assert.equal(payload.rewards[a.profile.id].won, true);
+  assert.equal(payload.rewards[a.profile.id].chipsDelta, 100);
+  assert.equal(payload.rewards[a.profile.id].refund, 0);
+  assert.equal(payload.rewards[b.profile.id].won, false);
+  assert.equal(payload.rewards[b.profile.id].placement, 2);
+  assert.equal(payload.rewards[b.profile.id].refund, 100);
+  assert.equal(payload.rewards[b.profile.id].chipsDelta, 0);
+  assert.equal(payload.rewards[c.profile.id].refund, 0);
+  assert.equal(payload.rewards[c.profile.id].chipsDelta, -100);
+  assert.ok(payload.rewards[c.profile.id].placement >= 3);
+  const [pa, pb, pc] = await Promise.all([
+    getProfile(server.url, a.token),
+    getProfile(server.url, b.token),
+    getProfile(server.url, c.token)
+  ]);
+  assert.equal(pa.body.profile.chips, 5000 + payload.rewards[a.profile.id].chipsDelta + payload.rewards[a.profile.id].levelUpChips);
+  assert.equal(pb.body.profile.chips, 5000 + payload.rewards[b.profile.id].chipsDelta + payload.rewards[b.profile.id].levelUpChips);
+  assert.equal(pc.body.profile.chips, 5000 + payload.rewards[c.profile.id].chipsDelta + payload.rewards[c.profile.id].levelUpChips);
 });
 
 test('ALLOWED_ORIGINS permits a listed origin and still rejects others', async (t) => {
