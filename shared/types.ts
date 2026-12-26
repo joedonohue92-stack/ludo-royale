@@ -107,6 +107,10 @@ export interface DailyStatus {
   adCredits: number;
   /** True when the player can claim chip adverts now: a credit is ready and daily claims are left. */
   adChipAvailable: boolean;
+  /** Solo games against bots played today (prize games and free games in all). */
+  botGamesToday: number;
+  /** Prize solo games against bots still free to play today. */
+  botGamesLeft: number;
 }
 
 export interface FairState {
@@ -214,6 +218,12 @@ export interface GameState {
   quick: boolean;
   /** True for private-room games: no entry fee, no XP and no chip rewards. */
   private: boolean;
+  /** True for a solo game against bots: no entry fee, and first place can win a chip prize. */
+  solo?: boolean;
+  /** Chips paid to first place in this solo game (0 when today's prize games are used up). */
+  soloPrize?: number;
+  /** True for pass-and-play on one phone: every human seat is played from the owner's screen. */
+  local?: boolean;
   fair: FairState;
   createdAt: number;
   /** Server clock at the moment this state was sent, for countdowns. */
@@ -339,6 +349,8 @@ export interface RoomState {
   entry: number;
   players: RoomSeat[];
   maxPlayers: number;
+  /** Host choice: fill every open seat with a bot when the game starts. */
+  fillBots?: boolean;
   createdAt: number;
 }
 

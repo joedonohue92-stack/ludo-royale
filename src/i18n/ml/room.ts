@@ -98,7 +98,17 @@ const dict: Dict = {
   'Loading your proofs…': 'നിങ്ങളുടെ തെളിവുകൾ ലോഡ് ചെയ്യുന്നു…',
   'No finished games yet.': 'പൂർത്തിയായ ഗെയിമുകൾ ഇതുവരെ ഇല്ല.',
   'Finish a game, then come back here. Its server seed will be revealed, and you can verify every roll.':
-    'ഒരു ഗെയിം പൂർത്തിയാക്കി ഇവിടെ തിരികെ വരിക. അതിന്റെ സെർവർ സീഡ് വെളിപ്പെടുത്തും, എല്ലാ റോളുകളും നിങ്ങൾക്ക് പരിശോധിക്കാം.'
+    'ഒരു ഗെയിം പൂർത്തിയാക്കി ഇവിടെ തിരികെ വരിക. അതിന്റെ സെർവർ സീഡ് വെളിപ്പെടുത്തും, എല്ലാ റോളുകളും നിങ്ങൾക്ക് പരിശോധിക്കാം.',
+
+  // Pass and play, bots and notifications
+  'Play Ludo Royale with me! Room code {code}. Tap to join: {link}': 'എന്നോടൊപ്പം Ludo Royale കളിക്കൂ! റൂം കോഡ് {code}. ചേരാൻ ടാപ്പ് ചെയ്യുക: {link}',
+  'Copy this link and send it on WhatsApp: {link}': 'ഈ ലിങ്ക് പകർത്തി WhatsApp-ൽ അയക്കുക: {link}',
+  'Share on WhatsApp': 'WhatsApp-ൽ പങ്കിടുക',
+  'A bot fills this seat at the start': 'തുടക്കത്തിൽ ഈ സീറ്റ് ഒരു ബോട്ട് നിറയ്ക്കും',
+  'Open seats get a bot when you start. Start with 2, 3 or 4 players.': 'തുടങ്ങുമ്പോൾ ഒഴിഞ്ഞ സീറ്റുകളിൽ ബോട്ടുകൾ ചേരും. 2, 3 അല്ലെങ്കിൽ 4 കളിക്കാരുമായി തുടങ്ങുക.',
+  'The host fills empty seats with bots when the game starts.': 'ഗെയിം തുടങ്ങുമ്പോൾ ഹോസ്റ്റ് ഒഴിഞ്ഞ സീറ്റുകളിൽ ബോട്ടുകളെ ചേർക്കും.',
+  'You need at least two seats to start. Add a bot, invite a friend, or turn on bot fill.': 'തുടങ്ങാൻ കുറഞ്ഞത് രണ്ട് സീറ്റുകൾ വേണം. ഒരു ബോട്ടിനെ ചേർക്കുക, സുഹൃത്തിനെ ക്ഷണിക്കുക, അല്ലെങ്കിൽ ബോട്ട് ഫിൽ ഓണാക്കുക.',
+  'Invite at least one friend to start. Bots fill only the empty seats.': 'തുടങ്ങാൻ കുറഞ്ഞത് ഒരു സുഹൃത്തിനെയെങ്കിലും ക്ഷണിക്കുക. ബോട്ടുകൾ ഒഴിഞ്ഞ സീറ്റുകളിൽ മാത്രം ചേരും.',
 };
 
 export default dict;

@@ -234,7 +234,26 @@ const dict: Dict = {
   '2–16 characters. Letters, numbers, spaces and simple punctuation. No offensive words or contact details.':
     '2–16 અક્ષરો. અક્ષરો, આંકડા, જગ્યાઓ અને સાદા વિરામચિહ્ન. અપમાનજનક શબ્દો કે સંપર્ક વિગતો નહીં.',
   'Saving…': 'સેવ થઈ રહ્યું છે…',
-  'Save name': 'નામ સેવ કરો'
+  'Save name': 'નામ સેવ કરો',
+  'Notifications are off.': 'નોટિફિકેશન બંધ છે.',
+  'Notifications are on for this device.': 'આ ડિવાઇસ માટે નોટિફિકેશન ચાલુ છે.',
+  Notifications: 'નોટિફિકેશન',
+  'This browser cannot show notifications. On iPhone, add the app to your Home Screen first.':
+    'આ બ્રાઉઝર નોટિફિકેશન દેખાડી શકતું નથી. iPhone પર પહેલાં એપને તમારી Home Screen માં ઉમેરો.',
+  'Notifications are blocked. Allow them in your browser settings for this site.':
+    'નોટિફિકેશન બ્લોક છે. આ સાઇટ માટે બ્રાઉઝર સેટિંગ્સમાં તેમને મંજૂરી આપો.',
+  'On for this device: your turn, friend requests and friends online.':
+    'આ ડિવાઇસ પર ચાલુ: તમારી વારી, મિત્રતા વિનંતીઓ અને દોસ્તો ઓનલાઇન.',
+  'Get alerts for your turn, friend requests and when friends come online.':
+    'તમારી વારી, મિત્રતા વિનંતીઓ અને દોસ્તો ઓનલાઇન થાય ત્યારે એલર્ટ મેળવો.',
+  'This browser cannot show notifications.': 'આ બ્રાઉઝર નોટિફિકેશન દેખાડી શકતું નથી.',
+  'Notifications are blocked in your browser settings.':
+    'તમારા બ્રાઉઝર સેટિંગ્સમાં નોટિફિકેશન બ્લોક છે.',
+  'Notifications were not allowed.': 'નોટિફિકેશનની મંજૂરી મળી નથી.',
+  'Notifications are not available right now.': 'હમણાં નોટિફિકેશન ઉપલબ્ધ નથી.',
+  'Notifications are not ready yet. Reload the app and try again.':
+    'નોટિફિકેશન હજી તૈયાર નથી. એપ ફરી લોડ કરો અને ફરી પ્રયાસ કરો.',
+  'Could not turn on notifications.': 'નોટિફિકેશન ચાલુ કરી શકાયા નથી.'
 };
 
 export default dict;

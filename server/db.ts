@@ -184,6 +184,16 @@ sqlite.exec(`
     updated_at INTEGER NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS push_subscriptions (
+    endpoint TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL,
+    p256dh TEXT NOT NULL,
+    auth TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS push_subscriptions_profile_idx ON push_subscriptions(profile_id);
+
   CREATE TABLE IF NOT EXISTS meta (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
@@ -316,6 +326,26 @@ const stmtGetMeta = sqlite.prepare('SELECT value FROM meta WHERE key = ?');
 const stmtSetMeta = sqlite.prepare(
   'INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
 );
+const stmtUpsertPush = sqlite.prepare(`
+  INSERT INTO push_subscriptions (endpoint, profile_id, p256dh, auth, created_at, updated_at)
+  VALUES (?, ?, ?, ?, ?, ?)
+  ON CONFLICT(endpoint) DO UPDATE SET
+    profile_id = excluded.profile_id,
+    p256dh = excluded.p256dh,
+    auth = excluded.auth,
+    updated_at = excluded.updated_at
+`);
+const stmtDeletePush = sqlite.prepare(
+  'DELETE FROM push_subscriptions WHERE profile_id = ? AND endpoint = ?'
+);
+const stmtDeletePushByEndpoint = sqlite.prepare('DELETE FROM push_subscriptions WHERE endpoint = ?');
+const stmtDeleteAllPush = sqlite.prepare('DELETE FROM push_subscriptions WHERE profile_id = ?');
+const stmtListPush = sqlite.prepare(
+  'SELECT endpoint, p256dh, auth, created_at FROM push_subscriptions WHERE profile_id = ? ORDER BY created_at ASC'
+);
+const stmtCountPush = sqlite.prepare(
+  'SELECT COUNT(*) AS count FROM push_subscriptions WHERE profile_id = ?'
+);
 
 function refreshSession(record: ProfileRecord): void {
   record.sessionExpiresAt = Date.now() + SESSION_TTL_MS;
@@ -411,6 +441,72 @@ function migrateLegacyJson(): void {
 }
 
 /** Runs fn inside one SQLite transaction. */
+/** Reads a small server-side setting saved in the meta table. */
+export function getMetaValue(key: string): string | undefined {
+  const row = stmtGetMeta.get(key) as { value: string } | undefined;
+  return row?.value;
+}
+
+export function setMetaValue(key: string, value: string): void {
+  stmtSetMeta.run(key, value);
+}
+
+/* --------------------------- Push subscriptions -------------------------- */
+
+/** One browser or device that agreed to receive push notifications for a profile. */
+export interface PushSubscriptionRow {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  createdAt: number;
+}
+
+/** A profile keeps at most this many push subscriptions; new devices replace the oldest. */
+export const MAX_PUSH_SUBSCRIPTIONS = 10;
+
+/** Saves one device subscription. An endpoint always belongs to the last profile that used it. */
+export function savePushSubscription(
+  profileId: string,
+  sub: { endpoint: string; p256dh: string; auth: string }
+): void {
+  const now = Date.now();
+  transaction(() => {
+    stmtUpsertPush.run(sub.endpoint, profileId, sub.p256dh, sub.auth, now, now);
+    const keep = (stmtListPush.all(profileId) as { endpoint: string }[]).slice(-MAX_PUSH_SUBSCRIPTIONS);
+    const keepSet = new Set(keep.map((row) => row.endpoint));
+    for (const row of stmtListPush.all(profileId) as { endpoint: string }[]) {
+      if (!keepSet.has(row.endpoint)) stmtDeletePushByEndpoint.run(row.endpoint);
+    }
+  });
+}
+
+export function deletePushSubscription(profileId: string, endpoint: string): boolean {
+  return Number(stmtDeletePush.run(profileId, endpoint).changes) > 0;
+}
+
+export function deletePushSubscriptionByEndpoint(endpoint: string): void {
+  stmtDeletePushByEndpoint.run(endpoint);
+}
+
+export function listPushSubscriptions(profileId: string): PushSubscriptionRow[] {
+  const rows = stmtListPush.all(profileId) as { endpoint: string; p256dh: string; auth: string; created_at: number }[];
+  return rows.map((row) => ({
+    endpoint: row.endpoint,
+    p256dh: row.p256dh,
+    auth: row.auth,
+    createdAt: row.created_at
+  }));
+}
+
+export function hasPushSubscriptions(profileId: string): boolean {
+  const row = stmtCountPush.get(profileId) as { count: number } | undefined;
+  return Boolean(row && row.count > 0);
+}
+
+export function deleteAllPushSubscriptions(profileId: string): void {
+  stmtDeleteAllPush.run(profileId);
+}
+
 export function transaction<T>(fn: () => T): T {
   sqlite.exec('BEGIN IMMEDIATE');
   try {
@@ -1039,6 +1135,7 @@ export function deleteProfile(id: string): boolean {
     stmtDeletePurchases.run(id);
     stmtDeleteRecoveryByProfile.run(id);
     stmtDeleteProfileIdentities.run(id);
+    stmtDeleteAllPush.run(id);
     stmtDeleteProfile.run(id);
     cache.delete(id);
   });

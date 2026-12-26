@@ -36,9 +36,6 @@ type Screen = 'home' | 'store' | 'profile' | 'fairness' | 'room' | 'game';
 
 interface SearchState {
   tierId: string;
-  /** When bots will fill spare seats, or null while waiting for a second player. */
-  fillAt: number | null;
-  fillMs: number;
   players: number;
 }
 
@@ -57,12 +54,8 @@ function MatchmakingOverlay({
 }) {
   const { t } = useI18n();
   const tier = getTier(search.tierId);
-  const countdown = useCountdown(search.fillAt, search.fillMs || 1);
-  const alone = search.players < 2 || search.fillAt === null;
-  const waiting = !alone && countdown.remainingMs > 0;
-  const elapsedPct = alone ? 0 : Math.min(100, Math.max(0, (1 - countdown.progress) * 100));
-  const seconds = Math.max(1, Math.ceil(countdown.remainingMs / 1000));
   const seatsFilled = Math.max(1, Math.min(4, search.players));
+  const needed = Math.max(0, 4 - seatsFilled);
 
   return (
     <Modal dismissable={false} className="matchmaking-modal">
@@ -74,7 +67,7 @@ function MatchmakingOverlay({
         </span>
       </div>
       <span className="modal-kicker">{t('QUICK MATCH')}</span>
-      <h2>{alone ? t('Waiting for players…') : t('Finding a table…')}</h2>
+      <h2>{needed > 0 ? t('Waiting for players…') : t('Seats filled. Dealing you in…')}</h2>
       <p className="search-tier">
         {tier ? t(tier.name) : t('Table')} · {t('Entry')} <ChipIcon size={14} />{' '}
         {tier ? formatChips(tier.entry) : ''}
@@ -87,25 +80,18 @@ function MatchmakingOverlay({
         ))}
       </div>
       <p className="search-seats-label">{t('{n}/4 seats filled', { n: seatsFilled })}</p>
-      {!alone && (
-        <div className="progress-track search-progress">
-          <span style={{ width: `${elapsedPct}%` }} />
-        </div>
-      )}
       <p className="search-note" role="status">
-        {alone
-          ? t('Waiting for another player to join. A match needs at least 2 real players.')
-          : waiting
-            ? t('Bots fill open seats in {seconds}s.', { seconds })
-            : t('Seats filled. Dealing you in…')}
+        {needed > 0
+          ? t('{count} more players needed. The game starts when all 4 seats are filled.', { count: needed })
+          : t('All four seats are filled. Taking your entry…')}
       </p>
       <p className="fine-print">
         {t(
-          'Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more before bots fill spare seats. Entry is taken when the game starts.'
+          'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.'
         )}
       </p>
       <button type="button" className="btn btn-secondary btn-block" onClick={onCancel}>
-        {alone ? t('Back out of waiting room') : t('Cancel search')}
+        {t('Cancel search')}
       </button>
     </Modal>
   );
@@ -149,6 +135,11 @@ export function App() {
   });
   const dailyAutoChecked = useRef(false);
   const contributedGames = useRef<Set<string>>(new Set());
+  const localConfigRef = useRef<{ tierId: string; humans: number; fillBots: boolean }>({
+    tierId: 'fremont',
+    humans: 2,
+    fillBots: false
+  });
   const localProfileIdRef = useRef<string | null>(null);
   const screenRef = useRef<Screen>('home');
   const gameRef = useRef<GameState | null>(null);
@@ -587,22 +578,14 @@ export function App() {
       showToast(t(payload?.message ?? 'Could not find a table.'), 'error');
     };
 
-    const handleQueueUpdate = (payload: {
-      tierId?: string;
-      players?: number;
-      fillAt?: number | null;
-      fillMs?: number;
-      serverNow?: number;
-    }) => {
+    const handleQueueUpdate = (payload: { tierId?: string; players?: number; serverNow?: number }) => {
       if (!payload?.tierId) return;
       syncServerClock(payload.serverNow);
       setSearch((prev) => {
         if (!prev || prev.tierId !== payload.tierId) return prev;
         return {
           tierId: prev.tierId,
-          players: typeof payload.players === 'number' ? payload.players : prev.players,
-          fillAt: typeof payload.fillAt === 'number' ? payload.fillAt : null,
-          fillMs: typeof payload.fillMs === 'number' ? payload.fillMs : 0
+          players: typeof payload.players === 'number' ? payload.players : prev.players
         };
       });
     };
@@ -709,24 +692,15 @@ export function App() {
         showToast(t('Still connecting. Try again in a moment.'), 'info');
         return;
       }
-      setSearch({ tierId, fillAt: null, fillMs: 0, players: 1 });
+      setSearch({ tierId, players: 1 });
       socket.emit(
         'queue:join',
         { tierId },
-        (res: Ack & {
-          players?: number;
-          fillAt?: number | null;
-          fillMs?: number;
-          serverNow?: number;
-        }) => {
+        (res: Ack & { players?: number; serverNow?: number }) => {
           if (res?.ok) {
             syncServerClock(res.serverNow);
             const players = typeof res.players === 'number' ? res.players : 1;
-            const fillAt = typeof res.fillAt === 'number' ? res.fillAt : null;
-            const fillMs = typeof res.fillMs === 'number' ? res.fillMs : 0;
-            setSearch((prev) =>
-              prev && prev.tierId === tierId ? { tierId, players, fillAt, fillMs } : prev
-            );
+            setSearch((prev) => (prev && prev.tierId === tierId ? { tierId, players } : prev));
           } else {
             setSearch(null);
             showToast(t(res?.error ?? 'Could not join matchmaking.'), 'error');
@@ -751,6 +725,20 @@ export function App() {
       if (!res?.ok) showToast(t(res?.error ?? 'Could not start the game.'), 'error');
     });
   };
+
+  const handleLocalStart = useCallback(
+    (tierId: string, humans: number, fillBots: boolean) => {
+      if (!socket) {
+        showToast(t('Still connecting. Try again in a moment.'), 'info');
+        return;
+      }
+      localConfigRef.current = { tierId, humans, fillBots };
+      socket.emit('local:start', { tierId, humans, fillBots }, (res: Ack) => {
+        if (res && !res.ok) showToast(t(res.error ?? 'Could not start the game.'), 'error');
+      });
+    },
+    [socket, showToast]
+  );
 
   const handleCreateRoom = (tierId: string) => {
     if (!socket) {
@@ -810,6 +798,22 @@ export function App() {
         }
         socket.emit('room:start', {}, (res: Ack) => {
           if (!res?.ok) showToast(t(res?.error ?? 'Could not start the game.'), 'error');
+          resolve();
+        });
+      }),
+    [socket, showToast]
+  );
+
+  const handleRoomFillBots = useCallback(
+    (enabled: boolean) =>
+      new Promise<void>((resolve) => {
+        if (!socket) {
+          resolve();
+          return;
+        }
+        socket.emit('room:fillBots', { enabled }, (res: Ack & { room?: RoomState }) => {
+          if (res?.ok && res.room) setRoom(res.room);
+          else if (!res?.ok) showToast(t(res?.error ?? 'Could not change bot seats.'), 'error');
           resolve();
         });
       }),
@@ -1113,6 +1117,25 @@ export function App() {
 
   const handlePlayAgain = useCallback(
     (tierId: string) => {
+      if (game?.local) {
+        // Pass and play again with the same seats.
+        const config = localConfigRef.current;
+        socket?.emit(
+          'local:start',
+          { tierId: config.tierId ?? tierId, humans: config.humans, fillBots: config.fillBots },
+          (res: Ack) => {
+            if (res && !res.ok) showToast(t(res.error ?? 'Could not start the game.'), 'error');
+          }
+        );
+        return;
+      }
+      if (game?.solo) {
+        // Solo vs bots again: free, and the daily prize applies while games are left.
+        socket?.emit('bots:start', { tierId }, (res: Ack) => {
+          if (res && !res.ok) showToast(t(res.error ?? 'Could not start the game.'), 'error');
+        });
+        return;
+      }
       if (game?.private) {
         // Private rematch: the server reopens a free room with the same table.
         socket?.emit('game:rematch', { gameId: game.id }, (res: Ack & { room?: RoomState }) => {
@@ -1203,6 +1226,7 @@ export function App() {
           room={room}
           profile={profile}
           onAddBot={handleRoomAddBot}
+          onSetFillBots={handleRoomFillBots}
           onStart={handleRoomStart}
           onLeave={handleRoomLeave}
           onToast={showToast}
@@ -1246,6 +1270,7 @@ export function App() {
           onOpenWheel={openWheel}
           onQuick={startQuick}
           onBots={handleBots}
+          onLocal={handleLocalStart}
           onCreateRoom={handleCreateRoom}
           onJoinRoom={handleJoinRoom}
           onOpenStore={openStore}

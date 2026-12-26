@@ -1,4 +1,4 @@
-import { AD_DAILY_LIMIT, DAILY_LOGIN_REWARDS, DAILY_WHEEL_SEGMENTS } from './catalog';
+import { AD_DAILY_LIMIT, BOT_DAILY_GAMES, DAILY_LOGIN_REWARDS, DAILY_WHEEL_SEGMENTS } from './catalog';
 import type { DailyReward, DailyStatus } from './types';
 
 export const DAILY_CYCLE_DAYS = 14;
@@ -31,6 +31,10 @@ export interface DailyRecord {
   adCreditDay?: string | null;
   /** Ad credits ready: one per finished paid game, up to AD_DAILY_LIMIT a day. */
   adCredits?: number;
+  /** UTC day key when solo bot games were last started. */
+  botDay?: string | null;
+  /** Solo bot games started on botDay. The first BOT_DAILY_GAMES games carry the chip prize. */
+  botGames?: number;
 }
 
 export function freshDailyRecord(): DailyRecord {
@@ -48,8 +52,30 @@ export function freshDailyRecord(): DailyRecord {
     adDay: null,
     adCount: 0,
     adCreditDay: null,
-    adCredits: 0
+    adCredits: 0,
+    botDay: null,
+    botGames: 0
   };
+}
+
+/** Solo bot games started today. */
+export function botGamesToday(record: DailyRecord, now: number = Date.now()): number {
+  return record.botDay === utcDayKey(now) ? Math.max(0, record.botGames || 0) : 0;
+}
+
+/**
+ * Saves one solo bot game at its start. The first BOT_DAILY_GAMES games of the
+ * day are prize games; later games are free play with no chip prize.
+ */
+export function consumeBotGame(
+  record: DailyRecord,
+  now: number = Date.now()
+): { prizeEligible: boolean; gamesUsed: number; limit: number } {
+  const used = botGamesToday(record, now);
+  const prizeEligible = used < BOT_DAILY_GAMES;
+  record.botDay = utcDayKey(now);
+  record.botGames = used + 1;
+  return { prizeEligible, gamesUsed: record.botGames, limit: BOT_DAILY_GAMES };
 }
 
 /** Chip-ad claims used today. */
@@ -107,6 +133,8 @@ export function computeDailyStatus(record: DailyRecord, now: number = Date.now()
   const adClaims = adClaimsToday(record, now);
   const adCredits = adCreditsToday(record, now);
   const adChipAvailable = adCredits > 0 && adClaims < AD_DAILY_LIMIT;
+  const botPlayed = botGamesToday(record, now);
+  const botGamesLeft = Math.max(0, BOT_DAILY_GAMES - botPlayed);
 
   let streak = 0;
   let loginDay = 1;
@@ -135,7 +163,9 @@ export function computeDailyStatus(record: DailyRecord, now: number = Date.now()
     adSpinAvailable,
     adClaimsToday: adClaims,
     adCredits,
-    adChipAvailable
+    adChipAvailable,
+    botGamesToday: botPlayed,
+    botGamesLeft
   };
 }
 

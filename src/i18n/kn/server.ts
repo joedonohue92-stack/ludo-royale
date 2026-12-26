@@ -121,7 +121,10 @@ const server: Dict = {
   'Invalid purchase request id.': 'ಅಮಾನ್ಯ ಖರೀದಿ ವಿನಂತಿ ಐಡಿ.',
   'This purchase request was already used for another item.':
     'ಈ ಖರೀದಿ ವಿನಂತಿಯನ್ನು ಈಗಾಗಲೇ ಬೇರೆ ಐಟಂಗೆ ಬಳಸಲಾಗಿದೆ.',
-  'Daily purchase limit reached. Come back tomorrow.': 'ದೈನಂದಿನ ಖರೀದಿ ಮಿತಿ ತಲುಪಿದೆ. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.'
+  'Daily purchase limit reached. Come back tomorrow.': 'ದೈನಂದಿನ ಖರೀದಿ ಮಿತಿ ತಲುಪಿದೆ. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.',
+  'Only the host can change bot seats.': 'ಹೋಸ್ಟ್ ಮಾತ್ರ ಬಾಟ್ ಸೀಟುಗಳನ್ನು ಬದಲಿಸಬಹುದು.',
+  'Start a new pass and play game from the lobby.': 'ಲಾಬಿಯಿಂದ ಹೊಸ ಪಾಸ್ ಮತ್ತು ಪ್ಲೇ ಆಟ ಪ್ರಾರಂಭಿಸಿ.',
+  'That notification subscription is not valid.': 'ಆ ಅಧಿಸೂಚನೆ ಸಬ್‌ಸ್ಕ್ರಿಪ್ಶನ್ ಮಾನ್ಯವಲ್ಲ.'
 };
 
 export default server;

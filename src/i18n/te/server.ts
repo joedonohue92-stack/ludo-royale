@@ -117,7 +117,10 @@ const server: Dict = {
   'Invalid purchase request id.': 'చెల్లని కొనుగోలు రిక్వెస్ట్ ID.',
   'This purchase request was already used for another item.':
     'ఈ కొనుగోలు రిక్వెస్ట్ మరో వస్తువు కోసం ఇప్పటికే వాడారు.',
-  'Daily purchase limit reached. Come back tomorrow.': 'రోజువారీ కొనుగోలు పరిమితి చేరుకున్నారు. రేపు మళ్లీ రండి.'
+  'Daily purchase limit reached. Come back tomorrow.': 'రోజువారీ కొనుగోలు పరిమితి చేరుకున్నారు. రేపు మళ్లీ రండి.',
+  'Only the host can change bot seats.': 'బాట్ సీట్లను హోస్ట్ మాత్రమే మార్చగలరు.',
+  'Start a new pass and play game from the lobby.': 'లాబీ నుండి కొత్త పాస్ అండ్ ప్లే ఆటను ప్రారంభించండి.',
+  'That notification subscription is not valid.': 'ఆ నోటిఫికేషన్ సబ్‌స్క్రిప్షన్ చెల్లదు.'
 };
 
 export default server;

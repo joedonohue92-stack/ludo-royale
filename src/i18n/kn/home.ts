@@ -111,7 +111,23 @@ const dict: Dict = {
   'Unlocking…': 'ಅನ್‌ಲಾಕ್ ಆಗುತ್ತಿದೆ…',
   'Not now': 'ಈಗ ಬೇಡ',
   'The Vault opens after any chip purchase. Vault access cannot be earned by playing.':
-    'ಯಾವುದೇ ಚಿಪ್ ಖರೀದಿಯ ನಂತರ ವಾಲ್ಟ್ ತೆರೆಯುತ್ತದೆ. ಆಡುವ ಮೂಲಕ ವಾಲ್ಟ್ ಪ್ರವೇಶ ಪಡೆಯಲಾಗದು.'
+    'ಯಾವುದೇ ಚಿಪ್ ಖರೀದಿಯ ನಂತರ ವಾಲ್ಟ್ ತೆರೆಯುತ್ತದೆ. ಆಡುವ ಮೂಲಕ ವಾಲ್ಟ್ ಪ್ರವೇಶ ಪಡೆಯಲಾಗದು.',
+  'Four real players. Winner takes the pot. Second place gets their entry back.':
+    'ನಾಲ್ಕು ನಿಜವಾದ ಆಟಗಾರರು. ವಿಜೇತ ಪಾಟ್ ತೆಗೆದುಕೊಳ್ಳುತ್ತಾರೆ. ಎರಡನೇ ಸ್ಥಾನದವರಿಗೆ ಎಂಟ್ರಿ ಹಿಂತಿರುಗುತ್ತದೆ.',
+  'Pot {amount}': 'ಪಾಟ್ {amount}',
+  'Needs 4 players · no bots': '4 ಆಟಗಾರರು ಬೇಕು · ಬಾಟ್ ಇಲ್ಲ',
+  'Pass and play on this phone': 'ಈ ಫೋನ್‌ನಲ್ಲಿ ಪಾಸ್ ಮತ್ತು ಪ್ಲೇ',
+  'Vs bots is free: {left} of {total} prize games left today. First place wins {chips} chips.':
+    'ಬಾಟ್‌ಗಳ ವಿರುದ್ಧ ಉಚಿತ: ಇಂದು {total} ರಲ್ಲಿ {left} ಬಹುಮಾನ ಆಟಗಳು ಉಳಿದಿವೆ. ಮೊದಲ ಸ್ಥಾನ ಗೆದರೆ {chips} ಚಿಪ್ಸ್.',
+  'Vs bots is free: today’s prize games are used. Free play only until tomorrow.':
+    'ಬಾಟ್‌ಗಳ ವಿರುದ್ಧ ಉಚಿತ: ಇಂದಿನ ಬಹುಮಾನ ಆಟಗಳು ಮುಗಿದಿವೆ. ನಾಳೆಯವರೆಗೆ ಉಚಿತ ಆಟ ಮಾತ್ರ.',
+  'Play together on one phone': 'ಒಂದೇ ಫೋನ್‌ನಲ್ಲಿ ಒಟ್ಟಿಗೆ ಆಡಿ',
+  'Players take turns on this device. Free to play: no chips or XP change hands.':
+    'ಆಟಗಾರರು ಈ ಸಾಧನದಲ್ಲಿ ಸರದಿಯಲ್ಲಿ ಆಡುತ್ತಾರೆ. ಆಡಲು ಉಚಿತ: ಚಿಪ್ಸ್ ಅಥವಾ XP ಬದಲಾಗುವುದಿಲ್ಲ.',
+  'Players on this phone': 'ಈ ಫೋನ್‌ನಲ್ಲಿರುವ ಆಟಗಾರರು',
+  'Fill empty seats with bots': 'ಖಾಲಿ ಸೀಟುಗಳನ್ನು ಬಾಟ್‌ಗಳಿಂದ ತುಂಬಿ',
+  'Bots fill the other seats: {count}.': 'ಉಳಿದ ಸೀಟುಗಳನ್ನು ಬಾಟ್‌ಗಳು ತುಂಬುತ್ತವೆ: {count}.',
+  'PASS AND PLAY': 'ಪಾಸ್ ಮತ್ತು ಪ್ಲೇ'
 };
 
 export default dict;

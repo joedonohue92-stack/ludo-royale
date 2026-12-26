@@ -118,7 +118,10 @@ const server: Dict = {
   'Invalid purchase request id.': 'अमान्य खरीद अनुरोध आईडी।',
   'This purchase request was already used for another item.':
     'यह खरीद अनुरोध पहले ही किसी दूसरे आइटम के लिए इस्तेमाल हो चुका है।',
-  'Daily purchase limit reached. Come back tomorrow.': 'आज की खरीद सीमा पूरी हो गई है। कल फिर आएँ।'
+  'Daily purchase limit reached. Come back tomorrow.': 'आज की खरीद सीमा पूरी हो गई है। कल फिर आएँ।',
+  'Only the host can change bot seats.': 'सिर्फ़ होस्ट बॉट सीटें बदल सकता है।',
+  'Start a new pass and play game from the lobby.': 'लॉबी से नया पास एंड प्ले खेल शुरू करें।',
+  'That notification subscription is not valid.': 'वह सूचना सदस्यता मान्य नहीं है।',
 };
 
 export default server;

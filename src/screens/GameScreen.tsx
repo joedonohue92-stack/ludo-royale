@@ -7,6 +7,7 @@ import {
   Coins,
   Crosshair,
   Crown,
+  Dices,
   Flame,
   Gamepad2,
   Hourglass,
@@ -137,26 +138,40 @@ export function GameScreen({
 }: GameScreenProps) {
   const { t } = useI18n();
   const tier = getTier(game.tierId);
+  const isLocal = Boolean(game.local);
   const current = game.players.find((player) => player.color === game.turnColor);
   const localPlayer = game.players.find((player) => player.id === profile.id);
   const winner = game.players.find((player) => player.id === game.winnerId);
-  const localWon = game.winnerId === profile.id;
+  const localWon = game.local ? Boolean(winner && !winner.isBot) : game.winnerId === profile.id;
   const localFinished = Boolean(localPlayer && localPlayer.tokens.every((t) => t === FINISH));
-  const isMyTurn = Boolean(localPlayer && current && localPlayer.id === current.id && !localPlayer.isBot);
+  // Pass and play: any human seat on this phone can act on its turn.
+  const isMyTurn = Boolean(current && !current.isBot && (isLocal || localPlayer?.id === current.id));
   // The die rattles three times on every roll before it shows the real number.
   const [diceRolling, setDiceRolling] = useState(false);
   const [piecesMoving, setPiecesMoving] = useState(false);
+  // Pass and play: the phone is handed over before each local player's turn.
+  const [passedKey, setPassedKey] = useState('');
+  const turnSeatKey = `${game.id}:${game.turnColor}`;
+  const passNeeded =
+    isLocal &&
+    game.phase !== 'finished' &&
+    !endData &&
+    Boolean(current) &&
+    !current!.isBot &&
+    passedKey !== turnSeatKey;
   const turnEnding = game.phase === 'move' && game.legalMoves.length === 0 && !diceRolling;
   // A countdown exists only when the current player can act. During the
   // hand-over (or the seed ceremony) the ring waits for the next player.
+  // Pass and play has no turn clock at all.
+  const noClock = isLocal;
   const passingTurn =
-    turnEnding || game.phase === 'no-moves' || (game.phase !== 'finished' && !game.turnDeadline);
+    turnEnding || game.phase === 'no-moves' || (!noClock && game.phase !== 'finished' && !game.turnDeadline);
   const totalMs = game.phase === 'no-moves' ? NO_MOVES_MS : 10000;
   const countdown = useCountdown(
-    game.phase === 'finished' || passingTurn ? null : game.turnDeadline,
+    game.phase === 'finished' || passingTurn || noClock ? null : game.turnDeadline,
     totalMs
   );
-  const timerLow = !passingTurn && game.phase !== 'finished' && countdown.seconds <= 3;
+  const timerLow = !passingTurn && !noClock && game.phase !== 'finished' && countdown.seconds <= 3;
 
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [fairOpen, setFairOpen] = useState(false);
@@ -266,7 +281,7 @@ export function GameScreen({
   };
 
   const handleRollClick = () => {
-    if (inputLocked) return;
+    if (inputLocked || passNeeded) return;
     pendingRollRef.current = null;
     rattleWaitForRollRef.current = true;
     startRattle(true);
@@ -641,7 +656,8 @@ export function GameScreen({
     if (isMyTurn) {
       eyebrow = t('YOUR TURN');
       title = t('Roll the dice');
-      subtitle = t(game.message ?? 'Roll within 10 seconds.');
+      // Pass and play has no turn clock, so do not show a countdown hint there.
+      subtitle = game.message ? t(game.message) : noClock ? t('No turn timer') : t('Roll within 10 seconds.');
     } else if (current) {
       eyebrow = otherTurnEyebrow;
       title = currentOffline
@@ -649,7 +665,11 @@ export function GameScreen({
         : t('{name} is rolling…', { name: firstName(current.name) });
       subtitle = currentOffline
         ? t('Auto-play is taking their turn. Their seat is held for rejoin.')
-        : t(game.message ?? '10 seconds on the clock.');
+        : game.message
+          ? t(game.message)
+          : noClock
+            ? t('No turn timer')
+            : t('10 seconds on the clock.');
     }
   } else if (game.phase === 'move') {
     if (isMyTurn) {
@@ -663,7 +683,11 @@ export function GameScreen({
         : t('{name} is choosing…', { name: firstName(current.name) });
       subtitle = currentOffline
         ? t('Auto-play is taking their turn. Their seat is held for rejoin.')
-        : t(game.message ?? '10 seconds on the clock.');
+        : game.message
+          ? t(game.message)
+          : noClock
+            ? t('No turn timer')
+            : t('10 seconds on the clock.');
     }
   } else if (game.phase === 'no-moves') {
     eyebrow = t('NO MOVE');
@@ -706,7 +730,22 @@ export function GameScreen({
   if (game.dice !== null) lastRollRef.current = game.dice;
   const shownDice = game.dice ?? lastRollRef.current;
 
-  const reward = endData?.rewards[profile.id] ?? null;
+  const reward = endData
+    ? endData.rewards[profile.id] ??
+      (endData.state.local
+        ? {
+            playerId: profile.id,
+            won: false,
+            placement: 0,
+            chipsDelta: 0,
+            xpGained: 0,
+            levelBefore: profile.level,
+            levelAfter: profile.level,
+            levelUpChips: 0,
+            refund: 0
+          }
+        : null)
+    : null;
   const showTimeoutMeter = Boolean(localPlayer && !localPlayer.isBot && game.phase !== 'finished');
   const timeoutsUsed = Math.min(MAX_TIMEOUTS, Math.max(0, localPlayer?.timeouts ?? 0));
   const xp = xpProgress(profile.xp);
@@ -740,7 +779,15 @@ export function GameScreen({
         <div className="game-title">
           <strong>{t(tier?.name ?? 'Ludo Table')}</strong>
           <small>
-            {game.private ? (
+            {game.local ? (
+              t('Pass and play · Free · No rewards')
+            ) : game.solo ? (
+              game.soloPrize && game.soloPrize > 0 ? (
+                t('Vs bots · Win {chips} chips', { chips: formatChips(game.soloPrize) })
+              ) : (
+                t('Vs bots · Free play')
+              )
+            ) : game.private ? (
               t('Private game · Free · No rewards')
             ) : (
               <>
@@ -801,9 +848,9 @@ export function GameScreen({
           <Board
             game={game}
             boardId={boardId}
-            localPlayerId={profile.id}
-            perspectiveColor={localPlayer?.color ?? 'blue'}
-            interactive={isMyTurn && game.phase === 'move' && !endData && !inputLocked}
+            localPlayerId={isLocal ? current?.id ?? '' : profile.id}
+            perspectiveColor={isLocal ? game.players[0]?.color ?? 'red' : localPlayer?.color ?? 'blue'}
+            interactive={isMyTurn && !passNeeded && game.phase === 'move' && !endData && !inputLocked}
             onMove={onMove}
             onMovingChange={setPiecesMoving}
             onCapture={() => {
@@ -887,9 +934,11 @@ export function GameScreen({
             aria-label={
               game.phase === 'finished'
                 ? t('Game finished')
-                : passingTurn
-                  ? t('Waiting for the next player')
-                  : t('{seconds} seconds left', { seconds: countdown.seconds })
+                : noClock && !passingTurn
+                  ? t('No turn timer')
+                  : passingTurn
+                    ? t('Waiting for the next player')
+                    : t('{seconds} seconds left', { seconds: countdown.seconds })
             }
           >
             <svg className="timer-ring" viewBox="0 0 44 44" aria-hidden="true">
@@ -911,6 +960,8 @@ export function GameScreen({
                 <Crown size={16} />
               ) : passingTurn ? (
                 <Hourglass size={15} />
+              ) : noClock ? (
+                <Dices size={15} />
               ) : (
                 countdown.seconds
               )}
@@ -945,7 +996,7 @@ export function GameScreen({
             <span className="turn-badge turn-badge-pick">{t('Tap token')}</span>
           ) : isMyTurn && piecesMoving ? (
             <span className="turn-badge">{t('Moving')}</span>
-          ) : isMyTurn && game.phase === 'roll' ? (
+          ) : isMyTurn && game.phase === 'roll' && !passNeeded ? (
             <button
               type="button"
               className="btn btn-gold roll-btn"
@@ -1008,7 +1059,7 @@ export function GameScreen({
         </div>
       ) : null}
 
-      {game.phase !== 'finished' ? (
+      {game.phase !== 'finished' && !isLocal ? (
         <div
           className="emoji-bar"
           role="group"
@@ -1084,17 +1135,19 @@ export function GameScreen({
         </div>
       ) : null}
 
-      <button type="button" className="chat-launcher" onClick={openChat} aria-label={t('Open table chat')}>
-        <span className="chat-launcher-icon">
-          <MessageCircle size={17} />
-          {unread > 0 ? <span className="unread-dot">{unread > 9 ? '9+' : unread}</span> : null}
-        </span>
-        <span className="chat-launcher-copy">
-          <strong>{t('Table chat')}</strong>
-          <small>{chatPreview}</small>
-        </span>
-        <ChevronUp size={17} aria-hidden="true" />
-      </button>
+      {!isLocal ? (
+        <button type="button" className="chat-launcher" onClick={openChat} aria-label={t('Open table chat')}>
+          <span className="chat-launcher-icon">
+            <MessageCircle size={17} />
+            {unread > 0 ? <span className="unread-dot">{unread > 9 ? '9+' : unread}</span> : null}
+          </span>
+          <span className="chat-launcher-copy">
+            <strong>{t('Table chat')}</strong>
+            <small>{chatPreview}</small>
+          </span>
+          <ChevronUp size={17} aria-hidden="true" />
+        </button>
+      ) : null}
 
       {confirmLeave && !endData ? (
         <Modal onClose={() => setConfirmLeave(false)} className="confirm-modal">
@@ -1103,9 +1156,13 @@ export function GameScreen({
           <p className="confirm-desc">
             {localFinished
               ? t('You already brought all four tokens home. You keep first place, and your prize is paid when the game ends.')
-              : game.private
-                ? t('A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.')
-                : t('Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.')}
+              : game.local
+                ? t('This ends the pass and play game. Nothing is won or lost.')
+                : game.private
+                  ? t('A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.')
+                  : game.solo
+                    ? t('The game ends and counts as a loss. This game’s prize is lost.')
+                    : t('Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.')}
           </p>
           <div className="modal-actions">
             <button type="button" className="btn btn-secondary" onClick={() => setConfirmLeave(false)}>
@@ -1492,9 +1549,29 @@ export function GameScreen({
         </Modal>
       ) : null}
 
+      {passNeeded && current && !endData ? (
+        <Modal dismissable={false} className="confirm-modal pass-phone-modal">
+          <Avatar avatarId={current.avatarId} size={64} ring={current.color} />
+          <span className="modal-kicker">{t('PASS AND PLAY')}</span>
+          <h2>{t('Pass the phone to {name}', { name: firstName(current.name) })}</h2>
+          <p className="confirm-desc">
+            {t('{name}, it is your turn. Roll the dice and move your token.', {
+              name: firstName(current.name)
+            })}
+          </p>
+          <button
+            type="button"
+            className="btn btn-gold btn-block btn-lg"
+            onClick={() => setPassedKey(turnSeatKey)}
+          >
+            {t('I am {name} — ready', { name: firstName(current.name) })}
+          </button>
+        </Modal>
+      ) : null}
+
       {endData && reward ? (
         <Modal className="results-modal" dismissable={false}>
-          {reward.won ? (
+          {reward.won || isLocal ? (
             <div className="results-confetti" aria-hidden="true">
               {Array.from({ length: 22 }).map((_, index) => (
                 <span
@@ -1513,35 +1590,46 @@ export function GameScreen({
           ) : null}
 
           <div className="results-hero">
-            <span className={`results-crown ${reward.won ? 'results-crown-won' : ''}`}>
-              {reward.won ? <Crown size={26} /> : <Trophy size={24} />}
+            <span className={`results-crown ${reward.won || isLocal ? 'results-crown-won' : ''}`}>
+              {reward.won || isLocal ? <Crown size={26} /> : <Trophy size={24} />}
             </span>
             <span className="modal-kicker">
-              {reward.won
+              {isLocal || reward.won
                 ? t('WINNER')
                 : t('YOU FINISHED {place}', { place: placementLabel.toUpperCase() })}
             </span>
             <h2>
-              {reward.won
-                ? endData.state.private
-                  ? t('You win!')
-                  : t('You took first place!')
-                : endData.state.private
-                  ? t('{name} wins.', { name: winner?.name ?? t('The winner') })
-                  : t('{name} took first place.', { name: winner?.name ?? t('The winner') })}
+              {isLocal
+                ? t('{name} wins.', { name: winner?.name ?? t('The winner') })
+                : reward.won
+                  ? endData.state.private
+                    ? t('You win!')
+                    : t('You took first place!')
+                  : endData.state.private
+                    ? t('{name} wins.', { name: winner?.name ?? t('The winner') })
+                    : t('{name} took first place.', { name: winner?.name ?? t('The winner') })}
             </h2>
             <p>
               {t(tier?.name ?? '')} ·{' '}
-              {endData.state.private
-                ? t('Private game · Free play · No rewards')
-                : t('Entry {entry} · Pot {pot}', {
-                    entry: formatChips(endData.state.entry),
-                    pot: formatChips(endData.state.pot)
-                  })}
+              {isLocal
+                ? t('Pass and play · Free play · No rewards')
+                : endData.state.private
+                  ? t('Private game · Free play · No rewards')
+                  : endData.state.solo
+                    ? t('Vs bots · Free play')
+                    : t('Entry {entry} · Pot {pot}', {
+                        entry: formatChips(endData.state.entry),
+                        pot: formatChips(endData.state.pot)
+                      })}
             </p>
           </div>
 
-          {endData.state.private ? (
+          {isLocal ? (
+            <div className="private-result-note">
+              <ShieldCheck size={15} />
+              <span>{t('Pass and play is free play. No chips or XP change hands.')}</span>
+            </div>
+          ) : endData.state.private ? (
             <div className="private-result-note">
               <ShieldCheck size={15} />
               <span>

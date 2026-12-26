@@ -123,7 +123,10 @@ const server: Dict = {
   'Invalid purchase request id.': 'ID de demande d’achat non valide.',
   'This purchase request was already used for another item.':
     'Cette demande d’achat a déjà été utilisée pour un autre article.',
-  'Daily purchase limit reached. Come back tomorrow.': 'Limite d’achats quotidienne atteinte. Revenez demain.'
+  'Daily purchase limit reached. Come back tomorrow.': 'Limite d’achats quotidienne atteinte. Revenez demain.',
+  'Only the host can change bot seats.': 'Seul l’hôte peut modifier les places des bots.',
+  'Start a new pass and play game from the lobby.': 'Lancez une nouvelle partie à tour de rôle depuis le hall.',
+  'That notification subscription is not valid.': 'Cet abonnement aux notifications n’est pas valide.',
 };
 
 export default server;

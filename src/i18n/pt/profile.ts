@@ -235,7 +235,20 @@ const dict: Dict = {
   '2–16 characters. Letters, numbers, spaces and simple punctuation. No offensive words or contact details.':
     'De 2 a 16 caracteres. Letras, números, espaços e pontuação simples. Sem palavras ofensivas nem dados de contato.',
   'Saving…': 'Salvando…',
-  'Save name': 'Salvar nome'
+  'Save name': 'Salvar nome',
+  'Notifications are off.': 'As notificações estão desativadas.',
+  'Notifications are on for this device.': 'As notificações estão ativadas neste aparelho.',
+  Notifications: 'Notificações',
+  'This browser cannot show notifications. On iPhone, add the app to your Home Screen first.': 'Este navegador não pode mostrar notificações. No iPhone, adicione o app à Tela de Início primeiro.',
+  'Notifications are blocked. Allow them in your browser settings for this site.': 'As notificações estão bloqueadas. Permita-as nas configurações do navegador para este site.',
+  'On for this device: your turn, friend requests and friends online.': 'Ativadas neste aparelho: sua vez, pedidos de amizade e amigos on-line.',
+  'Get alerts for your turn, friend requests and when friends come online.': 'Receba avisos da sua vez, de pedidos de amizade e quando amigos ficarem on-line.',
+  'This browser cannot show notifications.': 'Este navegador não pode mostrar notificações.',
+  'Notifications are blocked in your browser settings.': 'As notificações estão bloqueadas nas configurações do navegador.',
+  'Notifications were not allowed.': 'As notificações não foram permitidas.',
+  'Notifications are not available right now.': 'As notificações não estão disponíveis no momento.',
+  'Notifications are not ready yet. Reload the app and try again.': 'As notificações ainda não estão prontas. Recarregue o app e tente de novo.',
+  'Could not turn on notifications.': 'Não foi possível ativar as notificações.',
 };
 
 export default dict;

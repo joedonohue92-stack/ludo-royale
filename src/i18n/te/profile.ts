@@ -235,7 +235,25 @@ const dict: Dict = {
   '2–16 characters. Letters, numbers, spaces and simple punctuation. No offensive words or contact details.':
     '2–16 అక్షరాలు. అక్షరాలు, సంఖ్యలు, ఖాళీలు మరియు సాధారణ విరామ చిహ్నాలు. అసభ్య పదాలు లేదా సంప్రదింపు వివరాలు వద్దు.',
   'Saving…': 'సేవ్ అవుతోంది…',
-  'Save name': 'పేరు సేవ్ చేయండి'
+  'Save name': 'పేరు సేవ్ చేయండి',
+  'Notifications are off.': 'నోటిఫికేషన్లు ఆఫ్‌లో ఉన్నాయి.',
+  'Notifications are on for this device.': 'ఈ పరికరంలో నోటిఫికేషన్లు ఆన్‌లో ఉన్నాయి.',
+  Notifications: 'నోటిఫికేషన్లు',
+  'This browser cannot show notifications. On iPhone, add the app to your Home Screen first.':
+    'ఈ బ్రౌజర్ నోటిఫికేషన్లు చూపలేదు. iPhoneలో మొదట యాప్‌ను మీ Home Screenకు జోడించండి.',
+  'Notifications are blocked. Allow them in your browser settings for this site.':
+    'నోటిఫికేషన్లు బ్లాక్ అయ్యాయి. ఈ సైట్ కోసం మీ బ్రౌజర్ సెట్టింగ్స్‌లో వాటిని అనుమతించండి.',
+  'On for this device: your turn, friend requests and friends online.':
+    'ఈ పరికరంలో ఆన్: మీ వంతు, ఫ్రెండ్ రిక్వెస్ట్‌లు, స్నేహితులు ఆన్‌లైన్‌లోకి రావడం.',
+  'Get alerts for your turn, friend requests and when friends come online.':
+    'మీ వంతు, ఫ్రెండ్ రిక్వెస్ట్‌లు, స్నేహితులు ఆన్‌లైన్‌లోకి వచ్చినప్పుడు అలర్ట్‌లు పొందండి.',
+  'This browser cannot show notifications.': 'ఈ బ్రౌజర్ నోటిఫికేషన్లు చూపలేదు.',
+  'Notifications are blocked in your browser settings.': 'మీ బ్రౌజర్ సెట్టింగ్స్‌లో నోటిఫికేషన్లు బ్లాక్ అయ్యాయి.',
+  'Notifications were not allowed.': 'నోటిఫికేషన్లకు అనుమతి ఇవ్వలేదు.',
+  'Notifications are not available right now.': 'నోటిఫికేషన్లు ఇప్పుడు అందుబాటులో లేవు.',
+  'Notifications are not ready yet. Reload the app and try again.':
+    'నోటిఫికేషన్లు ఇంకా సిద్ధంగా లేవు. యాప్‌ను రీలోడ్ చేసి మళ్లీ ప్రయత్నించండి.',
+  'Could not turn on notifications.': 'నోటిఫికేషన్లను ఆన్ చేయలేకపోయాం.'
 };
 
 export default dict;

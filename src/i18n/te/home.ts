@@ -111,7 +111,23 @@ const dict: Dict = {
   'Unlocking…': 'తెరుస్తున్నాం…',
   'Not now': 'ఇప్పుడు కాదు',
   'The Vault opens after any chip purchase. Vault access cannot be earned by playing.':
-    'ఏదైనా చిప్ కొనుగోలు తర్వాత వాల్ట్ తెరుచుకుంటుంది. ఆడి వాల్ట్ యాక్సెస్ సంపాదించలేరు.'
+    'ఏదైనా చిప్ కొనుగోలు తర్వాత వాల్ట్ తెరుచుకుంటుంది. ఆడి వాల్ట్ యాక్సెస్ సంపాదించలేరు.',
+  'Four real players. Winner takes the pot. Second place gets their entry back.':
+    'నలుగురు నిజమైన ఆటగాళ్లు. విజేత పాట్ మొత్తం తీసుకుంటారు. రెండో స్థానం వారికి ఎంట్రీ తిరిగి ఇస్తారు.',
+  'Pot {amount}': 'పాట్ {amount}',
+  'Needs 4 players · no bots': '4 ఆటగాళ్లు కావాలి · బాట్స్ లేవు',
+  'Pass and play on this phone': 'ఈ ఫోన్‌లోనే పాస్ అండ్ ప్లే',
+  'Vs bots is free: {left} of {total} prize games left today. First place wins {chips} chips.':
+    'బాట్స్‌తో ఆట ఉచితం: ఈరోజు {total} బహుమతి ఆటల్లో {left} మిగిలాయి. మొదటి స్థానం గెలిస్తే {chips} చిప్స్.',
+  'Vs bots is free: today’s prize games are used. Free play only until tomorrow.':
+    'బాట్స్‌తో ఆట ఉచితం: ఈరోజు బహుమతి ఆటలు అయిపోయాయి. రేపు వరకు ఉచిత ఆట మాత్రమే.',
+  'Play together on one phone': 'ఒకే ఫోన్‌లో కలిసి ఆడండి',
+  'Players take turns on this device. Free to play: no chips or XP change hands.':
+    'ఆటగాళ్లు ఈ పరికరంలో వంతులు మార్చుకుంటారు. ఉచిత ఆట: చిప్స్ లేదా XP మారవు.',
+  'Players on this phone': 'ఈ ఫోన్‌లో ఆటగాళ్లు',
+  'Fill empty seats with bots': 'ఖాళీ సీట్లను బాట్స్‌తో నింపండి',
+  'Bots fill the other seats: {count}.': 'మిగిలిన సీట్లను బాట్స్ నింపుతాయి: {count}.',
+  'PASS AND PLAY': 'పాస్ అండ్ ప్లే'
 };
 
 export default dict;

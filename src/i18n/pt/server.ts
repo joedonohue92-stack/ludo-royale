@@ -114,7 +114,10 @@ const server: Dict = {
   'Invalid purchase request id.': 'ID de solicitação de compra inválido.',
   'This purchase request was already used for another item.':
     'Esta solicitação de compra já foi usada para outro item.',
-  'Daily purchase limit reached. Come back tomorrow.': 'Você atingiu o limite diário de compras. Volte amanhã.'
+  'Daily purchase limit reached. Come back tomorrow.': 'Você atingiu o limite diário de compras. Volte amanhã.',
+  'Only the host can change bot seats.': 'Só o anfitrião pode mudar os lugares de bots.',
+  'Start a new pass and play game from the lobby.': 'Comece uma nova partida de passe e jogue pela tela inicial.',
+  'That notification subscription is not valid.': 'Essa inscrição de notificação não é válida.',
 };
 
 export default server;

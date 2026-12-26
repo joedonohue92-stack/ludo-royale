@@ -125,7 +125,12 @@ const dict: Dict = {
   'Could not unblock player.': 'खेळाडूचा ब्लॉक काढता आला नाही.',
   'Could not send report.': 'तक्रार पाठवता आली नाही.',
   'Could not start a rematch.': 'रिमॅच सुरू करता आली नाही.',
-  'No adverts are ready. Please try again.': 'कोणतीही जाहिरात तयार नाही. पुन्हा प्रयत्न करा.'
+  'No adverts are ready. Please try again.': 'कोणतीही जाहिरात तयार नाही. पुन्हा प्रयत्न करा.',
+  '{count} more players needed. The game starts when all 4 seats are filled.':
+    'आणखी {count} खेळाडू लागतात. चारही जागा भरल्यावर खेळ सुरू होतो.',
+  'All four seats are filled. Taking your entry…': 'चारही जागा भरल्या आहेत. तुमची एंट्री घेत आहोत…',
+  'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.':
+    'क्विक मॅच ४ खऱ्या खेळाडूंसाठी आहे. क्विक मॅचच्या जागेवर बॉट कधीच बसत नाही. खेळ सुरू झाल्यावर तुमची एंट्री घेतली जाते. आत्ता बॉटसोबत खेळायचे असेल, तर रद्द करा आणि Play bots निवडा.'
 };
 
 export default dict;

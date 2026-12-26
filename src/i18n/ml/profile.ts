@@ -235,7 +235,22 @@ const dict: Dict = {
   "2–16 characters. Letters, numbers, spaces and simple punctuation. No offensive words or contact details.":
     "2–16 അക്ഷരങ്ങൾ. അക്ഷരങ്ങൾ, അക്കങ്ങൾ, സ്പേസുകൾ, ലളിതമായ ചിഹ്നങ്ങൾ. അപമാനകരമായ വാക്കുകളോ കോൺടാക്റ്റ് വിവരങ്ങളോ പാടില്ല.",
   "Saving…": "സേവ് ചെയ്യുന്നു…",
-  "Save name": "പേര് സേവ് ചെയ്യുക"
+  "Save name": "പേര് സേവ് ചെയ്യുക",
+
+  // Pass and play, bots and notifications
+  "Notifications are off.": "അറിയിപ്പുകൾ ഓഫാണ്.",
+  "Notifications are on for this device.": "ഈ ഉപകരണത്തിൽ അറിയിപ്പുകൾ ഓണാണ്.",
+  "Notifications": "അറിയിപ്പുകൾ",
+  "This browser cannot show notifications. On iPhone, add the app to your Home Screen first.": "ഈ ബ്രൗസറിന് അറിയിപ്പുകൾ കാണിക്കാൻ കഴിയില്ല. iPhone-ൽ ആദ്യം ആപ്പ് Home Screen-ലേക്ക് ചേർക്കുക.",
+  "Notifications are blocked. Allow them in your browser settings for this site.": "അറിയിപ്പുകൾ തടഞ്ഞിരിക്കുന്നു. ഈ സൈറ്റിനായി ബ്രൗസർ ക്രമീകരണങ്ങളിൽ അവ അനുവദിക്കുക.",
+  "On for this device: your turn, friend requests and friends online.": "ഈ ഉപകരണത്തിൽ ഓൺ: നിങ്ങളുടെ ഊഴം, ഫ്രണ്ട് റിക്വസ്റ്റുകൾ, സുഹൃത്തുക്കൾ ഓൺലൈനാകുമ്പോൾ.",
+  "Get alerts for your turn, friend requests and when friends come online.": "നിങ്ങളുടെ ഊഴം, ഫ്രണ്ട് റിക്വസ്റ്റുകൾ, സുഹൃത്തുക്കൾ ഓൺലൈനാകുന്നത് എന്നിവയ്ക്ക് അറിയിപ്പ് നേടുക.",
+  "This browser cannot show notifications.": "ഈ ബ്രൗസറിന് അറിയിപ്പുകൾ കാണിക്കാൻ കഴിയില്ല.",
+  "Notifications are blocked in your browser settings.": "ബ്രൗസർ ക്രമീകരണങ്ങളിൽ അറിയിപ്പുകൾ തടഞ്ഞിരിക്കുന്നു.",
+  "Notifications were not allowed.": "അറിയിപ്പുകൾ അനുവദിച്ചില്ല.",
+  "Notifications are not available right now.": "അറിയിപ്പുകൾ ഇപ്പോൾ ലഭ്യമല്ല.",
+  "Notifications are not ready yet. Reload the app and try again.": "അറിയിപ്പുകൾ ഇതുവരെ തയ്യാറായിട്ടില്ല. ആപ്പ് റീലോഡ് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.",
+  "Could not turn on notifications.": "അറിയിപ്പുകൾ ഓണാക്കാനായില്ല.",
 };
 
 export default dict;

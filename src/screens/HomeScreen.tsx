@@ -7,6 +7,8 @@ import {
   Gem,
   Gift,
   Lock,
+  Play,
+  Smartphone,
   Sparkles,
   Tv,
   Users,
@@ -15,6 +17,8 @@ import {
 import {
   AD_DAILY_LIMIT,
   AD_REWARD_CHIPS,
+  BOT_DAILY_GAMES,
+  BOT_WIN_REWARD,
   DAILY_LOGIN_REWARDS,
   MAX_PLAYER_LEVEL,
   TABLES,
@@ -27,7 +31,7 @@ import { useI18n } from '../i18n';
 import type { StoreTab, ToastTone } from '../types';
 import type { WheelShowMode } from '../components/WheelShow';
 import { AdRewardCard, useChipAdReward } from '../components/AdReward';
-import { AdBanner, ChipIcon, Dice, TopBar } from '../components/ui';
+import { AdBanner, ChipIcon, Dice, Modal, TopBar } from '../components/ui';
 
 interface HomeScreenProps {
   profile: Profile;
@@ -36,6 +40,7 @@ interface HomeScreenProps {
   onOpenWheel: (mode: WheelShowMode) => void;
   onQuick: (tierId: string) => void;
   onBots: (tierId: string) => void;
+  onLocal: (tierId: string, humans: number, fillBots: boolean) => void;
   onCreateRoom: (tierId: string) => void;
   onJoinRoom: (code: string) => void;
   onOpenStore: (tab: StoreTab) => void;
@@ -50,6 +55,7 @@ export function HomeScreen({
   onOpenWheel,
   onQuick,
   onBots,
+  onLocal,
   onCreateRoom,
   onJoinRoom,
   onOpenStore,
@@ -60,6 +66,9 @@ export function HomeScreen({
   const chipAds = useChipAdReward({ onProfileChange, onToast });
   const [tierId, setTierId] = useState('fremont');
   const [code, setCode] = useState('');
+  const [localOpen, setLocalOpen] = useState(false);
+  const [localHumans, setLocalHumans] = useState(2);
+  const [localFillBots, setLocalFillBots] = useState(true);
   const selected = getTier(tierId) ?? TABLES[0];
   const isLocked = profile.level < selected.minLevel;
   const isBroke = profile.chips < selected.entry;
@@ -277,9 +286,9 @@ export function HomeScreen({
               </div>
               <span
                 className="pot-pill"
-                title={t('Only real player entries add chips. Bots play for fun.')}
+                title={t('Four real players. Winner takes the pot. Second place gets their entry back.')}
               >
-                {t('Pot up to {amount}', { amount: formatChips(selected.entry * 4) })}
+                {t('Pot {amount}', { amount: formatChips(selected.entry * 4) })}
               </span>
             </div>
 
@@ -294,7 +303,7 @@ export function HomeScreen({
               </span>
               <span className="quick-copy">
                 <strong>{t('Quick Match')}</strong>
-                <small>{t('Needs 2+ players · bots fill spare seats')}</small>
+                <small>{t('Needs 4 players · no bots')}</small>
               </span>
               <ChevronRight size={20} aria-hidden="true" />
             </button>
@@ -303,7 +312,6 @@ export function HomeScreen({
               <button
                 type="button"
                 className="btn btn-secondary"
-                disabled={isLocked || isBroke}
                 onClick={() => onBots(selected.id)}
               >
                 <Bot size={18} />
@@ -319,6 +327,28 @@ export function HomeScreen({
               </button>
             </div>
 
+            <button
+              type="button"
+              className="btn btn-secondary btn-block pass-play-btn"
+              onClick={() => setLocalOpen(true)}
+            >
+              <Smartphone size={18} />
+              <span>{t('Pass and play on this phone')}</span>
+            </button>
+
+            <p className="inline-note bot-note">
+              <Bot size={13} />{' '}
+              {daily.botGamesLeft > 0
+                ? t(
+                    'Vs bots is free: {left} of {total} prize games left today. First place wins {chips} chips.',
+                    {
+                      left: daily.botGamesLeft,
+                      total: BOT_DAILY_GAMES,
+                      chips: formatChips(BOT_WIN_REWARD)
+                    }
+                  )
+                : t('Vs bots is free: today’s prize games are used. Free play only until tomorrow.')}
+            </p>
             <p className="inline-note">
               <Users size={13} /> {t('Private rooms are free. No entry fee and no XP or chip rewards.')}
             </p>
@@ -386,6 +416,67 @@ export function HomeScreen({
           {t('Play chips have no cash value. Enter a table to meet players from anywhere.')}
         </p>
       </div>
+
+      {localOpen ? (
+        <Modal onClose={() => setLocalOpen(false)} className="local-setup-modal">
+          <span className="modal-kicker">{t('PASS AND PLAY')}</span>
+          <h2>{t('Play together on one phone')}</h2>
+          <p className="confirm-desc">
+            {t('Players take turns on this device. Free to play: no chips or XP change hands.')}
+          </p>
+          <div className="local-players-label">{t('Players on this phone')}</div>
+          <div className="local-players-options" role="group" aria-label={t('Players on this phone')}>
+            {[2, 3, 4].map((count) => (
+              <button
+                key={count}
+                type="button"
+                className={`local-player-option ${localHumans === count ? 'is-active' : ''}`}
+                aria-pressed={localHumans === count}
+                onClick={() => setLocalHumans(count)}
+              >
+                {count}
+              </button>
+            ))}
+          </div>
+          {localHumans < 4 ? (
+            <div className="setting-row local-fill-row">
+              <span className="setting-icon">
+                <Bot size={18} />
+              </span>
+              <div className="setting-copy">
+                <strong>{t('Fill empty seats with bots')}</strong>
+                <small>{t('Bots fill the other seats: {count}.', { count: 4 - localHumans })}</small>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={localFillBots}
+                aria-label={t('Fill empty seats with bots')}
+                className={`switch ${localFillBots ? 'switch-on' : ''}`}
+                onClick={() => setLocalFillBots((value) => !value)}
+              >
+                <span />
+              </button>
+            </div>
+          ) : null}
+          <div className="results-actions">
+            <button
+              type="button"
+              className="btn btn-gold btn-block btn-lg"
+              onClick={() => {
+                setLocalOpen(false);
+                onLocal(selected.id, localHumans, localHumans < 4 ? localFillBots : false);
+              }}
+            >
+              <Play size={18} fill="currentColor" /> {t('Start game')}
+            </button>
+            <button type="button" className="btn btn-secondary btn-block" onClick={() => setLocalOpen(false)}>
+              {t('Cancel')}
+            </button>
+          </div>
+        </Modal>
+      ) : null}
+
       {chipAds.flow}
     </div>
   );

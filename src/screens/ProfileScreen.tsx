@@ -1,6 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
+  Bell,
+  BellRing,
   Check,
   ChevronRight,
   Clock,
@@ -43,6 +45,7 @@ import {
 import type { Profile, StoreItem } from '../../shared/types';
 import { validateDisplayName } from '../../shared/safety';
 import { api, clearSavedToken } from '../lib/api';
+import { disablePush, enablePush, getPushState, type PushUiState } from '../lib/push';
 import { localeFor, useI18n } from '../i18n';
 import { LanguagePicker } from '../components/LanguagePicker';
 import type { StoreTab, ToastTone } from '../types';
@@ -172,6 +175,23 @@ export function ProfileScreen({
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
   const [signOutBusy, setSignOutBusy] = useState(false);
+  const [pushState, setPushState] = useState<PushUiState>({
+    supported: false,
+    permission: 'unsupported',
+    subscribed: false
+  });
+  const [pushBusy, setPushBusy] = useState(false);
+  const pushOn = pushState.permission === 'granted' && pushState.subscribed;
+
+  useEffect(() => {
+    let cancelled = false;
+    void getPushState().then((next) => {
+      if (!cancelled) setPushState(next);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const suspended = typeof profile.suspendedUntil === 'number' && profile.suspendedUntil > Date.now();
 
   const handleRemoveFriend = async (playerId: string, name: string) => {
@@ -428,6 +448,24 @@ export function ProfileScreen({
       setNameError(t(error instanceof Error ? error.message : 'Could not update your name.'));
     } finally {
       setNameBusy(false);
+    }
+  };
+
+  const togglePush = async () => {
+    if (pushBusy || !pushState.supported) return;
+    setPushBusy(true);
+    try {
+      if (pushOn) {
+        await disablePush();
+        onToast(t('Notifications are off.'), 'info');
+      } else {
+        const res = await enablePush();
+        if (res.ok) onToast(t('Notifications are on for this device.'), 'success');
+        else onToast(t(res.error ?? 'Could not turn on notifications.'), 'error');
+      }
+    } finally {
+      setPushBusy(false);
+      setPushState(await getPushState());
     }
   };
 
@@ -806,6 +844,35 @@ export function ProfileScreen({
               aria-label={t('Sound effects')}
               className={`switch ${soundOn ? 'switch-on' : ''}`}
               onClick={onToggleSound}
+            >
+              <span />
+            </button>
+          </div>
+          <div className="setting-divider" />
+          <div className="setting-row">
+            <span className="setting-icon">
+              {pushOn ? <BellRing size={18} /> : <Bell size={18} />}
+            </span>
+            <div className="setting-copy">
+              <strong>{t('Notifications')}</strong>
+              <small>
+                {!pushState.supported
+                  ? t('This browser cannot show notifications. On iPhone, add the app to your Home Screen first.')
+                  : pushState.permission === 'denied'
+                    ? t('Notifications are blocked. Allow them in your browser settings for this site.')
+                    : pushOn
+                      ? t('On for this device: your turn, friend requests and friends online.')
+                      : t('Get alerts for your turn, friend requests and when friends come online.')}
+              </small>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={pushOn}
+              aria-label={t('Notifications')}
+              className={`switch ${pushOn ? 'switch-on' : ''}`}
+              disabled={!pushState.supported || pushBusy || pushState.permission === 'denied'}
+              onClick={() => void togglePush()}
             >
               <span />
             </button>

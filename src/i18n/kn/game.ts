@@ -195,7 +195,22 @@ const dict: Dict = {
   "{name} · tap for stats": "{name} · ಅಂಕಿಅಂಶಕ್ಕೆ ಟ್ಯಾಪ್ ಮಾಡಿ",
   "{name}'s token {number}": "{name} ರ ಗೊಟ್ಟಿ {number}",
   ", tap to move": ", ಚಲಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
-  "Tap to move this token": "ಈ ಗೊಟ್ಟಿಯನ್ನು ಚಲಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ"
+  "Tap to move this token": "ಈ ಗೊಟ್ಟಿಯನ್ನು ಚಲಿಸಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+  "Pass and play · Free · No rewards": "ಪಾಸ್ ಮತ್ತು ಪ್ಲೇ · ಉಚಿತ · ಇನಾಮು ಇಲ್ಲ",
+  "Vs bots · Win {chips} chips": "ಬಾಟ್‌ಗಳ ವಿರುದ್ಧ · ಗೆದರೆ {chips} ಚಿಪ್ಸ್",
+  "Vs bots · Free play": "ಬಾಟ್‌ಗಳ ವಿರುದ್ಧ · ಉಚಿತ ಆಟ",
+  "No turn timer": "ಸರದಿಯ ಟೈಮರ್ ಇಲ್ಲ",
+  "This ends the pass and play game. Nothing is won or lost.":
+    "ಇದರಿಂದ ಪಾಸ್ ಮತ್ತು ಪ್ಲೇ ಆಟ ಮುಗಿಯುತ್ತದೆ. ಏನೂ ಗೆಲ್ಲುವುದೂ ಇಲ್ಲ, ಕಳೆದುಕೊಳ್ಳುವುದೂ ಇಲ್ಲ.",
+  "The game ends and counts as a loss. This game’s prize is lost.":
+    "ಆಟ ಮುಗಿಯುತ್ತದೆ ಮತ್ತು ಸೋಲು ಎಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ. ಈ ಆಟದ ಬಹುಮಾನ ಕಳೆದುಹೋಗುತ್ತದೆ.",
+  "Pass the phone to {name}": "ಫೋನ್ ಅನ್ನು {name} ಗೆ ಕೊಡಿ",
+  "{name}, it is your turn. Roll the dice and move your token.":
+    "{name}, ನಿಮ್ಮ ಸರದಿ. ದಾಳ ಉರುಳಿಸಿ ಮತ್ತು ನಿಮ್ಮ ಗೊಟ್ಟಿಯನ್ನು ಚಲಿಸಿ.",
+  "I am {name} — ready": "ನಾನು {name} — ಸಿದ್ಧ",
+  "Pass and play · Free play · No rewards": "ಪಾಸ್ ಮತ್ತು ಪ್ಲೇ · ಉಚಿತ ಆಟ · ಇನಾಮು ಇಲ್ಲ",
+  "Pass and play is free play. No chips or XP change hands.":
+    "ಪಾಸ್ ಮತ್ತು ಪ್ಲೇ ಉಚಿತ ಆಟ. ಚಿಪ್ಸ್ ಅಥವಾ XP ಬದಲಾಗುವುದಿಲ್ಲ."
 };
 
 export default dict;

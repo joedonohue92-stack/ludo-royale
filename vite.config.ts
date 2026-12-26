@@ -29,6 +29,8 @@ export default defineConfig({
         ]
       },
       workbox: {
+        // Our own push and notification-click handlers live in public/push-sw.js.
+        importScripts: ['push-sw.js'],
         globPatterns: ['**/*.{js,css,html,png,jpg,jpeg,svg,woff2}'],
         globIgnores: ['admin.html', 'admin.js', 'admin.css', 'legal/**'],
         navigateFallbackDenylist: [/^\/api/, /^\/socket\.io/, /^\/admin/, /^\/privacy/, /^\/terms/],

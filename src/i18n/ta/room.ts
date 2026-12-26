@@ -97,7 +97,20 @@ const dict: Dict = {
   'Loading your proofs…': 'உங்கள் சான்றுகள் ஏற்றப்படுகின்றன…',
   'No finished games yet.': 'இதுவரை முடிந்த ஆட்டங்கள் இல்லை.',
   'Finish a game, then come back here. Its server seed will be revealed, and you can verify every roll.':
-    'ஒரு ஆட்டத்தை முடித்து, பிறகு இங்கே வாருங்கள். அதன் சர்வர் சீட் வெளியிடப்படும், ஒவ்வொரு உருட்டலையும் சரிபார்க்கலாம்.'
+    'ஒரு ஆட்டத்தை முடித்து, பிறகு இங்கே வாருங்கள். அதன் சர்வர் சீட் வெளியிடப்படும், ஒவ்வொரு உருட்டலையும் சரிபார்க்கலாம்.',
+  'Play Ludo Royale with me! Room code {code}. Tap to join: {link}':
+    'என்னுடன் லூடோ ரோயல் விளையாடுங்கள்! அறைக் குறியீடு {code}. சேர தட்டுங்கள்: {link}',
+  'Copy this link and send it on WhatsApp: {link}': 'இந்த இணைப்பை நகலெடுத்து WhatsApp இல் அனுப்புங்கள்: {link}',
+  'Share on WhatsApp': 'WhatsApp இல் பகிர்',
+  'A bot fills this seat at the start': 'ஆட்டம் தொடங்கும்போது இந்த இடத்தை ஒரு பாட் நிரப்பும்',
+  'Open seats get a bot when you start. Start with 2, 3 or 4 players.':
+    'நீங்கள் தொடங்கும்போது காலி இடங்களுக்கு பாட் வரும். 2, 3 அல்லது 4 வீரர்களுடன் தொடங்குங்கள்.',
+  'The host fills empty seats with bots when the game starts.':
+    'ஆட்டம் தொடங்கும்போது ஹோஸ்ட் காலி இடங்களை பாட்களால் நிரப்புவார்.',
+  'You need at least two seats to start. Add a bot, invite a friend, or turn on bot fill.':
+    'தொடங்க குறைந்தது இரண்டு இடங்கள் தேவை. பாட்டைச் சேருங்கள், நண்பரை அழையுங்கள் அல்லது பாட் நிரப்பலை இயக்குங்கள்.',
+  'Invite at least one friend to start. Bots fill only the empty seats.':
+    'தொடங்க குறைந்தது ஒரு நண்பரை அழையுங்கள். பாட்கள் காலி இடங்களை மட்டுமே நிரப்பும்.'
 };
 
 export default dict;

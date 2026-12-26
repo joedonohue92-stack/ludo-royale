@@ -235,7 +235,26 @@ const dict: Dict = {
   '2–16 characters. Letters, numbers, spaces and simple punctuation. No offensive words or contact details.':
     '2–16 ಅಕ್ಷರಗಳು. ಅಕ್ಷರಗಳು, ಸಂಖ್ಯೆಗಳು, ಸ್ಪೇಸ್ ಮತ್ತು ಸರಳ ವಿರಾಮಚಿಹ್ನೆಗಳು. ಅಭದ್ರ ಪದಗಳು ಅಥವಾ ಸಂಪರ್ಕ ವಿವರ ಬೇಡ.',
   'Saving…': 'ಉಳಿಸಲಾಗುತ್ತಿದೆ…',
-  'Save name': 'ಹೆಸರು ಉಳಿಸಿ'
+  'Save name': 'ಹೆಸರು ಉಳಿಸಿ',
+  'Notifications are off.': 'ಅಧಿಸೂಚನೆಗಳು ಆಫ್ ಆಗಿವೆ.',
+  'Notifications are on for this device.': 'ಈ ಸಾಧನಕ್ಕೆ ಅಧಿಸೂಚನೆಗಳು ಆನ್ ಆಗಿವೆ.',
+  Notifications: 'ಅಧಿಸೂಚನೆಗಳು',
+  'This browser cannot show notifications. On iPhone, add the app to your Home Screen first.':
+    'ಈ ಬ್ರೌಸರ್ ಅಧಿಸೂಚನೆಗಳನ್ನು ತೋರಿಸಲಾರದು. iPhone ನಲ್ಲಿ ಮೊದಲು ಆ್ಯಪ್ ಅನ್ನು ನಿಮ್ಮ Home Screen ಗೆ ಸೇರಿಸಿ.',
+  'Notifications are blocked. Allow them in your browser settings for this site.':
+    'ಅಧಿಸೂಚನೆಗಳನ್ನು ಬ್ಲಾಕ್ ಮಾಡಲಾಗಿದೆ. ಈ ಸೈಟ್‌ಗಾಗಿ ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ.',
+  'On for this device: your turn, friend requests and friends online.':
+    'ಈ ಸಾಧನದಲ್ಲಿ ಆನ್: ನಿಮ್ಮ ಸರದಿ, ಸ್ನೇಹ ವಿನಂತಿಗಳು ಮತ್ತು ಸ್ನೇಹಿತರು ಆನ್‌ಲೈನ್.',
+  'Get alerts for your turn, friend requests and when friends come online.':
+    'ನಿಮ್ಮ ಸರದಿ, ಸ್ನೇಹ ವಿನಂತಿಗಳು ಮತ್ತು ಸ್ನೇಹಿತರು ಆನ್‌ಲೈನ್ ಆದಾಗ ಎಚ್ಚರಿಕೆ ಪಡೆಯಿರಿ.',
+  'This browser cannot show notifications.': 'ಈ ಬ್ರೌಸರ್ ಅಧಿಸೂಚನೆಗಳನ್ನು ತೋರಿಸಲಾರದು.',
+  'Notifications are blocked in your browser settings.':
+    'ನಿಮ್ಮ ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್ಸ್‌ನಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ಬ್ಲಾಕ್ ಮಾಡಲಾಗಿದೆ.',
+  'Notifications were not allowed.': 'ಅಧಿಸೂಚನೆಗಳಿಗೆ ಅನುಮತಿ ಸಿಗಲಿಲ್ಲ.',
+  'Notifications are not available right now.': 'ಅಧಿಸೂಚನೆಗಳು ಈಗ ಲಭ್ಯವಿಲ್ಲ.',
+  'Notifications are not ready yet. Reload the app and try again.':
+    'ಅಧಿಸೂಚನೆಗಳು ಇನ್ನೂ ಸಿದ್ಧವಿಲ್ಲ. ಆ್ಯಪ್ ಮರುಲೋಡ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'Could not turn on notifications.': 'ಅಧಿಸೂಚನೆಗಳನ್ನು ಆನ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.'
 };
 
 export default dict;

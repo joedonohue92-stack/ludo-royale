@@ -16,9 +16,9 @@ import {
   DAILY_WHEEL_SEGMENTS,
   DAILY_WHEEL_TOTAL_WEIGHT,
   MEGA_SPIN_PACK,
+  BOT_WIN_REWARD,
   MAX_TIMEOUTS,
-  QUICK_FILL_MAX_MS,
-  QUICK_FILL_MIN_MS,
+  QUICK_MATCH_PLAYERS,
   QUICK_PHRASES,
   SPIN_AD_COUNT,
   SPIN_AD_MAX_SECONDS,
@@ -40,6 +40,7 @@ import {
   adCreditsToday,
   claimableLoginReward,
   consumeAdCredit,
+  consumeBotGame,
   grantAdCredit,
   pickWheelSegment,
   utcDayKey
@@ -88,6 +89,8 @@ import {
   deleteLiveGame,
   deleteLiveRoom,
   deleteProfile,
+  deletePushSubscription,
+  deletePushSubscriptionByEndpoint,
   findProfileByEmail,
   findProfileByGoogleSub,
   findProfileByMicrosoftSub,
@@ -95,15 +98,18 @@ import {
   findProfileByToken,
   findPurchaseByIdempotencyKey,
   generateRecoveryCode,
+  getMetaValue,
   getModeratorById,
   getModeratorBySession,
   getModeratorByUsername,
   getRecord,
   hashToken,
+  hasPushSubscriptions,
   lastPurchaseAt,
   linkAuthIdentity,
   listModerators,
   listPurchases,
+  listPushSubscriptions,
   listReports,
   listSuspendedProfiles,
   markModeratorLogin,
@@ -124,13 +130,23 @@ import {
   rotateSessionToken,
   saveLiveGame,
   saveLiveRoom,
+  savePushSubscription,
   saveRecord,
   searchProfiles,
+  setMetaValue,
   setRecoveryCode,
   touchSession,
   transaction
 } from './db';
 import type { ProfileRecord, ReportStatus, StoredReport } from './db';
+import {
+  generateVapidKeys,
+  isValidVapidPair,
+  parsePushSubscription,
+  sendWebPush,
+  type VapidConfig,
+  type WebPushPayload
+} from './push';
 
 const PORT = Number(process.env.PORT || 3000);
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
@@ -185,6 +201,33 @@ const MICROSOFT_AUTH_ENABLED = Boolean(MICROSOFT_CLIENT_ID && MICROSOFT_CLIENT_S
 function logEvent(event: string, data: Record<string, unknown> = {}): void {
   console.log(JSON.stringify({ ts: new Date().toISOString(), event, ...data }));
 }
+
+/** Web Push signing keys. Environment keys win; otherwise one pair is made and kept in the database. */
+function loadVapid(): VapidConfig | null {
+  if (ENV_FLAG_OFF(process.env.PUSH_ENABLED ?? '1')) return null;
+  const envPublic = (process.env.VAPID_PUBLIC_KEY ?? '').trim();
+  const envPrivate = (process.env.VAPID_PRIVATE_KEY ?? '').trim();
+  const subject =
+    (process.env.VAPID_SUBJECT ?? '').trim() ||
+    (SUPPORT_EMAIL ? `mailto:${SUPPORT_EMAIL}` : APP_URL || 'mailto:support@ludo-royale.app');
+  if (envPublic && envPrivate && isValidVapidPair(envPublic, envPrivate)) {
+    return { publicKey: envPublic, privateKey: envPrivate, subject };
+  }
+  let publicKey = getMetaValue('vapid_public') ?? '';
+  let privateKey = getMetaValue('vapid_private') ?? '';
+  if (!isValidVapidPair(publicKey, privateKey)) {
+    const pair = generateVapidKeys();
+    publicKey = pair.publicKey;
+    privateKey = pair.privateKey;
+    setMetaValue('vapid_public', publicKey);
+    setMetaValue('vapid_private', privateKey);
+    logEvent('push.vapid.generated');
+  }
+  return { publicKey, privateKey, subject };
+}
+
+/** Null when push notifications are turned off on this server. */
+const VAPID = loadVapid();
 
 if (IS_PRODUCTION && TEST_PURCHASES_FLAG && !ENV_FLAG_OFF(TEST_PURCHASES_FLAG)) {
   logEvent('checkout.test.ignored', { reason: 'Test checkout cannot be enabled in production.' });
@@ -308,6 +351,9 @@ setInterval(() => {
   }
   for (const [profileId, ts] of lastChatAt) {
     if (now - ts >= 10 * 60 * 1000) lastChatAt.delete(profileId);
+  }
+  for (const [key, ts] of friendOnlinePushAt) {
+    if (now - ts >= FRIEND_ONLINE_PUSH_GAP_MS) friendOnlinePushAt.delete(key);
   }
 }, 60_000).unref();
 
@@ -457,7 +503,9 @@ app.get('/api/config', (_req, res) => {
     testCheckout: TEST_CHECKOUT_ENABLED,
     supportEmail: SUPPORT_EMAIL,
     googleAuth: GOOGLE_AUTH_ENABLED,
-    microsoftAuth: MICROSOFT_AUTH_ENABLED
+    microsoftAuth: MICROSOFT_AUTH_ENABLED,
+    pushEnabled: Boolean(VAPID),
+    vapidPublicKey: VAPID?.publicKey ?? ''
   });
 });
 
@@ -496,6 +544,30 @@ app.get('/api/profile', requireAuth, (req, res) => {
   const id = (req as AuthedRequest).profileId!;
   const record = getRecord(id)!;
   res.json({ profile: publicProfile(record) });
+});
+
+/** Saves one device's push subscription for this profile. */
+app.post('/api/push/subscribe', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const parsed = parsePushSubscription(req.body);
+  if (!parsed) {
+    res.status(400).json({ error: 'That notification subscription is not valid.' });
+    return;
+  }
+  if (!takeRate(`push-subscribe:${id}`, 30, 10 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many requests. Please wait a moment.' });
+    return;
+  }
+  savePushSubscription(id, parsed);
+  res.json({ ok: true });
+});
+
+/** Removes one device's push subscription for this profile. */
+app.post('/api/push/unsubscribe', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const endpoint = typeof req.body?.endpoint === 'string' ? req.body.endpoint.slice(0, 1024) : '';
+  if (endpoint) deletePushSubscription(id, endpoint);
+  res.json({ ok: true });
 });
 
 app.patch('/api/profile', requireAuth, (req, res) => {
@@ -1949,12 +2021,19 @@ interface GameRuntime {
   offlineTimers: Map<string, NodeJS.Timeout>;
   offlineSince: Map<string, number>;
   epoch: number;
+  /** Solo games only: true while first place still pays the daily chip prize. */
+  prizeEligible: boolean;
+  /** Pending "it is your turn" phone reminder for an offline player. */
+  pushTimer: NodeJS.Timeout | null;
+  pushFor: string | null;
 }
 
 interface PersistedGame {
   state: GameState;
   humanIds: string[];
   chat: ChatMessage[];
+  /** Solo games only: true when this game still carries the daily 100-chip prize. */
+  prizeEligible?: boolean;
   fair: {
     serverSeed: string;
     serverSeedHash: string;
@@ -1989,8 +2068,6 @@ interface QueueEntry {
 
 interface QueueRuntime {
   entries: QueueEntry[];
-  timer: NodeJS.Timeout | null;
-  fillAt: number;
 }
 
 const games = new Map<string, GameRuntime>();
@@ -2001,6 +2078,9 @@ const rematchRooms = new Map<string, string>();
 const queues = new Map<string, QueueRuntime>();
 const profileSockets = new Map<string, Set<string>>();
 const pendingNotices = new Map<string, GameRemovedPayload>();
+/** Last time a friend-online push went out for each sender:recipient pair. */
+const friendOnlinePushAt = new Map<string, number>();
+const FRIEND_ONLINE_PUSH_GAP_MS = 12 * 60 * 60 * 1000;
 
 /** Tell every open socket for a profile that another device took over its session. */
 function notifyAccountMoved(profileId: string): void {
@@ -2037,12 +2117,62 @@ function sendProfile(profileId: string): void {
   }
 }
 
-/** Send a one-off event to every open socket of a profile. */
+/** Send one-off events to every open socket of a profile. */
 function emitToProfile(profileId: string, event: string, payload: unknown): void {
   const sockets = profileSockets.get(profileId);
   if (!sockets) return;
   for (const socketId of sockets) {
     io.to(socketId).emit(event, payload);
+  }
+}
+
+/** Sends a notification to every device that turned push on for this profile. */
+async function sendPushToProfile(profileId: string, payload: WebPushPayload): Promise<number> {
+  if (!VAPID) return 0;
+  const subscriptions = listPushSubscriptions(profileId);
+  if (!subscriptions.length) return 0;
+  let sent = 0;
+  for (const sub of subscriptions) {
+    const result = await sendWebPush(
+      { endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth },
+      payload,
+      VAPID
+    );
+    if (result.ok) sent += 1;
+    if (result.expired) deletePushSubscriptionByEndpoint(sub.endpoint);
+  }
+  if (sent > 0) logEvent('push.sent', { profileId, tag: payload.tag ?? '', count: sent });
+  return sent;
+}
+
+/** Fire-and-forget push. Does nothing when there is no key or no subscribed device. */
+function sendPushToProfileSafe(profileId: string, payload: WebPushPayload): void {
+  if (!VAPID || !hasPushSubscriptions(profileId)) return;
+  void sendPushToProfile(profileId, payload).catch((error) => {
+    console.error('Push failed.', error instanceof Error ? error.message : error);
+  });
+}
+
+/** Tells friends who are offline (and have push on) that this player just came online. */
+function notifyFriendsOnline(profileId: string): void {
+  if (!VAPID) return;
+  const record = getRecord(profileId);
+  if (!record || isSuspendedRecord(record)) return;
+  const now = Date.now();
+  for (const friendId of record.friendIds ?? []) {
+    if (profileSockets.has(friendId)) continue;
+    const key = `${profileId}:${friendId}`;
+    if (now - (friendOnlinePushAt.get(key) ?? 0) < FRIEND_ONLINE_PUSH_GAP_MS) continue;
+    const friend = getRecord(friendId);
+    if (!friend || (friend.blockedIds ?? []).includes(profileId)) continue;
+    if (!hasPushSubscriptions(friendId)) continue;
+    friendOnlinePushAt.set(key, now);
+    sendPushToProfileSafe(friendId, {
+      title: 'Ludo Royale',
+      body: `${record.name} is online. Tap to play a game.`,
+      url: '/',
+      tag: `friend-${profileId}`
+    });
   }
 }
 
@@ -2080,6 +2210,23 @@ function humanPlayer(record: ProfileRecord, color: PlayerColor): GamePlayer {
     name: record.name,
     avatarId: record.equipped.avatar,
     level: record.level,
+    color,
+    isBot: false,
+    tokens: [-1, -1, -1, -1],
+    captured: 0,
+    connected: true,
+    timeouts: 0
+  };
+}
+
+/** One seat in a pass-and-play game: a person at the table who shares the owner's phone. */
+function localSeatPlayer(record: ProfileRecord, color: PlayerColor, index: number): GamePlayer {
+  const persona = BOT_POOL[index % BOT_POOL.length];
+  return {
+    id: `local_${crypto.randomUUID().slice(0, 8)}`,
+    name: index === 0 ? record.name : `Player ${index + 1}`,
+    avatarId: index === 0 ? record.equipped.avatar : persona.avatarId,
+    level: index === 0 ? record.level : 1,
     color,
     isBot: false,
     tokens: [-1, -1, -1, -1],
@@ -2199,19 +2346,31 @@ function lockFairClientSeed(game: GameRuntime): void {
 function makeRuntime(
   players: GamePlayer[],
   tier: TableTier,
-  opts: { quick: boolean; roomCode: string; humanIds: string[]; isPrivate?: boolean }
+  opts: {
+    quick: boolean;
+    roomCode: string;
+    humanIds: string[];
+    isPrivate?: boolean;
+    solo?: boolean;
+    soloPrize?: number;
+    prizeEligible?: boolean;
+    local?: boolean;
+  }
 ): GameRuntime {
   const ordered = sortClockwise(players);
   const serverSeed = crypto.randomBytes(32).toString('hex');
   const isPrivate = Boolean(opts.isPrivate);
+  const isSolo = Boolean(opts.solo);
+  const isLocal = Boolean(opts.local);
+  // Private rooms, pass and play and solo bot games have no entry fee and no pot.
+  const freeTable = isPrivate || isSolo || isLocal;
   const state: GameState = {
     id: `g_${crypto.randomUUID()}`,
     roomCode: opts.roomCode,
     tierId: tier.id,
-    // Private rooms are free play: no entry fee and an empty pot.
-    entry: isPrivate ? 0 : tier.entry,
+    entry: freeTable ? 0 : tier.entry,
     // Only human entries go into the pot. Bots play for fun and never mint chips.
-    pot: isPrivate ? 0 : tier.entry * Math.max(1, opts.humanIds.length),
+    pot: freeTable ? 0 : tier.entry * Math.max(1, opts.humanIds.length),
     players: ordered,
     turnColor: ordered[0].color,
     phase: 'roll',
@@ -2225,6 +2384,8 @@ function makeRuntime(
     winnerId: null,
     quick: opts.quick,
     private: isPrivate,
+    ...(isSolo ? { solo: true, soloPrize: Math.max(0, opts.soloPrize ?? 0) } : {}),
+    ...(isLocal ? { local: true } : {}),
     fair: {
       algorithm: FAIR_ALGORITHM,
       serverSeedHash: sha256Hex(serverSeed),
@@ -2255,7 +2416,10 @@ function makeRuntime(
     pendingRollBy: null,
     offlineTimers: new Map(),
     offlineSince: new Map(),
-    epoch: 0
+    epoch: 0,
+    prizeEligible: Boolean(opts.prizeEligible),
+    pushTimer: null,
+    pushFor: null
   };
 }
 
@@ -2293,6 +2457,7 @@ function persistGame(game: GameRuntime): void {
     state: game.state,
     humanIds: game.humanIds,
     chat: game.chat,
+    prizeEligible: game.prizeEligible,
     fair: {
       serverSeed: game.fair.serverSeed,
       serverSeedHash: game.fair.serverSeedHash,
@@ -2347,13 +2512,19 @@ function finishSeedGate(game: GameRuntime): void {
   }
   lockFairClientSeed(game);
   game.seedReady = true;
-  game.state.turnDeadline = Date.now() + TURN_WAIT_MS;
+  game.state.turnDeadline = turnDeadlineIn(game, TURN_WAIT_MS);
   persistGame(game);
   emitState(game);
   scheduleTurn(game);
   const pending = game.pendingRollBy;
   game.pendingRollBy = null;
-  if (pending && currentPlayer(game)?.id === pending && game.state.phase === 'roll') {
+  const pendingSeat = currentPlayer(game);
+  const pendingCanRoll = Boolean(
+    pending &&
+      (pendingSeat?.id === pending ||
+        (game.state.local && !pendingSeat?.isBot && game.humanIds.includes(pending)))
+  );
+  if (pending && pendingCanRoll && game.state.phase === 'roll') {
     performRoll(game);
   }
 }
@@ -2377,11 +2548,14 @@ function clearGameTimers(game: GameRuntime): void {
   if (game.botTimer) clearTimeout(game.botTimer);
   if (game.passTimer) clearTimeout(game.passTimer);
   if (game.seedTimer) clearTimeout(game.seedTimer);
+  if (game.pushTimer) clearTimeout(game.pushTimer);
   for (const timer of game.offlineTimers.values()) clearTimeout(timer);
   game.turnTimer = null;
   game.botTimer = null;
   game.passTimer = null;
   game.seedTimer = null;
+  game.pushTimer = null;
+  game.pushFor = null;
   game.offlineTimers.clear();
   game.offlineSince.clear();
 }
@@ -2393,27 +2567,68 @@ const BOT_PACE = Math.min(1, Math.max(0.02, Number(process.env.BOT_PACE) || 1));
 const NO_MOVES_WAIT_MS = Math.max(5, Number(process.env.NO_MOVES_WAIT_MS) || NO_MOVES_MS);
 // The human turn clock. Override only for automated tests.
 const TURN_WAIT_MS = Math.max(20, Number(process.env.TURN_WAIT_MS) || TURN_SECONDS * 1000);
-// Quick Match fill window: 20 to 30 seconds. Override only for automated tests.
-const QUICK_FILL_MIN = Math.max(20, Number(process.env.QUICK_FILL_MIN_MS) || QUICK_FILL_MIN_MS);
-const QUICK_FILL_MAX = Math.max(QUICK_FILL_MIN, Number(process.env.QUICK_FILL_MAX_MS) || QUICK_FILL_MAX_MS);
 // Hold a finished move on screen briefly before the next player can roll.
 const PASS_DELAY_MS = Math.max(0, Number(process.env.TURN_PASS_MS ?? 1000));
+// Wait this long before a phone reminder for an offline player whose turn it is.
+const TURN_PUSH_DELAY_MS = Math.max(0, Number(process.env.TURN_PUSH_DELAY_MS ?? 4000));
+
+/** Pass and play has no turn clock; every other game uses the deadline. */
+function turnDeadlineIn(game: GameRuntime, ms: number): number {
+  return game.state.local ? 0 : Date.now() + ms;
+}
+
+/** Reminds an offline player on their phone that the table is waiting on their turn. */
+function scheduleTurnPush(game: GameRuntime, profileId: string): void {
+  if (!VAPID || game.pushTimer) return;
+  game.pushFor = profileId;
+  game.pushTimer = setTimeout(() => {
+    game.pushTimer = null;
+    if (game.pushFor !== profileId) return;
+    game.pushFor = null;
+    if (game.state.phase === 'finished' || game.state.local) return;
+    const player = currentPlayer(game);
+    if (!player || player.id !== profileId || player.isBot || player.connected) return;
+    const sockets = profileSockets.get(profileId);
+    if (sockets && sockets.size > 0) return;
+    sendPushToProfileSafe(profileId, {
+      title: 'Ludo Royale',
+      body: 'It is your turn at the Ludo table. Come back within 90 seconds before a bot takes your seat.',
+      url: '/',
+      tag: `turn-${game.state.id}`
+    });
+  }, TURN_PUSH_DELAY_MS);
+  game.pushTimer.unref?.();
+}
 
 function scheduleTurn(game: GameRuntime): void {
   if (game.state.phase === 'finished' || !game.seedReady || game.passTimer) return;
   if (game.turnTimer) clearTimeout(game.turnTimer);
   if (game.botTimer) clearTimeout(game.botTimer);
+  game.turnTimer = null;
+  game.botTimer = null;
   const epoch = (game.epoch += 1);
-  const delay = Math.max(0, game.state.turnDeadline - Date.now());
-  game.turnTimer = setTimeout(() => {
-    if (game.epoch === epoch) onTurnTimeout(game);
-  }, delay + 20);
-
+  const local = Boolean(game.state.local);
   const player = currentPlayer(game);
-  // Bots and disconnected humans are played automatically at a natural pace.
+
+  // Pass and play waits for the person holding the phone: no turn clock.
+  // A roll with no legal move still passes the phone on by itself.
+  if (local) {
+    if (game.state.phase === 'no-moves') {
+      game.botTimer = setTimeout(() => {
+        if (game.epoch === epoch) passTurn(game);
+      }, NO_MOVES_WAIT_MS);
+    }
+  } else {
+    const delay = Math.max(0, game.state.turnDeadline - Date.now());
+    game.turnTimer = setTimeout(() => {
+      if (game.epoch === epoch) onTurnTimeout(game);
+    }, delay + 20);
+  }
+
+  // Bots (and disconnected humans outside pass and play) play automatically.
   // After a roll, wait past the dice rattle so every player can read the number
   // before the bot moves or passes.
-  if (player && (player.isBot || !player.connected)) {
+  if (player && (player.isBot || (!local && !player.connected))) {
     const botDelay =
       (game.state.phase === 'roll'
         ? 950 + Math.random() * 350
@@ -2421,6 +2636,11 @@ function scheduleTurn(game: GameRuntime): void {
     game.botTimer = setTimeout(() => {
       if (game.epoch === epoch) botAct(game);
     }, botDelay);
+  }
+
+  // A player who is offline when their turn starts gets one phone reminder.
+  if (!local && !game.state.private && player && !player.isBot && !player.connected) {
+    scheduleTurnPush(game, player.id);
   }
 }
 
@@ -2432,6 +2652,8 @@ setInterval(() => {
   for (const game of games.values()) {
     const state = game.state;
     if (!games.has(state.id) || state.phase === 'finished' || !game.seedReady) continue;
+    // Pass and play games have no clock to re-arm.
+    if (state.local) continue;
     const stuck =
       !game.turnTimer && !game.passTimer && !game.seedTimer
         ? 'no timer'
@@ -2554,7 +2776,7 @@ function performRoll(game: GameRuntime): void {
   if (state.consecutiveSixes >= 3) {
     state.phase = 'no-moves';
     state.legalMoves = [];
-    state.turnDeadline = Date.now() + NO_MOVES_WAIT_MS;
+    state.turnDeadline = turnDeadlineIn(game, NO_MOVES_WAIT_MS);
     state.message = 'Three 6s in a row — the turn passes.';
     emitState(game);
     scheduleTurn(game);
@@ -2565,12 +2787,12 @@ function performRoll(game: GameRuntime): void {
   if (moves.length) {
     state.phase = 'move';
     state.legalMoves = moves;
-    state.turnDeadline = Date.now() + TURN_WAIT_MS;
+    state.turnDeadline = turnDeadlineIn(game, TURN_WAIT_MS);
     state.message = die === 6 ? 'A six! Pick a token to move.' : null;
   } else {
     state.phase = 'no-moves';
     state.legalMoves = [];
-    state.turnDeadline = Date.now() + NO_MOVES_WAIT_MS;
+    state.turnDeadline = turnDeadlineIn(game, NO_MOVES_WAIT_MS);
     state.message = die === 6 ? 'Rolled a 6 — no token can move.' : 'No token can move.';
   }
   emitState(game);
@@ -2599,7 +2821,7 @@ function performMove(game: GameRuntime, tokenIndex: number): void {
     if (die !== 6) state.consecutiveSixes = 0;
     state.phase = 'roll';
     state.legalMoves = [];
-    state.turnDeadline = Date.now() + TURN_WAIT_MS;
+    state.turnDeadline = turnDeadlineIn(game, TURN_WAIT_MS);
     state.message = move.finishes
       ? 'Token home! Roll again.'
       : captureCount > 0
@@ -2636,7 +2858,7 @@ function passTurn(game: GameRuntime, message = 'Turn over — next player up.'):
     state.legalMoves = [];
     state.consecutiveSixes = 0;
     state.message = null;
-    state.turnDeadline = Date.now() + TURN_WAIT_MS;
+    state.turnDeadline = turnDeadlineIn(game, TURN_WAIT_MS);
     emitState(game);
     scheduleTurn(game);
   };
@@ -2711,10 +2933,10 @@ function finishGame(game: GameRuntime): void {
     won: p.id === state.winnerId
   }));
 
-  // Second place gets the entry fee back out of the pot. Bots and private rooms get nothing.
+  // Second place gets the entry fee back out of the pot. Bots, solo games and private rooms get nothing.
   const secondStanding = standings.find((s) => s.placement === 2);
   const second = secondStanding ? state.players.find((p) => p.id === secondStanding.playerId) : undefined;
-  const secondRefund = !state.private && second && !second.isBot ? state.entry : 0;
+  const secondRefund = !state.private && !state.solo && second && !second.isBot ? state.entry : 0;
 
   const rewards: Record<string, EndReward> = {};
   const changedHumans: string[] = [];
@@ -2765,6 +2987,45 @@ function finishGame(game: GameRuntime): void {
         levelBefore: record.level,
         levelAfter: record.level,
         levelUpChips: 0,
+        refund: 0
+      };
+      changedHumans.push(p.id);
+      continue;
+    }
+
+    if (state.solo) {
+      // Solo games against bots are free. First place can win the daily chip prize;
+      // the prize is paid only while this game's prize slot was free when it started.
+      const levelBefore = record.level;
+      const xpGained = (won ? 150 : 40) + (tier?.xpBonus ?? 0);
+      let chipsDelta = 0;
+      if (won) {
+        record.stats.wins += 1;
+        record.stats.streak += 1;
+        record.stats.bestStreak = Math.max(record.stats.bestStreak, record.stats.streak);
+        if (game.prizeEligible && state.soloPrize && state.soloPrize > 0) {
+          record.chips += state.soloPrize;
+          record.stats.chipsWon += state.soloPrize;
+          chipsDelta = state.soloPrize;
+        }
+      } else {
+        record.stats.streak = 0;
+      }
+      record.stats.games += 1;
+      record.stats.captured += p.captured;
+      record.xp += xpGained;
+      record.level = levelFromXp(record.xp);
+      const levelUpBonus = levelUpChipsBetween(levelBefore, record.level);
+      record.chips += levelUpBonus;
+      rewards[p.id] = {
+        playerId: p.id,
+        won,
+        placement: standing.placement,
+        chipsDelta,
+        xpGained,
+        levelBefore,
+        levelAfter: record.level,
+        levelUpChips: levelUpBonus,
         refund: 0
       };
       changedHumans.push(p.id);
@@ -2933,7 +3194,7 @@ function removeHumanFromGame(
   }
   if (getRecord(profileId)) sendProfile(profileId);
 
-  const entryNote = isPrivateGame ? '' : ' Your entry stayed in the pot.';
+  const entryNote = isPrivateGame || state.solo ? '' : ' Your entry stayed in the pot.';
   const notice: GameRemovedPayload = {
     reason,
     gameId: state.id,
@@ -2968,7 +3229,7 @@ function removeHumanFromGame(
 
   // If the removed player's clock had just run out, give the bot a fresh clock.
   if (state.turnColor === player.color && state.phase !== 'no-moves') {
-    state.turnDeadline = Date.now() + TURN_WAIT_MS;
+    state.turnDeadline = turnDeadlineIn(game, TURN_WAIT_MS);
   }
 
   emitState(game);
@@ -2987,6 +3248,27 @@ function removeHumanFromGame(
     return;
   }
   scheduleTurn(game);
+}
+
+/** Closes a pass-and-play game with no payout and returns the owner to the lobby. */
+function abandonLocalGame(game: GameRuntime, profileId: string, reason: 'forfeit' | 'disconnected'): void {
+  const state = game.state;
+  clearGameTimers(game);
+  if (game.cleanupTimer) clearTimeout(game.cleanupTimer);
+  if (profileGames.get(profileId) === state.id) profileGames.delete(profileId);
+  pendingNotices.delete(profileId);
+  deleteLiveGame(state.id);
+  games.delete(state.id);
+  const notice: GameRemovedPayload = {
+    reason,
+    gameId: state.id,
+    message: reason === 'forfeit' ? 'You left the game.' : 'The pass and play game was closed.'
+  };
+  const sockets = profileSockets.get(profileId);
+  if (sockets) {
+    for (const socketId of sockets) io.to(socketId).emit('game:removed', notice);
+  }
+  logEvent('game.local.close', { gameId: state.id, reason });
 }
 
 /** Marks a human seat offline and replaces it with a bot after the reconnect grace period. */
@@ -3052,7 +3334,7 @@ function markPlayerOnline(game: GameRuntime, profileId: string): boolean {
       game.state.phase !== 'finished' &&
       !game.passTimer
     ) {
-      game.state.turnDeadline = Date.now() + TURN_WAIT_MS;
+      game.state.turnDeadline = turnDeadlineIn(game, TURN_WAIT_MS);
     }
     emitState(game);
     scheduleTurn(game);
@@ -3096,7 +3378,7 @@ function openRoom(
 ): RoomRuntime {
   const code = generateRoomCode();
   const room: RoomRuntime = {
-    state: { code, hostId, tierId, entry: 0, players, maxPlayers: 4, createdAt: Date.now() },
+    state: { code, hostId, tierId, entry: 0, players, maxPlayers: 4, fillBots: false, createdAt: Date.now() },
     sockets,
     timer: null,
     reserveTimers: new Map()
@@ -3291,14 +3573,14 @@ function isQueued(profileId: string): boolean {
 
 /** What a waiting player needs to show the search state. */
 function queueSnapshot(tierId: string, queue: QueueRuntime) {
-  const now = Date.now();
-  const fillAt = queue.fillAt > now ? queue.fillAt : null;
   return {
     tierId,
     players: queue.entries.length,
-    fillAt,
-    fillMs: fillAt ? fillAt - now : 0,
-    serverNow: now
+    /** Seats still open before the four-player table can start. */
+    needed: Math.max(0, QUICK_MATCH_PLAYERS - queue.entries.length),
+    fillAt: null as number | null,
+    fillMs: 0,
+    serverNow: Date.now()
   };
 }
 
@@ -3316,32 +3598,16 @@ function removeFromQueues(profileId: string): void {
     queue.entries = queue.entries.filter((e) => e.profileId !== profileId);
     if (queue.entries.length === before) continue;
     if (queue.entries.length === 0) {
-      if (queue.timer) clearTimeout(queue.timer);
-      queue.timer = null;
-      queue.fillAt = 0;
       queues.delete(tierId);
       continue;
-    }
-    // Bots only fill spare seats when at least two real players are waiting.
-    if (queue.entries.length < 2) {
-      if (queue.timer) clearTimeout(queue.timer);
-      queue.timer = null;
-      queue.fillAt = 0;
     }
     broadcastQueue(tierId, queue);
   }
 }
 
-/** Random wait, 20 to 30 seconds, for one player's Quick Match search. */
-function quickFillDelay(): number {
-  return QUICK_FILL_MIN + crypto.randomInt(0, QUICK_FILL_MAX - QUICK_FILL_MIN + 1);
-}
-
 function startQuickMatch(tierId: string): void {
   const queue = queues.get(tierId);
   if (!queue) return;
-  if (queue.timer) clearTimeout(queue.timer);
-  queue.timer = null;
 
   const tier = getTier(tierId);
   if (!tier) {
@@ -3350,7 +3616,7 @@ function startQuickMatch(tierId: string): void {
   }
   const valid: { entry: QueueEntry; record: ProfileRecord; socket: Socket }[] = [];
   const seenProfiles = new Set<string>();
-  for (const entry of queue.entries.slice(0, 4)) {
+  for (const entry of queue.entries.slice(0, QUICK_MATCH_PLAYERS)) {
     if (seenProfiles.has(entry.profileId)) continue;
     const sock = io.sockets.sockets.get(entry.socketId);
     const record = getRecord(entry.profileId);
@@ -3369,14 +3635,13 @@ function startQuickMatch(tierId: string): void {
     }
     seenProfiles.add(entry.profileId);
     valid.push({ entry, record, socket: sock });
-    if (valid.length >= 4) break;
+    if (valid.length >= QUICK_MATCH_PLAYERS) break;
   }
 
-  if (valid.length < 2) {
-    // Never start a solo game against bots from Quick Match. Keep one waiting
-    // player in the lobby until someone else joins, or until they back out.
+  if (valid.length < QUICK_MATCH_PLAYERS) {
+    // Competitive tables need four real players. No bot ever fills a Quick Match seat:
+    // players who want to face bots use the solo bot mode instead.
     queue.entries = valid.map((v) => v.entry);
-    queue.fillAt = 0;
     if (queue.entries.length === 0) {
       queues.delete(tierId);
       return;
@@ -3386,21 +3651,9 @@ function startQuickMatch(tierId: string): void {
   }
 
   queues.delete(tierId);
-  const humans = valid.slice(0, 4);
-  const usedNames = new Set<string>();
-  const players: GamePlayer[] = [];
-  const usedColors = new Set<PlayerColor>();
-
-  humans.forEach(({ record }, index) => {
-    const color = CLOCKWISE[index];
-    usedColors.add(color);
-    players.push(humanPlayer(record, color));
-  });
-  for (const color of CLOCKWISE) {
-    if (usedColors.has(color)) continue;
-    if (players.length >= 4) break;
-    players.push(makeBotPlayer(color, usedNames));
-  }
+  // Every seat holds a real player, so the pot is the full four entries.
+  const humans = valid.slice(0, QUICK_MATCH_PLAYERS);
+  const players: GamePlayer[] = humans.map(({ record }, index) => humanPlayer(record, CLOCKWISE[index]));
   transaction(() => {
     for (const { record } of humans) {
       record.chips -= tier.entry;
@@ -3425,19 +3678,13 @@ function startBotMatch(socket: Socket, tier: TableTier): { ok: boolean; error?: 
   const blocked = suspensionError(record);
   if (blocked) return { ok: false, error: blocked };
   if (hasActiveGame(record.id)) return { ok: false, error: 'Finish your current game first.' };
-  if (record.level < tier.minLevel) {
-    return { ok: false, error: `Reach level ${tier.minLevel} to play at the ${tier.name}.` };
-  }
-  if (record.chips < tier.entry) {
-    return { ok: false, error: 'Not enough chips for this table. Top up in the Coin Shop.' };
-  }
 
   leaveRoomsForProfile(record.id);
   removeFromQueues(record.id);
-  transaction(() => {
-    record.chips -= tier.entry;
-    saveRecord(record);
-  });
+  // Solo games against bots are free. Each day the first BOT_DAILY_GAMES games
+  // started carry the 100-chip first-place prize; later games are free play.
+  const { prizeEligible } = consumeBotGame(record.daily);
+  saveRecord(record);
 
   const usedNames = new Set<string>();
   const players: GamePlayer[] = [humanPlayer(record, 'red')];
@@ -3449,7 +3696,10 @@ function startBotMatch(socket: Socket, tier: TableTier): { ok: boolean; error?: 
   const game = makeRuntime(players, tier, {
     quick: false,
     roomCode: code,
-    humanIds: [record.id]
+    humanIds: [record.id],
+    solo: true,
+    soloPrize: prizeEligible ? BOT_WIN_REWARD : 0,
+    prizeEligible
   });
   sendProfile(record.id);
   socket.data.roomCode = undefined;
@@ -3481,6 +3731,8 @@ io.on('connection', (socket) => {
     profileSockets.set(profileId, sockets);
   }
   sockets.add(socket.id);
+  // First live socket for this profile: let friends with push on know they are online.
+  if (sockets.size === 1) notifyFriendsOnline(profileId);
 
   const respond = (ack: ((res: Ack) => void) | undefined, res: Ack) => {
     if (typeof ack === 'function') ack(res);
@@ -3512,26 +3764,19 @@ io.on('connection', (socket) => {
     const now = Date.now();
     let queue = queues.get(tier.id);
     if (!queue) {
-      queue = { entries: [], timer: null, fillAt: 0 };
+      queue = { entries: [] };
       queues.set(tier.id, queue);
     }
-    if (queue.entries.length >= 4) {
+    if (queue.entries.length >= QUICK_MATCH_PLAYERS) {
       return respond(ack, { ok: false, error: 'That table is filling. Try again in a moment.' });
     }
 
     queue.entries.push({ profileId, socketId: socket.id, joinedAt: now });
-    // A single player waits with no clock. Once at least two real players are
-    // here, each gets 20 to 30 seconds from their own search before bots fill.
-    if (queue.entries.length >= 2) {
-      const delay = quickFillDelay();
-      queue.fillAt = Math.max(queue.fillAt, now + delay);
-      if (queue.timer) clearTimeout(queue.timer);
-      queue.timer = setTimeout(() => startQuickMatch(tier.id), Math.max(0, queue.fillAt - Date.now()));
-    }
     respond(ack, { ok: true, ...queueSnapshot(tier.id, queue) });
     broadcastQueue(tier.id, queue);
 
-    if (queue.entries.length >= 4) {
+    // A Quick Match table starts only when all four seats hold real players.
+    if (queue.entries.length >= QUICK_MATCH_PLAYERS) {
       setImmediate(() => startQuickMatch(tier.id));
     }
   });
@@ -3542,7 +3787,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('bots:start', (payload: { tierId?: string }, ack?: (res: Ack) => void) => {
-    if (!allowSocket(profileId, 'bots:start', 6, 10_000)) {
+    if (!allowSocket(profileId, 'bots:start', 20, 10_000)) {
       return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
     }
     const tier = getTier(String(payload?.tierId ?? ''));
@@ -3550,6 +3795,53 @@ io.on('connection', (socket) => {
     const result = startBotMatch(socket, tier);
     respond(ack, result);
   });
+
+  /* ------------------------------ Pass and play -------------------------- */
+
+  socket.on(
+    'local:start',
+    (payload: { tierId?: string; humans?: number; fillBots?: boolean }, ack?: (res: Ack) => void) => {
+      if (!allowSocket(profileId, 'local:start', 10, 10_000)) {
+        return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
+      }
+      const record = getRecord(profileId);
+      if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+      const suspendedNotice = suspensionError(record);
+      if (suspendedNotice) return respond(ack, { ok: false, error: suspendedNotice });
+      if (hasActiveGame(profileId)) {
+        return respond(ack, { ok: false, error: 'Finish your current game first.' });
+      }
+      const humans = Math.min(4, Math.max(2, Math.round(Number(payload?.humans) || 2)));
+      const fillBots = Boolean(payload?.fillBots);
+      const tier = getTier(String(payload?.tierId ?? '')) ?? getTier('fremont');
+      if (!tier) return respond(ack, { ok: false, error: 'That table does not exist.' });
+
+      leaveRoomsForProfile(profileId);
+      removeFromQueues(profileId);
+
+      const usedNames = new Set<string>();
+      const players: GamePlayer[] = ROOM_SEAT_COLORS.slice(0, humans).map((color, index) =>
+        localSeatPlayer(record, color, index)
+      );
+      if (fillBots) {
+        for (const color of ROOM_SEAT_COLORS) {
+          if (players.length >= 4) break;
+          if (players.some((p) => p.color === color)) continue;
+          players.push(makeBotPlayer(color, usedNames));
+        }
+      }
+      const game = makeRuntime(players, tier, {
+        quick: false,
+        roomCode: `L${crypto.randomInt(1000, 10000)}`,
+        humanIds: [record.id],
+        isPrivate: true,
+        local: true
+      });
+      socket.data.roomCode = undefined;
+      respond(ack, { ok: true });
+      launchGame(game);
+    }
+  );
 
   /* ------------------------------ Private rooms ------------------------- */
 
@@ -3658,6 +3950,18 @@ io.on('connection', (socket) => {
     respond(ack, { ok: true, room: room.state });
   });
 
+  socket.on('room:fillBots', (payload: { enabled?: boolean }, ack?: (res: Ack) => void) => {
+    const code = socket.data.roomCode as string | undefined;
+    const room = code ? rooms.get(code) : undefined;
+    if (!room) return respond(ack, { ok: false, error: 'You are not in a room.' });
+    if (room.state.hostId !== profileId) {
+      return respond(ack, { ok: false, error: 'Only the host can change bot seats.' });
+    }
+    room.state.fillBots = Boolean(payload?.enabled);
+    broadcastRoom(room);
+    respond(ack, { ok: true, room: room.state });
+  });
+
   socket.on('room:leave', (_payload: unknown, ack?: (res: Ack) => void) => {
     leaveRoom(socket);
     respond(ack, { ok: true });
@@ -3672,6 +3976,17 @@ io.on('connection', (socket) => {
 
     const tier = getTier(room.state.tierId);
     if (!tier) return respond(ack, { ok: false, error: 'This room has an unknown table.' });
+
+    // Host choice: fill every open seat with a bot so a private table can start
+    // with 2, 3 or 4 people. Bots make no stake and win nothing.
+    if (room.state.fillBots) {
+      const usedNames = new Set(room.state.players.map((p) => p.name));
+      for (const color of ROOM_SEAT_COLORS) {
+        if (room.state.players.length >= room.state.maxPlayers) break;
+        if (room.state.players.some((p) => p.color === color)) continue;
+        room.state.players.push(botRoomSeat(makeBotPlayer(color, usedNames)));
+      }
+    }
 
     // Defensive: every human profile can hold only one seat at the table.
     const seenHumans = new Set<string>();
@@ -3830,6 +4145,14 @@ io.on('connection', (socket) => {
     sendProfile(profileId);
     sendProfile(targetId);
     emitToProfile(targetId, 'friend:request', me);
+    if (!profileSockets.has(targetId)) {
+      sendPushToProfileSafe(targetId, {
+        title: 'Ludo Royale',
+        body: `${record.name} sent you a friend request.`,
+        url: '/',
+        tag: 'friend-request'
+      });
+    }
     respond(ack, { ok: true, status: 'pending', ...friendLists(profileId) });
   });
 
@@ -3870,6 +4193,14 @@ io.on('connection', (socket) => {
         avatarId: record.equipped.avatar,
         level: record.level
       });
+      if (!profileSockets.has(fromId)) {
+        sendPushToProfileSafe(fromId, {
+          title: 'Ludo Royale',
+          body: `${record.name} accepted your friend request.`,
+          url: '/',
+          tag: 'friend-accepted'
+        });
+      }
     }
     respond(ack, { ok: true, action, ...friendLists(profileId) });
   });
@@ -4019,6 +4350,12 @@ io.on('connection', (socket) => {
       }
       return respond(ack, { ok: true });
     }
+    if (game.state.local) {
+      // Pass and play: the owner's socket controls every local seat.
+      socket.join(gameRoom(game.state.id));
+      game.state.serverNow = Date.now();
+      return respond(ack, { ok: true, state: game.state, chat: [] });
+    }
     if (!markPlayerOnline(game, profileId)) return respond(ack, { ok: true });
     socket.join(gameRoom(game.state.id));
     game.state.serverNow = Date.now();
@@ -4034,7 +4371,8 @@ io.on('connection', (socket) => {
     const state = game.state;
     const player = currentPlayer(game);
     if (state.phase !== 'roll') return respond(ack, { ok: false, error: 'You cannot roll right now.' });
-    if (!player || player.id !== profileId) return respond(ack, { ok: false, error: 'It is not your turn.' });
+    const canAct = Boolean(player && (player.id === profileId || (state.local && !player.isBot)));
+    if (!player || !canAct) return respond(ack, { ok: false, error: 'It is not your turn.' });
     if (!player.connected) return respond(ack, { ok: false, error: 'Reconnect before you roll.' });
     if (!game.seedReady) {
       // The roll waits for the seed ceremony, then lands without another tap.
@@ -4052,7 +4390,8 @@ io.on('connection', (socket) => {
       return respond(ack, { ok: false, error: 'That game is not active.' });
     }
     const player = game.state.players.find((p) => p.id === profileId && !p.isBot);
-    if (!player) return respond(ack, { ok: false, error: 'You are not seated at this table.' });
+    const localOwner = Boolean(game.state.local) && game.humanIds.includes(profileId);
+    if (!player && !localOwner) return respond(ack, { ok: false, error: 'You are not seated at this table.' });
     if (game.fair.clientSeed) return respond(ack, { ok: true, locked: true });
     const seed = String(payload?.seed ?? '').trim().toLowerCase();
     if (!/^[0-9a-f]{32,64}$/.test(seed)) {
@@ -4073,7 +4412,8 @@ io.on('connection', (socket) => {
     const state = game.state;
     const player = currentPlayer(game);
     if (state.phase !== 'move') return respond(ack, { ok: false, error: 'No move is open right now.' });
-    if (!player || player.id !== profileId) return respond(ack, { ok: false, error: 'It is not your turn.' });
+    const canAct = Boolean(player && (player.id === profileId || (state.local && !player.isBot)));
+    if (!player || !canAct) return respond(ack, { ok: false, error: 'It is not your turn.' });
     if (!player.connected) return respond(ack, { ok: false, error: 'Reconnect before you move.' });
     const tokenIndex = Number(payload?.tokenIndex);
     if (!Number.isInteger(tokenIndex) || !state.legalMoves.some((m) => m.tokenIndex === tokenIndex)) {
@@ -4181,6 +4521,10 @@ io.on('connection', (socket) => {
       profileGames.delete(profileId);
       return respond(ack, { ok: true });
     }
+    if (game.state.local) {
+      abandonLocalGame(game, profileId, 'forfeit');
+      return respond(ack, { ok: true });
+    }
     removeHumanFromGame(game, profileId, 'forfeit', socket.id);
     respond(ack, { ok: true });
   });
@@ -4193,6 +4537,9 @@ io.on('connection', (socket) => {
     const oldGame = games.get(gameId);
     if (!oldGame || oldGame.state.phase !== 'finished' || !oldGame.state.private) {
       return respond(ack, { ok: false, error: 'That private game is no longer open for a rematch.' });
+    }
+    if (oldGame.state.local) {
+      return respond(ack, { ok: false, error: 'Start a new pass and play game from the lobby.' });
     }
     const requester = getRecord(profileId);
     if (!requester || !oldGame.humanIds.includes(profileId)) {
@@ -4320,7 +4667,11 @@ io.on('connection', (socket) => {
     removeFromQueues(profileId);
     if (socket.data.roomCode) detachRoomSocket(socket);
     const game = activeGameFor(profileId);
-    if (game) markPlayerOffline(game, profileId);
+    if (game) {
+      // A pass and play game closes when the phone drops it: there is no clock or stake.
+      if (game.state.local) abandonLocalGame(game, profileId, 'disconnected');
+      else markPlayerOffline(game, profileId);
+    }
   });
 });
 
@@ -4337,6 +4688,11 @@ function restoreRuntime(): void {
     }
     const state = snap.state;
     state.private = Boolean(state.private);
+    // Pass and play games have no clock and no stakes; a restart simply closes them.
+    if (state.local) {
+      deleteLiveGame(id);
+      continue;
+    }
     const humanIds = (snap.humanIds ?? []).filter((pid) => {
       const seat = state.players.find((p) => p.id === pid && !p.isBot);
       return Boolean(seat) && Boolean(getRecord(pid));
@@ -4364,7 +4720,10 @@ function restoreRuntime(): void {
       pendingRollBy: null,
       offlineTimers: new Map(),
       offlineSince: new Map(),
-      epoch: 0
+      epoch: 0,
+      prizeEligible: Boolean(snap.prizeEligible),
+      pushTimer: null,
+      pushFor: null
     };
     const storedOffline = new Map<string, number>(snap.offlineSince ?? []);
     for (const player of state.players) {
@@ -4475,9 +4834,6 @@ function shutdown(signal: string): void {
   for (const game of games.values()) persistGame(game);
   for (const room of rooms.values()) persistRoom(room);
   for (const game of games.values()) clearGameTimers(game);
-  for (const queue of queues.values()) {
-    if (queue.timer) clearTimeout(queue.timer);
-  }
   for (const room of rooms.values()) {
     if (room.timer) clearTimeout(room.timer);
     for (const timer of room.reserveTimers.values()) clearTimeout(timer);

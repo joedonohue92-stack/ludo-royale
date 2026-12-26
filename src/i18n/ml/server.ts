@@ -124,7 +124,12 @@ const server: Dict = {
   'Invalid purchase request id.': 'അസാധുവായ വാങ്ങൽ അഭ്യർത്ഥന ഐഡി.',
   'This purchase request was already used for another item.':
     'ഈ വാങ്ങൽ അഭ്യർത്ഥന മറ്റൊരു ഇനത്തിന് ഇതിനകം ഉപയോഗിച്ചു.',
-  'Daily purchase limit reached. Come back tomorrow.': 'ദിവസേനയുള്ള വാങ്ങൽ പരിധിയിൽ എത്തി. നാളെ വീണ്ടും വരിക.'
+  'Daily purchase limit reached. Come back tomorrow.': 'ദിവസേനയുള്ള വാങ്ങൽ പരിധിയിൽ എത്തി. നാളെ വീണ്ടും വരിക.',
+
+  // Pass and play, bots and notifications
+  'Only the host can change bot seats.': 'ഹോസ്റ്റിന് മാത്രമേ ബോട്ട് സീറ്റുകൾ മാറ്റാൻ കഴിയൂ.',
+  'Start a new pass and play game from the lobby.': 'ലോബിയിൽ നിന്ന് പുതിയ പാസ് ആൻഡ് പ്ലേ ഗെയിം തുടങ്ങുക.',
+  'That notification subscription is not valid.': 'ആ അറിയിപ്പ് സബ്സ്ക്രിപ്ഷൻ സാധുവല്ല.',
 };
 
 export default server;

@@ -119,7 +119,10 @@ const server: Dict = {
   'Invalid purchase request id.': 'কেনার অনুরোধের আইডি বৈধ নয়।',
   'This purchase request was already used for another item.':
     'এই কেনার অনুরোধটি আগেই অন্য একটি আইটেমের জন্য ব্যবহার হয়েছে।',
-  'Daily purchase limit reached. Come back tomorrow.': 'দিনের কেনাকাটার সীমা শেষ। কাল আবার আসুন।'
+  'Daily purchase limit reached. Come back tomorrow.': 'দিনের কেনাকাটার সীমা শেষ। কাল আবার আসুন।',
+  'Only the host can change bot seats.': 'শুধু হোস্টই বটের সিট বদলাতে পারে।',
+  'Start a new pass and play game from the lobby.': 'লবি থেকে নতুন পাস অ্যান্ড প্লে খেলা শুরু করুন।',
+  'That notification subscription is not valid.': 'সেই নোটিফিকেশন সাবস্ক্রিপশনটি বৈধ নয়।'
 };
 
 export default server;

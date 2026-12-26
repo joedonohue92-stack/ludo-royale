@@ -50,9 +50,24 @@ npm run typecheck
 | `SUPPORT_EMAIL` | – | Public support address shown in the app and on the legal pages |
 | `BACKUP_DIR` | `data/backups` | Where backup files are written |
 | `BACKUP_KEEP` | `14` | Number of recent backups to keep |
-| `BOT_PACE`, `TURN_WAIT_MS`, `NO_MOVES_WAIT_MS`, `TURN_PASS_MS`, `QUICK_FILL_MIN_MS`, `QUICK_FILL_MAX_MS` | normal | Test overrides for timing |
+| `PUSH_ENABLED` | on | Set `0` to turn Web Push notifications off |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | generated once | Web Push signing keys (base64url P-256). Leave empty and the server makes a pair on first start and keeps it in the `meta` table. Changing them cancels all saved subscriptions |
+| `VAPID_SUBJECT` | `mailto:` + `SUPPORT_EMAIL` | Contact address sent in Web Push tokens |
+| `TURN_PUSH_DELAY_MS` | `4000` | Wait before a turn reminder goes to an offline player on their phone |
+| `BOT_PACE`, `TURN_WAIT_MS`, `NO_MOVES_WAIT_MS`, `TURN_PASS_MS`, `TURN_PUSH_DELAY_MS` | normal | Test overrides for timing |
 
 `.env.example` lists every variable. The server reads them from the process environment. To load a local `.env` file, run `node --env-file=.env --import tsx server/index.ts`; with Docker, use `--env-file .env`.
+
+## Game modes
+
+- **Quick Match** is the only competitive mode. It needs 4 real players: the table starts as soon as the fourth player joins, and bots never fill a Quick Match seat. Each player pays the table entry (4 × entry makes the pot). First place takes the pot minus second place's entry, and second place gets their entry back. A finished Quick Match pays one ad credit for chip adverts (up to 3 a day).
+- **Play bots** is free solo play against 3 bots: no entry fee and no level or chip gate. The first 3 games started each UTC day are prize games: first place wins 100 chips. Later games that day are free play with no prize. Solo games give XP and stats but no ad credit.
+- **Private room** is free for 2, 3 or 4 friends and has no rewards or stats. The host's **Fill empty seats with bots** switch adds a bot to every open seat when the game starts; the host can also add bots by hand.
+- **Pass and play** runs 2–4 people on one phone, with optional bots for open seats. There is no turn clock and no entry fee. The screen asks for the phone to be passed before each player's turn. No chips, XP or stats change hands. Local games close on leave or disconnect and are not restored after a restart.
+
+## Push notifications
+
+The app sends Web Push notifications through its own sender (`server/push.ts`, RFC 8291 aes128gcm + VAPID), with no third-party push account. Players turn notifications on with the switch in Profile. The server stores each device subscription (up to 10 per profile) and sends a notice for: your turn while you are offline at the table (once, 4 s after the turn starts), a friend coming online (at most once per pair every 12 hours), a new friend request, and an accepted friend request. Notification text is English only. On iPhone and iPad, Web Push works only after the app is added to the Home Screen (iOS 16.4+).
 
 ## Reconnect policy
 
@@ -138,7 +153,7 @@ Still open after the code changes in this repo:
 
 - **Real payments:** the app does not collect or store card data, and it must stay that way. On iOS and Android, sell digital chips and spins through Apple In-App Purchase and Google Play Billing, and verify each store receipt on the server (App Store Server API, Google Play Developer API) before you grant chips. On the web, use a provider's hosted checkout page (for example Stripe Checkout), so card numbers go straight to the provider and never touch this server. Grant chips only from a signature-verified webhook, once per provider transaction id (a unique index, as `idempotencyKey` does for the test checkout). Take prices and chip amounts only from the server catalog. Store only provider ids and amounts, never card numbers or CVC. Handle refunds and chargebacks by revoking chips. Add the provider's domains to the CSP only if embedded card fields need it. Keep `TEST_PURCHASES_ENABLED` unset; production ignores it. Test checkout shows fixed local price points for 23 currencies (for example $0.99, £0.99, €0.99, ₹99, ¥150) with a currency picker, in the style of app-store price tiers. Choose a provider that accepts play-chip sales in each market.
 - **Email verification and password reset:** email + password and Google sign-in now work. Sending verification or password-reset emails needs an email provider and credentials; add templates and rate limits when you connect one.
-- **Push notifications:** turn reminders and disconnect alerts need Web Push (VAPID keys) and a notification opt-in; they are not built yet.
+- **Push notifications:** Web Push now works for the installed PWA. Notification text is still English only (UI strings are translated). A native store build needs APNs/FCM instead of Web Push. Set your own `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` so subscriptions survive a move between hosts.
 - **Hosting setup:** domain, HTTPS, `TRUST_PROXY=1`, `ALLOWED_ORIGINS`, `APP_URL` (or `GOOGLE_REDIRECT_URI`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_TOKEN`, `SUPPORT_EMAIL`, backup timer, uptime alerts and log shipping are deployment steps.
 - **Multiple app instances:** move from single-node SQLite and in-memory live state to Postgres and a shared Socket.IO adapter (Redis) before running more than one server.
 - **Store packaging:** native wrapper/TWA, in-app purchase for digital chips, and store policy checks for casino-style and random paid items.

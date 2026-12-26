@@ -128,7 +128,10 @@ const dict: Dict = {
   'Could not unblock player.': 'Impossible de débloquer le joueur.',
   'Could not send report.': 'Impossible d’envoyer le signalement.',
   'Could not start a rematch.': 'Impossible de lancer la revanche.',
-  'No adverts are ready. Please try again.': 'Aucune publicité disponible. Réessayez.'
+  'No adverts are ready. Please try again.': 'Aucune publicité disponible. Réessayez.',
+  '{count} more players needed. The game starts when all 4 seats are filled.': 'Encore {count} joueur(s) requis. La partie commence quand les 4 places sont prises.',
+  'All four seats are filled. Taking your entry…': 'Les quatre places sont prises. Prélèvement de votre entrée…',
+  'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.': 'Partie rapide réunit 4 vrais joueurs. Les bots ne remplissent jamais une place de Partie rapide. Votre entrée est prélevée au début de la partie. Pour jouer contre des bots maintenant, annulez et choisissez Jouer contre les bots.',
 };
 
 export default dict;

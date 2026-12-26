@@ -97,7 +97,17 @@ const dict: Dict = {
   'Loading your proofs…': 'ਤੁਹਾਡੇ ਸਬੂਤ ਲੋਡ ਹੋ ਰਹੇ ਹਨ…',
   'No finished games yet.': 'ਅਜੇ ਕੋਈ ਖਤਮ ਹੋਈ ਖੇਡ ਨਹੀਂ।',
   'Finish a game, then come back here. Its server seed will be revealed, and you can verify every roll.':
-    'ਇੱਕ ਖੇਡ ਪੂਰੀ ਕਰੋ, ਫਿਰ ਇੱਥੇ ਵਾਪਸ ਆਓ। ਉਸਦਾ ਸਰਵਰ ਸੀਡ ਖੁੱਲ੍ਹ ਜਾਵੇਗਾ ਅਤੇ ਤੁਸੀਂ ਹਰ ਪਾਸਾ ਤਸਦੀਕ ਕਰ ਸਕਦੇ ਹੋ।'
+    'ਇੱਕ ਖੇਡ ਪੂਰੀ ਕਰੋ, ਫਿਰ ਇੱਥੇ ਵਾਪਸ ਆਓ। ਉਸਦਾ ਸਰਵਰ ਸੀਡ ਖੁੱਲ੍ਹ ਜਾਵੇਗਾ ਅਤੇ ਤੁਸੀਂ ਹਰ ਪਾਸਾ ਤਸਦੀਕ ਕਰ ਸਕਦੇ ਹੋ।',
+
+  // Pass and play, bots and notifications
+  'Play Ludo Royale with me! Room code {code}. Tap to join: {link}': 'ਮੇਰੇ ਨਾਲ Ludo Royale ਖੇਡੋ! ਰੂਮ ਕੋਡ {code}। ਜੁੜਨ ਲਈ ਟੈਪ ਕਰੋ: {link}',
+  'Copy this link and send it on WhatsApp: {link}': 'ਇਹ ਲਿੰਕ ਕਾਪੀ ਕਰੋ ਅਤੇ WhatsApp ’ਤੇ ਭੇਜੋ: {link}',
+  'Share on WhatsApp': 'WhatsApp ’ਤੇ ਸ਼ੇਅਰ ਕਰੋ',
+  'A bot fills this seat at the start': 'ਸ਼ੁਰੂ ਵੇਲੇ ਇਹ ਸੀਟ ਇੱਕ ਬੌਟ ਭਰੇਗਾ',
+  'Open seats get a bot when you start. Start with 2, 3 or 4 players.': 'ਸ਼ੁਰੂ ਕਰਨ ’ਤੇ ਖਾਲੀ ਸੀਟਾਂ ’ਤੇ ਬੌਟ ਆ ਜਾਂਦੇ ਹਨ। 2, 3 ਜਾਂ 4 ਖਿਡਾਰੀਆਂ ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ।',
+  'The host fills empty seats with bots when the game starts.': 'ਖੇਡ ਸ਼ੁਰੂ ਹੋਣ ’ਤੇ ਹੋਸਟ ਖਾਲੀ ਸੀਟਾਂ ਬੌਟਾਂ ਨਾਲ ਭਰਦਾ ਹੈ।',
+  'You need at least two seats to start. Add a bot, invite a friend, or turn on bot fill.': 'ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਘੱਟੋ-ਘੱਟ ਦੋ ਸੀਟਾਂ ਚਾਹੀਦੀਆਂ ਹਨ। ਬੌਟ ਜੋੜੋ, ਦੋਸਤ ਨੂੰ ਸੱਦਾ ਦਿਓ, ਜਾਂ ਬੌਟ ਭਰਾਈ ਚਾਲੂ ਕਰੋ।',
+  'Invite at least one friend to start. Bots fill only the empty seats.': 'ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਘੱਟੋ-ਘੱਟ ਇੱਕ ਦੋਸਤ ਨੂੰ ਸੱਦਾ ਦਿਓ। ਬੌਟ ਸਿਰਫ਼ ਖਾਲੀ ਸੀਟਾਂ ਭਰਦੇ ਹਨ।',
 };
 
 export default dict;

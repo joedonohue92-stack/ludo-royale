@@ -193,7 +193,18 @@ const dict: Dict = {
   '{name} · tap for stats': '{name} · toque para ver estatísticas',
   "{name}'s token {number}": 'Peça {number} de {name}',
   ', tap to move': ', toque para mover',
-  'Tap to move this token': 'Toque para mover esta peça'
+  'Tap to move this token': 'Toque para mover esta peça',
+  'Pass and play · Free · No rewards': 'Passe e jogue · Grátis · Sem prêmios',
+  'Vs bots · Win {chips} chips': 'Contra bots · Ganhe {chips} fichas',
+  'Vs bots · Free play': 'Contra bots · Jogo livre',
+  'No turn timer': 'Sem cronômetro de turno',
+  'This ends the pass and play game. Nothing is won or lost.': 'Isso encerra a partida de passe e jogue. Nada é ganho ou perdido.',
+  'The game ends and counts as a loss. This game’s prize is lost.': 'A partida termina e conta como derrota. O prêmio desta partida é perdido.',
+  'Pass the phone to {name}': 'Passe o celular para {name}',
+  '{name}, it is your turn. Roll the dice and move your token.': '{name}, é a sua vez. Role o dado e mova sua peça.',
+  'I am {name} — ready': 'Sou {name} — pronto',
+  'Pass and play · Free play · No rewards': 'Passe e jogue · Jogo livre · Sem prêmios',
+  'Pass and play is free play. No chips or XP change hands.': 'Passe e jogue é jogo livre. Nenhuma ficha ou XP muda de mãos.',
 };
 
 export default dict;

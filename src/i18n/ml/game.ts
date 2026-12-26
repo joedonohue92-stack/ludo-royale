@@ -194,7 +194,20 @@ const dict: Dict = {
   "{name} · tap for stats": "{name} · സ്റ്റാറ്റിസ്റ്റിക്സിനായി ടാപ്പ് ചെയ്യുക",
   "{name}'s token {number}": "{name}-ന്റെ കരു {number}",
   ", tap to move": ", നീക്കാൻ ടാപ്പ് ചെയ്യുക",
-  "Tap to move this token": "ഈ കരു നീക്കാൻ ടാപ്പ് ചെയ്യുക"
+  "Tap to move this token": "ഈ കരു നീക്കാൻ ടാപ്പ് ചെയ്യുക",
+
+  // Pass and play, bots and notifications
+  "Pass and play · Free · No rewards": "പാസ് ആൻഡ് പ്ലേ · സൗജന്യം · സമ്മാനമില്ല",
+  "Vs bots · Win {chips} chips": "ബോട്ടുകളുമായി · {chips} ചിപ്സ് നേടുക",
+  "Vs bots · Free play": "ബോട്ടുകളുമായി · സൗജന്യ കളി",
+  "No turn timer": "ഊഴ ടൈമർ ഇല്ല",
+  "This ends the pass and play game. Nothing is won or lost.": "ഇത് പാസ് ആൻഡ് പ്ലേ ഗെയിം അവസാനിപ്പിക്കും. ഒന്നും നേടുകയോ നഷ്ടപ്പെടുകയോ ഇല്ല.",
+  "The game ends and counts as a loss. This game’s prize is lost.": "ഗെയിം അവസാനിക്കും, ഇത് ഒരു തോൽവിയായി കണക്കാക്കും. ഈ ഗെയിമിന്റെ സമ്മാനം നഷ്ടമാകും.",
+  "Pass the phone to {name}": "ഫോൺ {name}-ന് കൈമാറുക",
+  "{name}, it is your turn. Roll the dice and move your token.": "{name}, ഇത് നിങ്ങളുടെ ഊഴമാണ്. പകിട ഉരുട്ടി കരു നീക്കുക.",
+  "I am {name} — ready": "ഞാൻ {name} — തയ്യാർ",
+  "Pass and play · Free play · No rewards": "പാസ് ആൻഡ് പ്ലേ · സൗജന്യ കളി · സമ്മാനമില്ല",
+  "Pass and play is free play. No chips or XP change hands.": "പാസ് ആൻഡ് പ്ലേ സൗജന്യ കളിയാണ്. ചിപ്സോ XP-യോ കൈമാറ്റം ചെയ്യുന്നില്ല.",
 };
 
 export default dict;

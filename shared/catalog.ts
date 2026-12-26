@@ -2,9 +2,12 @@ import type { ChipPack, DailyReward, GameEmoji, StoreItem, TableTier } from './t
 
 /** Chips a new profile starts with: five Flamingo buy-ins. */
 export const STARTING_CHIPS = 500;
-/** Quick Match searches this long for real players before bots fill the open seats. */
-export const QUICK_FILL_MIN_MS = 20000;
-export const QUICK_FILL_MAX_MS = 30000;
+/** Quick Match seats: a competitive table starts only when all four seats hold real players. */
+export const QUICK_MATCH_PLAYERS = 4;
+/** Free solo games against bots that pay a chip prize each UTC day. */
+export const BOT_DAILY_GAMES = 3;
+/** Chips paid to the winner of a prize solo game against bots. */
+export const BOT_WIN_REWARD = 100;
 export const TURN_SECONDS = 10;
 export const NO_MOVES_MS = 1500;
 /** The player gets this many timeouts; the next timeout removes them from the game. */

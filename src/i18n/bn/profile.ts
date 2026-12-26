@@ -235,7 +235,25 @@ const dict: Dict = {
   '2–16 characters. Letters, numbers, spaces and simple punctuation. No offensive words or contact details.':
     '২–১৬টি অক্ষর। বর্ণ, সংখ্যা, স্পেস ও সাধারণ যতিচিহ্ন। আপত্তিকর শব্দ বা যোগাযোগের তথ্য নয়।',
   'Saving…': 'সংরক্ষণ হচ্ছে…',
-  'Save name': 'নাম সংরক্ষণ করুন'
+  'Save name': 'নাম সংরক্ষণ করুন',
+  'Notifications are off.': 'নোটিফিকেশন বন্ধ আছে।',
+  'Notifications are on for this device.': 'এই ডিভাইসে নোটিফিকেশন চালু আছে।',
+  Notifications: 'নোটিফিকেশন',
+  'This browser cannot show notifications. On iPhone, add the app to your Home Screen first.':
+    'এই ব্রাউজার নোটিফিকেশন দেখাতে পারে না। iPhone-এ আগে অ্যাপটি হোম স্ক্রিনে যোগ করুন।',
+  'Notifications are blocked. Allow them in your browser settings for this site.':
+    'নোটিফিকেশন ব্লক করা আছে। এই সাইটের জন্য ব্রাউজার সেটিংসে অনুমতি দিন।',
+  'On for this device: your turn, friend requests and friends online.':
+    'এই ডিভাইসে চালু: আপনার পালা, বন্ধুত্বের অনুরোধ এবং বন্ধুরা অনলাইনে এলে।',
+  'Get alerts for your turn, friend requests and when friends come online.':
+    'আপনার পালা, বন্ধুত্বের অনুরোধ এবং বন্ধুরা অনলাইনে এলে জানান পান।',
+  'This browser cannot show notifications.': 'এই ব্রাউজার নোটিফিকেশন দেখাতে পারে না।',
+  'Notifications are blocked in your browser settings.': 'আপনার ব্রাউজার সেটিংসে নোটিফিকেশন ব্লক করা আছে।',
+  'Notifications were not allowed.': 'নোটিফিকেশনের অনুমতি দেওয়া হয়নি।',
+  'Notifications are not available right now.': 'এখন নোটিফিকেশন উপলব্ধ নেই।',
+  'Notifications are not ready yet. Reload the app and try again.':
+    'নোটিফিকেশন এখনো প্রস্তুত নয়। অ্যাপটি রিলোড করে আবার চেষ্টা করুন।',
+  'Could not turn on notifications.': 'নোটিফিকেশন চালু করা যায়নি।'
 };
 
 export default dict;

@@ -235,7 +235,25 @@ const dict: Dict = {
   '2–16 characters. Letters, numbers, spaces and simple punctuation. No offensive words or contact details.':
     '2–16 अक्षरे. अक्षरे, संख्या, रिक्त जागा आणि साधी विरामचिन्हे. अपमानकारक शब्द किंवा संपर्क तपशील नकोत.',
   'Saving…': 'जतन करत आहे…',
-  'Save name': 'नाव जतन करा'
+  'Save name': 'नाव जतन करा',
+  'Notifications are off.': 'सूचना बंद आहेत.',
+  'Notifications are on for this device.': 'या डिव्हाइसवर सूचना सुरू आहेत.',
+  Notifications: 'सूचना',
+  'This browser cannot show notifications. On iPhone, add the app to your Home Screen first.':
+    'हा ब्राउझर सूचना दाखवू शकत नाही. iPhone वर आधी अॅप होम स्क्रीनवर जोडा.',
+  'Notifications are blocked. Allow them in your browser settings for this site.':
+    'सूचना ब्लॉक आहेत. या साइटसाठी ब्राउझर सेटिंग्जमध्ये परवानगी द्या.',
+  'On for this device: your turn, friend requests and friends online.':
+    'या डिव्हाइसवर सुरू: तुमची पाळी, मैत्रीच्या विनंत्या आणि मित्र ऑनलाइन आल्यावर.',
+  'Get alerts for your turn, friend requests and when friends come online.':
+    'तुमची पाळी, मैत्रीच्या विनंत्या आणि मित्र ऑनलाइन आल्यावर सूचना मिळवा.',
+  'This browser cannot show notifications.': 'हा ब्राउझर सूचना दाखवू शकत नाही.',
+  'Notifications are blocked in your browser settings.': 'तुमच्या ब्राउझर सेटिंग्जमध्ये सूचना ब्लॉक आहेत.',
+  'Notifications were not allowed.': 'सूचनांना परवानगी दिली गेली नाही.',
+  'Notifications are not available right now.': 'सध्या सूचना उपलब्ध नाहीत.',
+  'Notifications are not ready yet. Reload the app and try again.':
+    'सूचना अजून तयार नाहीत. अॅप रीलोड करा आणि पुन्हा प्रयत्न करा.',
+  'Could not turn on notifications.': 'सूचना सुरू करता आल्या नाहीत.'
 };
 
 export default dict;

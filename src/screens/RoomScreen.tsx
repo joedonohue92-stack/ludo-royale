@@ -6,7 +6,8 @@ import {
   Copy,
   Crown,
   LoaderCircle,
-  Play
+  Play,
+  Share2
 } from 'lucide-react';
 import { getTier } from '../../shared/catalog';
 import { ROOM_SEAT_COLORS } from '../../shared/ludo';
@@ -19,6 +20,7 @@ interface RoomScreenProps {
   room: RoomState;
   profile: Profile;
   onAddBot: () => Promise<void>;
+  onSetFillBots: (enabled: boolean) => Promise<void>;
   onStart: () => Promise<void>;
   onLeave: () => void;
   onToast: (text: string, tone?: ToastTone) => void;
@@ -53,12 +55,13 @@ export function RoomScreen({
   room,
   profile,
   onAddBot,
+  onSetFillBots,
   onStart,
   onLeave,
   onToast
 }: RoomScreenProps) {
   const { t } = useI18n();
-  const [pending, setPending] = useState<'bot' | 'start' | null>(null);
+  const [pending, setPending] = useState<'bot' | 'start' | 'fill' | null>(null);
   const tier = getTier(room.tierId);
   const host = room.players.find((player) => player.id === room.hostId);
   const isHost = room.hostId === profile.id;
@@ -68,6 +71,38 @@ export function RoomScreen({
   }));
 
   const inviteLink = `${window.location.origin}${window.location.pathname}?room=${room.code}`;
+  const fillBots = Boolean(room.fillBots);
+
+  /* Opens WhatsApp with a ready-to-send invite. If pop-ups are blocked, fall back to the share sheet. */
+  const shareOnWhatsApp = () => {
+    const text = t('Play Ludo Royale with me! Room code {code}. Tap to join: {link}', {
+      code: room.code,
+      link: inviteLink
+    });
+    const shareUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    let opened: Window | null = null;
+    try {
+      opened = window.open(shareUrl, '_blank', 'noopener,noreferrer');
+    } catch {
+      opened = null;
+    }
+    if (opened) return;
+    if (typeof navigator.share === 'function') {
+      void navigator.share({ title: 'Ludo Royale', text }).catch(() => undefined);
+      return;
+    }
+    onToast(t('Copy this link and send it on WhatsApp: {link}', { link: inviteLink }), 'info');
+  };
+
+  const toggleFillBots = async () => {
+    if (pending) return;
+    setPending('fill');
+    try {
+      await onSetFillBots(!fillBots);
+    } finally {
+      setPending(null);
+    }
+  };
 
   const copyInvite = async () => {
     const ok = await writeClipboard(inviteLink);
@@ -131,7 +166,10 @@ export function RoomScreen({
             ))}
           </div>
           <div className="room-code-actions">
-            <button type="button" className="btn btn-gold btn-sm" onClick={() => void copyInvite()}>
+            <button type="button" className="btn btn-gold btn-sm" onClick={shareOnWhatsApp}>
+              <Share2 size={14} /> {t('Share on WhatsApp')}
+            </button>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void copyInvite()}>
               <Copy size={14} /> {t('Copy invite link')}
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => void copyCode()}>
@@ -209,13 +247,44 @@ export function RoomScreen({
                   <span className="empty-seat-orb" aria-hidden="true" />
                   <div className="room-seat-info">
                     <strong>{t('Open seat')}</strong>
-                    <small>{t('Invite a friend or add a bot')}</small>
+                    <small>
+                      {fillBots
+                        ? t('A bot fills this seat at the start')
+                        : t('Invite a friend or add a bot')}
+                    </small>
                   </div>
                 </div>
               )
             )}
           </div>
         </section>
+
+        {isHost ? (
+          <div className="setting-row room-fill-row">
+            <span className="setting-icon">
+              <Bot size={18} />
+            </span>
+            <div className="setting-copy">
+              <strong>{t('Fill empty seats with bots')}</strong>
+              <small>{t('Open seats get a bot when you start. Start with 2, 3 or 4 players.')}</small>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={fillBots}
+              aria-label={t('Fill empty seats with bots')}
+              className={`switch ${fillBots ? 'switch-on' : ''}`}
+              disabled={pending !== null}
+              onClick={() => void toggleFillBots()}
+            >
+              <span />
+            </button>
+          </div>
+        ) : fillBots ? (
+          <p className="inline-note room-fill-note">
+            <Bot size={13} /> {t('The host fills empty seats with bots when the game starts.')}
+          </p>
+        ) : null}
 
         <div className="room-actions">
           {isHost ? (
@@ -236,7 +305,7 @@ export function RoomScreen({
                   </>
                 )}
               </button>
-              {room.players.length < room.maxPlayers ? (
+              {room.players.length < room.maxPlayers && !fillBots ? (
                 <button
                   type="button"
                   className="btn btn-secondary btn-block"
@@ -256,7 +325,9 @@ export function RoomScreen({
               ) : null}
               {room.players.length < 2 ? (
                 <p className="inline-note">
-                  {t('You need at least two seats to start. Add a bot or invite a friend.')}
+                  {fillBots
+                    ? t('Invite at least one friend to start. Bots fill only the empty seats.')
+                    : t('You need at least two seats to start. Add a bot, invite a friend, or turn on bot fill.')}
                 </p>
               ) : (
                 <p className="inline-note">

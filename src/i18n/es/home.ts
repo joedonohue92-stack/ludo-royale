@@ -111,7 +111,19 @@ const dict: Dict = {
   'Unlocking…': 'Desbloqueando…',
   'Not now': 'Ahora no',
   'The Vault opens after any chip purchase. Vault access cannot be earned by playing.':
-    'La Bóveda se abre con cualquier compra de fichas. No se puede ganar jugando.'
+    'La Bóveda se abre con cualquier compra de fichas. No se puede ganar jugando.',
+  'Four real players. Winner takes the pot. Second place gets their entry back.': 'Cuatro jugadores reales. El ganador se lleva el bote. El segundo recupera su entrada.',
+  'Pot {amount}': 'Bote {amount}',
+  'Needs 4 players · no bots': 'Necesita 4 jugadores · sin bots',
+  'Pass and play on this phone': 'Jugar por turnos en este teléfono',
+  'Vs bots is free: {left} of {total} prize games left today. First place wins {chips} chips.': 'Contra bots es gratis: quedan {left} de {total} partidas con premio hoy. El primer lugar gana {chips} fichas.',
+  'Vs bots is free: today’s prize games are used. Free play only until tomorrow.': 'Contra bots es gratis: ya usaste las partidas con premio de hoy. Solo juego libre hasta mañana.',
+  'Play together on one phone': 'Juega en grupo en un solo teléfono',
+  'Players take turns on this device. Free to play: no chips or XP change hands.': 'Los jugadores se turnan en este dispositivo. Es gratis: no se mueven fichas ni XP.',
+  'Players on this phone': 'Jugadores en este teléfono',
+  'Fill empty seats with bots': 'Llenar asientos libres con bots',
+  'Bots fill the other seats: {count}.': 'Los bots llenan los otros asientos: {count}.',
+  'PASS AND PLAY': 'POR TURNOS',
 };
 
 export default dict;

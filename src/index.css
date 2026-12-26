@@ -8563,3 +8563,104 @@ img {
     min-height: 112px;
   }
 }
+
+/* ==========================================================================
+   Pass and play, bot prize note, room bot-fill switch, notification switch
+   ========================================================================== */
+
+.pass-play-btn {
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.bot-note {
+  align-items: flex-start;
+  color: #ffe3ad;
+}
+
+.bot-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--gold-bright);
+}
+
+.local-setup-modal .confirm-desc {
+  margin: 0 0 4px;
+}
+
+.local-players-label {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.local-players-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 6px 0 8px;
+}
+
+.local-player-option {
+  min-height: 46px;
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 13px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.local-player-option.is-active {
+  color: #2a1a06;
+  background: linear-gradient(180deg, #ffe5a4, #c99543);
+  border-color: rgba(255, 244, 214, 0.5);
+}
+
+.local-fill-row {
+  margin: 2px 0 6px;
+  padding: 10px 11px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+}
+
+.room-fill-row {
+  margin: 2px 0 8px;
+  padding: 10px 11px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+}
+
+.room-fill-note {
+  align-items: flex-start;
+  margin: 0 0 8px;
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pass-phone-modal {
+  text-align: center;
+}
+
+.pass-phone-modal .avatar {
+  margin: 2px auto 8px;
+}
+
+.pass-phone-modal h2 {
+  margin: 4px 0 6px;
+}
+
+.pass-phone-modal .confirm-desc {
+  margin: 0 0 12px;
+}

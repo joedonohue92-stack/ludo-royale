@@ -126,7 +126,12 @@ const dict: Dict = {
   'Could not unblock player.': 'കളിക്കാരനെ അൺബ്ലോക്ക് ചെയ്യാനായില്ല.',
   'Could not send report.': 'റിപ്പോർട്ട് അയക്കാനായില്ല.',
   'Could not start a rematch.': 'റീമാച്ച് തുടങ്ങാനായില്ല.',
-  'No adverts are ready. Please try again.': 'പരസ്യങ്ങൾ തയ്യാറല്ല. വീണ്ടും ശ്രമിക്കുക.'
+  'No adverts are ready. Please try again.': 'പരസ്യങ്ങൾ തയ്യാറല്ല. വീണ്ടും ശ്രമിക്കുക.',
+
+  // Pass and play, bots and notifications
+  '{count} more players needed. The game starts when all 4 seats are filled.': 'ഇനിയും {count} കളിക്കാർ വേണം. നാല് സീറ്റുകളും നിറയുമ്പോൾ ഗെയിം തുടങ്ങും.',
+  'All four seats are filled. Taking your entry…': 'നാല് സീറ്റുകളും നിറഞ്ഞു. നിങ്ങളുടെ എൻട്രി എടുക്കുന്നു…',
+  'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.': 'ക്വിക് മാച്ച് 4 യഥാർത്ഥ കളിക്കാർക്കുള്ളതാണ്. ക്വിക് മാച്ചിൽ ബോട്ടുകൾ ഒരിക്കലും സീറ്റ് നിറയ്ക്കില്ല. ഗെയിം തുടങ്ങുമ്പോൾ നിങ്ങളുടെ എൻട്രി എടുക്കും. ഇപ്പോൾ ബോട്ടുകളുമായി കളിക്കാൻ റദ്ദാക്കി ബോട്ടുകളുമായി കളിക്കുക തിരഞ്ഞെടുക്കുക.',
 };
 
 export default dict;

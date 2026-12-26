@@ -97,7 +97,20 @@ const dict: Dict = {
   'Loading your proofs…': 'మీ ప్రూఫ్స్ లోడ్ అవుతున్నాయి…',
   'No finished games yet.': 'ఇంకా పూర్తయిన ఆటలు లేవు.',
   'Finish a game, then come back here. Its server seed will be revealed, and you can verify every roll.':
-    'ఒక ఆటను పూర్తి చేసి, తిరిగి ఇక్కడికి రండి. దాని సర్వర్ సీడ్ వెల్లడవుతుంది, మీరు ప్రతి రోల్‌ను ధృవీకరించవచ్చు.'
+    'ఒక ఆటను పూర్తి చేసి, తిరిగి ఇక్కడికి రండి. దాని సర్వర్ సీడ్ వెల్లడవుతుంది, మీరు ప్రతి రోల్‌ను ధృవీకరించవచ్చు.',
+  'Play Ludo Royale with me! Room code {code}. Tap to join: {link}':
+    'నాతో లూడో రాయల్ ఆడండి! రూమ్ కోడ్ {code}. చేరడానికి నొక్కండి: {link}',
+  'Copy this link and send it on WhatsApp: {link}': 'ఈ లింక్ కాపీ చేసి WhatsAppలో పంపండి: {link}',
+  'Share on WhatsApp': 'WhatsAppలో షేర్ చేయండి',
+  'A bot fills this seat at the start': 'ఆట మొదలైనప్పుడు ఈ సీటును ఒక బాట్ నింపుతుంది',
+  'Open seats get a bot when you start. Start with 2, 3 or 4 players.':
+    'మీరు ప్రారంభించినప్పుడు ఖాళీ సీట్లకు బాట్ వస్తుంది. 2, 3 లేదా 4 ఆటగాళ్లతో ప్రారంభించండి.',
+  'The host fills empty seats with bots when the game starts.':
+    'ఆట మొదలైనప్పుడు హోస్ట్ ఖాళీ సీట్లను బాట్స్‌తో నింపుతారు.',
+  'You need at least two seats to start. Add a bot, invite a friend, or turn on bot fill.':
+    'ప్రారంభించడానికి కనీసం రెండు సీట్లు కావాలి. బాట్ జోడించండి, స్నేహితుడిని ఆహ్వానించండి లేదా బాట్ ఫిల్ ఆన్ చేయండి.',
+  'Invite at least one friend to start. Bots fill only the empty seats.':
+    'ప్రారంభించడానికి కనీసం ఒక స్నేహితుడిని ఆహ్వానించండి. బాట్స్ ఖాళీ సీట్లను మాత్రమే నింపుతాయి.'
 };
 
 export default dict;

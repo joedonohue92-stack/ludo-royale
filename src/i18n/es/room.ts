@@ -98,7 +98,15 @@ const dict: Dict = {
   'Loading your proofs…': 'Cargando tus pruebas…',
   'No finished games yet.': 'Aún no hay partidas terminadas.',
   'Finish a game, then come back here. Its server seed will be revealed, and you can verify every roll.':
-    'Termina una partida y vuelve aquí. Se revelará la semilla del servidor y podrás verificar cada tirada.'
+    'Termina una partida y vuelve aquí. Se revelará la semilla del servidor y podrás verificar cada tirada.',
+  'Play Ludo Royale with me! Room code {code}. Tap to join: {link}': '¡Juega a Ludo Royale conmigo! Código de sala {code}. Toca para unirte: {link}',
+  'Copy this link and send it on WhatsApp: {link}': 'Copia este enlace y envíalo por WhatsApp: {link}',
+  'Share on WhatsApp': 'Compartir por WhatsApp',
+  'A bot fills this seat at the start': 'Un bot ocupa este asiento al empezar',
+  'Open seats get a bot when you start. Start with 2, 3 or 4 players.': 'Los asientos libres se llenan con un bot al empezar. Empieza con 2, 3 o 4 jugadores.',
+  'The host fills empty seats with bots when the game starts.': 'El anfitrión llena los asientos libres con bots cuando empieza la partida.',
+  'You need at least two seats to start. Add a bot, invite a friend, or turn on bot fill.': 'Necesitas al menos dos asientos para empezar. Añade un bot, invita a un amigo o activa el llenado con bots.',
+  'Invite at least one friend to start. Bots fill only the empty seats.': 'Invita al menos a un amigo para empezar. Los bots solo llenan los asientos libres.',
 };
 
 export default dict;

@@ -111,7 +111,23 @@ const dict: Dict = {
   'Unlocking…': 'খোলা হচ্ছে…',
   'Not now': 'এখন নয়',
   'The Vault opens after any chip purchase. Vault access cannot be earned by playing.':
-    'যেকোনো চিপ কেনার পর ভল্ট খুলে যায়। খেলে ভল্টের অ্যাক্সেস পাওয়া যায় না।'
+    'যেকোনো চিপ কেনার পর ভল্ট খুলে যায়। খেলে ভল্টের অ্যাক্সেস পাওয়া যায় না।',
+  'Four real players. Winner takes the pot. Second place gets their entry back.':
+    'চারজন আসল খেলোয়াড়। বিজয়ী পট নেয়। দ্বিতীয় স্থান এন্ট্রি ফেরত পায়।',
+  'Pot {amount}': 'পট {amount}',
+  'Needs 4 players · no bots': '৪ জন খেলোয়াড় দরকার · কোনো বট নেই',
+  'Pass and play on this phone': 'এই ফোনেই পালা করে খেলুন',
+  'Vs bots is free: {left} of {total} prize games left today. First place wins {chips} chips.':
+    'বটদের সাথে খেলা ফ্রি: আজ {total}-এর মধ্যে {left}টি পুরস্কার খেলা বাকি। প্রথম স্থান জেতে {chips} চিপস।',
+  'Vs bots is free: today’s prize games are used. Free play only until tomorrow.':
+    'বটদের সাথে খেলা ফ্রি: আজকের পুরস্কার খেলাগুলো শেষ। আগামীকাল পর্যন্ত শুধু ফ্রি খেলা।',
+  'Play together on one phone': 'একটি ফোনেই একসাথে খেলুন',
+  'Players take turns on this device. Free to play: no chips or XP change hands.':
+    'খেলোয়াড়রা এই ডিভাইসে পালা করে খেলে। খেলা ফ্রি: কোনো চিপস বা XP বদলায় না।',
+  'Players on this phone': 'এই ফোনে কতজন খেলোয়াড়',
+  'Fill empty seats with bots': 'খালি সিট বট দিয়ে ভরুন',
+  'Bots fill the other seats: {count}.': 'বাকি সিটগুলোতে বট বসবে: {count}টি।',
+  'PASS AND PLAY': 'পাস অ্যান্ড প্লে'
 };
 
 export default dict;

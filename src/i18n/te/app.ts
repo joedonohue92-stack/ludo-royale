@@ -126,7 +126,12 @@ const dict: Dict = {
   'Could not unblock player.': 'ఆటగాడిని అన్‌బ్లాక్ చేయలేకపోయాం.',
   'Could not send report.': 'రిపోర్ట్ పంపలేకపోయాం.',
   'Could not start a rematch.': 'రీమ్యాచ్ ప్రారంభించలేకపోయాం.',
-  'No adverts are ready. Please try again.': 'యాడ్స్ ఏవీ సిద్ధంగా లేవు. మళ్లీ ప్రయత్నించండి.'
+  'No adverts are ready. Please try again.': 'యాడ్స్ ఏవీ సిద్ధంగా లేవు. మళ్లీ ప్రయత్నించండి.',
+  '{count} more players needed. The game starts when all 4 seats are filled.':
+    'ఇంకా {count} మంది ఆటగాళ్లు కావాలి. నాలుగు సీట్లు నిండినప్పుడు ఆట మొదలవుతుంది.',
+  'All four seats are filled. Taking your entry…': 'నాలుగు సీట్లు నిండాయి. మీ ఎంట్రీ తీసుకుంటున్నాం…',
+  'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.':
+    'క్విక్ మ్యాచ్ 4 నిజమైన ఆటగాళ్ల కోసం. క్విక్ మ్యాచ్ సీటును బాట్స్ ఎప్పుడూ భర్తీ చేయవు. ఆట మొదలైనప్పుడు మీ ఎంట్రీ తీసుకుంటాం. ఇప్పుడే బాట్స్‌తో ఆడాలంటే రద్దు చేసి "బాట్స్‌తో ఆడండి" ఎంచుకోండి.'
 };
 
 export default dict;

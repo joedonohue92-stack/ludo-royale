@@ -111,7 +111,19 @@ const dict: Dict = {
   'Unlocking…': 'Déblocage…',
   'Not now': 'Pas maintenant',
   'The Vault opens after any chip purchase. Vault access cannot be earned by playing.':
-    'Le Coffre s’ouvre après tout achat de jetons. L’accès au Coffre ne s’obtient pas en jouant.'
+    'Le Coffre s’ouvre après tout achat de jetons. L’accès au Coffre ne s’obtient pas en jouant.',
+  'Four real players. Winner takes the pot. Second place gets their entry back.': 'Quatre vrais joueurs. Le vainqueur empoche la cagnotte. Le deuxième récupère son entrée.',
+  'Pot {amount}': 'Cagnotte {amount}',
+  'Needs 4 players · no bots': '4 joueurs requis · sans bots',
+  'Pass and play on this phone': 'Jouer à tour de rôle sur ce téléphone',
+  'Vs bots is free: {left} of {total} prize games left today. First place wins {chips} chips.': 'Contre les bots, c’est gratuit : il reste {left} parties à prix sur {total} aujourd’hui. La première place gagne {chips} jetons.',
+  'Vs bots is free: today’s prize games are used. Free play only until tomorrow.': 'Contre les bots, c’est gratuit : les parties à prix du jour sont utilisées. Jeu libre seulement jusqu’à demain.',
+  'Play together on one phone': 'Jouer à plusieurs sur un seul téléphone',
+  'Players take turns on this device. Free to play: no chips or XP change hands.': 'Les joueurs jouent à tour de rôle sur cet appareil. C’est gratuit : aucun jeton ni XP n’est échangé.',
+  'Players on this phone': 'Joueurs sur ce téléphone',
+  'Fill empty seats with bots': 'Remplir les places libres avec des bots',
+  'Bots fill the other seats: {count}.': 'Les bots occupent les autres places : {count}.',
+  'PASS AND PLAY': 'À TOUR DE RÔLE',
 };
 
 export default dict;

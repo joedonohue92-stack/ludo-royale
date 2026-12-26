@@ -125,7 +125,12 @@ const dict: Dict = {
   'Could not unblock player.': 'ಆಟಗಾರನನ್ನು ಅನ್‌ಬ್ಲಾಕ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.',
   'Could not send report.': 'ವರದಿ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.',
   'Could not start a rematch.': 'ರೀಮ್ಯಾಚ್ ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.',
-  'No adverts are ready. Please try again.': 'ಯಾವುದೇ ಜಾಹೀರಾತು ಸಿದ್ಧವಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'
+  'No adverts are ready. Please try again.': 'ಯಾವುದೇ ಜಾಹೀರಾತು ಸಿದ್ಧವಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  '{count} more players needed. The game starts when all 4 seats are filled.':
+    '{count} ಹೆಚ್ಚು ಆಟಗಾರರು ಬೇಕು. ನಾಲ್ಕೂ ಸೀಟುಗಳು ತುಂಬಿದಾಗ ಆಟ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.',
+  'All four seats are filled. Taking your entry…': 'ನಾಲ್ಕೂ ಸೀಟುಗಳು ತುಂಬಿವೆ. ನಿಮ್ಮ ಎಂಟ್ರಿ ಪಡೆಯಲಾಗುತ್ತಿದೆ…',
+  'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.':
+    'ಕ್ವಿಕ್ ಮ್ಯಾಚ್ 4 ನಿಜವಾದ ಆಟಗಾರರಿಗಾಗಿ. ಬಾಟ್‌ಗಳು ಎಂದಿಗೂ ಕ್ವಿಕ್ ಮ್ಯಾಚ್ ಸೀಟು ತುಂಬುವುದಿಲ್ಲ. ಆಟ ಪ್ರಾರಂಭವಾದಾಗ ನಿಮ್ಮ ಎಂಟ್ರಿ ಪಡೆಯಲಾಗುತ್ತದೆ. ಈಗಲೇ ಬಾಟ್‌ಗಳೊಂದಿಗೆ ಆಡಲು ರದ್ದುಮಾಡಿ ಮತ್ತು ಬಾಟ್‌ಗಳೊಂದಿಗೆ ಆಡಿ ಆಯ್ಕೆಮಾಡಿ.'
 };
 
 export default dict;

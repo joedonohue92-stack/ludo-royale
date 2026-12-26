@@ -235,7 +235,25 @@ const dict: Dict = {
   '2–16 characters. Letters, numbers, spaces and simple punctuation. No offensive words or contact details.':
     '2–16 எழுத்துகள். எழுத்துகள், எண்கள், இடைவெளிகள் மற்றும் எளிய நிறுத்தற்குறிகள். அவமானகரமான வார்த்தைகள் அல்லது தொடர்பு விவரங்கள் வேண்டாம்.',
   'Saving…': 'சேமிக்கிறது…',
-  'Save name': 'பெயரைச் சேமி'
+  'Save name': 'பெயரைச் சேமி',
+  'Notifications are off.': 'அறிவிப்புகள் அணைக்கப்பட்டுள்ளன.',
+  'Notifications are on for this device.': 'இந்தச் சாதனத்தில் அறிவிப்புகள் இயக்கப்பட்டுள்ளன.',
+  Notifications: 'அறிவிப்புகள்',
+  'This browser cannot show notifications. On iPhone, add the app to your Home Screen first.':
+    'இந்த உலாவியால் அறிவிப்புகளைக் காட்ட முடியாது. iPhone இல் முதலில் ஆப்பை உங்கள் Home Screen இல் சேர்க்கவும்.',
+  'Notifications are blocked. Allow them in your browser settings for this site.':
+    'அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. இந்தத் தளத்திற்காக உங்கள் உலாவி அமைப்புகளில் அவற்றை அனுமதிக்கவும்.',
+  'On for this device: your turn, friend requests and friends online.':
+    'இந்தச் சாதனத்தில் இயக்கத்தில்: உங்கள் முறை, நண்பர் கோரிக்கைகள், நண்பர்கள் ஆன்லைனில் வருவது.',
+  'Get alerts for your turn, friend requests and when friends come online.':
+    'உங்கள் முறை, நண்பர் கோரிக்கைகள், நண்பர்கள் ஆன்லைனில் வரும்போது அறிவிப்புகள் பெறுங்கள்.',
+  'This browser cannot show notifications.': 'இந்த உலாவியால் அறிவிப்புகளைக் காட்ட முடியாது.',
+  'Notifications are blocked in your browser settings.': 'உங்கள் உலாவி அமைப்புகளில் அறிவிப்புகள் தடுக்கப்பட்டுள்ளன.',
+  'Notifications were not allowed.': 'அறிவிப்புகளுக்கு அனுமதி வழங்கப்படவில்லை.',
+  'Notifications are not available right now.': 'அறிவிப்புகள் இப்போது கிடைக்கவில்லை.',
+  'Notifications are not ready yet. Reload the app and try again.':
+    'அறிவிப்புகள் இன்னும் தயாராக இல்லை. ஆப்பை மீண்டும் ஏற்றி மீண்டும் முயற்சிக்கவும்.',
+  'Could not turn on notifications.': 'அறிவிப்புகளை இயக்க முடியவில்லை.'
 };
 
 export default dict;

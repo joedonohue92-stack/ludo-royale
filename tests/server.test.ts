@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
+import crypto from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import net from 'node:net';
 import os from 'node:os';
@@ -147,7 +148,13 @@ async function getProfile(url: string, token: string) {
         id: string;
         name: string;
         chips: number;
-        stats: { games: number };
+        stats: { games: number; wins: number };
+        daily: {
+          adCredits: number;
+          adChipAvailable: boolean;
+          botGamesToday: number;
+          botGamesLeft: number;
+        };
         friends: { playerId: string; name: string }[];
         friendRequests: { playerId: string; name: string }[];
         sentFriendRequests: { playerId: string; name: string }[];
@@ -807,14 +814,32 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
   assert.equal(refused.status, 429);
   assert.equal(((await refused.json()) as { code: string }).code, 'ad_credit_required');
 
-  // Start a paid Flamingo game against bots, then put the player one step from home.
+  // Four real players fill a paid Flamingo table: entry 100 each, pot 400.
+  const b = await createSession(server.url);
+  const c = await createSession(server.url);
+  const d = await createSession(server.url);
   let socket = await connectSocket(server.url, player.token);
-  const startPromise = waitForEvent<{ state: GameState }>(socket, 'game:start');
-  const started = await emitAck(socket, 'bots:start', { tierId: 'fremont' });
-  assert.equal(started.ok, true, JSON.stringify(started));
-  const { state } = await startPromise;
+  const others = await Promise.all([
+    connectSocket(server.url, b.token),
+    connectSocket(server.url, c.token),
+    connectSocket(server.url, d.token)
+  ]);
+  const tableSockets = [socket, ...others];
+  const startPromises = tableSockets.map((s) =>
+    waitForEvent<{ state: GameState }>(s, 'game:start', undefined, 4000)
+  );
+  for (const s of tableSockets) {
+    const joined = await emitAck<Ack & { players?: number }>(s, 'queue:join', { tierId: 'fremont' });
+    assert.equal(joined.ok, true, JSON.stringify(joined));
+  }
+  const startedGames = await Promise.all(startPromises);
+  const { state } = startedGames[0];
   assert.equal(state.private, false);
+  assert.equal(state.quick, true);
+  assert.equal(state.players.filter((p) => !p.isBot).length, 4);
+  assert.equal(state.pot, 400);
   socket.disconnect();
+  for (const s of others) s.disconnect();
   await server.stop();
 
   const db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
@@ -824,6 +849,8 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
       | undefined;
     assert.ok(row, 'live game snapshot should exist');
     const snap = JSON.parse(row.data);
+    // Only the test player stays human, so first place ends the table at once.
+    snap.humanIds = [player.profile.id];
     const human = snap.state.players.find(
       (entry: { id: string; isBot: boolean }) => entry.id === player.profile.id && !entry.isBot
     );
@@ -869,10 +896,11 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
   assert.equal(ended.state.phase, 'finished');
   socket.disconnect();
 
-  // The finished paid game pays one ad credit. The first win reaches level 2 (+50 chips).
+  // The finished paid game pays one ad credit. First place wins the 400 pot minus the 100 entry (net +300); the first win reaches level 2 (+50 chips).
+  assert.equal(ended.rewards[player.profile.id].chipsDelta, 300);
   assert.equal(ended.rewards[player.profile.id].levelUpChips, 50);
   p = await fetchProfile();
-  assert.equal(p.chips, STARTING_CHIPS - 100 + 100 + 50);
+  assert.equal(p.chips, STARTING_CHIPS + 300 + 50);
   assert.equal(p.daily.adCredits, 1);
   assert.equal(p.daily.adClaimsToday, 0);
   assert.equal(p.daily.adChipAvailable, true);
@@ -908,7 +936,7 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
   assert.equal(doneBody.remainingToday, 0);
   assert.equal(doneBody.claimedToday, 1);
   assert.equal(doneBody.credits, 0);
-  assert.equal(doneBody.profile.chips, STARTING_CHIPS + 50 + 100);
+  assert.equal(doneBody.profile.chips, STARTING_CHIPS + 350 + 100);
   assert.equal(doneBody.profile.daily.adCredits, 0);
   assert.equal(doneBody.profile.daily.adClaimsToday, 1);
   assert.equal(doneBody.profile.daily.adChipAvailable, false);
@@ -945,7 +973,7 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
       profile: { chips: number };
     };
   };
-  let expectedChips = STARTING_CHIPS + 50 + 100;
+  let expectedChips = STARTING_CHIPS + 350 + 100;
   const second = await claimChipAd();
   expectedChips += 100;
   assert.equal(second.claimedToday, 2);
@@ -965,7 +993,194 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
   assert.equal(((await fourth.json()) as { code: string }).code, 'ad_limit');
 });
 
-test('quick match waits for a second real player before a 20 to 30 second bot-fill window', async (t) => {
+test('quick match needs all four real players and never fills seats with bots', async (t) => {
+  const server = await startServer();
+  t.after(() => server.stop());
+  const sessions = await Promise.all([
+    createSession(server.url),
+    createSession(server.url),
+    createSession(server.url),
+    createSession(server.url)
+  ]);
+  const sockets = await Promise.all(sessions.map((s) => connectSocket(server.url, s.token)));
+  t.after(() => {
+    for (const socket of sockets) socket.disconnect();
+  });
+  const [sa, sb, sc, sd] = sockets;
+
+  // One, two and three real players wait with no clock and no bots.
+  let starts = 0;
+  const onStart = () => {
+    starts += 1;
+  };
+  for (const socket of [sa, sb, sc]) socket.on('game:start', onStart);
+  for (let i = 0; i < 3; i += 1) {
+    const joined = await emitAck<Ack & { players?: number; fillAt?: number | null }>(sockets[i], 'queue:join', {
+      tierId: 'fremont'
+    });
+    assert.equal(joined.ok, true, JSON.stringify(joined));
+    assert.equal(joined.players, i + 1);
+    assert.equal(joined.fillAt, null);
+  }
+  await sleep(600);
+  assert.equal(starts, 0, 'a table with one to three humans must not start');
+  for (const socket of [sa, sb, sc]) socket.off('game:start', onStart);
+  for (let i = 0; i < 3; i += 1) {
+    assert.equal((await getProfile(server.url, sessions[i].token)).body.profile.chips, STARTING_CHIPS);
+  }
+
+  // When one player backs out, the others see the queue drop again.
+  const dropPromise = waitForEvent<{ tierId: string; players: number }>(
+    sa,
+    'queue:update',
+    (payload) => payload.players === 2
+  );
+  await emitAck(sc, 'queue:leave');
+  await dropPromise;
+
+  // The fourth real player fills the last seat: the game starts for all four at once.
+  const startPromises = sockets.map((socket) =>
+    waitForEvent<{ state: GameState }>(socket, 'game:start', undefined, 4000)
+  );
+  const rejoined = await emitAck<Ack & { players?: number }>(sc, 'queue:join', { tierId: 'fremont' });
+  assert.equal(rejoined.ok, true, JSON.stringify(rejoined));
+  assert.equal(rejoined.players, 3);
+  const finalJoin = await emitAck<Ack & { players?: number }>(sd, 'queue:join', { tierId: 'fremont' });
+  assert.equal(finalJoin.ok, true, JSON.stringify(finalJoin));
+  const started = await Promise.all(startPromises);
+  const state = started[0].state;
+  for (const entry of started) assert.equal(entry.state.id, state.id);
+  assert.equal(state.quick, true);
+  assert.equal(state.players.length, 4);
+  assert.equal(state.players.filter((p) => !p.isBot).length, 4, 'quick match must use four real players');
+  assert.equal(state.entry, 100);
+  assert.equal(state.pot, 400);
+  const profiles = await Promise.all(sessions.map((s) => getProfile(server.url, s.token)));
+  for (const profile of profiles) {
+    assert.equal(profile.body.profile.chips, STARTING_CHIPS - 100);
+    assert.equal(profile.body.profile.daily.adCredits, 0);
+  }
+});
+
+test('play bots is free solo play: first place wins 100 chips for three games a day and never grants ad credit', async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-solo-'));
+  const port = await freePort();
+  const env = { DISCONNECT_GRACE_MS: '20000' };
+  let server = await startServer(env, { dataDir, port });
+  t.after(async () => {
+    await server.stop();
+    await rm(dataDir, { recursive: true, force: true }).catch(() => undefined);
+  });
+
+  const player = await createSession(server.url);
+  let socket = await connectSocket(server.url, player.token);
+  const startPromise = waitForEvent<{ state: GameState }>(socket, 'game:start');
+  const started = await emitAck(socket, 'bots:start', { tierId: 'fremont' });
+  assert.equal(started.ok, true, JSON.stringify(started));
+  const { state } = await startPromise;
+  assert.equal(state.solo, true);
+  assert.equal(state.private, false);
+  assert.equal(state.players.length, 4);
+  assert.equal(state.players.filter((p) => !p.isBot).length, 1);
+  assert.equal(state.entry, 0);
+  assert.equal(state.pot, 0);
+  assert.equal(state.soloPrize, 100);
+
+  // Entry is free and the first game of the day carries the 100-chip prize.
+  let profile = await getProfile(server.url, player.token);
+  assert.equal(profile.body.profile.chips, STARTING_CHIPS);
+  assert.equal(profile.body.profile.daily.botGamesToday, 1);
+  assert.equal(profile.body.profile.daily.botGamesLeft, 2);
+  socket.disconnect();
+  await server.stop();
+
+  // Put the human one step from home so the game reaches first place quickly.
+  const db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
+  try {
+    const row = db.prepare('SELECT data FROM live_games WHERE id = ?').get(state.id) as
+      | { data: string }
+      | undefined;
+    assert.ok(row, 'live game snapshot should exist');
+    const snap = JSON.parse(row.data);
+    const human = snap.state.players.find((entry: { id: string }) => entry.id === player.profile.id);
+    assert.ok(human);
+    human.tokens = [56, 56, 56, 55];
+    snap.state.turnColor = human.color;
+    snap.state.phase = 'move';
+    snap.state.dice = 1;
+    snap.state.legalMoves = [
+      { tokenIndex: 3, from: 55, to: 56, captures: [], finishes: true, entersBoard: false, entersLane: false }
+    ];
+    snap.state.consecutiveSixes = 0;
+    snap.state.message = null;
+    snap.seedReady = true;
+    snap.offlineSince = [];
+    db.prepare('UPDATE live_games SET data = ?, updated_at = ? WHERE id = ?').run(
+      JSON.stringify(snap),
+      Date.now(),
+      state.id
+    );
+  } finally {
+    db.close();
+  }
+
+  server = await startServer({ ...env, BOT_PACE: '1' }, { dataDir, port });
+  socket = await connectSocket(server.url, player.token);
+  const resumed = await emitAck<Ack & { state?: GameState }>(socket, 'game:resume');
+  assert.equal(resumed.ok, true, server.logs());
+  await sleep(60);
+  const endPromise = waitForEvent<GameEndPayload>(socket, 'game:end', undefined, 4000);
+  const moveAck = await emitAck(socket, 'game:move', { tokenIndex: 3 });
+  assert.equal(moveAck.ok, true, JSON.stringify(moveAck));
+  const ended = await endPromise;
+  assert.equal(ended.state.phase, 'finished');
+  assert.equal(ended.state.winnerId, player.profile.id);
+  socket.disconnect();
+
+  // First place pays the 100-chip prize plus the usual first-win level-up bonus; no ad credit.
+  const reward = ended.rewards[player.profile.id];
+  assert.equal(reward.won, true);
+  assert.equal(reward.chipsDelta, 100);
+  assert.equal(reward.refund, 0);
+  assert.ok(reward.xpGained > 0);
+  assert.equal(reward.levelUpChips, 50);
+  profile = await getProfile(server.url, player.token);
+  assert.equal(profile.body.profile.chips, STARTING_CHIPS + 100 + 50);
+  assert.equal(profile.body.profile.daily.adCredits, 0);
+  assert.equal(profile.body.profile.daily.adChipAvailable, false);
+  assert.equal(profile.body.profile.stats.games, 1);
+
+  // Three prize games a day: after them, solo games stay free but carry no prize.
+  await server.stop();
+  const db2 = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
+  try {
+    const row = db2.prepare('SELECT data FROM profiles WHERE id = ?').get(player.profile.id) as { data: string };
+    const data = JSON.parse(row.data);
+    data.daily.botDay = new Date().toISOString().slice(0, 10);
+    data.daily.botGames = 3;
+    db2.prepare('UPDATE profiles SET data = ? WHERE id = ?').run(JSON.stringify(data), player.profile.id);
+  } finally {
+    db2.close();
+  }
+  server = await startServer(env, { dataDir, port });
+  const socket2 = await connectSocket(server.url, player.token);
+  t.after(() => socket2.disconnect());
+  profile = await getProfile(server.url, player.token);
+  assert.equal(profile.body.profile.daily.botGamesLeft, 0);
+  const fourthStart = waitForEvent<{ state: GameState }>(socket2, 'game:start');
+  const fourth = await emitAck(socket2, 'bots:start', { tierId: 'fremont' });
+  assert.equal(fourth.ok, true, JSON.stringify(fourth));
+  const fourthState = (await fourthStart).state;
+  assert.equal(fourthState.solo, true);
+  assert.equal(fourthState.soloPrize, 0);
+  assert.equal(fourthState.entry, 0);
+  assert.equal(fourthState.players.length, 4);
+  profile = await getProfile(server.url, player.token);
+  assert.equal(profile.body.profile.daily.botGamesLeft, 0);
+  assert.equal(profile.body.profile.daily.botGamesToday, 4, 'the free fourth game still counts toward the day');
+});
+
+test('friend requests wait for an answer and only an accept links both players', async (t) => {
   const server = await startServer();
   t.after(() => server.stop());
   const a = await createSession(server.url);
@@ -977,117 +1192,24 @@ test('quick match waits for a second real player before a 20 to 30 second bot-fi
     sb.disconnect();
   });
 
-  // One player waits with no clock and no bots.
-  const first = await emitAck<Ack & { players?: number; fillAt?: number | null; fillMs?: number }>(
-    sa,
-    'queue:join',
-    { tierId: 'fremont' }
-  );
-  assert.equal(first.ok, true, JSON.stringify(first));
-  assert.equal(first.players, 1);
-  assert.equal(first.fillAt, null);
-  assert.equal(first.fillMs, 0);
-
-  // A second real player starts the 20 to 30 second window for everyone.
-  const firstUpdatePromise = waitForEvent<{ tierId: string; players: number; fillAt: number | null }>(
-    sa,
-    'queue:update',
-    (payload) => payload.players === 2 && typeof payload.fillAt === 'number'
-  );
-  const beforeB = Date.now();
-  const second = await emitAck<Ack & { players?: number; fillAt?: number | null; fillMs?: number }>(
-    sb,
-    'queue:join',
-    { tierId: 'fremont' }
-  );
-  const afterB = Date.now();
-  assert.equal(second.ok, true, JSON.stringify(second));
-  assert.equal(second.players, 2);
-  assert.ok(second.fillAt! >= beforeB + 20000, 'second join starts a wait of at least 20 seconds');
-  assert.ok(second.fillAt! <= afterB + 30000, 'second join starts a wait of at most 30 seconds');
-  const firstUpdate = await firstUpdatePromise;
-  assert.equal(firstUpdate.fillAt, second.fillAt);
-
-  // If the other player backs out, the last player waits with no clock again.
-  const alonePromise = waitForEvent<{ players: number; fillAt: number | null }>(
-    sa,
-    'queue:update',
-    (payload) => payload.players === 1 && payload.fillAt === null
-  );
-  await emitAck(sb, 'queue:leave');
-  await alonePromise;
-  await emitAck(sa, 'queue:leave');
-});
-
-test('quick match never starts with one human, and fills bots only with two humans', async (t) => {
-  const server = await startServer({ QUICK_FILL_MIN_MS: '200', QUICK_FILL_MAX_MS: '200' });
-  t.after(() => server.stop());
-  const a = await createSession(server.url);
-  const b = await createSession(server.url);
-  const sa = await connectSocket(server.url, a.token);
-  const sb = await connectSocket(server.url, b.token);
+  // Four players share one paid table, which lets them add each other as friends.
+  const c = await createSession(server.url);
+  const d = await createSession(server.url);
+  const sc = await connectSocket(server.url, c.token);
+  const sd = await connectSocket(server.url, d.token);
   t.after(() => {
-    sa.disconnect();
-    sb.disconnect();
+    sc.disconnect();
+    sd.disconnect();
   });
-
-  // One player in Quick Match is never matched with bots.
-  let soloStarts = 0;
-  const onSoloStart = () => {
-    soloStarts += 1;
-  };
-  sa.on('game:start', onSoloStart);
-  const solo = await emitAck<Ack & { players?: number; fillAt?: number | null }>(sa, 'queue:join', {
-    tierId: 'fremont'
-  });
-  assert.equal(solo.ok, true, JSON.stringify(solo));
-  assert.equal(solo.players, 1);
-  assert.equal(solo.fillAt, null);
-  await sleep(600);
-  assert.equal(soloStarts, 0, 'a solo searcher must not get a bot game');
-  assert.equal((await getProfile(server.url, a.token)).body.profile.chips, STARTING_CHIPS);
-  sa.off('game:start', onSoloStart);
-
-  // When a second human joins, bots fill the spare seats after the window.
-  const startA = waitForEvent<{ state: GameState }>(sa, 'game:start', undefined, 4000);
-  const startB = waitForEvent<{ state: GameState }>(sb, 'game:start', undefined, 4000);
-  const second = await emitAck<Ack & { players?: number; fillAt?: number | null }>(sb, 'queue:join', {
-    tierId: 'fremont'
-  });
-  assert.equal(second.ok, true, JSON.stringify(second));
-  assert.equal(second.players, 2);
-  const [{ state: stateA }, { state: stateB }] = await Promise.all([startA, startB]);
-  assert.equal(stateA.id, stateB.id);
-  assert.equal(stateA.quick, true);
-  assert.equal(stateA.players.filter((p) => !p.isBot).length, 2);
-  assert.equal(stateA.players.length, 4);
-  assert.equal(stateA.entry, 100);
-  assert.equal(stateA.pot, 200); // Human entries only; bots never add chips.
-  const [profileA, profileB] = await Promise.all([
-    getProfile(server.url, a.token),
-    getProfile(server.url, b.token)
-  ]);
-  assert.equal(profileA.body.profile.chips, STARTING_CHIPS - 100);
-  assert.equal(profileB.body.profile.chips, STARTING_CHIPS - 100);
-});
-
-test('friend requests wait for an answer and only an accept links both players', async (t) => {
-  const server = await startServer({ QUICK_FILL_MIN_MS: '200', QUICK_FILL_MAX_MS: '200' });
-  t.after(() => server.stop());
-  const a = await createSession(server.url);
-  const b = await createSession(server.url);
-  const sa = await connectSocket(server.url, a.token);
-  const sb = await connectSocket(server.url, b.token);
-  t.after(() => {
-    sa.disconnect();
-    sb.disconnect();
-  });
-
-  const startA = waitForEvent<{ state: GameState }>(sa, 'game:start', undefined, 4000);
-  const startB = waitForEvent<{ state: GameState }>(sb, 'game:start', undefined, 4000);
-  await emitAck(sa, 'queue:join', { tierId: 'fremont' });
-  await emitAck(sb, 'queue:join', { tierId: 'fremont' });
-  await Promise.all([startA, startB]);
+  const tableSockets = [sa, sb, sc, sd];
+  const starts = tableSockets.map((socket) =>
+    waitForEvent<{ state: GameState }>(socket, 'game:start', undefined, 4000)
+  );
+  for (const socket of tableSockets) {
+    const joined = await emitAck(socket, 'queue:join', { tierId: 'fremont' });
+    assert.equal(joined.ok, true, JSON.stringify(joined));
+  }
+  await Promise.all(starts);
 
   const ids = (list: { playerId: string }[]) => list.map((entry) => entry.playerId);
   const lists = async (token: string) => (await getProfile(server.url, token)).body.profile;
@@ -1215,7 +1337,7 @@ test('a private room holds a disconnected seat until the reserve window ends', a
   assert.equal(gone.players[0].id, a.profile.id);
 });
 
-test('timeouts remove the player, settle one loss, keep the entry and send a notice', async (t) => {
+test('timeouts remove the player from a free solo game, settle one loss and send a notice', async (t) => {
   const server = await startServer({ TURN_WAIT_MS: '260', NO_MOVES_WAIT_MS: '20', SEED_WAIT_MS: '20' });
   t.after(() => server.stop());
   const player = await createSession(server.url);
@@ -1238,7 +1360,8 @@ test('timeouts remove the player, settle one loss, keep the entry and send a not
   assert.match(removed.message, /timed out/i);
 
   const profile = await getProfile(server.url, player.token);
-  assert.equal(profile.body.profile.chips, STARTING_CHIPS - 100);
+  assert.equal(profile.body.profile.chips, STARTING_CHIPS, 'solo games cost no chips');
+  assert.equal(profile.body.profile.daily.adCredits, 0);
   assert.ok(profile.body.profile.stats.games >= 1);
   const fairness = (await (
     await fetch(`${server.url}/api/fairness`, { headers: { 'x-session-token': player.token } })
@@ -1301,19 +1424,19 @@ test('table emojis cost chips, broadcast to the table and reject bad ids', async
   const opponent = state.players.find((p) => p.id !== player.profile.id);
   assert.ok(opponent);
 
-  // Entry was taken.
+  // Solo games are free, so no entry was taken.
   const before = await getProfile(server.url, player.token);
-  assert.equal(before.body.profile.chips, STARTING_CHIPS - 100);
+  assert.equal(before.body.profile.chips, STARTING_CHIPS);
 
   const bad = await emitAck(socket, 'game:emoji', { emojiId: 'not-an-emoji' });
   assert.equal(bad.ok, false);
   assert.match(bad.error ?? '', /not available/i);
-  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 100);
+  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS);
 
   const noTarget = await emitAck(socket, 'game:emoji', { emojiId: 'laugh' });
   assert.equal(noTarget.ok, false);
   assert.match(noTarget.error ?? '', /pick another player/i);
-  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 100);
+  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS);
 
   const seenPromise = waitForEvent<{
     kind: string;
@@ -1331,7 +1454,7 @@ test('table emojis cost chips, broadcast to the table and reject bad ids', async
   assert.equal(seen.playerId, player.profile.id);
   assert.equal(seen.targetId, opponent.id);
   assert.equal(seen.targetName, opponent.name);
-  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 105);
+  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 5);
 
   // The shared chat rate limit also covers emojis.
   const tooFast = await emitAck(socket, 'game:emoji', { emojiId: 'jackpot', targetId: opponent.id });
@@ -1341,7 +1464,7 @@ test('table emojis cost chips, broadcast to the table and reject bad ids', async
   await sleep(700);
   const costly = await emitAck(socket, 'game:emoji', { emojiId: 'jackpot', targetId: opponent.id });
   assert.equal(costly.ok, true, JSON.stringify(costly));
-  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 115);
+  assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 15);
 });
 
 test('email sign-up, sign-in, guest progress and sign-out', async (t) => {
@@ -1834,7 +1957,8 @@ test('a live game survives a graceful restart', async (t) => {
   assert.equal(me!.isBot, false);
   assert.equal(me!.connected, true);
   const profile = await getProfile(server.url, player.token);
-  assert.equal(profile.body.profile.chips, STARTING_CHIPS - 100);
+  assert.equal(profile.body.profile.chips, STARTING_CHIPS, 'solo games are free');
+  assert.equal(profile.body.profile.daily.botGamesToday, 1);
 });
 
 test('private rematch reopens a free room with the same table', async (t) => {
@@ -1966,8 +2090,6 @@ test('play goes on for second place after the first finish, and second place get
   const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-second-'));
   const port = await freePort();
   const env = {
-    QUICK_FILL_MIN_MS: '200',
-    QUICK_FILL_MAX_MS: '200',
     DISCONNECT_GRACE_MS: '20000',
     TURN_WAIT_MS: '500'
   };
@@ -1980,23 +2102,28 @@ test('play goes on for second place after the first finish, and second place get
   const a = await createSession(server.url);
   const b = await createSession(server.url);
   const c = await createSession(server.url);
+  const d = await createSession(server.url);
   let sa = await connectSocket(server.url, a.token);
   let sb = await connectSocket(server.url, b.token);
   let sc = await connectSocket(server.url, c.token);
+  let sd = await connectSocket(server.url, d.token);
 
-  // Three humans at one paid table: entry 100 each, pot 300.
-  const starts = [sa, sb, sc].map((socket) => waitForEvent<{ state: GameState }>(socket, 'game:start', undefined, 5000));
-  for (const socket of [sa, sb, sc]) {
+  // Four humans at one paid table: entry 100 each, pot 400.
+  const starts = [sa, sb, sc, sd].map((socket) =>
+    waitForEvent<{ state: GameState }>(socket, 'game:start', undefined, 5000)
+  );
+  for (const socket of [sa, sb, sc, sd]) {
     const joined = await emitAck<Ack & { players?: number }>(socket, 'queue:join', { tierId: 'fremont' });
     assert.equal(joined.ok, true, JSON.stringify(joined));
   }
   const [{ state: stateA }, { state: stateB }] = await Promise.all(starts);
   assert.equal(stateA.id, stateB.id);
-  assert.equal(stateA.players.filter((p) => !p.isBot).length, 3);
-  assert.equal(stateA.pot, 300);
+  assert.equal(stateA.players.filter((p) => !p.isBot).length, 4);
+  assert.equal(stateA.pot, 400);
   sa.disconnect();
   sb.disconnect();
   sc.disconnect();
+  sd.disconnect();
   await server.stop();
 
   // Put A and B one step from home so the table reaches first and second place quickly.
@@ -2099,9 +2226,9 @@ test('play goes on for second place after the first finish, and second place get
   assert.equal(payload.standings[1].playerId, b.profile.id);
   assert.equal(payload.standings[1].placement, 2);
 
-  // Pot 300: second place gets the 100 entry back, the winner takes the other 200, third loses the entry.
+  // Pot 400: second place gets the 100 entry back, the winner takes the other 300, third and fourth lose the entry.
   assert.equal(payload.rewards[a.profile.id].won, true);
-  assert.equal(payload.rewards[a.profile.id].chipsDelta, 100);
+  assert.equal(payload.rewards[a.profile.id].chipsDelta, 200);
   assert.equal(payload.rewards[a.profile.id].refund, 0);
   assert.equal(payload.rewards[b.profile.id].won, false);
   assert.equal(payload.rewards[b.profile.id].placement, 2);
@@ -2110,14 +2237,19 @@ test('play goes on for second place after the first finish, and second place get
   assert.equal(payload.rewards[c.profile.id].refund, 0);
   assert.equal(payload.rewards[c.profile.id].chipsDelta, -100);
   assert.ok(payload.rewards[c.profile.id].placement >= 3);
-  const [pa, pb, pc] = await Promise.all([
+  assert.equal(payload.rewards[d.profile.id].refund, 0);
+  assert.equal(payload.rewards[d.profile.id].chipsDelta, -100);
+  assert.ok(payload.rewards[d.profile.id].placement >= 3);
+  const [pa, pb, pc, pd] = await Promise.all([
     getProfile(server.url, a.token),
     getProfile(server.url, b.token),
-    getProfile(server.url, c.token)
+    getProfile(server.url, c.token),
+    getProfile(server.url, d.token)
   ]);
   assert.equal(pa.body.profile.chips, STARTING_CHIPS + payload.rewards[a.profile.id].chipsDelta + payload.rewards[a.profile.id].levelUpChips);
   assert.equal(pb.body.profile.chips, STARTING_CHIPS + payload.rewards[b.profile.id].chipsDelta + payload.rewards[b.profile.id].levelUpChips);
   assert.equal(pc.body.profile.chips, STARTING_CHIPS + payload.rewards[c.profile.id].chipsDelta + payload.rewards[c.profile.id].levelUpChips);
+  assert.equal(pd.body.profile.chips, STARTING_CHIPS + payload.rewards[d.profile.id].chipsDelta + payload.rewards[d.profile.id].levelUpChips);
 });
 
 test('ALLOWED_ORIGINS permits a listed origin and still rejects others', async (t) => {
@@ -2230,4 +2362,275 @@ test('admin suspended list is not cut off at 50 profiles', async (t) => {
   assert.equal(overview.status, 200);
   const body = (await overview.json()) as { suspended: { id: string }[] };
   assert.ok(body.suspended.some((profile) => profile.id === last.profile.id));
+});
+test('a private room can start with two people and bots filling the open seats', async (t) => {
+  const server = await startServer();
+  t.after(() => server.stop());
+  const a = await createSession(server.url);
+  const b = await createSession(server.url);
+  const sa = await connectSocket(server.url, a.token);
+  const sb = await connectSocket(server.url, b.token);
+  t.after(() => {
+    sa.disconnect();
+    sb.disconnect();
+  });
+
+  const created = await emitAck<Ack & { room?: RoomState }>(sa, 'room:create', { tierId: 'fremont' });
+  assert.equal(created.ok, true);
+  const code = created.room!.code;
+  assert.equal(created.room!.fillBots, false);
+
+  // One person alone cannot start, even with bot fill on.
+  const fillOn = await emitAck<Ack & { room?: RoomState }>(sa, 'room:fillBots', { enabled: true });
+  assert.equal(fillOn.ok, true, JSON.stringify(fillOn));
+  assert.equal(fillOn.room!.fillBots, true);
+  const alone = await emitAck(sa, 'room:start');
+  assert.equal(alone.ok, false);
+
+  // The second player sees the host's choice, but only the host can change it.
+  const joined = await emitAck<Ack & { room?: RoomState }>(sb, 'room:join', { code });
+  assert.equal(joined.ok, true);
+  assert.equal(joined.room!.fillBots, true);
+  const denied = await emitAck(sb, 'room:fillBots', { enabled: false });
+  assert.equal(denied.ok, false);
+  assert.match(denied.error ?? '', /host/i);
+
+  // Two humans plus bot fill make a four-seat private game with two bots and no stakes.
+  const startA = waitForEvent<{ state: GameState }>(sa, 'game:start', undefined, 4000);
+  const startB = waitForEvent<{ state: GameState }>(sb, 'game:start', undefined, 4000);
+  const started = await emitAck<Ack & { room?: RoomState }>(sa, 'room:start');
+  assert.equal(started.ok, true, JSON.stringify(started));
+  const [{ state }, second] = await Promise.all([startA, startB]);
+  assert.equal(second.state.id, state.id);
+  assert.equal(state.private, true);
+  assert.equal(state.players.length, 4);
+  assert.equal(state.players.filter((p) => !p.isBot).length, 2);
+  assert.equal(state.players.filter((p) => p.isBot).length, 2);
+  assert.equal(state.entry, 0);
+  assert.equal(state.pot, 0);
+  const profiles = await Promise.all([getProfile(server.url, a.token), getProfile(server.url, b.token)]);
+  assert.equal(profiles[0].body.profile.chips, STARTING_CHIPS);
+  assert.equal(profiles[1].body.profile.chips, STARTING_CHIPS);
+});
+
+test('a private room with bot fill off keeps open seats open and starts with three people', async (t) => {
+  const server = await startServer();
+  t.after(() => server.stop());
+  const a = await createSession(server.url);
+  const b = await createSession(server.url);
+  const c = await createSession(server.url);
+  const sa = await connectSocket(server.url, a.token);
+  const sb = await connectSocket(server.url, b.token);
+  const sc = await connectSocket(server.url, c.token);
+  t.after(() => {
+    sa.disconnect();
+    sb.disconnect();
+    sc.disconnect();
+  });
+
+  const created = await emitAck<Ack & { room?: RoomState }>(sa, 'room:create', { tierId: 'fremont' });
+  assert.equal(created.ok, true);
+  const code = created.room!.code;
+  assert.equal((await emitAck(sb, 'room:join', { code })).ok, true);
+  assert.equal((await emitAck(sc, 'room:join', { code })).ok, true);
+
+  const startA = waitForEvent<{ state: GameState }>(sa, 'game:start', undefined, 4000);
+  const startB = waitForEvent<{ state: GameState }>(sb, 'game:start', undefined, 4000);
+  const startC = waitForEvent<{ state: GameState }>(sc, 'game:start', undefined, 4000);
+  const started = await emitAck(sa, 'room:start');
+  assert.equal(started.ok, true, JSON.stringify(started));
+  const [{ state }] = await Promise.all([startA, startB, startC]);
+  assert.equal(state.private, true);
+  assert.equal(state.players.length, 3, 'with bot fill off the fourth seat stays open');
+  assert.equal(state.players.filter((p) => !p.isBot).length, 3);
+  assert.equal(state.players.filter((p) => p.isBot).length, 0);
+});
+
+test('pass and play runs local seats with bots, has no turn clock and pays no rewards', async (t) => {
+  const server = await startServer();
+  t.after(() => server.stop());
+  const player = await createSession(server.url);
+  const socket = await connectSocket(server.url, player.token);
+  t.after(() => socket.disconnect());
+
+  const box: { state: GameState | null } = { state: null };
+  socket.on('game:start', (payload: { state: GameState }) => {
+    box.state = payload.state;
+  });
+  socket.on('game:state', (state: GameState) => {
+    box.state = state;
+  });
+
+  // Two people on this phone plus two bots.
+  const started = await emitAck(socket, 'local:start', { tierId: 'fremont', humans: 2, fillBots: true });
+  assert.equal(started.ok, true, JSON.stringify(started));
+  const startedAt = Date.now();
+  while (!box.state && Date.now() - startedAt < 4000) await sleep(20);
+  const state = box.state;
+  assert.ok(state, 'local:start should send the game state');
+  assert.equal(state!.local, true);
+  assert.equal(state!.entry, 0);
+  assert.equal(state!.pot, 0);
+  assert.equal(state!.turnDeadline, 0, 'pass and play has no turn clock');
+  assert.equal(state!.players.length, 4);
+  const humans = state!.players.filter((p) => !p.isBot);
+  assert.equal(humans.length, 2);
+  assert.equal(humans[0].name, (await getProfile(server.url, player.token)).body.profile.name);
+  assert.ok(humans[0].id.startsWith('local_'));
+  assert.ok(humans[1].id.startsWith('local_'));
+  assert.notEqual(humans[0].id, humans[1].id);
+  assert.equal(state!.players.filter((p) => p.isBot).length, 2);
+
+  // A second local game cannot start while this one is open.
+  const busy = await emitAck(socket, 'local:start', { tierId: 'fremont', humans: 4, fillBots: false });
+  assert.equal(busy.ok, false);
+
+  // Seat 0 plays; once seat 1 is up, the same phone can roll for that person too.
+  const acted = new Set<string>();
+  let rolledForSeatOne = false;
+  const deadline = Date.now() + 12000;
+  while (!rolledForSeatOne && Date.now() < deadline) {
+    const now = box.state;
+    if (now && now.local && now.phase !== 'finished') {
+      if (now.turnColor === humans[0].color && now.phase === 'roll') {
+        const key = `roll:${now.rollSeq}`;
+        if (!acted.has(key)) {
+          acted.add(key);
+          const ack = await emitAck(socket, 'game:roll');
+          assert.equal(ack.ok, true, JSON.stringify(ack));
+        }
+      } else if (now.turnColor === humans[0].color && now.phase === 'move' && now.dice !== null) {
+        const key = `move:${now.rollSeq}`;
+        if (!acted.has(key)) {
+          acted.add(key);
+          const pick = now.legalMoves[0];
+          if (pick) {
+            const ack = await emitAck(socket, 'game:move', { tokenIndex: pick.tokenIndex });
+            assert.equal(ack.ok, true, JSON.stringify(ack));
+          }
+        }
+      } else if (now.turnColor === humans[1].color && now.phase === 'roll') {
+        const ack = await emitAck(socket, 'game:roll');
+        assert.equal(ack.ok, true, `the phone owner should roll for seat 1: ${JSON.stringify(ack)}`);
+        rolledForSeatOne = true;
+      }
+    }
+    await sleep(20);
+  }
+  assert.ok(rolledForSeatOne, 'seat 1 should get a turn that the phone owner can play');
+  assert.equal(box.state!.turnDeadline, 0, 'the turn clock stays off for local seats');
+
+  // Leaving closes the local game with no chips, XP or stats change.
+  const forfeit = await emitAck(socket, 'game:forfeit');
+  assert.equal(forfeit.ok, true, JSON.stringify(forfeit));
+  await sleep(120);
+  const profile = await getProfile(server.url, player.token);
+  assert.equal(profile.body.profile.chips, STARTING_CHIPS);
+  assert.equal(profile.body.profile.stats.games, 0);
+  assert.equal(profile.body.profile.daily.botGamesToday, 0);
+
+  // Four people on one phone: no bots, seats named Player 2 to Player 4.
+  const four = await emitAck(socket, 'local:start', { tierId: 'fremont', humans: 4, fillBots: true });
+  assert.equal(four.ok, true, JSON.stringify(four));
+  const fourAt = Date.now();
+  while (
+    (!box.state ||
+      box.state.players.length !== 4 ||
+      box.state.entry !== 0 ||
+      box.state.players.some((p) => p.isBot)) &&
+    Date.now() - fourAt < 4000
+  ) {
+    await sleep(20);
+  }
+  const fourState = box.state!;
+  assert.equal(fourState.local, true);
+  assert.equal(fourState.players.filter((p) => p.isBot).length, 0);
+  // Seats keep the board colour order, so compare the three local names as a set.
+  assert.deepEqual(
+    fourState.players.map((p) => p.name).slice(1).sort(),
+    ['Player 2', 'Player 3', 'Player 4']
+  );
+  await emitAck(socket, 'game:forfeit');
+});
+
+test('push notifications expose a VAPID key, store device subscriptions and validate them', async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-push-'));
+  const port = await freePort();
+  let server = await startServer({}, { dataDir, port });
+  t.after(async () => {
+    await server.stop();
+    await rm(dataDir, { recursive: true, force: true }).catch(() => undefined);
+  });
+
+  const config = (await (await fetch(`${server.url}/api/config`)).json()) as {
+    pushEnabled: boolean;
+    vapidPublicKey: string;
+  };
+  assert.equal(config.pushEnabled, true);
+  assert.ok(config.vapidPublicKey.length > 40, 'a VAPID public key is published');
+
+  const player = await createSession(server.url);
+  const headers = { 'Content-Type': 'application/json', 'x-session-token': player.token };
+  const ecdh = crypto.createECDH('prime256v1');
+  ecdh.generateKeys();
+  const validKeys = {
+    p256dh: ecdh.getPublicKey().toString('base64url'),
+    auth: crypto.randomBytes(16).toString('base64url')
+  };
+  const endpoint = 'https://fcm.googleapis.com/fcm/send/test-endpoint-1';
+  const subscribe = (body: object, withAuth = true) =>
+    fetch(`${server.url}/api/push/subscribe`, {
+      method: 'POST',
+      headers: withAuth ? headers : { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+  // Bad subscriptions are refused; the endpoint must be https with real key sizes.
+  assert.equal((await subscribe({ endpoint, keys: validKeys }, false)).status, 401);
+  assert.equal((await subscribe({ endpoint: 'http://insecure.example/push', keys: validKeys })).status, 400);
+  assert.equal((await subscribe({ endpoint, keys: { ...validKeys, auth: 'short' } })).status, 400);
+  assert.equal((await subscribe({ endpoint })).status, 400);
+  assert.equal((await subscribe({ endpoint, keys: validKeys })).status, 200);
+
+  // One row is stored for this device.
+  await server.stop();
+  let db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
+  try {
+    const count = db
+      .prepare('SELECT COUNT(*) AS n FROM push_subscriptions WHERE profile_id = ?')
+      .get(player.profile.id) as { n: number };
+    assert.equal(count.n, 1);
+  } finally {
+    db.close();
+  }
+  server = await startServer({}, { dataDir, port });
+
+  // Unsubscribing removes the device.
+  const removed = await fetch(`${server.url}/api/push/unsubscribe`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ endpoint })
+  });
+  assert.equal(removed.status, 200);
+  await server.stop();
+  db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
+  try {
+    const count = db
+      .prepare('SELECT COUNT(*) AS n FROM push_subscriptions WHERE profile_id = ?')
+      .get(player.profile.id) as { n: number };
+    assert.equal(count.n, 0);
+  } finally {
+    db.close();
+  }
+  server = await startServer({}, { dataDir, port });
+
+  // PUSH_ENABLED=0 turns push off in the client config.
+  const offServer = await startServer({ PUSH_ENABLED: '0' });
+  t.after(() => offServer.stop());
+  const offConfig = (await (await fetch(`${offServer.url}/api/config`)).json()) as {
+    pushEnabled: boolean;
+    vapidPublicKey: string;
+  };
+  assert.equal(offConfig.pushEnabled, false);
+  assert.equal(offConfig.vapidPublicKey, '');
 });

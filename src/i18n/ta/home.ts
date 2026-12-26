@@ -111,7 +111,23 @@ const dict: Dict = {
   'Unlocking…': 'திறக்கிறது…',
   'Not now': 'இப்போது வேண்டாம்',
   'The Vault opens after any chip purchase. Vault access cannot be earned by playing.':
-    'எந்த சிப் வாங்கினாலும் வால்ட் திறக்கும். விளையாடுவதன் மூலம் வால்ட் அணுகலைப் பெற முடியாது.'
+    'எந்த சிப் வாங்கினாலும் வால்ட் திறக்கும். விளையாடுவதன் மூலம் வால்ட் அணுகலைப் பெற முடியாது.',
+  'Four real players. Winner takes the pot. Second place gets their entry back.':
+    'நான்கு உண்மையான வீரர்கள். வெற்றியாளர் பாட்டை எடுத்துக்கொள்வார். இரண்டாம் இடம் பெறுபவருக்கு நுழைவுக் கட்டணம் திரும்பக் கிடைக்கும்.',
+  'Pot {amount}': 'பாட் {amount}',
+  'Needs 4 players · no bots': '4 வீரர்கள் தேவை · பாட்கள் இல்லை',
+  'Pass and play on this phone': 'இந்த போனிலேயே பாஸ் அண்ட் பிளே',
+  'Vs bots is free: {left} of {total} prize games left today. First place wins {chips} chips.':
+    'பாட்களுடன் விளையாடுவது இலவசம்: இன்று {total} பரிசு ஆட்டங்களில் {left} மீதம் உள்ளன. முதல் இடம் வந்தால் {chips} சிப்ஸ்.',
+  'Vs bots is free: today’s prize games are used. Free play only until tomorrow.':
+    'பாட்களுடன் விளையாடுவது இலவசம்: இன்றைய பரிசு ஆட்டங்கள் முடிந்தன. நாளை வரை இலவச விளையாட்டு மட்டுமே.',
+  'Play together on one phone': 'ஒரே போனில் ஒன்றாக விளையாடுங்கள்',
+  'Players take turns on this device. Free to play: no chips or XP change hands.':
+    'வீரர்கள் இந்தச் சாதனத்தில் முறை வைத்து விளையாடுவார்கள். இலவச விளையாட்டு: சிப்ஸ் அல்லது XP மாறாது.',
+  'Players on this phone': 'இந்த போனில் உள்ள வீரர்கள்',
+  'Fill empty seats with bots': 'காலி இடங்களை பாட்களால் நிரப்பு',
+  'Bots fill the other seats: {count}.': 'மற்ற இடங்களை பாட்கள் நிரப்பும்: {count}.',
+  'PASS AND PLAY': 'பாஸ் அண்ட் பிளே'
 };
 
 export default dict;

@@ -111,7 +111,23 @@ const dict: Dict = {
   'Unlocking…': 'अनलॉक होत आहे…',
   'Not now': 'आता नाही',
   'The Vault opens after any chip purchase. Vault access cannot be earned by playing.':
-    'कोणतीही चिप खरेदी केल्यावर व्हॉल्ट उघडतो. खेळून व्हॉल्टचा प्रवेश मिळत नाही.'
+    'कोणतीही चिप खरेदी केल्यावर व्हॉल्ट उघडतो. खेळून व्हॉल्टचा प्रवेश मिळत नाही.',
+  'Four real players. Winner takes the pot. Second place gets their entry back.':
+    'चार खरे खेळाडू. विजेता पॉट घेतो. दुसऱ्या स्थानाला एंट्री परत मिळते.',
+  'Pot {amount}': 'पॉट {amount}',
+  'Needs 4 players · no bots': '४ खेळाडू लागतात · बॉट नाहीत',
+  'Pass and play on this phone': 'याच फोनवर पाळीपाळीने खेळा',
+  'Vs bots is free: {left} of {total} prize games left today. First place wins {chips} chips.':
+    'बॉटसोबत खेळ मोफत: आज {total} पैकी {left} बक्षिसाचे खेळ शिल्लक. पहिल्या स्थानाला {chips} चिप्स मिळतात.',
+  'Vs bots is free: today’s prize games are used. Free play only until tomorrow.':
+    'बॉटसोबत खेळ मोफत: आजचे बक्षिसाचे खेळ संपले. उद्यापर्यंत फक्त मोफत खेळ.',
+  'Play together on one phone': 'एका फोनवर एकत्र खेळा',
+  'Players take turns on this device. Free to play: no chips or XP change hands.':
+    'खेळाडू याच डिव्हाइसवर पाळीपाळीने खेळतात. खेळ मोफत: चिप्स किंवा XP यांची देवाणघेवाण होत नाही.',
+  'Players on this phone': 'या फोनवरचे खेळाडू',
+  'Fill empty seats with bots': 'रिक्त जागा बॉटने भरा',
+  'Bots fill the other seats: {count}.': 'उर्वरित जागा बॉट भरतील: {count}.',
+  'PASS AND PLAY': 'पास अँड प्ले'
 };
 
 export default dict;

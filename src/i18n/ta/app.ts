@@ -127,7 +127,12 @@ const dict: Dict = {
   'Could not unblock player.': 'வீரரின் தடையை நீக்க முடியவில்லை.',
   'Could not send report.': 'புகாரை அனுப்ப முடியவில்லை.',
   'Could not start a rematch.': 'மறு ஆட்டத்தைத் தொடங்க முடியவில்லை.',
-  'No adverts are ready. Please try again.': 'விளம்பரங்கள் எதுவும் தயாராக இல்லை. மீண்டும் முயற்சிக்கவும்.'
+  'No adverts are ready. Please try again.': 'விளம்பரங்கள் எதுவும் தயாராக இல்லை. மீண்டும் முயற்சிக்கவும்.',
+  '{count} more players needed. The game starts when all 4 seats are filled.':
+    'இன்னும் {count} வீரர்கள் தேவை. நான்கு இடங்களும் நிரம்பியதும் ஆட்டம் தொடங்கும்.',
+  'All four seats are filled. Taking your entry…': 'நான்கு இடங்களும் நிரம்பின. உங்கள் நுழைவை எடுக்கிறது…',
+  'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.':
+    'விரைவு ஆட்டம் 4 உண்மையான வீரர்களுக்கானது. விரைவு ஆட்ட இடத்தை பாட்கள் ஒருபோதும் நிரப்பாது. ஆட்டம் தொடங்கும்போது உங்கள் நுழைவு எடுக்கப்படும். இப்போது பாட்களுடன் விளையாட, ரத்து செய்து "பாட்களுடன் விளையாடு" என்பதைத் தேர்ந்தெடுக்கவும்.'
 };
 
 export default dict;

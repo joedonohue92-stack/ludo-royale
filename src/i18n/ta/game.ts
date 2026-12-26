@@ -192,7 +192,21 @@ const dict: Dict = {
   '{name} · tap for stats': '{name} · புள்ளிவிவரங்களுக்குத் தட்டுங்கள்',
   "{name}'s token {number}": '{name} காய் {number}',
   ', tap to move': ', நகர்த்த தட்டுங்கள்',
-  'Tap to move this token': 'இந்தக் காயை நகர்த்தத் தட்டுங்கள்'
+  'Tap to move this token': 'இந்தக் காயை நகர்த்தத் தட்டுங்கள்',
+  'Pass and play · Free · No rewards': 'பாஸ் அண்ட் பிளே · இலவசம் · பரிசுகள் இல்லை',
+  'Vs bots · Win {chips} chips': 'பாட்களுடன் · {chips} சிப்ஸ் வெல்லுங்கள்',
+  'Vs bots · Free play': 'பாட்களுடன் · இலவச விளையாட்டு',
+  'No turn timer': 'முறை நேரக் கணக்கு இல்லை',
+  'This ends the pass and play game. Nothing is won or lost.':
+    'இது பாஸ் அண்ட் பிளே ஆட்டத்தை முடிக்கும். எதுவும் வெல்லப்படவில்லை, இழக்கப்படவில்லை.',
+  'The game ends and counts as a loss. This game’s prize is lost.':
+    'ஆட்டம் முடிகிறது, இது தோல்வியாகக் கணக்கிடப்படும். இந்த ஆட்டத்தின் பரிசு இழக்கப்படும்.',
+  'Pass the phone to {name}': 'போனை {name} இடம் கொடுங்கள்',
+  '{name}, it is your turn. Roll the dice and move your token.':
+    '{name}, உங்கள் முறை. பகடையை உருட்டி உங்கள் காயை நகர்த்துங்கள்.',
+  'I am {name} — ready': 'நான் {name} — தயார்',
+  'Pass and play · Free play · No rewards': 'பாஸ் அண்ட் பிளே · இலவச விளையாட்டு · பரிசுகள் இல்லை',
+  'Pass and play is free play. No chips or XP change hands.': 'பாஸ் அண்ட் பிளே ஒரு இலவச விளையாட்டு. சிப்ஸ் அல்லது XP மாறாது.'
 };
 
 export default dict;

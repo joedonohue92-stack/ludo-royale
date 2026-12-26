@@ -193,7 +193,22 @@ const dict: Dict = {
   '{name} · tap for stats': '{name} · આંકડા માટે ટૅપ કરો',
   "{name}'s token {number}": '{name} ની ગોટી {number}',
   ', tap to move': ', ચલાવવા ટૅપ કરો',
-  'Tap to move this token': 'આ ગોટી ચલાવવા ટૅપ કરો'
+  'Tap to move this token': 'આ ગોટી ચલાવવા ટૅપ કરો',
+  'Pass and play · Free · No rewards': 'પાસ એન્ડ પ્લે · મફત · કોઈ ઇનામ નહીં',
+  'Vs bots · Win {chips} chips': 'બોટ સામે · જીતો તો {chips} ચિપ્સ',
+  'Vs bots · Free play': 'બોટ સામે · મફત રમત',
+  'No turn timer': 'વારીનો ટાઇમર નથી',
+  'This ends the pass and play game. Nothing is won or lost.':
+    'થી આ પાસ એન્ડ પ્લે રમત પૂરી થાય છે. કંઈ જીતાતું કે હારાતું નથી.',
+  'The game ends and counts as a loss. This game’s prize is lost.':
+    'રમત પૂરી થાય છે અને હાર ગણાય છે. આ રમતનું ઇનામ ગુમાયું.',
+  'Pass the phone to {name}': 'ફોન {name} ને આપો',
+  '{name}, it is your turn. Roll the dice and move your token.':
+    '{name}, તમારી વારી છે. પાસા નાખો અને તમારી ગોટી ચલાવો.',
+  'I am {name} — ready': 'હું {name} છું — તૈયાર',
+  'Pass and play · Free play · No rewards': 'પાસ એન્ડ પ્લે · મફત રમત · કોઈ ઇનામ નહીં',
+  'Pass and play is free play. No chips or XP change hands.':
+    'પાસ એન્ડ પ્લે મફત રમત છે. ચિપ્સ કે XP લેવાતા નથી કે આપાતા નથી.'
 };
 
 export default dict;
