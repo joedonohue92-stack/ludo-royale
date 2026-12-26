@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, ty
 import { Check, Crown, Gem, Gift, Sparkles, Tv } from 'lucide-react';
 import { AD_DAILY_LIMIT, formatChips } from '../../shared/catalog';
 import type { AdSlotInfo, AdStartResponse, AdStatusView, Profile } from '../../shared/types';
+import { t as translateText, useI18n } from '../i18n';
 import { api } from '../lib/api';
 import { playSound } from '../lib/sound';
 import type { ToastTone } from '../types';
@@ -39,7 +40,9 @@ const AD_CREATIVES = [
 ];
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
+  return error instanceof Error
+    ? translateText(error.message)
+    : translateText('Something went wrong. Please try again.');
 }
 
 /**
@@ -59,6 +62,7 @@ export function AdBreakPlayer({
   loadingText: string;
   onComplete: (sessionId: string) => Promise<void> | void;
 }) {
+  const { t } = useI18n();
   const firstMs = Math.max(0, (ads[0]?.seconds ?? 0) * 1000);
   const [adIndex, setAdIndex] = useState(0);
   const [adRemainingMs, setAdRemainingMs] = useState(firstMs);
@@ -106,7 +110,7 @@ export function AdBreakPlayer({
           <span className="boot-dice">
             <Tv size={24} />
           </span>
-          <h2>Both ads watched.</h2>
+          <h2>{t('Both ads watched.')}</h2>
           <p>{loadingText}</p>
         </div>
       ) : (
@@ -114,21 +118,21 @@ export function AdBreakPlayer({
           className="ad-player"
           style={{ '--ad-accent': adCreative.accent } as CSSProperties}
           role="region"
-          aria-label={`Advert ${adIndex + 1} of ${ads.length}`}
+          aria-label={t('Advert {n} of {total}', { n: adIndex + 1, total: ads.length })}
         >
           <div className="ad-player-top">
-            <span className="ad-player-tag">SPONSORED</span>
+            <span className="ad-player-tag">{t('SPONSORED')}</span>
             <span className="ad-player-step">
-              AD {adIndex + 1} OF {ads.length}
+              {t('AD {n} OF {total}', { n: adIndex + 1, total: ads.length })}
             </span>
           </div>
           <div className="ad-player-creative" key={adIndex}>
             <span className="ad-player-icon" aria-hidden="true">
               <AdIcon size={42} strokeWidth={1.9} />
             </span>
-            <span className="ad-player-brand">{adCreative.brand}</span>
-            <strong>{adCreative.title}</strong>
-            <p>{adCreative.text}</p>
+            <span className="ad-player-brand">{t(adCreative.brand)}</span>
+            <strong>{t(adCreative.title)}</strong>
+            <p>{t(adCreative.text)}</p>
           </div>
           <div
             className="ad-player-progress"
@@ -136,16 +140,16 @@ export function AdBreakPlayer({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(adPct)}
-            aria-label="Advert progress"
+            aria-label={t('Advert progress')}
           >
             <span style={{ width: `${adPct}%` }} />
           </div>
           <div className="ad-player-foot">
-            <span className="ad-player-count">{adSecondsLeft}s left</span>
+            <span className="ad-player-count">{t('{seconds}s left', { seconds: adSecondsLeft })}</span>
             <span className="ad-player-reward">{rewardNote}</span>
           </div>
           <p className="fine-print center-fineprint">
-            Keep this screen open until both ads finish. The reward is paid at the end.
+            {t('Keep this screen open until both ads finish. The reward is paid at the end.')}
           </p>
         </div>
       )}
@@ -166,6 +170,7 @@ export function AdRewardCard({
   className?: string;
 }) {
   const headingId = useId();
+  const { t } = useI18n();
   const [adStatus, setAdStatus] = useState<AdStatusView | null>(null);
   const [adSession, setAdSession] = useState<{
     sessionId: string;
@@ -236,10 +241,12 @@ export function AdRewardCard({
 
   const adLimitReached = adStatus !== null && adStatus.remainingToday <= 0;
   const adButtonLabel = adBusy
-    ? 'Starting ad'
+    ? t('Starting ad')
     : adLimitReached
-      ? 'Free Chips: daily ad rewards used'
-      : `Free Chips: watch ads for ${formatChips(adStatus?.reward ?? 200)} chips`;
+      ? t('Free Chips: daily ad rewards used')
+      : t('Free Chips: watch ads for {chips} chips', {
+          chips: formatChips(adStatus?.reward ?? 200)
+        });
 
   return (
     <>
@@ -248,7 +255,7 @@ export function AdRewardCard({
           <ChipIcon size={20} />
         </span>
         <h3 id={headingId} className="ad-reward-title">
-          Free Chips
+          {t('Free Chips')}
         </h3>
         <button
           type="button"
@@ -267,10 +274,11 @@ export function AdRewardCard({
           ads={adSession.ads}
           rewardNote={
             <>
-              <ChipIcon size={14} /> +{formatChips(adSession.reward)} chips after both ads
+              <ChipIcon size={14} />{' '}
+              {t('+{chips} chips after both ads', { chips: formatChips(adSession.reward) })}
             </>
           }
-          loadingText={`Adding your ${formatChips(adSession.reward)} chips…`}
+          loadingText={t('Adding your {chips} chips…', { chips: formatChips(adSession.reward) })}
           onComplete={finishAds}
         />
       ) : null}
@@ -286,20 +294,24 @@ export function AdRewardCard({
             <span className="success-check">
               <Check size={28} strokeWidth={3} />
             </span>
-            <span className="modal-kicker">ADS COMPLETE</span>
-            <h2>+{formatChips(adResult.reward)} chips</h2>
+            <span className="modal-kicker">{t('ADS COMPLETE')}</span>
+            <h2>{t('+{chips} chips', { chips: formatChips(adResult.reward) })}</h2>
             <p className="checkout-success-copy">
-              Your balance is now <strong>{formatChips(adResult.balance)} chips</strong>.
+              {t('Your balance is now')}{' '}
+              <strong>{t('{chips} chips', { chips: formatChips(adResult.balance) })}</strong>.
             </p>
             <p className="fine-print center-fineprint">
-              {adResult.remainingToday} of {AD_DAILY_LIMIT} ad rewards left today.
+              {t('{left} of {total} ad rewards left today.', {
+                left: adResult.remainingToday,
+                total: AD_DAILY_LIMIT
+              })}
             </p>
             <button
               type="button"
               className="btn btn-gold btn-block btn-lg"
               onClick={() => setAdResult(null)}
             >
-              Great
+              {t('Great')}
             </button>
           </div>
         </Modal>

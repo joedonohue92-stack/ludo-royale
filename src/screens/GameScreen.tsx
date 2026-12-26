@@ -50,6 +50,7 @@ import { playSound } from '../lib/sound';
 import { useCountdown } from '../lib/useCountdown';
 import { Board } from '../components/Board';
 import { AdBanner, Avatar, ChipIcon, Dice, Modal } from '../components/ui';
+import { useI18n } from '../i18n';
 
 interface GameScreenProps {
   game: GameState;
@@ -134,6 +135,7 @@ export function GameScreen({
   onPlayAgain,
   onOpenFairness
 }: GameScreenProps) {
+  const { t } = useI18n();
   const tier = getTier(game.tierId);
   const current = game.players.find((player) => player.color === game.turnColor);
   const localPlayer = game.players.find((player) => player.id === profile.id);
@@ -463,7 +465,7 @@ export function GameScreen({
     const result = await onSendChat(text, kind);
     setChatBusy(false);
     if (!result.ok) {
-      setChatError(result.error ?? 'Message not sent.');
+      setChatError(t(result.error ?? 'Message not sent.'));
       return false;
     }
     return true;
@@ -475,7 +477,7 @@ export function GameScreen({
     if (!text || chatBusy) return;
     const check = validateChatText(text, 'text');
     if (!check.ok) {
-      setChatError(check.error);
+      setChatError(t(check.error));
       return;
     }
     const ok = await deliverChat(check.text, 'text');
@@ -489,14 +491,14 @@ export function GameScreen({
   const sendEmoji = async (emojiId: string) => {
     if (emojiBusy) return;
     if (!emojiTarget) {
-      setEmojiError('Pick a player first.');
+      setEmojiError(t('Pick a player first.'));
       return;
     }
     setEmojiBusy(true);
     setEmojiError('');
     const result = await onSendEmoji(emojiId, emojiTarget.id);
     setEmojiBusy(false);
-    if (!result.ok) setEmojiError(result.error ?? 'Emoji not sent.');
+    if (!result.ok) setEmojiError(t(result.error ?? 'Emoji not sent.'));
   };
 
   useEffect(() => {
@@ -521,7 +523,7 @@ export function GameScreen({
       if (statsRequestRef.current !== requestId) return;
       setStatsLoading(false);
       if (result.ok && result.stats) setStatsData(result.stats);
-      else setStatsError(result.error ?? 'Could not load stats.');
+      else setStatsError(t(result.error ?? 'Could not load stats.'));
     });
   };
 
@@ -544,7 +546,7 @@ export function GameScreen({
     setFriendError('');
     const result = await onAddFriend(statsData.playerId);
     setFriendBusy(false);
-    if (!result.ok) setFriendError(result.error ?? 'Could not send friend request.');
+    if (!result.ok) setFriendError(t(result.error ?? 'Could not send friend request.'));
   };
 
   const handleRespondFriend = async (action: 'accept' | 'decline') => {
@@ -553,7 +555,7 @@ export function GameScreen({
     setFriendError('');
     const result = await onRespondFriendRequest(statsData.playerId, action);
     setFriendBusy(false);
-    if (!result.ok) setFriendError(result.error ?? 'Could not answer the friend request.');
+    if (!result.ok) setFriendError(t(result.error ?? 'Could not answer the friend request.'));
   };
 
   const statsIsFriend = Boolean(
@@ -579,10 +581,10 @@ export function GameScreen({
       : await onBlockPlayer(statsData.playerId);
     setModBusy(false);
     if (!result.ok) {
-      setModError(result.error ?? 'Could not update block.');
+      setModError(t(result.error ?? 'Could not update block.'));
       return;
     }
-    setModNotice(statsIsBlocked ? 'Player unblocked.' : 'Player blocked. Their chat is hidden.');
+    setModNotice(statsIsBlocked ? t('Player unblocked.') : t('Player blocked. Their chat is hidden.'));
   };
 
   const handleReportPlayer = async () => {
@@ -593,10 +595,10 @@ export function GameScreen({
     const result = await onReportPlayer(statsData.playerId, 'Abusive chat or conduct at the table');
     setModBusy(false);
     if (!result.ok) {
-      setModError(result.error ?? 'Could not send report.');
+      setModError(t(result.error ?? 'Could not send report.'));
       return;
     }
-    setModNotice('Report sent to moderation.');
+    setModNotice(t('Report sent to moderation.'));
   };
 
   const turnIndex = game.players.findIndex((player) => player.color === game.turnColor);
@@ -605,73 +607,82 @@ export function GameScreen({
   const currentFirstName = current ? firstName(current.name).toUpperCase() : '';
   const turnBannerText = turnEnding
     ? nextPlayer
-      ? `PASSING TO ${firstName(nextPlayer.name).toUpperCase()}`
-      : 'TURN OVER'
+      ? t('PASSING TO {name}', { name: firstName(nextPlayer.name).toUpperCase() })
+      : t('TURN OVER')
     : diceRolling
       ? isMyTurn
-        ? 'YOUR ROLL…'
-        : `${currentFirstName} IS ROLLING…`
+        ? t('YOUR ROLL…')
+        : t('{name} IS ROLLING…', { name: currentFirstName })
       : isMyTurn
-        ? 'YOUR TURN'
+        ? t('YOUR TURN')
         : current
-          ? `${currentFirstName}’S TURN`
-          : 'TURN';
+          ? t("{name}'S TURN", { name: currentFirstName })
+          : t('TURN');
 
-  let eyebrow = 'TABLE';
-  let title = 'Dealing in…';
+  let eyebrow = t('TABLE');
+  let title = t('Dealing in…');
   let subtitle = '';
 
   const currentOffline = Boolean(current && !current.isBot && !current.connected);
+  const otherTurnEyebrow = current
+    ? currentOffline
+      ? t("{name}'S TURN · OFFLINE", { name: currentFirstName })
+      : current.isBot
+        ? t("{name}'S TURN · BOT", { name: currentFirstName })
+        : t("{name}'S TURN", { name: currentFirstName })
+    : '';
   if (turnEnding) {
-    eyebrow = 'TURN OVER';
-    title = nextPlayer ? `Passing to ${firstName(nextPlayer.name)}…` : 'Next player up…';
-    subtitle = game.message ?? 'Next player up.';
+    eyebrow = t('TURN OVER');
+    title = nextPlayer
+      ? t('Passing to {name}…', { name: firstName(nextPlayer.name) })
+      : t('Next player up…');
+    subtitle = t(game.message ?? 'Next player up.');
   } else if (game.phase === 'roll') {
     if (isMyTurn) {
-      eyebrow = 'YOUR TURN';
-      title = 'Roll the dice';
-      subtitle = game.message ?? 'Roll within 10 seconds.';
+      eyebrow = t('YOUR TURN');
+      title = t('Roll the dice');
+      subtitle = t(game.message ?? 'Roll within 10 seconds.');
     } else if (current) {
-      eyebrow = currentOffline
-        ? `${currentFirstName}’S TURN · OFFLINE`
-        : `${currentFirstName}’S TURN${current.isBot ? ' · BOT' : ''}`;
+      eyebrow = otherTurnEyebrow;
       title = currentOffline
-        ? `${firstName(current.name)} is reconnecting…`
-        : `${firstName(current.name)} is rolling…`;
+        ? t('{name} is reconnecting…', { name: firstName(current.name) })
+        : t('{name} is rolling…', { name: firstName(current.name) });
       subtitle = currentOffline
-        ? 'Auto-play is taking their turn. Their seat is held for rejoin.'
-        : game.message ?? '10 seconds on the clock.';
+        ? t('Auto-play is taking their turn. Their seat is held for rejoin.')
+        : t(game.message ?? '10 seconds on the clock.');
     }
   } else if (game.phase === 'move') {
     if (isMyTurn) {
-      eyebrow = 'YOUR MOVE';
-      title = 'Pick a token';
-      subtitle = game.message ?? 'Tap a glowing token.';
+      eyebrow = t('YOUR MOVE');
+      title = t('Pick a token');
+      subtitle = t(game.message ?? 'Tap a glowing token.');
     } else if (current) {
-      eyebrow = currentOffline
-        ? `${currentFirstName}’S TURN · OFFLINE`
-        : `${currentFirstName}’S TURN${current.isBot ? ' · BOT' : ''}`;
+      eyebrow = otherTurnEyebrow;
       title = currentOffline
-        ? `${firstName(current.name)} is reconnecting…`
-        : `${firstName(current.name)} is choosing…`;
+        ? t('{name} is reconnecting…', { name: firstName(current.name) })
+        : t('{name} is choosing…', { name: firstName(current.name) });
       subtitle = currentOffline
-        ? 'Auto-play is taking their turn. Their seat is held for rejoin.'
-        : game.message ?? '10 seconds on the clock.';
+        ? t('Auto-play is taking their turn. Their seat is held for rejoin.')
+        : t(game.message ?? '10 seconds on the clock.');
     }
   } else if (game.phase === 'no-moves') {
-    eyebrow = 'NO MOVE';
-    title = 'Passing the dice…';
-    subtitle = game.message ?? 'Next player up.';
+    eyebrow = t('NO MOVE');
+    title = t('Passing the dice…');
+    subtitle = t(game.message ?? 'Next player up.');
   } else {
-    eyebrow = 'GAME OVER';
-    title = game.message ?? 'Hand complete';
-    subtitle = 'Check the results.';
+    eyebrow = t('GAME OVER');
+    title = t(game.message ?? 'Hand complete');
+    subtitle = t('Check the results.');
   }
 
   if (diceRolling) {
-    eyebrow = isMyTurn ? 'YOUR ROLL' : current ? `${firstName(current.name).toUpperCase()} · ROLLING` : 'ROLLING';
-    title = 'Rolling the dice…';
-    subtitle = 'Wait for the dice to land.';
+    eyebrow = isMyTurn
+      ? t('YOUR ROLL')
+      : current
+        ? t('{name} · ROLLING', { name: firstName(current.name).toUpperCase() })
+        : t('ROLLING');
+    title = t('Rolling the dice…');
+    subtitle = t('Wait for the dice to land.');
   }
 
   const lastChat = visibleChat[visibleChat.length - 1];
@@ -680,15 +691,15 @@ export function GameScreen({
     ? `${
         lastChat.kind === 'system'
           ? ''
-          : `${lastChat.playerId === profile.id ? 'You' : firstName(lastChat.name)}: `
+          : `${lastChat.playerId === profile.id ? t('You') : firstName(lastChat.name)}: `
       }${
         lastChatEmoji
-          ? `${lastChat.text} ${lastChatEmoji.label}${
+          ? `${lastChat.text} ${t(lastChatEmoji.label)}${
               lastChat.targetName ? ` → ${firstName(lastChat.targetName)}` : ''
             }`
           : lastChat.text
       }`
-    : 'Quick phrases and messages';
+    : t('Quick phrases and messages');
 
   // Keep the last roll on the table until the next roll starts. A finished go
   // never blanks the die back to a question mark.
@@ -700,12 +711,12 @@ export function GameScreen({
   const timeoutsUsed = Math.min(MAX_TIMEOUTS, Math.max(0, localPlayer?.timeouts ?? 0));
   const xp = xpProgress(profile.xp);
   const levelUnlocks = reward && reward.levelAfter > reward.levelBefore ? unlocksAtLevel(reward.levelAfter) : [];
-  const placementLabel = reward ? ORDINALS[reward.placement - 1] ?? `${reward.placement}th` : '';
+  const placementLabel = reward ? t(ORDINALS[reward.placement - 1] ?? `${reward.placement}th`) : '';
   const emojiMeta = (message: ChatMessage): string => {
     if (message.kind !== 'emoji') return '';
     const item = getGameEmoji(message.emojiId ?? '');
     return item
-      ? ` · ${item.label}${message.targetName ? ` → ${firstName(message.targetName)}` : ''} · −${item.cost} chips`
+      ? ` · ${t(item.label)}${message.targetName ? ` → ${firstName(message.targetName)}` : ''} · −${item.cost} ${t('chips')}`
       : '';
   };
 
@@ -713,7 +724,7 @@ export function GameScreen({
     <div className="screen game-screen">
       {!connected ? (
         <div className="offline-banner" role="status">
-          Reconnecting… Your seat is held until a bot takes over.
+          {t('Reconnecting… Your seat is held until a bot takes over.')}
         </div>
       ) : null}
       <header className="game-topbar">
@@ -722,18 +733,22 @@ export function GameScreen({
           className="icon-btn"
           onClick={() => setConfirmLeave(true)}
           disabled={game.phase === 'finished'}
-          aria-label="Leave game"
+          aria-label={t('Leave game')}
         >
           <ArrowLeft size={20} />
         </button>
         <div className="game-title">
-          <strong>{tier?.name ?? 'Ludo Table'}</strong>
+          <strong>{t(tier?.name ?? 'Ludo Table')}</strong>
           <small>
             {game.private ? (
-              'Private game · Free · No rewards'
+              t('Private game · Free · No rewards')
             ) : (
               <>
-                <ChipIcon size={12} /> Pot {formatChips(game.pot)} · Entry {formatChips(game.entry)}
+                <ChipIcon size={12} />{' '}
+                {t('Pot {pot} · Entry {entry}', {
+                  pot: formatChips(game.pot),
+                  entry: formatChips(game.entry)
+                })}
               </>
             )}
           </small>
@@ -743,8 +758,8 @@ export function GameScreen({
             type="button"
             className="icon-btn"
             onClick={() => setFairOpen(true)}
-            aria-label="Dice fairness"
-            title="Dice fairness"
+            aria-label={t('Dice fairness')}
+            title={t('Dice fairness')}
           >
             <ShieldCheck size={19} />
           </button>
@@ -752,7 +767,7 @@ export function GameScreen({
             type="button"
             className="icon-btn"
             onClick={onToggleSound}
-            aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}
+            aria-label={t(soundOn ? 'Turn sound off' : 'Turn sound on')}
           >
             {soundOn ? <Volume2 size={19} /> : <VolumeX size={19} />}
           </button>
@@ -808,14 +823,14 @@ export function GameScreen({
                 >
                   {message.kind !== 'system' ? (
                     <span className="floating-name">
-                      {message.playerId === profile.id ? 'You' : firstName(message.name)}
+                      {message.playerId === profile.id ? t('You') : firstName(message.name)}
                     </span>
                   ) : null}
                   {message.kind === 'emoji' ? (
                     <span
                       className="floating-emoji"
                       role="img"
-                      aria-label={getGameEmoji(message.emojiId ?? '')?.label ?? 'Emoji'}
+                      aria-label={t(getGameEmoji(message.emojiId ?? '')?.label ?? 'Emoji')}
                     >
                       {message.text}
                     </span>
@@ -871,10 +886,10 @@ export function GameScreen({
             className="timer-ring-wrap"
             aria-label={
               game.phase === 'finished'
-                ? 'Game finished'
+                ? t('Game finished')
                 : passingTurn
-                  ? 'Waiting for the next player'
-                  : `${countdown.seconds} seconds left`
+                  ? t('Waiting for the next player')
+                  : t('{seconds} seconds left', { seconds: countdown.seconds })
             }
           >
             <svg className="timer-ring" viewBox="0 0 44 44" aria-hidden="true">
@@ -923,13 +938,13 @@ export function GameScreen({
             size="md"
           />
           {diceRolling ? (
-            <span className="turn-badge turn-badge-rolling">Rolling</span>
+            <span className="turn-badge turn-badge-rolling">{t('Rolling')}</span>
           ) : isMyTurn && turnEnding ? (
-            <span className="turn-badge">Passing</span>
+            <span className="turn-badge">{t('Passing')}</span>
           ) : isMyTurn && game.phase === 'move' ? (
-            <span className="turn-badge turn-badge-pick">Tap token</span>
+            <span className="turn-badge turn-badge-pick">{t('Tap token')}</span>
           ) : isMyTurn && piecesMoving ? (
-            <span className="turn-badge">Moving</span>
+            <span className="turn-badge">{t('Moving')}</span>
           ) : isMyTurn && game.phase === 'roll' ? (
             <button
               type="button"
@@ -937,11 +952,15 @@ export function GameScreen({
               onClick={handleRollClick}
               disabled={inputLocked}
             >
-              Roll
+              {t('Roll')}
             </button>
           ) : (
             <span className="turn-badge">
-              {game.phase === 'no-moves' ? 'Passing' : game.phase === 'finished' ? 'Done' : 'Waiting'}
+              {game.phase === 'no-moves'
+                ? t('Passing')
+                : game.phase === 'finished'
+                  ? t('Done')
+                  : t('Waiting')}
             </span>
           )}
         </div>
@@ -957,14 +976,21 @@ export function GameScreen({
                 : ''
           }`}
           role="status"
-          aria-label={`Timeouts used ${timeoutsUsed} of ${MAX_TIMEOUTS}. ${
+          aria-label={
             timeoutsUsed >= MAX_TIMEOUTS
-              ? 'The next timeout removes you from the game.'
-              : `The ${MAX_TIMEOUTS + 1}th timeout removes you from the game.`
-          }`}
+              ? t('Timeouts used {used} of {max}. The next timeout removes you from the game.', {
+                  used: timeoutsUsed,
+                  max: MAX_TIMEOUTS
+                })
+              : t('Timeouts used {used} of {max}. The {next}th timeout removes you from the game.', {
+                  used: timeoutsUsed,
+                  max: MAX_TIMEOUTS,
+                  next: MAX_TIMEOUTS + 1
+                })
+          }
         >
           <span className="timeout-strip-label">
-            <Clock size={12} aria-hidden="true" /> Timeouts{' '}
+            <Clock size={12} aria-hidden="true" /> {t('Timeouts')}{' '}
             <strong>
               {timeoutsUsed}/{MAX_TIMEOUTS}
             </strong>
@@ -976,8 +1002,8 @@ export function GameScreen({
           </span>
           <span className="timeout-strip-note">
             {timeoutsUsed >= MAX_TIMEOUTS
-              ? 'Next timeout removes you'
-              : `${MAX_TIMEOUTS + 1}th timeout removes you`}
+              ? t('Next timeout removes you')
+              : t('{next}th timeout removes you', { next: MAX_TIMEOUTS + 1 })}
           </span>
         </div>
       ) : null}
@@ -986,11 +1012,11 @@ export function GameScreen({
         <div
           className="emoji-bar"
           role="group"
-          aria-label="Send an emoji to a player. Pick a player, then pick an emoji. Emojis cost 5 or 10 chips."
+          aria-label={t('Send an emoji to a player. Pick a player, then pick an emoji. Emojis cost 5 or 10 chips.')}
         >
-          <div className="emoji-targets" role="group" aria-label="Pick who gets the emoji">
+          <div className="emoji-targets" role="group" aria-label={t('Pick who gets the emoji')}>
             <span className="emoji-bar-label" aria-hidden="true">
-              To
+              {t('To')}
             </span>
             {emojiOpponents.map((player) => {
               const chosen = player.id === emojiTarget?.id;
@@ -1005,8 +1031,8 @@ export function GameScreen({
                     setEmojiError('');
                   }}
                   aria-pressed={chosen}
-                  aria-label={`Send emoji to ${name}`}
-                  title={`Send emoji to ${name}`}
+                  aria-label={t('Send emoji to {name}', { name })}
+                  title={t('Send emoji to {name}', { name })}
                 >
                   <Avatar avatarId={player.avatarId} size={24} ring={player.color} />
                 </button>
@@ -1023,13 +1049,21 @@ export function GameScreen({
                 onClick={() => void sendEmoji(item.id)}
                 aria-label={
                   emojiTarget
-                    ? `Send ${item.label} emoji to ${firstName(emojiTarget.name)} for ${item.cost} chips`
-                    : `Pick a player first, then send ${item.label} emoji`
+                    ? t('Send {emoji} emoji to {name} for {cost} chips', {
+                        emoji: t(item.label),
+                        name: firstName(emojiTarget.name),
+                        cost: item.cost
+                      })
+                    : t('Pick a player first, then send {emoji} emoji', { emoji: t(item.label) })
                 }
                 title={
                   emojiTarget
-                    ? `${item.label} to ${firstName(emojiTarget.name)} · ${item.cost} chips`
-                    : 'Pick a player first'
+                    ? t('{emoji} to {name} · {cost} chips', {
+                        emoji: t(item.label),
+                        name: firstName(emojiTarget.name),
+                        cost: item.cost
+                      })
+                    : t('Pick a player first')
                 }
               >
                 <span className="emoji-glyph" aria-hidden="true">
@@ -1050,13 +1084,13 @@ export function GameScreen({
         </div>
       ) : null}
 
-      <button type="button" className="chat-launcher" onClick={openChat} aria-label="Open table chat">
+      <button type="button" className="chat-launcher" onClick={openChat} aria-label={t('Open table chat')}>
         <span className="chat-launcher-icon">
           <MessageCircle size={17} />
           {unread > 0 ? <span className="unread-dot">{unread > 9 ? '9+' : unread}</span> : null}
         </span>
         <span className="chat-launcher-copy">
-          <strong>Table chat</strong>
+          <strong>{t('Table chat')}</strong>
           <small>{chatPreview}</small>
         </span>
         <ChevronUp size={17} aria-hidden="true" />
@@ -1064,18 +1098,18 @@ export function GameScreen({
 
       {confirmLeave && !endData ? (
         <Modal onClose={() => setConfirmLeave(false)} className="confirm-modal">
-          <span className="modal-kicker">LEAVE TABLE</span>
-          <h2>{localFinished ? 'Leave the table?' : 'Forfeit this game?'}</h2>
+          <span className="modal-kicker">{t('LEAVE TABLE')}</span>
+          <h2>{localFinished ? t('Leave the table?') : t('Forfeit this game?')}</h2>
           <p className="confirm-desc">
             {localFinished
-              ? 'You already brought all four tokens home. You keep first place, and your prize is paid when the game ends.'
+              ? t('You already brought all four tokens home. You keep first place, and your prize is paid when the game ends.')
               : game.private
-                ? 'A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.'
-                : 'Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.'}
+                ? t('A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.')
+                : t('Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.')}
           </p>
           <div className="modal-actions">
             <button type="button" className="btn btn-secondary" onClick={() => setConfirmLeave(false)}>
-              Stay
+              {t('Stay')}
             </button>
             <button
               type="button"
@@ -1085,7 +1119,7 @@ export function GameScreen({
                 onForfeit();
               }}
             >
-              {localFinished ? 'Leave table' : 'Forfeit & leave'}
+              {localFinished ? t('Leave table') : t('Forfeit & leave')}
             </button>
           </div>
         </Modal>
@@ -1100,14 +1134,14 @@ export function GameScreen({
                 if (event.target === event.currentTarget) closeChat();
               }}
             >
-              <div className="chat-sheet" role="dialog" aria-modal="true" aria-label="Table chat">
+              <div className="chat-sheet" role="dialog" aria-modal="true" aria-label={t('Table chat')}>
                 <div className="sheet-handle" aria-hidden="true" />
                 <div className="chat-head">
                   <div>
-                    <span className="kicker">TABLE CHAT</span>
-                    <h2>Talk some game.</h2>
+                    <span className="kicker">{t('TABLE CHAT')}</span>
+                    <h2>{t('Talk some game.')}</h2>
                   </div>
-                  <button type="button" className="icon-btn" onClick={closeChat} aria-label="Close chat">
+                  <button type="button" className="icon-btn" onClick={closeChat} aria-label={t('Close chat')}>
                     <X size={19} />
                   </button>
                 </div>
@@ -1118,8 +1152,8 @@ export function GameScreen({
                       <span className="chat-empty-icon">
                         <MessageCircle size={24} />
                       </span>
-                      <strong>No messages yet.</strong>
-                      <p>Break the ice with a quick phrase, an emoji or your own message.</p>
+                      <strong>{t('No messages yet.')}</strong>
+                      <p>{t('Break the ice with a quick phrase, an emoji or your own message.')}</p>
                     </div>
                   ) : (
                     visibleChat.map((message) =>
@@ -1139,7 +1173,7 @@ export function GameScreen({
                           ) : null}
                           <div className="chat-bubble-wrap">
                             <span className="chat-meta">
-                              {message.playerId === profile.id ? 'You' : message.name}
+                              {message.playerId === profile.id ? t('You') : message.name}
                               {emojiMeta(message)}
                             </span>
                             <div
@@ -1153,7 +1187,7 @@ export function GameScreen({
                                     {message.text}
                                   </span>
                                   <span className="chat-emoji-label">
-                                    {getGameEmoji(message.emojiId ?? '')?.label ?? 'Emoji'}
+                                    {t(getGameEmoji(message.emojiId ?? '')?.label ?? 'Emoji')}
                                     {message.targetName ? ` → ${firstName(message.targetName)}` : ''}
                                   </span>
                                 </>
@@ -1169,7 +1203,7 @@ export function GameScreen({
                   <div ref={chatEndRef} />
                 </div>
 
-                <div className="quick-phrases" aria-label="Quick phrases">
+                <div className="quick-phrases" aria-label={t('Quick phrases')}>
                   {QUICK_PHRASES.map((phrase) => (
                     <button
                       key={phrase}
@@ -1191,7 +1225,7 @@ export function GameScreen({
 
                 <form className="chat-form" onSubmit={submitChat}>
                   <label className="sr-only" htmlFor="chat-input">
-                    Message
+                    {t('Message')}
                   </label>
                   <input
                     id="chat-input"
@@ -1199,7 +1233,7 @@ export function GameScreen({
                     value={chatText}
                     onChange={(event) => setChatText(event.target.value)}
                     maxLength={140}
-                    placeholder="Send a message…"
+                    placeholder={t('Send a message…')}
                     autoComplete="off"
                     enterKeyHint="send"
                     autoFocus
@@ -1208,15 +1242,13 @@ export function GameScreen({
                     type="submit"
                     className="chat-send-btn"
                     disabled={chatBusy || !chatText.trim()}
-                    aria-label="Send message"
+                    aria-label={t('Send message')}
                   >
                     <Send size={18} />
                   </button>
                 </form>
                 <p className="chat-safety">
-                  Be kind. No offensive words, emails, phone numbers, social handles or other contact
-                  details. Table emojis cost 5 or 10 chips each. Tap a player’s picture to block or
-                  report abuse.
+                  {t("Be kind. No offensive words, emails, phone numbers, social handles or other contact details. Table emojis cost 5 or 10 chips each. Tap a player's picture to block or report abuse.")}
                 </p>
               </div>
             </div>,
@@ -1230,7 +1262,7 @@ export function GameScreen({
             type="button"
             className="modal-x"
             onClick={closePlayerStats}
-            aria-label="Close player stats"
+            aria-label={t('Close player stats')}
           >
             <X size={18} />
           </button>
@@ -1242,15 +1274,15 @@ export function GameScreen({
               className="stats-hero-avatar"
             />
             <div className="stats-hero-copy">
-              <span className="modal-kicker">PLAYER STATS</span>
+              <span className="modal-kicker">{t('PLAYER STATS')}</span>
               <h2>{statsData?.name ?? statsTarget.name}</h2>
               <p>
                 {statsData?.isBot ?? statsTarget.isBot
-                  ? 'Bot'
+                  ? t('Bot')
                   : statsTarget.id === profile.id
-                    ? 'You'
-                    : 'Player'}{' '}
-                · Level {statsData?.level ?? statsTarget.level}
+                    ? t('You')
+                    : t('Player')}{' '}
+                · {t('Level {level}', { level: statsData?.level ?? statsTarget.level })}
               </p>
             </div>
           </div>
@@ -1258,7 +1290,7 @@ export function GameScreen({
           {statsLoading ? (
             <div className="stats-loading" role="status">
               <span className="fair-loader" aria-hidden="true" />
-              Loading stats…
+              {t('Loading stats…')}
             </div>
           ) : statsError ? (
             <p className="chat-error" role="alert">
@@ -1266,56 +1298,56 @@ export function GameScreen({
             </p>
           ) : statsData ? (
             <>
-              <div className="stats-grid player-stats-grid" aria-label={`${statsData.name} stats`}>
+              <div className="stats-grid player-stats-grid" aria-label={t('{name} stats', { name: statsData.name })}>
                 <div className="stat-tile">
                   <span className="stat-icon">
                     <Gamepad2 size={18} />
                   </span>
                   <strong>{statsData.games}</strong>
-                  <span>Games played</span>
+                  <span>{t('Games played')}</span>
                 </div>
                 <div className="stat-tile">
                   <span className="stat-icon">
                     <Trophy size={18} />
                   </span>
                   <strong>{statsData.wins}</strong>
-                  <span>Wins</span>
+                  <span>{t('Wins')}</span>
                 </div>
                 <div className="stat-tile">
                   <span className="stat-icon">
                     <TrendingDown size={18} />
                   </span>
                   <strong>{statsData.losses}</strong>
-                  <span>Losses</span>
+                  <span>{t('Losses')}</span>
                 </div>
                 <div className="stat-tile">
                   <span className="stat-icon">
                     <Target size={18} />
                   </span>
                   <strong>{statsData.winRate}%</strong>
-                  <span>Win rate</span>
+                  <span>{t('Win rate')}</span>
                 </div>
                 <div className="stat-tile">
                   <span className="stat-icon">
                     <Crosshair size={18} />
                   </span>
                   <strong>{statsData.kills}</strong>
-                  <span>Kills</span>
+                  <span>{t('Kills')}</span>
                 </div>
                 <div className="stat-tile">
                   <span className="stat-icon">
                     <Flame size={18} />
                   </span>
                   <strong>{statsData.bestStreak}</strong>
-                  <span>Best streak</span>
+                  <span>{t('Best streak')}</span>
                 </div>
               </div>
-              <p className="stats-note">Kills are opponent tokens sent back to their yard.</p>
+              <p className="stats-note">{t('Kills are opponent tokens sent back to their yard.')}</p>
               {!statsData.isBot && statsData.playerId !== profile.id ? (
                 <div className="stats-friend-action">
                   {statsIsFriend ? (
                     <button type="button" className="btn btn-secondary btn-block friend-added-btn" disabled>
-                      <UserCheck size={17} /> Friend added
+                      <UserCheck size={17} /> {t('Friend added')}
                     </button>
                   ) : statsRequestIncoming ? (
                     <>
@@ -1325,7 +1357,8 @@ export function GameScreen({
                         onClick={() => void handleRespondFriend('accept')}
                         disabled={friendBusy}
                       >
-                        <UserCheck size={17} /> {friendBusy ? 'Working…' : 'Accept friend request'}
+                        <UserCheck size={17} />{' '}
+                        {friendBusy ? t('Working…') : t('Accept friend request')}
                       </button>
                       <button
                         type="button"
@@ -1333,16 +1366,16 @@ export function GameScreen({
                         onClick={() => void handleRespondFriend('decline')}
                         disabled={friendBusy}
                       >
-                        Decline
+                        {t('Decline')}
                       </button>
                     </>
                   ) : statsRequestSent ? (
                     <>
                       <button type="button" className="btn btn-secondary btn-block friend-added-btn" disabled>
-                        <Clock size={17} /> Request sent
+                        <Clock size={17} /> {t('Request sent')}
                       </button>
                       <p className="stats-friend-hint">
-                        Waiting for {statsData.name} to accept or decline.
+                        {t('Waiting for {name} to accept or decline.', { name: statsData.name })}
                       </p>
                     </>
                   ) : (
@@ -1352,7 +1385,8 @@ export function GameScreen({
                       onClick={() => void handleAddFriend()}
                       disabled={friendBusy}
                     >
-                      <UserPlus size={17} /> {friendBusy ? 'Sending…' : 'Add friend'}
+                      <UserPlus size={17} />{' '}
+                      {friendBusy ? t('Sending…') : t('Add friend')}
                     </button>
                   )}
                   {friendError ? (
@@ -1367,7 +1401,7 @@ export function GameScreen({
                       onClick={() => void handleBlockToggle()}
                       disabled={modBusy}
                     >
-                      {statsIsBlocked ? 'Unblock player' : 'Block player'}
+                      {statsIsBlocked ? t('Unblock player') : t('Block player')}
                     </button>
                     <button
                       type="button"
@@ -1375,7 +1409,7 @@ export function GameScreen({
                       onClick={() => void handleReportPlayer()}
                       disabled={modBusy}
                     >
-                      {modBusy ? 'Working…' : 'Report abuse'}
+                      {modBusy ? t('Working…') : t('Report abuse')}
                     </button>
                   </div>
                   {modNotice ? (
@@ -1390,13 +1424,13 @@ export function GameScreen({
                   ) : null}
                 </div>
               ) : statsData.isBot ? (
-                <p className="stats-friend-hint">Bots cannot be added as friends.</p>
+                <p className="stats-friend-hint">{t('Bots cannot be added as friends.')}</p>
               ) : null}
             </>
           ) : null}
 
           <button type="button" className="btn btn-secondary btn-block" onClick={closePlayerStats}>
-            Close
+            {t('Close')}
           </button>
         </Modal>
       ) : null}
@@ -1408,55 +1442,52 @@ export function GameScreen({
               <ShieldCheck size={22} />
             </span>
             <div>
-              <span className="modal-kicker">PROVABLY FAIR</span>
-              <h2>Fair dice</h2>
+              <span className="modal-kicker">{t('PROVABLY FAIR')}</span>
+              <h2>{t('Fair dice')}</h2>
             </div>
           </div>
           <p className="fair-modal-copy">
-            Every roll comes from a secret server seed and a public client seed. The server published
-            the fingerprint below before roll 1. Nothing about the board or players is used to make a
-            roll.
+            {t('Every roll comes from a secret server seed and a public client seed. The server published the fingerprint below before roll 1. Nothing about the board or players is used to make a roll.')}
           </p>
           <div className="fair-stat-list">
             <div>
-              <small>SERVER SEED FINGERPRINT (SHA-256)</small>
+              <small>{t('SERVER SEED FINGERPRINT (SHA-256)')}</small>
               <code>{game.fair.serverSeedHash}</code>
             </div>
             <div>
-              <small>CLIENT SEED</small>
+              <small>{t('CLIENT SEED')}</small>
               {game.fair.clientSeed ? (
                 <code>{game.fair.clientSeed}</code>
               ) : (
-                <span className="fair-pending">Locked when roll 1 is made.</span>
+                <span className="fair-pending">{t('Locked when roll 1 is made.')}</span>
               )}
             </div>
             <div className="fair-stat-row">
               <span>
-                <small>ROLLS SO FAR</small>
+                <small>{t('ROLLS SO FAR')}</small>
                 <strong>{game.fair.rollCount}</strong>
               </span>
               <span>
-                <small>PLAYER SEEDS MIXED</small>
+                <small>{t('PLAYER SEEDS MIXED')}</small>
                 <strong>
                   {game.fair.clientSeed
                     ? game.fair.playerSeeds > 0
                       ? game.fair.playerSeeds
-                      : 'Fallback'
-                    : 'Waiting'}
+                      : t('Fallback')
+                    : t('Waiting')}
                 </strong>
               </span>
             </div>
           </div>
           <p className="fair-modal-note">
-            The server reveals its secret seed when the game ends. After the game, open Profile → Dice
-            fairness to check every roll against the seed.
+            {t('The server reveals its secret seed when the game ends. After the game, open Profile → Dice fairness to check every roll against the seed.')}
           </p>
           <button
             type="button"
             className="btn btn-secondary btn-block"
             onClick={() => setFairOpen(false)}
           >
-            Close
+            {t('Close')}
           </button>
         </Modal>
       ) : null}
@@ -1486,20 +1517,27 @@ export function GameScreen({
               {reward.won ? <Crown size={26} /> : <Trophy size={24} />}
             </span>
             <span className="modal-kicker">
-              {reward.won ? 'WINNER' : `YOU FINISHED ${placementLabel.toUpperCase()}`}
+              {reward.won
+                ? t('WINNER')
+                : t('YOU FINISHED {place}', { place: placementLabel.toUpperCase() })}
             </span>
             <h2>
               {reward.won
                 ? endData.state.private
-                  ? 'You win!'
-                  : 'You took first place!'
-                : `${winner?.name ?? 'The winner'} ${endData.state.private ? 'wins.' : 'took first place.'}`}
+                  ? t('You win!')
+                  : t('You took first place!')
+                : endData.state.private
+                  ? t('{name} wins.', { name: winner?.name ?? t('The winner') })
+                  : t('{name} took first place.', { name: winner?.name ?? t('The winner') })}
             </h2>
             <p>
-              {tier?.name} ·{' '}
+              {t(tier?.name ?? '')} ·{' '}
               {endData.state.private
-                ? 'Private game · Free play · No rewards'
-                : `Entry ${formatChips(endData.state.entry)} · Pot ${formatChips(endData.state.pot)}`}
+                ? t('Private game · Free play · No rewards')
+                : t('Entry {entry} · Pot {pot}', {
+                    entry: formatChips(endData.state.entry),
+                    pot: formatChips(endData.state.pot)
+                  })}
             </p>
           </div>
 
@@ -1507,25 +1545,24 @@ export function GameScreen({
             <div className="private-result-note">
               <ShieldCheck size={15} />
               <span>
-                Private games are free play. No chips or XP change hands. Play again brings this table
-                back to a free room.
+                {t('Private games are free play. No chips or XP change hands. Play again brings this table back to a free room.')}
               </span>
             </div>
           ) : (
             <>
               <div className="results-rewards">
                 <div className={`result-tile ${reward.chipsDelta >= 0 ? 'result-positive' : 'result-negative'}`}>
-                  <small>CHIPS</small>
+                  <small>{t('CHIPS')}</small>
                   <strong>
                     {reward.chipsDelta >= 0 ? '+' : '-'}
                     {formatChips(Math.abs(reward.chipsDelta))}
                   </strong>
-                  <span>Balance {formatChips(profile.chips)}</span>
+                  <span>{t('Balance {balance}', { balance: formatChips(profile.chips) })}</span>
                 </div>
                 <div className="result-tile">
-                  <small>XP EARNED</small>
+                  <small>{t('XP EARNED')}</small>
                   <strong>+{reward.xpGained}</strong>
-                  <span>Level {profile.level}</span>
+                  <span>{t('Level {level}', { level: profile.level })}</span>
                 </div>
               </div>
 
@@ -1533,8 +1570,12 @@ export function GameScreen({
                 <div className="levelup-banner refund-banner">
                   <Coins size={19} />
                   <div>
-                    <strong>Second place: your {formatChips(reward.refund)} chip entry is back.</strong>
-                    <span>The winner takes the rest of the pot.</span>
+                    <strong>
+                      {t('Second place: your {amount} chip entry is back.', {
+                        amount: formatChips(reward.refund)
+                      })}
+                    </strong>
+                    <span>{t('The winner takes the rest of the pot.')}</span>
                   </div>
                 </div>
               ) : null}
@@ -1543,12 +1584,16 @@ export function GameScreen({
                 <div className="levelup-banner">
                   <Sparkles size={19} />
                   <div>
-                    <strong>Level up! You reached level {reward.levelAfter}.</strong>
+                    <strong>
+                      {t('Level up! You reached level {level}.', { level: reward.levelAfter })}
+                    </strong>
                     <span>
-                      +{formatChips(reward.levelUpChips)} chips bonus.
+                      {t('+{amount} chips bonus.', { amount: formatChips(reward.levelUpChips) })}
                       {levelUnlocks.length
-                        ? ` New unlocks: ${levelUnlocks.join(', ')}.`
-                        : ' Keep rolling to climb higher.'}
+                        ? ` ${t('New unlocks: {names}.', {
+                            names: levelUnlocks.map((name) => t(name)).join(', ')
+                          })}`
+                        : ` ${t('Keep rolling to climb higher.')}`}
                     </span>
                   </div>
                 </div>
@@ -1558,14 +1603,18 @@ export function GameScreen({
                     <span style={{ width: `${xp.pct}%` }} />
                   </div>
                   <span>
-                    {xp.inLevel}/{xp.needed} XP to level {xp.level + 1}
+                    {t('{have}/{needed} XP to level {level}', {
+                      have: xp.inLevel,
+                      needed: xp.needed,
+                      level: xp.level + 1
+                    })}
                   </span>
                 </div>
               )}
             </>
           )}
 
-          <div className="standings" aria-label="Final standings">
+          <div className="standings" aria-label={t('Final standings')}>
             {endData.standings.map((standing) => (
               <div
                 key={standing.playerId}
@@ -1573,30 +1622,32 @@ export function GameScreen({
                   standing.playerId === profile.id ? 'standing-row-me' : ''
                 } ${standing.won ? 'standing-row-won' : ''}`}
               >
-                <span className="standing-place">{ORDINALS[standing.placement - 1] ?? standing.placement}</span>
+                <span className="standing-place">
+                  {t(ORDINALS[standing.placement - 1] ?? String(standing.placement))}
+                </span>
                 <Avatar avatarId={standing.avatarId} size={30} ring={standing.color} />
                 <div className="standing-name">
                   <strong>
-                    {standing.playerId === profile.id ? 'You' : standing.name}
-                    {standing.isBot ? ' · Bot' : ''}
+                    {standing.playerId === profile.id ? t('You') : standing.name}
+                    {standing.isBot ? ` · ${t('Bot')}` : ''}
                   </strong>
-                  <small>{standing.finished}/4 tokens home</small>
+                  <small>{t('{home}/4 tokens home', { home: standing.finished })}</small>
                 </div>
                 {standing.won ? (
                   <span className="standing-winner">
-                    <Crown size={12} /> Winner
+                    <Crown size={12} /> {t('Winner')}
                   </span>
                 ) : standing.placement === 2 && !standing.isBot && !endData.state.private && endData.state.entry > 0 ? (
-                  <span className="standing-second">Entry back</span>
+                  <span className="standing-second">{t('Entry back')}</span>
                 ) : null}
               </div>
             ))}
           </div>
 
-          <p className="fine-print center-fineprint">Play chips only. No cash value.</p>
+          <p className="fine-print center-fineprint">{t('Play chips only. No cash value.')}</p>
 
           <button type="button" className="fair-link-btn" onClick={onOpenFairness}>
-            <ShieldCheck size={14} /> Check dice fairness
+            <ShieldCheck size={14} /> {t('Check dice fairness')}
           </button>
 
           <div className="results-actions">
@@ -1605,10 +1656,10 @@ export function GameScreen({
               className="btn btn-gold btn-block btn-lg"
               onClick={() => onPlayAgain(endData.state.tierId)}
             >
-              <RotateCcw size={17} /> Play again
+              <RotateCcw size={17} /> {t('Play again')}
             </button>
             <button type="button" className="btn btn-secondary btn-block" onClick={onExit}>
-              Back to lobby
+              {t('Back to lobby')}
             </button>
           </div>
         </Modal>

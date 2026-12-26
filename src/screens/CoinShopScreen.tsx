@@ -21,6 +21,7 @@ import {
 } from '../../shared/currency';
 import type { ChipPack, Profile } from '../../shared/types';
 import { api, newRequestId } from '../lib/api';
+import { useI18n } from '../i18n';
 import { playSound } from '../lib/sound';
 import type { ToastTone } from '../types';
 import { AdRewardCard } from '../components/AdReward';
@@ -39,10 +40,6 @@ type ShopCheckoutItem = { kind: 'pack'; pack: ChipPack } | { kind: 'mega' };
 
 const MEGA_MIN_PRIZE = Math.min(...DAILY_WHEEL_SEGMENTS.map((segment) => megaSpinPrize(segment.chips)));
 const MEGA_MAX_PRIZE = Math.max(...DAILY_WHEEL_SEGMENTS.map((segment) => megaSpinPrize(segment.chips)));
-
-function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
-}
 
 /** Small Mega Wheel disc, shared by the shop offer card and its checkout. */
 function MegaWheelArt() {
@@ -64,6 +61,9 @@ export function CoinShopScreen({
   onOpenBoards,
   onOpenWheel
 }: CoinShopScreenProps) {
+  const { t } = useI18n();
+  const errorText = (error: unknown): string =>
+    error instanceof Error ? t(error.message) : t('Something went wrong. Please try again.');
   const [checkoutItem, setCheckoutItem] = useState<ShopCheckoutItem | null>(null);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
   const [checkoutError, setCheckoutError] = useState('');
@@ -172,12 +172,16 @@ export function CoinShopScreen({
 
       <div className="chips-intro">
         <div>
-          <span className="kicker">COIN SHOP</span>
-          <h2>Top up your stack.</h2>
+          <span className="kicker">{t('COIN SHOP')}</span>
+          <h2>{t('Top up your stack.')}</h2>
           <p>
-            Offers run from {formatChips(CHIP_PACKS[0].chips)} to{' '}
-            {formatChips(CHIP_PACKS[CHIP_PACKS.length - 1].chips)} chips. Use chips for table entries
-            and boutique unlocks. Your first pack opens the Vault collection for good.
+            {t(
+              'Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Vault collection for good.',
+              {
+                min: formatChips(CHIP_PACKS[0].chips),
+                max: formatChips(CHIP_PACKS[CHIP_PACKS.length - 1].chips)
+              }
+            )}
           </p>
         </div>
       </div>
@@ -186,46 +190,55 @@ export function CoinShopScreen({
         <div className="mega-shop-main">
           <MegaWheelArt />
           <div className="mega-shop-copy">
-            <span className="kicker">MEGA WHEEL</span>
-            <h3 id="mega-shop-heading">The Mega Wheel</h3>
+            <span className="kicker">{t('MEGA WHEEL')}</span>
+            <h3 id="mega-shop-heading">{t('The Mega Wheel')}</h3>
             <p>
-              Every prize is <strong>{MEGA_WHEEL_MULTIPLIER}×</strong> bigger: {formatChips(MEGA_MIN_PRIZE)} to{' '}
-              {formatChips(MEGA_MAX_PRIZE)} chips a spin.
+              {t('Every prize is {multiplier}× bigger: {min} to {max} chips a spin.', {
+                multiplier: MEGA_WHEEL_MULTIPLIER,
+                min: formatChips(MEGA_MIN_PRIZE),
+                max: formatChips(MEGA_MAX_PRIZE)
+              })}
             </p>
           </div>
         </div>
         {unlimitedSpins ? (
           <>
             <p className="mega-shop-note">
-              <Sparkles size={14} aria-hidden="true" /> <strong>Unlimited Mega spins</strong> are on for this
-              account.
+              <Sparkles size={14} aria-hidden="true" /> <strong>{t('Unlimited Mega spins')}</strong>{' '}
+              {t('are on for this account.')}
             </p>
             <button type="button" className="btn btn-gold btn-block btn-lg" onClick={() => onOpenWheel('mega')}>
-              <Sparkles size={18} /> Spin the Mega Wheel
+              <Sparkles size={18} /> {t('Spin the Mega Wheel')}
             </button>
             <button
               type="button"
               className="btn btn-secondary btn-block"
               onClick={() => {
                 if (checkoutOn) openCheckout({ kind: 'mega' });
-                else onToast('Mega spins are not on sale right now.', 'info');
+                else onToast(t('Mega spins are not on sale right now.'), 'info');
               }}
-              aria-label={`Get ${MEGA_SPIN_PACK.spins} Mega Spins for ${megaPrice}. Every prize is ${MEGA_WHEEL_MULTIPLIER} times bigger.`}
+              aria-label={t('Get {name} for {price}. Every prize is {multiplier} times bigger.', {
+                name: t(MEGA_SPIN_PACK.name),
+                price: megaPrice,
+                multiplier: MEGA_WHEEL_MULTIPLIER
+              })}
             >
-              Get {MEGA_SPIN_PACK.spins} Mega Spins · {megaPrice}
+              {t('Get {name} · {price}', { name: t(MEGA_SPIN_PACK.name), price: megaPrice })}
             </button>
           </>
         ) : megaSpins > 0 ? (
           <>
             <p className="mega-shop-note">
-              <Sparkles size={14} aria-hidden="true" /> You have{' '}
+              <Sparkles size={14} aria-hidden="true" /> {t('You have')}{' '}
               <strong>
-                {megaSpins} Mega {megaSpins === 1 ? 'spin' : 'spins'}
+                {megaSpins === 1
+                  ? t('{n} Mega spin', { n: megaSpins })
+                  : t('{n} Mega spins', { n: megaSpins })}
               </strong>{' '}
-              ready.
+              {t('ready.')}
             </p>
             <button type="button" className="btn btn-gold btn-block btn-lg" onClick={() => onOpenWheel('mega')}>
-              <Sparkles size={18} /> Spin the Mega Wheel
+              <Sparkles size={18} /> {t('Spin the Mega Wheel')}
             </button>
           </>
         ) : (
@@ -234,24 +247,29 @@ export function CoinShopScreen({
             className="btn btn-gold btn-block btn-lg"
             onClick={() => {
               if (checkoutOn) openCheckout({ kind: 'mega' });
-              else onToast('Mega spins are not on sale right now.', 'info');
+              else onToast(t('Mega spins are not on sale right now.'), 'info');
             }}
-            aria-label={`Get ${MEGA_SPIN_PACK.spins} Mega Spins for ${megaPrice}. Every prize is ${MEGA_WHEEL_MULTIPLIER} times bigger.`}
+            aria-label={t('Get {name} for {price}. Every prize is {multiplier} times bigger.', {
+              name: t(MEGA_SPIN_PACK.name),
+              price: megaPrice,
+              multiplier: MEGA_WHEEL_MULTIPLIER
+            })}
           >
-            <Sparkles size={18} /> Get {MEGA_SPIN_PACK.spins} Mega Spins · {megaPrice}
+            <Sparkles size={18} />{' '}
+            {t('Get {name} · {price}', { name: t(MEGA_SPIN_PACK.name), price: megaPrice })}
           </button>
         )}
       </section>
 
       <div className="currency-row">
         <label htmlFor="chip-currency">
-          <span>Currency</span>
+          <span>{t('Currency')}</span>
           <select
             id="chip-currency"
             className="currency-select"
             value={currency}
             onChange={(event) => setCurrency(normalizeCurrency(event.target.value))}
-            aria-label="Currency for chip prices"
+            aria-label={t('Currency for chip prices')}
           >
             {CURRENCIES.map((option) => (
               <option key={option.code} value={option.code}>
@@ -265,20 +283,21 @@ export function CoinShopScreen({
       <section className="level-reward-card" aria-labelledby="level-reward-heading">
         <div className="level-reward-head">
           <div>
-            <span className="kicker">XP &amp; LEVELS</span>
-            <h3 id="level-reward-heading">Level up for chips.</h3>
+            <span className="kicker">{t('XP & LEVELS')}</span>
+            <h3 id="level-reward-heading">{t('Level up for chips.')}</h3>
           </div>
           <span className="level-reward-badge">
-            <Crown size={13} /> LV {xp.level}
+            <Crown size={13} /> {t('LV {level}', { level: xp.level })}
           </span>
         </div>
         <p className="level-reward-copy">
-          Win a game for +150 XP or lose for +40 XP. Higher tables add bonus XP. Every level pays more
-          chips than the one before.
+          {t(
+            'Win a game for +150 XP or lose for +40 XP. Higher tables add bonus XP. Every level pays more chips than the one before.'
+          )}
         </p>
         <div className="level-reward-current">
           <div className="level-reward-now">
-            <strong>Level {xp.level}</strong>
+            <strong>{t('Level {level}', { level: xp.level })}</strong>
             <small>
               {xp.inLevel} / {xp.needed} XP
             </small>
@@ -288,8 +307,12 @@ export function CoinShopScreen({
           </div>
           <small className="level-reward-next">
             {xp.level >= MAX_PLAYER_LEVEL
-              ? 'You reached the top level.'
-              : `${xp.toNext} XP to level ${nextLevel} (+${formatChips(levelUpChips(nextLevel))} chips)`}
+              ? t('You reached the top level.')
+              : t('{xp} XP to level {level} (+{chips} chips)', {
+                  xp: xp.toNext,
+                  level: nextLevel,
+                  chips: formatChips(levelUpChips(nextLevel))
+                })}
           </small>
         </div>
         {upcomingLevels.length ? (
@@ -300,7 +323,7 @@ export function CoinShopScreen({
                 className={`level-reward-row ${level === nextLevel ? 'level-reward-row-next' : ''}`}
               >
                 <span className="level-reward-lv">{level}</span>
-                <span className="level-reward-name">Level {level}</span>
+                <span className="level-reward-name">{t('Level {level}', { level })}</span>
                 <span className="level-reward-pay">
                   <ChipIcon size={13} /> +{formatChips(levelUpChips(level))}
                 </span>
@@ -319,22 +342,28 @@ export function CoinShopScreen({
             style={{ '--pack-accent': pack.accent } as CSSProperties}
             onClick={() => {
               if (checkoutOn) openCheckout({ kind: 'pack', pack });
-              else onToast('Chip packs are not on sale right now.', 'info');
+              else onToast(t('Chip packs are not on sale right now.'), 'info');
             }}
-            aria-label={`${pack.name}: ${formatChips(pack.chips)} chips for ${formatLocalPrice(pack.priceUsd, currency)}.`}
+            aria-label={t('{name}: {chips} chips for {price}.', {
+              name: t(pack.name),
+              chips: formatChips(pack.chips),
+              price: formatLocalPrice(pack.priceUsd, currency)
+            })}
           >
-            {pack.badge ? <span className="pack-badge">{pack.badge}</span> : null}
+            {pack.badge ? <span className="pack-badge">{t(pack.badge)}</span> : null}
             <span className="pack-art" aria-hidden="true">
               <ChipIcon size={32} className="stack-chip stack-a" />
               <ChipIcon size={38} className="stack-chip stack-b" />
               <ChipIcon size={46} className="stack-chip stack-c" />
             </span>
-            <span className="pack-name">{pack.name}</span>
+            <span className="pack-name">{t(pack.name)}</span>
             <span className="pack-chips">
-              +{formatChips(pack.chips)} <small>chips</small>
+              +{formatChips(pack.chips)} <small>{t('chips')}</small>
             </span>
-            <span className="pack-tagline">{pack.tagline}</span>
-            <span className="pack-buy">Buy · {formatLocalPrice(pack.priceUsd, currency)}</span>
+            <span className="pack-tagline">{t(pack.tagline)}</span>
+            <span className="pack-buy">
+              {t('Buy · {price}', { price: formatLocalPrice(pack.priceUsd, currency) })}
+            </span>
           </button>
         ))}
       </div>
@@ -344,17 +373,18 @@ export function CoinShopScreen({
           <Gem size={19} />
         </span>
         <div>
-          <strong>The Vault collection</strong>
+          <strong>{t('The Vault collection')}</strong>
           <p>
-            Vault access opens with any chip purchase. It cannot be earned through play. Once open,
-            exclusive boards, dice and portraits can be unlocked with chips.
+            {t(
+              'Vault access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.'
+            )}
           </p>
         </div>
       </div>
       <p className="fine-print center-fineprint">
         {checkoutOn
-          ? 'Chips have no cash value.'
-          : 'Chip packs are not on sale right now. Chips you earn from play still work at every table.'}
+          ? t('Chips have no cash value.')
+          : t('Chip packs are not on sale right now. Chips you earn from play still work at every table.')}
       </p>
 
       {checkoutItem ? (
@@ -370,20 +400,26 @@ export function CoinShopScreen({
                 <span className="success-check">
                   <Check size={27} strokeWidth={3} />
                 </span>
-                <span className="modal-kicker">PAYMENT COMPLETE</span>
-                <h2>+{MEGA_SPIN_PACK.spins} Mega Spins</h2>
+                <span className="modal-kicker">{t('PAYMENT COMPLETE')}</span>
+                <h2>{t('+{name}', { name: t(MEGA_SPIN_PACK.name) })}</h2>
                 <p className="checkout-success-copy">
-                  You have{' '}
+                  {t('You have')}{' '}
                   <strong>
-                    {checkoutDone.megaSpins} Mega {checkoutDone.megaSpins === 1 ? 'spin' : 'spins'} ready
+                    {checkoutDone.megaSpins === 1
+                      ? t('{n} Mega spin', { n: checkoutDone.megaSpins })
+                      : t('{n} Mega spins', { n: checkoutDone.megaSpins })}{' '}
+                    {t('ready')}
                   </strong>
-                  . Every prize is {MEGA_WHEEL_MULTIPLIER}× the daily wheel.
+                  .{' '}
+                  {t('Every prize is {multiplier}× the daily wheel.', {
+                    multiplier: MEGA_WHEEL_MULTIPLIER
+                  })}
                 </p>
                 <button type="button" className="btn btn-gold btn-block btn-lg" onClick={startMegaWheel}>
-                  <Sparkles size={18} /> Spin the Mega Wheel
+                  <Sparkles size={18} /> {t('Spin the Mega Wheel')}
                 </button>
                 <button type="button" className="btn btn-ghost btn-block" onClick={closeCheckout}>
-                  Back to the Coin Shop
+                  {t('Back to the Coin Shop')}
                 </button>
               </div>
             ) : donePack ? (
@@ -396,16 +432,18 @@ export function CoinShopScreen({
                 <span className="success-check">
                   <Check size={28} strokeWidth={3} />
                 </span>
-                <span className="modal-kicker">PAYMENT COMPLETE</span>
-                <h2>+{formatChips(donePack.chips)} chips</h2>
+                <span className="modal-kicker">{t('PAYMENT COMPLETE')}</span>
+                <h2>{t('+{chips} chips', { chips: formatChips(donePack.chips) })}</h2>
                 <p className="checkout-success-copy">
-                  Your balance is now <strong>{formatChips(checkoutDone.balance)} chips</strong>.
+                  {t('Your balance is now')}{' '}
+                  <strong>{t('{chips} chips', { chips: formatChips(checkoutDone.balance) })}</strong>.
                 </p>
                 {checkoutDone.unlockedVault ? (
                   <div className="unlocked-note">
                     <Gem size={18} />
                     <span>
-                      <strong>Vault unlocked.</strong> Exclusive boards, dice and portraits are now open to buy.
+                      <strong>{t('Vault unlocked.')}</strong>{' '}
+                      {t('Exclusive boards, dice and portraits are now open to buy.')}
                     </span>
                   </div>
                 ) : null}
@@ -419,10 +457,10 @@ export function CoinShopScreen({
                     if (openedVault) onOpenBoards();
                   }}
                 >
-                  {checkoutDone.unlockedVault ? 'Explore the Vault' : 'Back to the Coin Shop'}
+                  {checkoutDone.unlockedVault ? t('Explore the Vault') : t('Back to the Coin Shop')}
                 </button>
                 <button type="button" className="btn btn-ghost btn-block" onClick={closeCheckout}>
-                  Done
+                  {t('Done')}
                 </button>
               </div>
             ) : null
@@ -433,44 +471,44 @@ export function CoinShopScreen({
                 className="modal-x"
                 onClick={closeCheckout}
                 disabled={checkoutBusy}
-                aria-label="Close checkout"
+                aria-label={t('Close checkout')}
               >
                 <X size={19} />
               </button>
-              <span className="modal-kicker">COIN SHOP</span>
-              <h2>{checkoutPack.name}</h2>
+              <span className="modal-kicker">{t('COIN SHOP')}</span>
+              <h2>{t(checkoutPack.name)}</h2>
               <div className="checkout-art">
                 <span className="checkout-chip">
                   <ChipIcon size={64} />
                 </span>
                 <div>
                   <strong>+{formatChips(checkoutPack.chips)}</strong>
-                  <span>chips</span>
+                  <span>{t('chips')}</span>
                 </div>
               </div>
               <div className="order-summary">
                 <div>
-                  <span>Pack</span>
-                  <span>{checkoutPack.name}</span>
+                  <span>{t('Pack')}</span>
+                  <span>{t(checkoutPack.name)}</span>
                 </div>
                 <div>
-                  <span>Total</span>
+                  <span>{t('Total')}</span>
                   <span>
                     {formatMoney(localPrice(checkoutPack.priceUsd, currency), currency)} {currency}
                   </span>
                 </div>
                 {!profile.vaultUnlocked ? (
                   <div className="order-bonus">
-                    <span>Included free</span>
-                    <span>Vault access</span>
+                    <span>{t('Included free')}</span>
+                    <span>{t('Vault access')}</span>
                   </div>
                 ) : null}
               </div>
               <div className="demo-note">
                 <ShieldCheck size={18} />
                 <p>
-                  <strong>Secure checkout.</strong> Your chips and Vault access arrive as soon as payment
-                  is complete.
+                  <strong>{t('Secure checkout.')}</strong>{' '}
+                  {t('Your chips and Vault access arrive as soon as payment is complete.')}
                 </p>
               </div>
               {checkoutError ? (
@@ -485,13 +523,13 @@ export function CoinShopScreen({
                 onClick={() => void payForItem()}
               >
                 {checkoutBusy
-                  ? 'Processing payment…'
-                  : `Pay ${formatLocalPrice(checkoutPack.priceUsd, currency)}`}
+                  ? t('Processing payment…')
+                  : t('Pay {price}', { price: formatLocalPrice(checkoutPack.priceUsd, currency) })}
               </button>
               <button type="button" className="btn btn-ghost btn-block" disabled={checkoutBusy} onClick={closeCheckout}>
-                Cancel
+                {t('Cancel')}
               </button>
-              <p className="fine-print">Chips have no cash value.</p>
+              <p className="fine-print">{t('Chips have no cash value.')}</p>
             </>
           ) : (
             <>
@@ -500,33 +538,36 @@ export function CoinShopScreen({
                 className="modal-x"
                 onClick={closeCheckout}
                 disabled={checkoutBusy}
-                aria-label="Close checkout"
+                aria-label={t('Close checkout')}
               >
                 <X size={19} />
               </button>
-              <span className="modal-kicker">MEGA WHEEL</span>
-              <h2>The Mega Wheel</h2>
+              <span className="modal-kicker">{t('MEGA WHEEL')}</span>
+              <h2>{t('The Mega Wheel')}</h2>
               <div className="mega-checkout-art">
                 <MegaWheelArt />
                 <div className="mega-checkout-copy">
                   <strong>+{MEGA_SPIN_PACK.spins}</strong>
-                  <span>Mega spins</span>
+                  <span>{t('Mega spins')}</span>
                 </div>
               </div>
               <div className="order-summary">
                 <div>
-                  <span>Offer</span>
-                  <span>{MEGA_SPIN_PACK.spins} Mega Spins</span>
+                  <span>{t('Offer')}</span>
+                  <span>{t(MEGA_SPIN_PACK.name)}</span>
                 </div>
                 <div>
-                  <span>Prizes</span>
+                  <span>{t('Prizes')}</span>
                   <span>
-                    Every prize ×{MEGA_WHEEL_MULTIPLIER} ({formatChips(MEGA_MIN_PRIZE)} to{' '}
-                    {formatChips(MEGA_MAX_PRIZE)} chips)
+                    {t('Every prize ×{multiplier} ({min} to {max} chips)', {
+                      multiplier: MEGA_WHEEL_MULTIPLIER,
+                      min: formatChips(MEGA_MIN_PRIZE),
+                      max: formatChips(MEGA_MAX_PRIZE)
+                    })}
                   </span>
                 </div>
                 <div>
-                  <span>Total</span>
+                  <span>{t('Total')}</span>
                   <span>
                     {formatMoney(localPrice(MEGA_SPIN_PACK.priceUsd, currency), currency)} {currency}
                   </span>
@@ -535,7 +576,8 @@ export function CoinShopScreen({
               <div className="demo-note">
                 <ShieldCheck size={18} />
                 <p>
-                  <strong>Secure checkout.</strong> Your Mega spins arrive as soon as payment is complete.
+                  <strong>{t('Secure checkout.')}</strong>{' '}
+                  {t('Your Mega spins arrive as soon as payment is complete.')}
                 </p>
               </div>
               {checkoutError ? (
@@ -550,14 +592,16 @@ export function CoinShopScreen({
                 onClick={() => void payForItem()}
               >
                 {checkoutBusy
-                  ? 'Processing payment…'
-                  : `Pay ${formatLocalPrice(MEGA_SPIN_PACK.priceUsd, currency)}`}
+                  ? t('Processing payment…')
+                  : t('Pay {price}', { price: formatLocalPrice(MEGA_SPIN_PACK.priceUsd, currency) })}
               </button>
               <button type="button" className="btn btn-ghost btn-block" disabled={checkoutBusy} onClick={closeCheckout}>
-                Cancel
+                {t('Cancel')}
               </button>
               <p className="fine-print">
-                Prizes are {MEGA_WHEEL_MULTIPLIER}× the daily wheel. Play chips only.
+                {t('Prizes are {multiplier}× the daily wheel. Play chips only.', {
+                  multiplier: MEGA_WHEEL_MULTIPLIER
+                })}
               </p>
             </>
           )}

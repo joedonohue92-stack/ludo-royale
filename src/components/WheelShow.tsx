@@ -13,6 +13,7 @@ import {
 import { formatLocalPrice, savedCurrency } from '../../shared/currency';
 import type { Profile } from '../../shared/types';
 import { api, newRequestId } from '../lib/api';
+import { useI18n } from '../i18n';
 import { playSound } from '../lib/sound';
 import { ChipIcon } from './ui';
 
@@ -433,6 +434,7 @@ function resolveMode(mode: WheelShowMode, profile: Profile): WheelShowMode {
 }
 
 export function WheelShow({ profile, initialMode, onProfileChange, onClose }: WheelShowProps) {
+  const { t } = useI18n();
   const resolved = resolveMode(initialMode, profile);
   const [mode, setMode] = useState<WheelShowMode>(resolved);
   const [phase, setPhase] = useState<Phase>(resolved === 'offer' ? 'offer' : 'ready');
@@ -533,7 +535,7 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
     } catch (spinError) {
       setNearlyThere(false);
       setPhase('ready');
-      setError(spinError instanceof Error ? spinError.message : 'Could not spin the wheel.');
+      setError(spinError instanceof Error ? t(spinError.message) : t('Could not spin the wheel.'));
       await refreshProfile();
     }
   };
@@ -570,7 +572,7 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
       setPhase('ready');
       setReveal(null);
     } catch (buyError) {
-      setError(buyError instanceof Error ? buyError.message : 'Could not buy Mega spins.');
+      setError(buyError instanceof Error ? t(buyError.message) : t('Could not buy Mega spins.'));
       await refreshProfile();
     } finally {
       setBuying(false);
@@ -621,10 +623,10 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
           aria-modal="true"
           aria-label={
             phase === 'offer'
-              ? 'Mega Wheel offer'
+              ? t('Mega Wheel offer')
               : mode === 'mega'
-                ? 'Mega prize wheel show'
-                : 'Daily prize wheel show'
+                ? t('Mega prize wheel show')
+                : t('Daily prize wheel show')
           }
           style={{ '--spin-ms': `${WHEEL_SPIN_MS}ms` } as CSSProperties}
         >
@@ -648,7 +650,7 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
               type="button"
               className="icon-btn wheel-show-close"
               onClick={onClose}
-              aria-label="Close the wheel"
+              aria-label={t('Close the wheel')}
             >
               <X size={19} />
             </button>
@@ -656,10 +658,10 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
 
           {phase === 'offer' ? (
             <div className="mega-offer">
-              <span className="wheel-show-kicker">MEGA WHEEL</span>
-              <h2 className="mega-offer-title">The Mega Wheel</h2>
+              <span className="wheel-show-kicker">{t('MEGA WHEEL')}</span>
+              <h2 className="mega-offer-title">{t('The Mega Wheel')}</h2>
               <p className="mega-offer-tag">
-                Every prize is <strong>{MEGA_WHEEL_MULTIPLIER}×</strong> bigger.
+                {t('Every prize is {multiplier}× bigger.', { multiplier: MEGA_WHEEL_MULTIPLIER })}
               </p>
               <div className="mega-offer-art" aria-hidden="true">
                 <div className="mega-offer-aura" />
@@ -670,21 +672,30 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
               </div>
               <div className="mega-offer-chips">
                 <span>
-                  <ChipIcon size={13} /> {formatChips(MEGA_MIN_PRIZE)} – {formatChips(MEGA_MAX_PRIZE)} chips a
-                  spin
+                  <ChipIcon size={13} />{' '}
+                  {t('{min} – {max} chips a spin', {
+                    min: formatChips(MEGA_MIN_PRIZE),
+                    max: formatChips(MEGA_MAX_PRIZE)
+                  })}
                 </span>
-                <span>3 spins</span>
+                <span>{t('{n} spins', { n: 3 })}</span>
               </div>
               {megaReady ? (
                 <>
                   <p className="mega-offer-note">
                     {unlimitedSpins ? (
                       <>
-                        You have <strong>unlimited Mega spins</strong> ready.
+                        {t('You have')} <strong>{t('unlimited Mega spins')}</strong> {t('ready.')}
                       </>
                     ) : (
                       <>
-                        You have <strong>{megaSpins} Mega {megaSpins === 1 ? 'spin' : 'spins'}</strong> ready.
+                        {t('You have')}{' '}
+                        <strong>
+                          {megaSpins === 1
+                            ? t('{n} Mega spin', { n: megaSpins })
+                            : t('{n} Mega spins', { n: megaSpins })}
+                        </strong>{' '}
+                        {t('ready.')}
                       </>
                     )}
                   </p>
@@ -697,13 +708,13 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
                       setPhase('ready');
                     }}
                   >
-                    <Sparkles size={18} /> Spin the Mega Wheel
+                    <Sparkles size={18} /> {t('Spin the Mega Wheel')}
                   </button>
                 </>
               ) : (
                 <>
                   <p className="mega-offer-note">
-                    Three Mega spins for <strong>{megaPrice}</strong>.
+                    {t('Three Mega spins for')} <strong>{megaPrice}</strong>.
                   </p>
                   {checkoutOn ? (
                     <button
@@ -712,10 +723,15 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
                       onClick={() => void buyMegaSpins()}
                       disabled={buying}
                     >
-                      {buying ? 'Processing payment…' : `Get 3 Mega Spins · ${megaPrice}`}
+                      {buying
+                        ? t('Processing payment…')
+                        : t('Get {name} · {price}', {
+                            name: t(MEGA_SPIN_PACK.name),
+                            price: megaPrice
+                          })}
                     </button>
                   ) : (
-                    <p className="mega-offer-off">Mega spins are not on sale right now.</p>
+                    <p className="mega-offer-off">{t('Mega spins are not on sale right now.')}</p>
                   )}
                 </>
               )}
@@ -725,11 +741,14 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
                 </p>
               ) : null}
               <button type="button" className="btn btn-ghost btn-block" onClick={onClose} disabled={buying}>
-                No thanks
+                {t('No thanks')}
               </button>
               <p className="mega-offer-fine">
-                Prizes are {MEGA_WHEEL_MULTIPLIER}× the daily wheel, from {formatChips(MEGA_MIN_PRIZE)} to{' '}
-                {formatChips(MEGA_MAX_PRIZE)} chips. Play chips only.
+                {t('Prizes are {multiplier}× the daily wheel, from {min} to {max} chips. Play chips only.', {
+                  multiplier: MEGA_WHEEL_MULTIPLIER,
+                  min: formatChips(MEGA_MIN_PRIZE),
+                  max: formatChips(MEGA_MAX_PRIZE)
+                })}
               </p>
             </div>
           ) : (
@@ -737,10 +756,10 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
               <header className="wheel-show-head">
                 <span className="wheel-show-kicker">
                   {mode === 'mega'
-                    ? `MEGA WHEEL · PRIZES ×${MEGA_WHEEL_MULTIPLIER}`
-                    : 'DAILY JACKPOT SPIN'}
+                    ? t('MEGA WHEEL · PRIZES ×{multiplier}', { multiplier: MEGA_WHEEL_MULTIPLIER })
+                    : t('DAILY JACKPOT SPIN')}
                 </span>
-                <h2>{mode === 'mega' ? 'The Mega Wheel' : 'The Golden Wheel'}</h2>
+                <h2>{mode === 'mega' ? t('The Mega Wheel') : t('The Golden Wheel')}</h2>
               </header>
 
               <div className="wheel-show-stage" aria-hidden="true">
@@ -781,7 +800,11 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
                 </div>
                 <div className="wheel-show-hub">
                   <Sparkles size={mode === 'mega' ? 15 : 17} />
-                  <small>{mode === 'mega' ? `MEGA ×${MEGA_WHEEL_MULTIPLIER}` : 'DAILY'}</small>
+                  <small>
+                    {mode === 'mega'
+                      ? t('MEGA ×{multiplier}', { multiplier: MEGA_WHEEL_MULTIPLIER })
+                      : t('DAILY')}
+                  </small>
                 </div>
                 <WheelHost spinning={spinning} won={won} />
               </div>
@@ -792,34 +815,38 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
                     <p className="wheel-show-copy">
                       {mode === 'mega'
                         ? unlimitedSpins
-                          ? 'Unlimited Mega spins.'
-                          : `${megaSpins} Mega ${megaSpins === 1 ? 'spin' : 'spins'} left.`
+                          ? t('Unlimited Mega spins.')
+                          : megaSpins === 1
+                            ? t('{n} Mega spin left.', { n: megaSpins })
+                            : t('{n} Mega spins left.', { n: megaSpins })
                         : profile.daily.wheelClaimedToday && profile.daily.bonusSpins > 0
-                          ? 'Your extra spin is ready.'
-                          : 'Your free spin is ready.'}
+                          ? t('Your extra spin is ready.')
+                          : t('Your free spin is ready.')}
                     </p>
                     <button
                       type="button"
                       className="btn btn-gold btn-block btn-lg wheel-show-collect wheel-show-spin"
                       onClick={() => void startSpin(mode === 'mega' ? 'mega' : 'daily')}
                     >
-                      <Sparkles size={18} /> Spin
+                      <Sparkles size={18} /> {t('Spin')}
                     </button>
                   </div>
                 ) : spinning ? (
                   <p className="wheel-show-copy" role="status">
                     {nearlyThere
-                      ? 'Easy now… almost there…'
+                      ? t('Easy now… almost there…')
                       : mode === 'mega'
-                        ? 'Miss Vega gives the Mega Wheel a spin…'
-                        : 'Miss Vega gives the wheel a spin…'}
+                        ? t('Miss Vega gives the Mega Wheel a spin…')
+                        : t('Miss Vega gives the wheel a spin…')}
                   </p>
                 ) : won && reveal ? (
                   <div className="wheel-show-result" role="status">
                     <span className="wheel-show-won-kicker">
-                      {reveal.mega ? `MEGA WIN · PRIZES ×${MEGA_WHEEL_MULTIPLIER}` : 'YOU WON'}
+                      {reveal.mega
+                        ? t('MEGA WIN · PRIZES ×{multiplier}', { multiplier: MEGA_WHEEL_MULTIPLIER })
+                        : t('YOU WON')}
                     </span>
-                    <strong>+{formatChips(reveal.prize)} chips!</strong>
+                    <strong>{t('+{chips} chips!', { chips: formatChips(reveal.prize) })}</strong>
                     {reveal.mega ? (
                       megaReady ? (
                         <button
@@ -827,7 +854,9 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
                           className="btn btn-gold btn-block btn-lg wheel-show-collect"
                           onClick={() => void startSpin('mega')}
                         >
-                          {unlimitedSpins ? 'Spin again' : `Spin again · ${megaSpins} left`}
+                          {unlimitedSpins
+                            ? t('Spin again')
+                            : t('Spin again · {n} left', { n: megaSpins })}
                         </button>
                       ) : (
                         <button
@@ -835,7 +864,7 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
                           className="btn btn-gold btn-block btn-lg wheel-show-collect"
                           onClick={onClose}
                         >
-                          Collect chips
+                          {t('Collect chips')}
                         </button>
                       )
                     ) : (
@@ -844,7 +873,7 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
                         className="btn btn-gold btn-block btn-lg wheel-show-collect"
                         onClick={collectDaily}
                       >
-                        Collect chips
+                        {t('Collect chips')}
                       </button>
                     )}
                   </div>

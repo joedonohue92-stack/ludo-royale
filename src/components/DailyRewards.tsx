@@ -12,6 +12,7 @@ import {
 import { formatLocalPrice, savedCurrency } from '../../shared/currency';
 import type { AdSlotInfo, AdStartResponse, DailyReward, Profile } from '../../shared/types';
 import { api } from '../lib/api';
+import { useI18n } from '../i18n';
 import { playSound } from '../lib/sound';
 import { AdBreakPlayer } from './AdReward';
 import { ChipIcon, Modal } from './ui';
@@ -31,6 +32,7 @@ interface ClaimResponse {
 }
 
 export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }: DailyRewardsProps) {
+  const { t } = useI18n();
   const daily = profile.daily;
   const alreadySpunIndex =
     daily.wheelClaimedToday && daily.lastWheelPrize !== null
@@ -75,7 +77,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
       playSound('prize');
       pourCoins();
     } catch (claimError) {
-      setError(claimError instanceof Error ? claimError.message : 'Could not claim today’s reward.');
+      setError(claimError instanceof Error ? t(claimError.message) : t('Could not claim today’s reward.'));
     } finally {
       setClaiming(false);
     }
@@ -88,10 +90,10 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
     setError('');
     try {
       const res = await api<AdStartResponse>('/api/ads/start', { method: 'POST', body: { purpose: 'spin' } });
-      if (!res.ads[0]) throw new Error('No adverts are ready. Please try again.');
+      if (!res.ads[0]) throw new Error(t('No adverts are ready. Please try again.'));
       setSpinAd({ sessionId: res.sessionId, ads: res.ads });
     } catch (adError) {
-      setError(adError instanceof Error ? adError.message : 'Could not start the adverts. Please try again.');
+      setError(adError instanceof Error ? t(adError.message) : t('Could not start the adverts. Please try again.'));
     } finally {
       setSpinAdBusy(false);
     }
@@ -110,7 +112,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
         setSpinAdWon(true);
       } catch (adError) {
         setSpinAd(null);
-        setError(adError instanceof Error ? adError.message : 'Could not add your extra spin. Please try again.');
+        setError(adError instanceof Error ? t(adError.message) : t('Could not add your extra spin. Please try again.'));
       }
     },
     [onProfileChange]
@@ -128,23 +130,29 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
   const renderDay = (reward: DailyReward, week: 1 | 2) => {
     const claimed = reward.day <= claimedThrough;
     const isToday = reward.day === daily.loginDay;
+    const chips = formatChips(reward.chips);
+    const title = reward.label
+      ? t('Day {day}: +{chips} chips · {label}', {
+          day: reward.day,
+          chips,
+          label: t(reward.label)
+        })
+      : t('Day {day}: +{chips} chips', { day: reward.day, chips });
     return (
       <div
         key={reward.day}
         className={`daily-day ${claimed ? 'daily-day-claimed' : ''} ${
           isToday ? 'daily-day-today' : ''
         } ${reward.label ? 'daily-day-special' : ''}`}
-        title={`Day ${reward.day}: +${formatChips(reward.chips)} chips${
-          reward.label ? ` · ${reward.label}` : ''
-        }`}
+        title={title}
       >
-        <small>Day {reward.day}</small>
+        <small>{t('Day {day}', { day: reward.day })}</small>
         <strong>
           <ChipIcon size={11} />
-          {formatChips(reward.chips)}
+          {chips}
         </strong>
         {claimed ? (
-          <span className="daily-day-check" aria-label={`Day ${reward.day} claimed`}>
+          <span className="daily-day-check" aria-label={t('Day {day} claimed', { day: reward.day })}>
             <Check size={9} strokeWidth={3.2} />
           </span>
         ) : null}
@@ -181,11 +189,16 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
       <Modal onClose={onClose} className="daily-modal">
         <div className="daily-head">
           <div>
-            <span className="modal-kicker">DAILY BONUS</span>
-            <h2>Spin. Claim. Repeat.</h2>
-            <p>One free wheel spin and a growing login reward, up to 14 days.</p>
+            <span className="modal-kicker">{t('DAILY BONUS')}</span>
+            <h2>{t('Spin. Claim. Repeat.')}</h2>
+            <p>{t('One free wheel spin and a growing login reward, up to 14 days.')}</p>
           </div>
-          <button type="button" className="icon-btn daily-close" onClick={onClose} aria-label="Close daily bonus">
+          <button
+            type="button"
+            className="icon-btn daily-close"
+            onClick={onClose}
+            aria-label={t('Close daily bonus')}
+          >
             <X size={18} />
           </button>
         </div>
@@ -197,7 +210,10 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
               className="daily-wheel"
               style={{ background: WHEEL_GRADIENT, transform: `rotate(${rotation}deg)` }}
               role="img"
-              aria-label={`Daily prize wheel with prizes from ${DAILY_WHEEL_SEGMENTS[0].label} to ${DAILY_WHEEL_SEGMENTS[DAILY_WHEEL_SEGMENTS.length - 1].label} chips`}
+              aria-label={t('Daily prize wheel with prizes from {min} to {max} chips', {
+                min: DAILY_WHEEL_SEGMENTS[0].label,
+                max: DAILY_WHEEL_SEGMENTS[DAILY_WHEEL_SEGMENTS.length - 1].label
+              })}
             >
               {DAILY_WHEEL_SEGMENTS.map((segment, index) => (
                 <span
@@ -213,7 +229,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             </div>
             <div className="daily-wheel-hub" aria-hidden="true">
               <Gift size={20} />
-              <small>DAILY</small>
+              <small>{t('DAILY')}</small>
             </div>
           </div>
 
@@ -223,11 +239,11 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
           >
             {daily.wheelAvailable
               ? daily.wheelClaimedToday && daily.bonusSpins > 0
-                ? 'Your extra spin is ready.'
-                : 'One free spin every day.'
+                ? t('Your extra spin is ready.')
+                : t('One free spin every day.')
               : revealPrize !== null
-                ? `You won +${formatChips(revealPrize)} chips today!`
-                : 'Wheel spun today.'}
+                ? t('You won +{chips} chips today!', { chips: formatChips(revealPrize) })
+                : t('Wheel spun today.')}
           </p>
           {daily.wheelAvailable ? (
             <button
@@ -236,7 +252,9 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
               onClick={() => onOpenWheel('daily')}
             >
               <Gift size={18} />{' '}
-              {daily.wheelClaimedToday && daily.bonusSpins > 0 ? 'Spin your extra spin' : 'Spin the wheel'}
+              {daily.wheelClaimedToday && daily.bonusSpins > 0
+                ? t('Spin your extra spin')
+                : t('Spin the wheel')}
             </button>
           ) : hasMegaSpins ? (
             <button
@@ -246,12 +264,14 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             >
               <Sparkles size={18} />{' '}
               {daily.unlimitedSpins
-                ? 'Spin the Mega Wheel · unlimited'
-                : `Spin the Mega Wheel · ${daily.megaSpins} left`}
+                ? t('Spin the Mega Wheel · unlimited')
+                : t('Spin the Mega Wheel · {n} left', { n: daily.megaSpins })}
             </button>
           ) : (
             <button type="button" className="btn btn-gold btn-block btn-lg daily-spin-btn" disabled>
-              {revealPrize !== null ? `Wheel spun today · +${formatChips(revealPrize)}` : 'Wheel spun today'}
+              {revealPrize !== null
+                ? t('Wheel spun today · +{chips}', { chips: formatChips(revealPrize) })
+                : t('Wheel spun today')}
             </button>
           )}
           {daily.wheelAvailable && hasMegaSpins ? (
@@ -262,24 +282,27 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             >
               <Sparkles size={16} />{' '}
               {daily.unlimitedSpins
-                ? 'Spin the Mega Wheel · unlimited'
-                : `Spin the Mega Wheel · ${daily.megaSpins} left`}
+                ? t('Spin the Mega Wheel · unlimited')
+                : t('Spin the Mega Wheel · {n} left', { n: daily.megaSpins })}
             </button>
           ) : null}
           {!daily.unlimitedSpins ? (
             <div className={`daily-adspin-card ${daily.bonusSpins > 0 ? 'daily-adspin-ready' : ''}`}>
               <div className="daily-adspin-copy">
                 <strong>
-                  <Tv size={13} /> Extra daily spin
+                  <Tv size={13} /> {t('Extra daily spin')}
                 </strong>
                 <small>
                   {daily.bonusSpins > 0
                     ? daily.wheelClaimedToday
-                      ? 'Your extra spin is ready. Spin the wheel above.'
-                      : 'Extra spin earned. It is yours after your free spin.'
+                      ? t('Your extra spin is ready. Spin the wheel above.')
+                      : t('Extra spin earned. It is yours after your free spin.')
                     : daily.adSpinAvailable
-                      ? `Watch ${SPIN_AD_COUNT} short adverts (about ${SPIN_AD_ABOUT_SECONDS} seconds) to earn one more spin today.`
-                      : 'Extra spin claimed today. Come back tomorrow.'}
+                      ? t(
+                          'Watch {count} short adverts (about {seconds} seconds) to earn one more spin today.',
+                          { count: SPIN_AD_COUNT, seconds: SPIN_AD_ABOUT_SECONDS }
+                        )
+                      : t('Extra spin claimed today. Come back tomorrow.')}
                 </small>
               </div>
               {daily.bonusSpins > 0 ? (
@@ -288,7 +311,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
                   className="btn btn-gold btn-sm"
                   onClick={() => onOpenWheel('daily')}
                 >
-                  Spin now
+                  {t('Spin now')}
                 </button>
               ) : daily.adSpinAvailable ? (
                 <button
@@ -297,11 +320,11 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
                   onClick={() => void startSpinAd()}
                   disabled={spinAdBusy || Boolean(spinAd)}
                 >
-                  <Tv size={14} /> {spinAdBusy ? 'Starting…' : 'Watch ads'}
+                  <Tv size={14} /> {spinAdBusy ? t('Starting…') : t('Watch ads')}
                 </button>
               ) : (
                 <span className="daily-adspin-done">
-                  <Check size={12} strokeWidth={3} /> Done
+                  <Check size={12} strokeWidth={3} /> {t('Done')}
                 </span>
               )}
             </div>
@@ -310,22 +333,22 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             <div className="daily-mega-promo">
               <div className="daily-mega-promo-copy">
                 <strong>
-                  <Sparkles size={13} /> Mega Wheel
+                  <Sparkles size={13} /> {t('Mega Wheel')}
                 </strong>
-                <small>Every prize ×5 · 3 spins for {megaPrice}.</small>
+                <small>{t('Every prize ×5 · 3 spins for {price}.', { price: megaPrice })}</small>
               </div>
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenWheel('offer')}>
-                Get spins
+                {t('Get spins')}
               </button>
             </div>
           ) : null}
           <details className="wheel-odds">
-            <summary>Prize odds</summary>
-            <p>Each spin is a secure random draw with these exact chances.</p>
+            <summary>{t('Prize odds')}</summary>
+            <p>{t('Each spin is a secure random draw with these exact chances.')}</p>
             <div className="wheel-odds-grid">
               {WHEEL_ODDS.map((odd) => (
                 <span key={odd.chips}>
-                  <b>{formatChips(odd.chips)}</b> chips · {odd.weight}%
+                  <b>{formatChips(odd.chips)}</b> {t('chips · {weight}%', { weight: odd.weight })}
                 </span>
               ))}
             </div>
@@ -335,20 +358,20 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
         <section className="daily-streak-section" aria-labelledby="daily-streak-heading">
           <div className="daily-streak-head">
             <div>
-              <span className="kicker">LOGIN STREAK</span>
+              <span className="kicker">{t('LOGIN STREAK')}</span>
               <h3 id="daily-streak-heading">
-                Day {daily.loginDay} of {DAILY_LOGIN_REWARDS.length}
+                {t('Day {day} of {total}', { day: daily.loginDay, total: DAILY_LOGIN_REWARDS.length })}
               </h3>
             </div>
             <span className="daily-streak-note">
-              {daily.claimedToday ? 'Claimed today' : 'Ready to claim'}
+              {daily.claimedToday ? t('Claimed today') : t('Ready to claim')}
             </span>
           </div>
 
           <div className="daily-track">
-            <span className="daily-week-name">WEEK 1</span>
+            <span className="daily-week-name">{t('WEEK 1')}</span>
             <div className="daily-grid">{DAILY_LOGIN_REWARDS.slice(0, 7).map((reward) => renderDay(reward, 1))}</div>
-            <span className="daily-week-name">WEEK 2</span>
+            <span className="daily-week-name">{t('WEEK 2')}</span>
             <div className="daily-grid">{DAILY_LOGIN_REWARDS.slice(7, 14).map((reward) => renderDay(reward, 2))}</div>
           </div>
 
@@ -359,19 +382,30 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             disabled={claiming || !profile.daily.claimAvailable}
           >
             {claiming
-              ? 'Claiming…'
+              ? t('Claiming…')
               : daily.claimAvailable
-                ? `Claim Day ${daily.loginDay} · +${formatChips(todayReward.chips)} chips`
-                : `Day ${daily.loginDay} claimed today`}
+                ? t('Claim Day {day} · +{chips} chips', {
+                    day: daily.loginDay,
+                    chips: formatChips(todayReward.chips)
+                  })
+                : t('Day {day} claimed today', { day: daily.loginDay })}
           </button>
           <p className="daily-streak-caption">
             {daily.claimAvailable
-              ? `Miss a day and the streak restarts at Day 1. ${
-                  todayReward.label ? `${todayReward.label} today.` : ''
-                }`
-              : `Come back tomorrow for Day ${nextDay} · +${formatChips(nextReward.chips)} chips${
-                  nextDay === 1 ? ' (new cycle)' : ''
-                }.`}
+              ? todayReward.label
+                ? t('Miss a day and the streak restarts at Day 1. {label} today.', {
+                    label: t(todayReward.label)
+                  })
+                : t('Miss a day and the streak restarts at Day 1.')
+              : nextDay === 1
+                ? t('Come back tomorrow for Day {day} · +{chips} chips (new cycle).', {
+                    day: nextDay,
+                    chips: formatChips(nextReward.chips)
+                  })
+                : t('Come back tomorrow for Day {day} · +{chips} chips.', {
+                    day: nextDay,
+                    chips: formatChips(nextReward.chips)
+                  })}
           </p>
         </section>
 
@@ -383,12 +417,13 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
 
         <div className="daily-foot">
           <span className="daily-balance">
-            <ChipIcon size={13} /> Balance {formatChips(profile.chips)} chips
+            <ChipIcon size={13} />{' '}
+            {t('Balance {chips} chips', { chips: formatChips(profile.chips) })}
           </span>
           <button type="button" className="btn btn-secondary btn-block" onClick={onClose}>
-            Back to the lobby
+            {t('Back to the lobby')}
           </button>
-          <p className="daily-reset-note">Daily gifts reset at 00:00 UTC. Play chips only.</p>
+          <p className="daily-reset-note">{t('Daily gifts reset at 00:00 UTC. Play chips only.')}</p>
         </div>
       </Modal>
 
@@ -398,10 +433,10 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
           ads={spinAd.ads}
           rewardNote={
             <>
-              <Tv size={14} /> +1 daily spin after both ads
+              <Tv size={14} /> {t('+1 daily spin after both ads')}
             </>
           }
-          loadingText="Adding your extra spin…"
+          loadingText={t('Adding your extra spin…')}
           onComplete={finishSpinAd}
         />
       ) : null}
@@ -417,10 +452,10 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             <span className="success-check">
               <Check size={28} strokeWidth={3} />
             </span>
-            <span className="modal-kicker">ADS COMPLETE</span>
-            <h2>Extra spin ready!</h2>
+            <span className="modal-kicker">{t('ADS COMPLETE')}</span>
+            <h2>{t('Extra spin ready!')}</h2>
             <p className="checkout-success-copy">
-              Spin the wheel again for another prize. The extra spin is good until the daily reset.
+              {t('Spin the wheel again for another prize. The extra spin is good until the daily reset.')}
             </p>
             <button
               type="button"
@@ -430,10 +465,10 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
                 onOpenWheel('daily');
               }}
             >
-              Spin the wheel
+              {t('Spin the wheel')}
             </button>
             <button type="button" className="btn btn-ghost btn-block" onClick={() => setSpinAdWon(false)}>
-              Later
+              {t('Later')}
             </button>
           </div>
         </Modal>

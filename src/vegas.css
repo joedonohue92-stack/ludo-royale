@@ -1627,3 +1627,43 @@ body {
     font-size: 11px;
   }
 }
+
+/* ==========================================================================
+   Language picker
+   ========================================================================== */
+
+.lang-picker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--cream, #fff4d6);
+}
+
+.lang-picker > svg {
+  flex: none;
+  color: #f6cf87;
+}
+
+.lang-select {
+  max-width: 172px;
+  padding: 7px 9px;
+  color: var(--cream, #fff4d6);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #2a0a4a;
+  border: 1px solid rgba(238, 204, 137, 0.35);
+  border-radius: 10px;
+}
+
+.lang-select option {
+  color: #fff4d6;
+  background: #2a0a4a;
+}
+
+.lang-picker-compact {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 10px;
+}

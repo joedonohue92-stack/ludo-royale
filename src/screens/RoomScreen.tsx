@@ -13,6 +13,7 @@ import { ROOM_SEAT_COLORS } from '../../shared/ludo';
 import type { Profile, RoomState } from '../../shared/types';
 import type { ToastTone } from '../types';
 import { Avatar } from '../components/ui';
+import { useI18n } from '../i18n';
 
 interface RoomScreenProps {
   room: RoomState;
@@ -56,6 +57,7 @@ export function RoomScreen({
   onLeave,
   onToast
 }: RoomScreenProps) {
+  const { t } = useI18n();
   const [pending, setPending] = useState<'bot' | 'start' | null>(null);
   const tier = getTier(room.tierId);
   const host = room.players.find((player) => player.id === room.hostId);
@@ -69,14 +71,14 @@ export function RoomScreen({
 
   const copyInvite = async () => {
     const ok = await writeClipboard(inviteLink);
-    if (ok) onToast('Invite link copied. Send it to a friend.', 'success');
-    else onToast(`Share this room code: ${room.code}`, 'info');
+    if (ok) onToast(t('Invite link copied. Send it to a friend.'), 'success');
+    else onToast(t('Share this room code: {code}', { code: room.code }), 'info');
   };
 
   const copyCode = async () => {
     const ok = await writeClipboard(room.code);
-    if (ok) onToast('Room code copied.', 'success');
-    else onToast(`Room code: ${room.code}`, 'info');
+    if (ok) onToast(t('Room code copied.'), 'success');
+    else onToast(t('Room code: {code}', { code: room.code }), 'info');
   };
 
   const addBot = async () => {
@@ -102,14 +104,19 @@ export function RoomScreen({
   return (
     <div className="screen room-screen">
       <header className="subpage-topbar">
-        <button type="button" className="icon-btn" onClick={onLeave} aria-label="Leave room">
+        <button type="button" className="icon-btn" onClick={onLeave} aria-label={t('Leave room')}>
           <ArrowLeft size={20} />
         </button>
         <div className="subpage-title">
-          <span className="kicker">PRIVATE TABLE</span>
-          <strong>{tier?.name ?? 'Ludo Table'}</strong>
+          <span className="kicker">{t('PRIVATE TABLE')}</span>
+          <strong>{tier ? t(tier.name) : t('Ludo Table')}</strong>
         </div>
-        <button type="button" className="icon-btn" onClick={() => void copyInvite()} aria-label="Copy invite link">
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={() => void copyInvite()}
+          aria-label={t('Copy invite link')}
+        >
           <Copy size={19} />
         </button>
       </header>
@@ -117,36 +124,38 @@ export function RoomScreen({
       <div className="screen-body room-body">
         <section className="room-code-card">
           <div className="room-code-glow" aria-hidden="true" />
-          <span className="kicker">ROOM CODE</span>
-          <div className="room-code" aria-label={`Room code ${room.code}`}>
+          <span className="kicker">{t('ROOM CODE')}</span>
+          <div className="room-code" aria-label={t('Room code {code}', { code: room.code })}>
             {room.code.split('').map((char, index) => (
               <span key={`${char}-${index}`}>{char}</span>
             ))}
           </div>
           <div className="room-code-actions">
             <button type="button" className="btn btn-gold btn-sm" onClick={() => void copyInvite()}>
-              <Copy size={14} /> Copy invite link
+              <Copy size={14} /> {t('Copy invite link')}
             </button>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => void copyCode()}>
-              Copy code
+              {t('Copy code')}
             </button>
           </div>
           <p className="room-code-note">
-            Friends who open the link join this free table. No entry fee, no XP and no chip rewards.
+            {t(
+              'Friends who open the link join this free table. No entry fee, no XP and no chip rewards.'
+            )}
           </p>
         </section>
 
         <div className="room-stakes-row">
           <div className="room-stat">
-            <small>ENTRY</small>
-            <strong>Free</strong>
+            <small>{t('ENTRY')}</small>
+            <strong>{t('Free')}</strong>
           </div>
           <div className="room-stat">
-            <small>REWARDS</small>
-            <strong>None</strong>
+            <small>{t('REWARDS')}</small>
+            <strong>{t('None')}</strong>
           </div>
           <div className="room-stat">
-            <small>SEATS</small>
+            <small>{t('SEATS')}</small>
             <strong>
               {room.players.length} / {room.maxPlayers}
             </strong>
@@ -156,10 +165,10 @@ export function RoomScreen({
         <section aria-labelledby="room-players-heading">
           <div className="section-heading">
             <div>
-              <span className="kicker">THE TABLE</span>
-              <h2 id="room-players-heading">Players</h2>
+              <span className="kicker">{t('THE TABLE')}</span>
+              <h2 id="room-players-heading">{t('Players')}</h2>
             </div>
-            <span className="section-note">2–4 seats</span>
+            <span className="section-note">{t('2–4 seats')}</span>
           </div>
           <div className="seat-list">
             {slots.map(({ color, seat }) =>
@@ -176,21 +185,22 @@ export function RoomScreen({
                       <strong>{seat.name}</strong>
                       {seat.id === room.hostId ? (
                         <span className="mini-badge mini-badge-gold">
-                          <Crown size={10} /> Host
+                          <Crown size={10} /> {t('Host')}
                         </span>
                       ) : null}
                       {seat.isBot ? (
                         <span className="mini-badge mini-badge-bot">
-                          <Bot size={10} /> Bot
+                          <Bot size={10} /> {t('Bot')}
                         </span>
                       ) : null}
                     </div>
                     <small>
-                      Level {seat.level} {seat.id === profile.id ? '· You' : ''}
-                      {!seat.isBot && !seat.connected ? ' · Reconnecting…' : ''}
+                      {t('Level {level}', { level: seat.level })}
+                      {seat.id === profile.id ? ` · ${t('You')}` : ''}
+                      {!seat.isBot && !seat.connected ? ` · ${t('Reconnecting…')}` : ''}
                     </small>
                   </div>
-                  <span className="seat-ready" aria-label="Seated">
+                  <span className="seat-ready" aria-label={t('Seated')}>
                     <Check size={14} strokeWidth={3} />
                   </span>
                 </div>
@@ -198,8 +208,8 @@ export function RoomScreen({
                 <div key={color} className={`room-seat room-seat-empty seat-${color}`}>
                   <span className="empty-seat-orb" aria-hidden="true" />
                   <div className="room-seat-info">
-                    <strong>Open seat</strong>
-                    <small>Invite a friend or add a bot</small>
+                    <strong>{t('Open seat')}</strong>
+                    <small>{t('Invite a friend or add a bot')}</small>
                   </div>
                 </div>
               )
@@ -218,11 +228,11 @@ export function RoomScreen({
               >
                 {pending === 'start' ? (
                   <>
-                    <LoaderCircle size={18} className="spin" /> Shuffling the deck…
+                    <LoaderCircle size={18} className="spin" /> {t('Shuffling the deck…')}
                   </>
                 ) : (
                   <>
-                    <Play size={18} fill="currentColor" /> Start game
+                    <Play size={18} fill="currentColor" /> {t('Start game')}
                   </>
                 )}
               </button>
@@ -235,20 +245,22 @@ export function RoomScreen({
                 >
                   {pending === 'bot' ? (
                     <>
-                      <LoaderCircle size={17} className="spin" /> Seating the bot…
+                      <LoaderCircle size={17} className="spin" /> {t('Seating the bot…')}
                     </>
                   ) : (
                     <>
-                      <Bot size={18} /> Add a bot
+                      <Bot size={18} /> {t('Add a bot')}
                     </>
                   )}
                 </button>
               ) : null}
               {room.players.length < 2 ? (
-                <p className="inline-note">You need at least two seats to start. Add a bot or invite a friend.</p>
+                <p className="inline-note">
+                  {t('You need at least two seats to start. Add a bot or invite a friend.')}
+                </p>
               ) : (
                 <p className="inline-note">
-                  Private games are just for fun. No entry fee, no XP and no chips are won or lost.
+                  {t('Private games are just for fun. No entry fee, no XP and no chips are won or lost.')}
                 </p>
               )}
             </>
@@ -256,14 +268,14 @@ export function RoomScreen({
             <div className="waiting-host">
               <LoaderCircle size={19} className="spin" />
               <div>
-                <strong>Waiting for {host?.name ?? 'the host'}</strong>
-                <small>The game starts when the host deals you in.</small>
+                <strong>{t('Waiting for {name}', { name: host?.name ?? t('the host') })}</strong>
+                <small>{t('The game starts when the host deals you in.')}</small>
               </div>
             </div>
           )}
 
           <button type="button" className="btn btn-ghost btn-block" onClick={onLeave}>
-            <ArrowLeft size={16} /> Leave room
+            <ArrowLeft size={16} /> {t('Leave room')}
           </button>
         </div>
       </div>

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { avatarImage } from '../../shared/catalog';
 import type { Profile } from '../../shared/types';
+import { useI18n } from '../i18n';
 
 /* --------------------------------- Brand --------------------------------- */
 
@@ -111,6 +112,7 @@ export function Dice({
   className?: string;
 }) {
   const theme = styleId.replace(/^dice_/, '');
+  const { t } = useI18n();
   const [rattleFace, setRattleFace] = useState(1);
 
   /* While the die rattles, flash through faces so it never reveals the result early.
@@ -143,7 +145,9 @@ export function Dice({
       key={rolling ? 'rolling' : popKey}
       className={`die die-${theme} die-${size} ${stateClass} ${className}`}
       role="img"
-      aria-label={rolling ? 'Dice rolling' : shown ? `Dice showing ${shown}` : 'Dice'}
+      aria-label={
+        rolling ? t('Dice rolling') : shown ? t('Dice showing {n}', { n: shown }) : t('Dice')
+      }
     >
       {shown === null ? (
         <span className="die-question">?</span>
@@ -184,6 +188,7 @@ const ADS = [
 ];
 
 export function AdBanner() {
+  const { t } = useI18n();
   const [index, setIndex] = useState(0);
   useEffect(() => {
     const id = window.setInterval(() => setIndex((i) => (i + 1) % ADS.length), 6500);
@@ -192,15 +197,15 @@ export function AdBanner() {
   const ad = ADS[index];
   const Icon = ad.icon;
   return (
-    <div className="ad-banner" role="complementary" aria-label="Advertisement">
-      <span className="ad-tag">SPONSORED</span>
+    <div className="ad-banner" role="complementary" aria-label={t('Advertisement')}>
+      <span className="ad-tag">{t('SPONSORED')}</span>
       <div className="ad-creative" key={index}>
         <span className="ad-icon" style={{ color: ad.color }}>
           <Icon size={16} strokeWidth={2.2} />
         </span>
         <span className="ad-copy">
-          <strong>{ad.title}</strong>
-          <span>{ad.text}</span>
+          <strong>{t(ad.title)}</strong>
+          <span>{t(ad.text)}</span>
         </span>
       </div>
     </div>
@@ -257,6 +262,7 @@ export function TopBar({
   onProfile: () => void;
   showAvatar?: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <header className="topbar">
       <BrandMark />
@@ -265,7 +271,9 @@ export function TopBar({
           type="button"
           className="chip-pill"
           onClick={onChips}
-          aria-label={`${profile.chips.toLocaleString('en-US')} chips. Open the Coin Shop.`}
+          aria-label={t('{chips} chips. Open the Coin Shop.', {
+            chips: profile.chips.toLocaleString('en-US')
+          })}
         >
           <ChipIcon size={18} />
           <span className="chip-pill-num">{profile.chips.toLocaleString('en-US')}</span>
@@ -274,7 +282,12 @@ export function TopBar({
           </span>
         </button>
         {showAvatar ? (
-          <button type="button" className="avatar-btn" onClick={onProfile} aria-label="Open your profile">
+          <button
+            type="button"
+            className="avatar-btn"
+            onClick={onProfile}
+            aria-label={t('Open your profile')}
+          >
             <Avatar avatarId={profile.equipped.avatar} size={36} />
           </button>
         ) : null}
@@ -302,13 +315,15 @@ export function BottomNav({
   onChange: (tab: TabId) => void;
   badges?: Partial<Record<TabId, number>>;
 }) {
+  const { t } = useI18n();
   return (
-    <nav className="bottom-nav" aria-label="Main navigation">
+    <nav className="bottom-nav" aria-label={t('Main navigation')}>
       <div className="bottom-nav-inner">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = item.id === active;
           const badge = badges?.[item.id] ?? 0;
+          const label = t(item.label);
           return (
             <button
               key={item.id}
@@ -316,13 +331,15 @@ export function BottomNav({
               className={`nav-btn ${isActive ? 'nav-btn-active' : ''}`}
               onClick={() => onChange(item.id)}
               aria-current={isActive ? 'page' : undefined}
-              aria-label={badge > 0 ? `${item.label}, ${badge} waiting` : undefined}
+              aria-label={
+                badge > 0 ? t('{label}, {count} waiting', { label, count: badge }) : undefined
+              }
             >
               <span className="nav-icon">
                 <Icon size={20} strokeWidth={isActive ? 2.4 : 1.9} />
                 {badge > 0 ? <span className="nav-badge">{badge > 9 ? '9+' : badge}</span> : null}
               </span>
-              <span>{item.label}</span>
+              <span>{label}</span>
             </button>
           );
         })}
@@ -370,10 +387,11 @@ export function BoardSwatch({
 }
 
 export function LevelPill({ level }: { level: number }) {
+  const { t } = useI18n();
   return (
     <span className="level-pill">
       <Crown size={11} strokeWidth={2.4} />
-      LV {level}
+      {t('LV {level}', { level })}
     </span>
   );
 }

@@ -24,6 +24,7 @@ import {
 } from '../../shared/ludo';
 import type { GamePlayer, GameState, PlayerColor } from '../../shared/types';
 import { Avatar } from './ui';
+import { useI18n } from '../i18n';
 
 interface BoardCell {
   x: number;
@@ -600,6 +601,7 @@ export function Board({
   /** Show only the board, yards and pieces (used in the store preview). */
   preview?: boolean;
 }) {
+  const { t } = useI18n();
   const theme = boardId.replace(/^board_/, '');
   const rotation = PERSPECTIVE_ROTATION[perspectiveColor] ?? 0;
   const movableSet = useMemo(
@@ -819,10 +821,23 @@ export function Board({
                   if (tokenIndex !== null) onMove(tokenIndex);
                   else onPlayerClick?.(player);
                 }}
-                aria-label={`View ${isLocal ? 'your' : `${shortName(player.name)}'s`} stats${
-                  player.isBot ? '' : `. Timeouts used ${timeoutsUsed} of ${MAX_TIMEOUTS}`
-                }`}
-                title={`${player.name} · tap for stats`}
+                aria-label={
+                  isLocal
+                    ? player.isBot
+                      ? t('View your stats')
+                      : t('View your stats. Timeouts used {used} of {max}', {
+                          used: timeoutsUsed,
+                          max: MAX_TIMEOUTS
+                        })
+                    : player.isBot
+                      ? t('View {name} stats', { name: shortName(player.name) })
+                      : t('View {name} stats. Timeouts used {used} of {max}', {
+                          name: shortName(player.name),
+                          used: timeoutsUsed,
+                          max: MAX_TIMEOUTS
+                        })
+                }
+                title={t('{name} · tap for stats', { name: player.name })}
               >
                 <span className="yard-avatar">
                   <Avatar avatarId={player.avatarId} size={46} ring={player.color} />
@@ -843,20 +858,20 @@ export function Board({
                   ) : null}
                 </span>
                 {active ? (
-                  <span className="yard-turn-flag">TURN</span>
+                  <span className="yard-turn-flag">{t('TURN')}</span>
                 ) : firstPlace && game.phase !== 'finished' ? (
-                  <span className="yard-turn-flag yard-first-flag">1ST</span>
+                  <span className="yard-turn-flag yard-first-flag">{t('1ST')}</span>
                 ) : null}
                 <span className="yard-badge-pill">
-                  <strong>{isLocal ? 'You' : shortName(player.name)}</strong>
+                  <strong>{isLocal ? t('You') : shortName(player.name)}</strong>
                   <small>
                     {firstPlace && game.phase !== 'finished'
-                      ? '1st place'
+                      ? t('1st place')
                       : player.isBot
-                        ? `Bot · ${home}/4`
+                        ? t('Bot · {home}/4', { home })
                         : !player.connected
-                          ? 'Reconnecting…'
-                          : `${home}/4 home`}
+                          ? t('Reconnecting…')
+                          : t('{home}/4 home', { home })}
                   </small>
                 </span>
               </button>
@@ -903,9 +918,10 @@ export function Board({
             zIndex: layer,
             '--token-scale': scale
           } as CSSProperties;
-          const label = `${view.player.name}'s token ${view.tokenIndex + 1}${
-            movable ? ', tap to move' : ''
-          }`;
+          const label = `${t("{name}'s token {number}", {
+            name: view.player.name,
+            number: view.tokenIndex + 1
+          })}${movable ? t(', tap to move') : ''}`;
           const returned = returnedKeys.has(pieceKey);
           return (
             <button
@@ -923,7 +939,7 @@ export function Board({
               }}
               disabled={!movable}
               aria-label={label}
-              title={movable ? 'Tap to move this token' : undefined}
+              title={movable ? t('Tap to move this token') : undefined}
             >
               <Piece color={view.player.color} theme={theme} />
             </button>

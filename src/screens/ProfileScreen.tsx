@@ -14,6 +14,7 @@ import {
   KeyRound,
   Flame,
   Gamepad2,
+  Globe,
   Info,
   LogIn,
   LogOut,
@@ -42,6 +43,8 @@ import {
 import type { Profile, StoreItem } from '../../shared/types';
 import { validateDisplayName } from '../../shared/safety';
 import { api, clearSavedToken } from '../lib/api';
+import { localeFor, useI18n } from '../i18n';
+import { LanguagePicker } from '../components/LanguagePicker';
 import type { StoreTab, ToastTone } from '../types';
 import { Avatar, BoardSwatch, ChipIcon, Dice, Modal, TopBar } from '../components/ui';
 
@@ -71,7 +74,7 @@ const RULES = [
   'Land on an opponent on a normal square to send them back to their yard.',
   'Start squares and star squares are safe. No token can be captured there.',
   'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.',
-  `You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After ${MAX_TIMEOUTS} timeouts, the next one removes you from the game and a bot takes over.`,
+  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over.',
   'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.',
   'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.'
 ];
@@ -133,6 +136,8 @@ export function ProfileScreen({
   onOpenStore,
   onOpenFairness
 }: ProfileScreenProps) {
+  const { t, lang } = useI18n();
+  const locale = localeFor(lang);
   const xp = xpProgress(profile.xp);
   const winRate = profile.stats.games > 0 ? Math.round((profile.stats.wins / profile.stats.games) * 100) : 0;
   const nextUnlock = STORE_ITEMS.find((item) => item.unlockLevel === xp.level + 1);
@@ -174,8 +179,8 @@ export function ProfileScreen({
     setFriendBusyId(playerId);
     const result = await onRemoveFriend(playerId);
     setFriendBusyId('');
-    if (result.ok) onToast(`${name} removed from friends.`, 'success');
-    else onToast(result.error ?? 'Could not remove friend.', 'error');
+    if (result.ok) onToast(t('{name} removed from friends.', { name }), 'success');
+    else onToast(t(result.error ?? 'Could not remove friend.'), 'error');
   };
 
   const handleRespondFriend = async (playerId: string, name: string, action: 'accept' | 'decline') => {
@@ -184,9 +189,9 @@ export function ProfileScreen({
     const result = await onRespondFriendRequest(playerId, action);
     setFriendBusyId('');
     if (result.ok) {
-      onToast(action === 'accept' ? `${name} is now your friend.` : `Request from ${name} declined.`, 'success');
+      onToast(t(action === 'accept' ? '{name} is now your friend.' : 'Request from {name} declined.', { name }), 'success');
     } else {
-      onToast(result.error ?? 'Could not answer the friend request.', 'error');
+      onToast(t(result.error ?? 'Could not answer the friend request.'), 'error');
     }
   };
 
@@ -195,8 +200,8 @@ export function ProfileScreen({
     setFriendBusyId(playerId);
     const result = await onCancelFriendRequest(playerId);
     setFriendBusyId('');
-    if (result.ok) onToast(`Request to ${name} cancelled.`, 'success');
-    else onToast(result.error ?? 'Could not cancel the request.', 'error');
+    if (result.ok) onToast(t('Request to {name} cancelled.', { name }), 'success');
+    else onToast(t(result.error ?? 'Could not cancel the request.'), 'error');
   };
 
   const handleUnblock = async (playerId: string, name: string) => {
@@ -204,8 +209,8 @@ export function ProfileScreen({
     setUnblockBusyId(playerId);
     const result = await onUnblockPlayer(playerId);
     setUnblockBusyId('');
-    if (result.ok) onToast(`${name} unblocked.`, 'success');
-    else onToast(result.error ?? 'Could not unblock player.', 'error');
+    if (result.ok) onToast(t('{name} unblocked.', { name }), 'success');
+    else onToast(t(result.error ?? 'Could not unblock player.'), 'error');
   };
 
   const openRecovery = () => {
@@ -223,7 +228,7 @@ export function ProfileScreen({
       setRecoveryCode(res.code);
       onProfileChange(res.profile);
     } catch (error) {
-      setRecoveryError(error instanceof Error ? error.message : 'Could not create a recovery code.');
+      setRecoveryError(t(error instanceof Error ? error.message : 'Could not create a recovery code.'));
     } finally {
       setRecoveryBusy(false);
     }
@@ -232,9 +237,9 @@ export function ProfileScreen({
   const copyRecoveryCode = async () => {
     try {
       await navigator.clipboard.writeText(recoveryCode);
-      onToast('Recovery code copied.', 'success');
+      onToast(t('Recovery code copied.'), 'success');
     } catch {
-      onToast('Select the code and copy it by hand.', 'info');
+      onToast(t('Select the code and copy it by hand.'), 'info');
     }
   };
 
@@ -248,7 +253,7 @@ export function ProfileScreen({
     event.preventDefault();
     if (restoreBusy) return;
     if (!restoreValue.trim()) {
-      setRestoreError('Enter your recovery code.');
+      setRestoreError(t('Enter your recovery code.'));
       return;
     }
     setRestoreBusy(true);
@@ -259,7 +264,7 @@ export function ProfileScreen({
       setRestoreOpen(false);
       setRestoreValue('');
     } else {
-      setRestoreError(result.error ?? 'Could not restore that account.');
+      setRestoreError(t(result.error ?? 'Could not restore that account.'));
     }
   };
 
@@ -277,9 +282,9 @@ export function ProfileScreen({
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      onToast('Your data file was downloaded.', 'success');
+      onToast(t('Your data file was downloaded.'), 'success');
     } catch (error) {
-      onToast(error instanceof Error ? error.message : 'Could not export your data.', 'error');
+      onToast(t(error instanceof Error ? error.message : 'Could not export your data.'), 'error');
     } finally {
       setExportBusy(false);
     }
@@ -312,11 +317,11 @@ export function ProfileScreen({
     if (authBusy) return;
     const email = authEmail.trim();
     if (!email) {
-      setAuthError('Enter your email address.');
+      setAuthError(t('Enter your email address.'));
       return;
     }
     if (authPassword.length < 8) {
-      setAuthError('Use at least 8 characters for your password.');
+      setAuthError(t('Use at least 8 characters for your password.'));
       return;
     }
     setAuthBusy(true);
@@ -327,7 +332,7 @@ export function ProfileScreen({
         method: 'POST',
         body: { email, password: authPassword }
       });
-      const notice = authMode === 'create' ? 'Account created. Your progress is saved.' : 'Signed in.';
+      const notice = t(authMode === 'create' ? 'Account created. Your progress is saved.' : 'Signed in.');
       setAuthBusy(false);
       setAuthOpen(false);
       setAuthPassword('');
@@ -335,7 +340,7 @@ export function ProfileScreen({
     } catch (error) {
       const code = (error as { code?: string }).code;
       if (code === 'email_in_use') setAuthMode('signin');
-      setAuthError(error instanceof Error ? error.message : 'Could not continue.');
+      setAuthError(t(error instanceof Error ? error.message : 'Could not continue.'));
       setAuthBusy(false);
     }
   };
@@ -345,9 +350,11 @@ export function ProfileScreen({
     const label = provider === 'google' ? 'Google' : 'Microsoft';
     if (provider === 'google' ? !googleAuth : !microsoftAuth) {
       setAuthError(
-        provider === 'google'
-          ? 'Google sign-in is not set up on this server yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.'
-          : 'Microsoft sign-in is not set up on this server yet. Add MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET.'
+        t(
+          provider === 'google'
+            ? 'Google sign-in is not set up on this server yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.'
+            : 'Microsoft sign-in is not set up on this server yet. Add MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET.'
+        )
       );
       return;
     }
@@ -357,7 +364,7 @@ export function ProfileScreen({
       const res = await api<{ url: string }>(`/api/auth/${provider}/start`, { method: 'POST' });
       window.location.assign(res.url);
     } catch (error) {
-      setAuthError(error instanceof Error ? error.message : `Could not start ${label} sign-in.`);
+      setAuthError(t(error instanceof Error ? error.message : 'Could not start {provider} sign-in.', { provider: label }));
       setAuthBusy(false);
     }
   };
@@ -367,9 +374,9 @@ export function ProfileScreen({
     setSignOutBusy(true);
     try {
       const res = await api<{ profile: Profile; token: string }>('/api/auth/signout', { method: 'POST' });
-      onAccountSession(res.profile, res.token, 'Signed out. You are now playing as a guest.');
+      onAccountSession(res.profile, res.token, t('Signed out. You are now playing as a guest.'));
     } catch (error) {
-      onToast(error instanceof Error ? error.message : 'Could not sign out.', 'error');
+      onToast(t(error instanceof Error ? error.message : 'Could not sign out.'), 'error');
       setSignOutBusy(false);
     }
   };
@@ -383,12 +390,12 @@ export function ProfileScreen({
       clearSavedToken();
       window.location.reload();
     } catch (error) {
-      setDeleteError(error instanceof Error ? error.message : 'Could not delete your account.');
+      setDeleteError(t(error instanceof Error ? error.message : 'Could not delete your account.'));
       setDeleteBusy(false);
     }
   };
 
-  const joined = new Date(profile.createdAt).toLocaleDateString('en-US', {
+  const joined = new Date(profile.createdAt).toLocaleDateString(locale, {
     month: 'short',
     year: 'numeric'
   });
@@ -404,7 +411,7 @@ export function ProfileScreen({
     if (nameBusy) return;
     const nameCheck = validateDisplayName(nameValue);
     if (!nameCheck.ok) {
-      setNameError(nameCheck.error);
+      setNameError(t(nameCheck.error));
       return;
     }
     setNameBusy(true);
@@ -416,9 +423,9 @@ export function ProfileScreen({
       });
       onProfileChange(res.profile);
       setNameOpen(false);
-      onToast('Display name updated.', 'success');
+      onToast(t('Display name updated.'), 'success');
     } catch (error) {
-      setNameError(error instanceof Error ? error.message : 'Could not update your name.');
+      setNameError(t(error instanceof Error ? error.message : 'Could not update your name.'));
     } finally {
       setNameBusy(false);
     }
@@ -438,14 +445,14 @@ export function ProfileScreen({
           <div className="suspension-banner" role="alert">
             <AlertTriangle size={18} aria-hidden="true" />
             <div>
-              <strong>Account suspended</strong>
+              <strong>{t('Account suspended')}</strong>
               <span>
-                You cannot join tables or use chat until{' '}
-                {new Date(profile.suspendedUntil as number).toLocaleString('en-US', {
+                {t('You cannot join tables or use chat until')}{' '}
+                {new Date(profile.suspendedUntil as number).toLocaleString(locale, {
                   dateStyle: 'medium',
                   timeStyle: 'short'
                 })}.
-                {profile.suspensionReason ? ` Reason: ${profile.suspensionReason}.` : ''}
+                {profile.suspensionReason ? ` ${t('Reason: {reason}.', { reason: profile.suspensionReason })}` : ''}
               </span>
             </div>
           </div>
@@ -456,17 +463,18 @@ export function ProfileScreen({
             <span className="profile-level-badge">{xp.level}</span>
           </div>
           <div className="profile-identity">
-            <span className="kicker">MEMBER SINCE {joined.toUpperCase()}</span>
+                        <span className="kicker">{t('MEMBER SINCE {date}', { date: joined.toUpperCase() })}</span>
+
             <h1>{profile.name}</h1>
             <button type="button" className="name-edit-btn" onClick={openName}>
-              <Pencil size={13} /> Change name
+              <Pencil size={13} /> {t('Change name')}
             </button>
           </div>
           <div className="profile-chips">
             <ChipIcon size={22} />
             <span>
               <strong>{formatChips(profile.chips)}</strong>
-              <small>chips</small>
+              <small>{t('chips')}</small>
             </span>
           </div>
         </section>
@@ -474,8 +482,8 @@ export function ProfileScreen({
         <section className="level-card">
           <div className="level-card-head">
             <div>
-              <span className="kicker">PLAYER LEVEL</span>
-              <h2>Level {xp.level}</h2>
+              <span className="kicker">{t('PLAYER LEVEL')}</span>
+              <h2>{t('Level {level}', { level: xp.level })}</h2>
             </div>
             <span className="level-xp">
               {xp.inLevel} / {xp.needed} XP
@@ -487,21 +495,24 @@ export function ProfileScreen({
           <div className="level-card-foot">
             <span>
               {xp.level >= MAX_PLAYER_LEVEL
-                ? 'Top level reached'
-                : `${xp.toNext} XP to reach level ${xp.level + 1}`}
+                ? t('Top level reached')
+                : t('{xp} XP to reach level {level}', { xp: xp.toNext, level: xp.level + 1 })}
             </span>
             {nextUnlock ? (
               <span className="next-unlock">
-                <Sparkles size={13} /> Next unlock: {nextUnlock.name}
+                <Sparkles size={13} /> {t('Next unlock: {name}', { name: t(nextUnlock.name) })}
               </span>
             ) : (
-              <span className="next-unlock">Keep rolling to climb the ranks.</span>
+              <span className="next-unlock">{t('Keep rolling to climb the ranks.')}</span>
             )}
           </div>
           {xp.level < MAX_PLAYER_LEVEL ? (
             <p className="level-reward-hint">
-              <ChipIcon size={13} /> Reach level {xp.level + 1} to earn +
-              {formatChips(levelUpChips(xp.level + 1))} chips.
+              <ChipIcon size={13} />{' '}
+              {t('Reach level {level} to earn +{amount} chips.', {
+                level: xp.level + 1,
+                amount: formatChips(levelUpChips(xp.level + 1))
+              })}
             </p>
           ) : null}
         </section>
@@ -512,23 +523,22 @@ export function ProfileScreen({
               {profile.email ? <ShieldCheck size={20} /> : <Mail size={20} />}
             </span>
             <div className="account-copy">
-              <span className="kicker">YOUR ACCOUNT</span>
-              <h2 id="account-heading">{profile.email ? 'Signed in' : 'Playing as a guest'}</h2>
+              <span className="kicker">{t('YOUR ACCOUNT')}</span>
+              <h2 id="account-heading">{profile.email ? t('Signed in') : t('Playing as a guest')}</h2>
               {profile.email ? (
                 <>
                   <p className="account-email">{profile.email}</p>
                   <div className="account-badges">
-                    {profile.hasGoogle ? <span className="account-badge">Google linked</span> : null}
-                    {profile.hasMicrosoft ? <span className="account-badge">Microsoft linked</span> : null}
+                    {profile.hasGoogle ? <span className="account-badge">{t('Google linked')}</span> : null}
+                    {profile.hasMicrosoft ? <span className="account-badge">{t('Microsoft linked')}</span> : null}
                     {profile.hasPassword ? (
-                      <span className="account-badge">Email + password</span>
+                      <span className="account-badge">{t('Email + password')}</span>
                     ) : null}
                   </div>
                 </>
               ) : (
                 <p className="account-note">
-                  Add any email address to keep your chips, level and friends on any device. Gmail, Outlook,
-                  Yahoo, iCloud and other providers all work. Your guest progress stays with you.
+                  {t('Add any email address to keep your chips, level and friends on any device. Gmail, Outlook, Yahoo, iCloud and other providers all work. Your guest progress stays with you.')}
                 </p>
               )}
             </div>
@@ -540,62 +550,62 @@ export function ProfileScreen({
               onClick={() => void handleSignOut()}
               disabled={signOutBusy}
             >
-              <LogOut size={16} /> {signOutBusy ? 'Signing out…' : 'Sign out'}
+              <LogOut size={16} /> {signOutBusy ? t('Signing out…') : t('Sign out')}
             </button>
           ) : (
             <button type="button" className="btn btn-gold btn-block" onClick={() => openAuth('create')}>
-              <LogIn size={16} /> Create account or sign in
+              <LogIn size={16} /> {t('Create account or sign in')}
             </button>
           )}
         </section>
 
-        <section className="stats-grid" aria-label="Your stats">
+        <section className="stats-grid" aria-label={t('Your stats')}>
           <div className="stat-tile">
             <span className="stat-icon"><Gamepad2 size={18} /></span>
             <strong>{profile.stats.games}</strong>
-            <span>Games played</span>
+            <span>{t('Games played')}</span>
           </div>
           <div className="stat-tile">
             <span className="stat-icon"><Trophy size={18} /></span>
             <strong>{profile.stats.wins}</strong>
-            <span>Wins</span>
+            <span>{t('Wins')}</span>
           </div>
           <div className="stat-tile">
             <span className="stat-icon"><Target size={18} /></span>
             <strong>{winRate}%</strong>
-            <span>Win rate</span>
+            <span>{t('Win rate')}</span>
           </div>
           <div className="stat-tile">
             <span className="stat-icon"><ChipIcon size={18} /></span>
             <strong>{formatChips(profile.stats.chipsWon)}</strong>
-            <span>Chips won</span>
+            <span>{t('Chips won')}</span>
           </div>
           <div className="stat-tile">
             <span className="stat-icon"><Flame size={18} /></span>
             <strong>{profile.stats.bestStreak}</strong>
-            <span>Best win streak</span>
+            <span>{t('Best win streak')}</span>
           </div>
           <div className="stat-tile">
             <span className="stat-icon"><Crosshair size={18} /></span>
             <strong>{profile.stats.captured}</strong>
-            <span>Tokens captured</span>
+            <span>{t('Tokens captured')}</span>
           </div>
         </section>
 
         <section className="friends-card" aria-labelledby="friends-heading">
           <div className="section-heading">
             <div>
-              <span className="kicker">YOUR CIRCLE</span>
-              <h2 id="friends-heading">Friends</h2>
+              <span className="kicker">{t('YOUR CIRCLE')}</span>
+              <h2 id="friends-heading">{t('Friends')}</h2>
             </div>
             <span className="section-note">
-              {profile.friends.length ? `${profile.friends.length} added` : 'None yet'}
+              {profile.friends.length ? t('{count} added', { count: profile.friends.length }) : t('None yet')}
             </span>
           </div>
           {(profile.friendRequests ?? []).length ? (
-            <div className="friend-requests" aria-label="Friend requests">
+            <div className="friend-requests" aria-label={t('Friend requests')}>
               <p className="friend-requests-title">
-                <UserPlus size={13} /> Friend requests · {profile.friendRequests.length} waiting
+                <UserPlus size={13} /> {t('Friend requests · {count} waiting', { count: profile.friendRequests.length })}
               </p>
               <div className="friends-list">
                 {profile.friendRequests.map((request) => (
@@ -603,7 +613,7 @@ export function ProfileScreen({
                     <Avatar avatarId={request.avatarId} size={40} />
                     <div className="friend-copy">
                       <strong>{request.name}</strong>
-                      <small>Level {request.level} · wants to be your friend</small>
+                      <small>{t('Level {level} · wants to be your friend', { level: request.level })}</small>
                     </div>
                     <div className="friend-request-actions">
                       <button
@@ -611,18 +621,18 @@ export function ProfileScreen({
                         className="friend-accept-btn"
                         onClick={() => void handleRespondFriend(request.playerId, request.name, 'accept')}
                         disabled={friendBusyId === request.playerId}
-                        aria-label={`Accept friend request from ${request.name}`}
+                        aria-label={t('Accept friend request from {name}', { name: request.name })}
                       >
-                        <Check size={14} /> Accept
+                        <Check size={14} /> {t('Accept')}
                       </button>
                       <button
                         type="button"
                         className="friend-decline-btn"
                         onClick={() => void handleRespondFriend(request.playerId, request.name, 'decline')}
                         disabled={friendBusyId === request.playerId}
-                        aria-label={`Decline friend request from ${request.name}`}
+                        aria-label={t('Decline friend request from {name}', { name: request.name })}
                       >
-                        <X size={14} /> Decline
+                        <X size={14} /> {t('Decline')}
                       </button>
                     </div>
                   </div>
@@ -637,17 +647,17 @@ export function ProfileScreen({
                   <Avatar avatarId={friend.avatarId} size={40} />
                   <div className="friend-copy">
                     <strong>{friend.name}</strong>
-                    <small>Level {friend.level}</small>
+                    <small>{t('Level {level}', { level: friend.level })}</small>
                   </div>
                   <button
                     type="button"
                     className="friend-remove-btn"
                     onClick={() => void handleRemoveFriend(friend.playerId, friend.name)}
                     disabled={friendBusyId === friend.playerId}
-                    aria-label={`Remove ${friend.name} from friends`}
+                    aria-label={t('Remove {name} from friends', { name: friend.name })}
                   >
                     <UserMinus size={14} />
-                    {friendBusyId === friend.playerId ? 'Removing…' : 'Remove'}
+                    {friendBusyId === friend.playerId ? t('Removing…') : t('Remove')}
                   </button>
                 </div>
               ))}
@@ -658,15 +668,15 @@ export function ProfileScreen({
                 <UserPlus size={19} />
               </span>
               <p>
-                No friends yet. Tap a player’s picture at a table, then choose <strong>Add friend</strong>. They get a
-                request to accept or decline here.
+                {t('No friends yet. Tap a player’s picture at a table, then choose')}{' '}
+                <strong>{t('Add friend')}</strong>. {t('They get a request to accept or decline here.')}
               </p>
             </div>
           )}
           {(profile.sentFriendRequests ?? []).length ? (
-            <div className="friend-sent" aria-label="Sent friend requests">
+            <div className="friend-sent" aria-label={t('Sent friend requests')}>
               <p className="friend-requests-title">
-                <Clock size={13} /> Waiting for an answer
+                <Clock size={13} /> {t('Waiting for an answer')}
               </p>
               <div className="friends-list">
                 {profile.sentFriendRequests.map((request) => (
@@ -674,16 +684,16 @@ export function ProfileScreen({
                     <Avatar avatarId={request.avatarId} size={36} />
                     <div className="friend-copy">
                       <strong>{request.name}</strong>
-                      <small>Request sent</small>
+                      <small>{t('Request sent')}</small>
                     </div>
                     <button
                       type="button"
                       className="friend-remove-btn"
                       onClick={() => void handleCancelRequest(request.playerId, request.name)}
                       disabled={friendBusyId === request.playerId}
-                      aria-label={`Cancel friend request to ${request.name}`}
+                      aria-label={t('Cancel friend request to {name}', { name: request.name })}
                     >
-                      {friendBusyId === request.playerId ? 'Cancelling…' : 'Cancel'}
+                      {friendBusyId === request.playerId ? t('Cancelling…') : t('Cancel')}
                     </button>
                   </div>
                 ))}
@@ -696,10 +706,10 @@ export function ProfileScreen({
           <section className="friends-card" aria-labelledby="blocked-heading">
             <div className="section-heading">
               <div>
-                <span className="kicker">MODERATION</span>
-                <h2 id="blocked-heading">Blocked players</h2>
+                <span className="kicker">{t('MODERATION')}</span>
+                <h2 id="blocked-heading">{t('Blocked players')}</h2>
               </div>
-              <span className="section-note">{profile.blocked.length} blocked</span>
+              <span className="section-note">{t('{count} blocked', { count: profile.blocked.length })}</span>
             </div>
             <div className="friends-list">
               {profile.blocked.map((entry) => (
@@ -707,17 +717,17 @@ export function ProfileScreen({
                   <Avatar avatarId={entry.avatarId} size={40} />
                   <div className="friend-copy">
                     <strong>{entry.name}</strong>
-                    <small>Chat hidden at your tables</small>
+                    <small>{t('Chat hidden at your tables')}</small>
                   </div>
                   <button
                     type="button"
                     className="friend-remove-btn"
                     onClick={() => void handleUnblock(entry.playerId, entry.name)}
                     disabled={unblockBusyId === entry.playerId}
-                    aria-label={`Unblock ${entry.name}`}
+                    aria-label={t('Unblock {name}', { name: entry.name })}
                   >
                     <UserMinus size={14} />
-                    {unblockBusyId === entry.playerId ? 'Unblocking…' : 'Unblock'}
+                    {unblockBusyId === entry.playerId ? t('Unblocking…') : t('Unblock')}
                   </button>
                 </div>
               ))}
@@ -728,11 +738,11 @@ export function ProfileScreen({
         <section className="looks-section" aria-labelledby="looks-heading">
           <div className="section-heading">
             <div>
-              <span className="kicker">YOUR LOOK</span>
-              <h2 id="looks-heading">At the table</h2>
+              <span className="kicker">{t('YOUR LOOK')}</span>
+              <h2 id="looks-heading">{t('At the table')}</h2>
             </div>
             <button type="button" className="text-link" onClick={() => onOpenStore('boards')}>
-              Boutique <ChevronRight size={14} />
+              {t('Boutique')} <ChevronRight size={14} />
             </button>
           </div>
           <div className="looks-grid">
@@ -741,8 +751,8 @@ export function ProfileScreen({
                 {boardItem ? <BoardSwatch swatch={boardItem.swatch} boardId={boardItem.id} size={54} /> : null}
               </span>
               <span className="look-meta">
-                <small>Board</small>
-                <strong>{boardItem?.name ?? 'Emerald Classic'}</strong>
+                <small>{t('Board')}</small>
+                <strong>{t(boardItem?.name ?? 'Emerald Classic')}</strong>
               </span>
               <Pencil size={13} className="look-edit" />
             </button>
@@ -751,8 +761,8 @@ export function ProfileScreen({
                 <Dice value={5} styleId={profile.equipped.dice} size="md" />
               </span>
               <span className="look-meta">
-                <small>Dice</small>
-                <strong>{diceItem?.name ?? 'Casino Ivory'}</strong>
+                <small>{t('Dice')}</small>
+                <strong>{t(diceItem?.name ?? 'Casino Ivory')}</strong>
               </span>
               <Pencil size={13} className="look-edit" />
             </button>
@@ -761,8 +771,8 @@ export function ProfileScreen({
                 <Avatar avatarId={profile.equipped.avatar} size={48} />
               </span>
               <span className="look-meta">
-                <small>Avatar</small>
-                <strong>{avatarItem?.name ?? 'Lucky Ace'}</strong>
+                <small>{t('Avatar')}</small>
+                <strong>{t(avatarItem?.name ?? 'Lucky Ace')}</strong>
               </span>
               <Pencil size={13} className="look-edit" />
             </button>
@@ -772,17 +782,28 @@ export function ProfileScreen({
         <section className="settings-card">
           <div className="setting-row">
             <span className="setting-icon">
+              <Globe size={18} />
+            </span>
+            <div className="setting-copy">
+              <strong>{t('Language')}</strong>
+              <small>{t('Choose the language for the game.')}</small>
+            </div>
+            <LanguagePicker />
+          </div>
+          <div className="setting-divider" />
+          <div className="setting-row">
+            <span className="setting-icon">
               {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
             </span>
             <div className="setting-copy">
-              <strong>Sound effects</strong>
-              <small>Dice, captures and wins.</small>
+              <strong>{t('Sound effects')}</strong>
+              <small>{t('Dice, captures and wins.')}</small>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={soundOn}
-              aria-label="Sound effects"
+              aria-label={t('Sound effects')}
               className={`switch ${soundOn ? 'switch-on' : ''}`}
               onClick={onToggleSound}
             >
@@ -795,11 +816,11 @@ export function ProfileScreen({
               <KeyRound size={18} />
             </span>
             <div className="setting-copy">
-              <strong>Back up account</strong>
+              <strong>{t('Back up account')}</strong>
               <small>
                 {profile.hasRecoveryCode
-                  ? 'Recovery code is set. Create a new one to replace it.'
-                  : 'Create a recovery code to open this profile on another device.'}
+                  ? t('Recovery code is set. Create a new one to replace it.')
+                  : t('Create a recovery code to open this profile on another device.')}
               </small>
             </div>
             <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
@@ -810,8 +831,8 @@ export function ProfileScreen({
               <KeyRound size={18} />
             </span>
             <div className="setting-copy">
-              <strong>Restore account</strong>
-              <small>Have a recovery code? Move that account to this device.</small>
+              <strong>{t('Restore account')}</strong>
+              <small>{t('Have a recovery code? Move that account to this device.')}</small>
             </div>
             <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
           </button>
@@ -826,8 +847,8 @@ export function ProfileScreen({
               <Download size={18} />
             </span>
             <div className="setting-copy">
-              <strong>Download my data</strong>
-              <small>{exportBusy ? 'Preparing your file…' : 'Get a JSON copy of your profile and game history.'}</small>
+              <strong>{t('Download my data')}</strong>
+              <small>{exportBusy ? t('Preparing your file…') : t('Get a JSON copy of your profile and game history.')}</small>
             </div>
             <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
           </button>
@@ -837,8 +858,8 @@ export function ProfileScreen({
               <ShieldCheck size={18} />
             </span>
             <div className="setting-copy">
-              <strong>Dice fairness</strong>
-              <small>Reveal seeds and verify every roll from your past games.</small>
+              <strong>{t('Dice fairness')}</strong>
+              <small>{t('Reveal seeds and verify every roll from your past games.')}</small>
             </div>
             <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
           </button>
@@ -848,8 +869,8 @@ export function ProfileScreen({
               <FileText size={18} />
             </span>
             <div className="setting-copy">
-              <strong>Privacy Policy</strong>
-              <small>What we store, why we store it, and how to delete it.</small>
+              <strong>{t('Privacy Policy')}</strong>
+              <small>{t('What we store, why we store it, and how to delete it.')}</small>
             </div>
             <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
           </button>
@@ -859,8 +880,8 @@ export function ProfileScreen({
               <ShieldCheck size={18} />
             </span>
             <div className="setting-copy">
-              <strong>Terms of Use</strong>
-              <small>18+ free-play rules, fair play and purchase terms.</small>
+              <strong>{t('Terms of Use')}</strong>
+              <small>{t('18+ free-play rules, fair play and purchase terms.')}</small>
             </div>
             <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
           </button>
@@ -870,8 +891,8 @@ export function ProfileScreen({
               <Info size={18} />
             </span>
             <div className="setting-copy">
-              <strong>18+ · Play chips only</strong>
-              <small>Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.</small>
+              <strong>{t('18+ · Play chips only')}</strong>
+              <small>{t('Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.')}</small>
             </div>
           </div>
           <div className="setting-divider" />
@@ -887,8 +908,8 @@ export function ProfileScreen({
               <Trash2 size={18} />
             </span>
             <div className="setting-copy">
-              <strong>Delete account</strong>
-              <small>Erase your profile, stats, friends, sign-in details and purchase history.</small>
+              <strong>{t('Delete account')}</strong>
+              <small>{t('Erase your profile, stats, friends, sign-in details and purchase history.')}</small>
             </div>
             <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
           </button>
@@ -897,15 +918,15 @@ export function ProfileScreen({
         <section className="rules-card" aria-labelledby="rules-heading">
           <div className="section-heading">
             <div>
-              <span className="kicker">HOUSE RULES</span>
-              <h2 id="rules-heading">How to play</h2>
+              <span className="kicker">{t('HOUSE RULES')}</span>
+              <h2 id="rules-heading">{t('How to play')}</h2>
             </div>
           </div>
           <ol className="rules-list">
             {RULES.map((rule, index) => (
               <li key={rule}>
                 <span className="rule-num">{index + 1}</span>
-                <span>{rule}</span>
+                <span>{t(rule, { max: MAX_TIMEOUTS })}</span>
               </li>
             ))}
           </ol>
@@ -915,90 +936,73 @@ export function ProfileScreen({
       {legalOpen ? (
         <Modal onClose={() => setLegalOpen(null)} className="legal-modal">
           <span className="modal-kicker">
-            {legalOpen === 'privacy' ? 'PRIVACY POLICY' : 'TERMS OF USE'}
+            {legalOpen === 'privacy' ? t('PRIVACY POLICY') : t('TERMS OF USE')}
           </span>
-          <h2>{legalOpen === 'privacy' ? 'Privacy Policy' : 'Terms of Use'}</h2>
+          <h2>{legalOpen === 'privacy' ? t('Privacy Policy') : t('Terms of Use')}</h2>
           <div className="legal-copy">
             {legalOpen === 'privacy' ? (
               <>
                 <p>
-                  Ludo Royale uses a guest account stored on this device, or an account with an email address
-                  that you choose to add. We keep a random account ID, your display name, game stats,
-                  friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and
-                  purchase records.
+                  {t('Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and purchase records.')}
                 </p>
                 <p>
-                  If you add an email or use Google or Microsoft sign-in, we also keep your email address and
-                  either a one-way hash of your password or your Google or Microsoft account ID. We also keep
-                  table chat while a game is open, and moderation reports for safety. We do not collect your
-                  real name, phone number or card details.
+                  {t('If you add an email or use Google or Microsoft sign-in, we also keep your email address and either a one-way hash of your password or your Google or Microsoft account ID. We also keep table chat while a game is open, and moderation reports for safety. We do not collect your real name, phone number or card details.')}
                 </p>
                 <p>
-                  Data is used only to run the game, keep play fair and handle abuse. We do not sell personal
-                  data. You can remove the people on your friends list at any time, and you can delete your
-                  whole account from this screen.
+                  {t('Data is used only to run the game, keep play fair and handle abuse. We do not sell personal data. You can remove the people on your friends list at any time, and you can delete your whole account from this screen.')}
                 </p>
                 <p>
-                  Questions about your data can be sent to{' '}
+                  {t('Questions about your data can be sent to')}{' '}
                   {supportEmail ? (
                     <a className="legal-page-link" href={`mailto:${supportEmail}`}>
                       {supportEmail}
                     </a>
                   ) : (
-                    'the support contact listed in the app'
+                    t('the support contact listed in the app')
                   )}
-                  . This is a play-chips-only game for adults aged 18 and over.
+                  . {t('This is a play-chips-only game for adults aged 18 and over.')}
                 </p>
                 <p>
                   <a className="legal-page-link" href="/privacy" target="_blank" rel="noopener noreferrer">
-                    Open the full Privacy Policy <ExternalLink size={12} />
+                    {t('Open the full Privacy Policy')} <ExternalLink size={12} />
                   </a>
                 </p>
               </>
             ) : (
               <>
                 <p>
-                  Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips,
-                  cosmetics and Vault items have no cash value and cannot be exchanged for money. You can
-                  play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.
+                  {t('Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.')}
                 </p>
                 <p>
-                  Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat.
-                  We may remove players who break the rules. Timeouts and disconnects are covered by the game
-                  rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat
-                  and the entry stays in the pot.
+                  {t('Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.')}
                 </p>
                 <p>
-                  Dice rolls use a committed server seed and a public client seed. You can check every past
-                  roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted
-                  service or of any particular result.
+                  {t('Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.')}
                 </p>
                 <p>
-                  Chip pack prices and the payment method are shown before you pay. Purchases of chips and
-                  cosmetics are final, except where the law requires a refund. Cosmetics have no cash value.
+                  {t('Chip pack prices and the payment method are shown before you pay. Purchases of chips and cosmetics are final, except where the law requires a refund. Cosmetics have no cash value.')}
                 </p>
                 <p>
-                  We may suspend accounts that break these rules. A suspended player cannot join tables or
-                  use chat. Questions can be sent to{' '}
+                  {t('We may suspend accounts that break these rules. A suspended player cannot join tables or use chat. Questions can be sent to')}{' '}
                   {supportEmail ? (
                     <a className="legal-page-link" href={`mailto:${supportEmail}`}>
                       {supportEmail}
                     </a>
                   ) : (
-                    'the support contact listed in the app'
+                    t('the support contact listed in the app')
                   )}
                   .
                 </p>
                 <p>
                   <a className="legal-page-link" href="/terms" target="_blank" rel="noopener noreferrer">
-                    Open the full Terms of Use <ExternalLink size={12} />
+                    {t('Open the full Terms of Use')} <ExternalLink size={12} />
                   </a>
                 </p>
               </>
             )}
           </div>
           <button type="button" className="btn btn-secondary btn-block" onClick={() => setLegalOpen(null)}>
-            Close
+            {t('Close')}
           </button>
         </Modal>
       ) : null}
@@ -1011,12 +1015,10 @@ export function ProfileScreen({
           dismissable={!deleteBusy}
           className="confirm-modal"
         >
-          <span className="modal-kicker">DELETE ACCOUNT</span>
-          <h2>Delete this account?</h2>
+          <span className="modal-kicker">{t('DELETE ACCOUNT')}</span>
+          <h2>{t('Delete this account?')}</h2>
           <p className="confirm-desc">
-            This erases your profile, stats, chips, cosmetics, friends, blocked list, sign-in details and
-            purchase history. It cannot be undone. Any game or room you are in will hand your seat to
-            a bot.
+            {t('This erases your profile, stats, chips, cosmetics, friends, blocked list, sign-in details and purchase history. It cannot be undone. Any game or room you are in will hand your seat to a bot.')}
           </p>
           {deleteError ? (
             <p className="form-error" role="alert">
@@ -1030,7 +1032,7 @@ export function ProfileScreen({
               disabled={deleteBusy}
               onClick={() => setDeleteOpen(false)}
             >
-              Keep account
+              {t('Keep account')}
             </button>
             <button
               type="button"
@@ -1038,7 +1040,7 @@ export function ProfileScreen({
               disabled={deleteBusy}
               onClick={() => void handleDeleteAccount()}
             >
-              {deleteBusy ? 'Deleting…' : 'Delete for good'}
+              {deleteBusy ? t('Deleting…') : t('Delete for good')}
             </button>
           </div>
         </Modal>
@@ -1052,11 +1054,10 @@ export function ProfileScreen({
           dismissable={!recoveryBusy}
           className="confirm-modal"
         >
-          <span className="modal-kicker">ACCOUNT RECOVERY</span>
-          <h2>Back up this account</h2>
+          <span className="modal-kicker">{t('ACCOUNT RECOVERY')}</span>
+          <h2>{t('Back up this account')}</h2>
           <p className="confirm-desc">
-            A recovery code lets you open this profile on another device. Keep it private: anyone with
-            the code can take over this account. Creating a new code replaces the old one.
+            {t('A recovery code lets you open this profile on another device. Keep it private: anyone with the code can take over this account. Creating a new code replaces the old one.')}
           </p>
           {recoveryCode ? (
             <>
@@ -1064,12 +1065,11 @@ export function ProfileScreen({
                 {recoveryCode}
               </div>
               <p className="fine-print">
-                Write this code down now. It is not shown again. Restoring the account signs out the old
-                device.
+                {t('Write this code down now. It is not shown again. Restoring the account signs out the old device.')}
               </p>
               <div className="modal-actions">
                 <button type="button" className="btn btn-gold" onClick={() => void copyRecoveryCode()}>
-                  <Copy size={15} /> Copy code
+                  <Copy size={15} /> {t('Copy code')}
                 </button>
                 <button
                   type="button"
@@ -1079,7 +1079,7 @@ export function ProfileScreen({
                     setRecoveryCode('');
                   }}
                 >
-                  Done
+                  {t('Done')}
                 </button>
               </div>
             </>
@@ -1097,7 +1097,7 @@ export function ProfileScreen({
                   disabled={recoveryBusy}
                   onClick={() => setRecoveryOpen(false)}
                 >
-                  Cancel
+                  {t('Cancel')}
                 </button>
                 <button
                   type="button"
@@ -1105,7 +1105,7 @@ export function ProfileScreen({
                   disabled={recoveryBusy}
                   onClick={() => void createRecoveryCode()}
                 >
-                  {recoveryBusy ? 'Creating…' : profile.hasRecoveryCode ? 'Replace code' : 'Create code'}
+                  {recoveryBusy ? t('Creating…') : profile.hasRecoveryCode ? t('Replace code') : t('Create code')}
                 </button>
               </div>
             </>
@@ -1121,15 +1121,14 @@ export function ProfileScreen({
           dismissable={!restoreBusy}
           className="confirm-modal"
         >
-          <span className="modal-kicker">RESTORE ACCOUNT</span>
-          <h2>Move an account to this device</h2>
+          <span className="modal-kicker">{t('RESTORE ACCOUNT')}</span>
+          <h2>{t('Move an account to this device')}</h2>
           <form onSubmit={handleRestore}>
             <p className="confirm-desc">
-              Enter the recovery code from your other device. This device switches to that profile, and
-              the old device is signed out and starts as a new guest.
+              {t('Enter the recovery code from your other device. This device switches to that profile, and the old device is signed out and starts as a new guest.')}
             </p>
             <label className="sr-only" htmlFor="recovery-code-input">
-              Recovery code
+              {t('Recovery code')}
             </label>
             <input
               id="recovery-code-input"
@@ -1162,14 +1161,14 @@ export function ProfileScreen({
                 disabled={restoreBusy}
                 onClick={() => setRestoreOpen(false)}
               >
-                Cancel
+                {t('Cancel')}
               </button>
               <button
                 type="submit"
                 className="btn btn-gold"
                 disabled={restoreBusy || !restoreValue.trim()}
               >
-                {restoreBusy ? 'Restoring…' : 'Restore account'}
+                {restoreBusy ? t('Restoring…') : t('Restore account')}
               </button>
             </div>
           </form>
@@ -1182,15 +1181,15 @@ export function ProfileScreen({
           dismissable={!authBusy}
           className="confirm-modal auth-modal"
         >
-          <span className="modal-kicker">YOUR ACCOUNT</span>
-                        <h2>{authMode === 'create' ? 'Create your account' : 'Welcome back'}</h2>
+          <span className="modal-kicker">{t('YOUR ACCOUNT')}</span>
+          <h2>{authMode === 'create' ? t('Create your account') : t('Welcome back')}</h2>
           <p className="confirm-desc">
             {authMode === 'create'
-              ? 'Use any email address and a password to keep your chips, level and friends on any device. Your guest progress moves with you.'
-              : 'Sign in with your email and password to open your account on this device.'}
+              ? t('Use any email address and a password to keep your chips, level and friends on any device. Your guest progress moves with you.')
+              : t('Sign in with your email and password to open your account on this device.')}
           </p>
 
-          <div className="auth-tabs" role="tablist" aria-label="Account option">
+          <div className="auth-tabs" role="tablist" aria-label={t('Account option')}>
             <button
               type="button"
               role="tab"
@@ -1199,7 +1198,7 @@ export function ProfileScreen({
               onClick={() => switchAuthMode('create')}
               disabled={authBusy}
             >
-              Create account
+              {t('Create account')}
             </button>
             <button
               type="button"
@@ -1209,7 +1208,7 @@ export function ProfileScreen({
               onClick={() => switchAuthMode('signin')}
               disabled={authBusy}
             >
-              Sign in
+              {t('Sign in')}
             </button>
           </div>
 
@@ -1219,10 +1218,10 @@ export function ProfileScreen({
             onClick={() => void startProvider('google')}
             disabled={authBusy || !googleAuth}
           >
-            <GoogleGlyph /> Continue with Google
+            <GoogleGlyph /> {t('Continue with Google')}
           </button>
           {!googleAuth ? (
-            <p className="fine-print auth-google-note">Google sign-in is not available on this server yet.</p>
+            <p className="fine-print auth-google-note">{t('Google sign-in is not available on this server yet.')}</p>
           ) : null}
           <button
             type="button"
@@ -1230,21 +1229,21 @@ export function ProfileScreen({
             onClick={() => void startProvider('microsoft')}
             disabled={authBusy || !microsoftAuth}
           >
-            <MicrosoftGlyph /> Continue with Microsoft
+            <MicrosoftGlyph /> {t('Continue with Microsoft')}
           </button>
           {!microsoftAuth ? (
             <p className="fine-print auth-google-note">
-              Microsoft sign-in is not available on this server yet. Email works with every provider.
+              {t('Microsoft sign-in is not available on this server yet. Email works with every provider.')}
             </p>
           ) : null}
 
           <div className="auth-or" aria-hidden="true">
-            <span>or use any email address</span>
+            <span>{t('or use any email address')}</span>
           </div>
 
           <form className="auth-form" onSubmit={submitAuth}>
             <label className="auth-label" htmlFor="auth-email">
-              Email address
+              {t('Email address')}
             </label>
             <input
               id="auth-email"
@@ -1261,7 +1260,7 @@ export function ProfileScreen({
               autoFocus
             />
             <label className="auth-label" htmlFor="auth-password">
-              Password
+              {t('Password')}
             </label>
             <div className="auth-password-wrap">
               <input
@@ -1270,7 +1269,7 @@ export function ProfileScreen({
                 className="text-input"
                 value={authPassword}
                 onChange={(event) => setAuthPassword(event.target.value)}
-                placeholder={authMode === 'create' ? 'At least 8 characters' : 'Your password'}
+                placeholder={authMode === 'create' ? t('At least 8 characters') : t('Your password')}
                 autoComplete={authMode === 'create' ? 'new-password' : 'current-password'}
                 minLength={8}
                 maxLength={128}
@@ -1279,14 +1278,14 @@ export function ProfileScreen({
                 type="button"
                 className="auth-eye"
                 onClick={() => setAuthShowPassword((value) => !value)}
-                aria-label={authShowPassword ? 'Hide password' : 'Show password'}
+                aria-label={authShowPassword ? t('Hide password') : t('Show password')}
               >
                 {authShowPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             {authMode === 'create' ? (
               <p className="auth-hint">
-                Works with any email provider. Use at least 8 characters and a password you do not use elsewhere.
+                {t('Works with any email provider. Use at least 8 characters and a password you do not use elsewhere.')}
               </p>
             ) : null}
             {authError ? (
@@ -1295,7 +1294,7 @@ export function ProfileScreen({
               </p>
             ) : null}
             <button type="submit" className="btn btn-gold btn-block btn-lg" disabled={authBusy}>
-              {authBusy ? 'Please wait…' : authMode === 'create' ? 'Create account' : 'Sign in'}
+              {authBusy ? t('Please wait…') : authMode === 'create' ? t('Create account') : t('Sign in')}
             </button>
           </form>
 
@@ -1305,11 +1304,10 @@ export function ProfileScreen({
             onClick={closeAuth}
             disabled={authBusy}
           >
-            Not now
+            {t('Not now')}
           </button>
           <p className="fine-print center-fineprint">
-            By continuing you agree to the Terms of Use and Privacy Policy in Profile. We use your email
-            only for sign-in and account support.
+            {t('By continuing you agree to the Terms of Use and Privacy Policy in Profile. We use your email only for sign-in and account support.')}
           </p>
         </Modal>
       ) : null}
@@ -1322,11 +1320,11 @@ export function ProfileScreen({
           dismissable={!nameBusy}
           className="name-modal"
         >
-          <span className="modal-kicker">DISPLAY NAME</span>
-          <h2>What should the table call you?</h2>
+          <span className="modal-kicker">{t('DISPLAY NAME')}</span>
+          <h2>{t('What should the table call you?')}</h2>
           <form onSubmit={saveName}>
             <label className="sr-only" htmlFor="display-name-input">
-              Display name
+              {t('Display name')}
             </label>
             <input
               id="display-name-input"
@@ -1335,12 +1333,11 @@ export function ProfileScreen({
               onChange={(event) => setNameValue(event.target.value)}
               maxLength={16}
               autoComplete="nickname"
-              placeholder="Your name"
+              placeholder={t('Your name')}
               autoFocus
             />
             <div className="input-hint">
-              2–16 characters. Letters, numbers, spaces and simple punctuation. No offensive words or
-              contact details.
+              {t('2–16 characters. Letters, numbers, spaces and simple punctuation. No offensive words or contact details.')}
             </div>
             {nameError ? (
               <p className="form-error" role="alert">
@@ -1348,7 +1345,7 @@ export function ProfileScreen({
               </p>
             ) : null}
             <button type="submit" className="btn btn-gold btn-block btn-lg" disabled={nameBusy}>
-              {nameBusy ? 'Saving…' : 'Save name'}
+              {nameBusy ? t('Saving…') : t('Save name')}
             </button>
             <button
               type="button"
@@ -1356,7 +1353,7 @@ export function ProfileScreen({
               disabled={nameBusy}
               onClick={() => setNameOpen(false)}
             >
-              Cancel
+              {t('Cancel')}
             </button>
           </form>
         </Modal>

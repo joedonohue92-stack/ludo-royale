@@ -29,6 +29,8 @@ import { ProfileScreen } from './screens/ProfileScreen';
 import { RoomScreen } from './screens/RoomScreen';
 import { GameScreen } from './screens/GameScreen';
 import { FairnessScreen } from './screens/FairnessScreen';
+import { LanguagePicker } from './components/LanguagePicker';
+import { t as translateText, useI18n } from './i18n';
 
 type Screen = 'home' | 'store' | 'profile' | 'fairness' | 'room' | 'game';
 
@@ -41,7 +43,9 @@ interface SearchState {
 }
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : 'Something went wrong.';
+  return error instanceof Error
+    ? translateText(error.message)
+    : translateText('Something went wrong.');
 }
 
 function MatchmakingOverlay({
@@ -51,6 +55,7 @@ function MatchmakingOverlay({
   search: SearchState;
   onCancel: () => void;
 }) {
+  const { t } = useI18n();
   const tier = getTier(search.tierId);
   const countdown = useCountdown(search.fillAt, search.fillMs || 1);
   const alone = search.players < 2 || search.fillAt === null;
@@ -68,10 +73,11 @@ function MatchmakingOverlay({
           <Dices size={26} />
         </span>
       </div>
-      <span className="modal-kicker">QUICK MATCH</span>
-      <h2>{alone ? 'Waiting for players…' : 'Finding a table…'}</h2>
+      <span className="modal-kicker">{t('QUICK MATCH')}</span>
+      <h2>{alone ? t('Waiting for players…') : t('Finding a table…')}</h2>
       <p className="search-tier">
-        {tier?.name ?? 'Table'} · Entry <ChipIcon size={14} /> {tier ? formatChips(tier.entry) : ''}
+        {tier ? t(tier.name) : t('Table')} · {t('Entry')} <ChipIcon size={14} />{' '}
+        {tier ? formatChips(tier.entry) : ''}
       </p>
       <div className="search-seats" aria-hidden="true">
         {[0, 1, 2, 3].map((i) => (
@@ -80,7 +86,7 @@ function MatchmakingOverlay({
           </span>
         ))}
       </div>
-      <p className="search-seats-label">{seatsFilled}/4 seats filled</p>
+      <p className="search-seats-label">{t('{n}/4 seats filled', { n: seatsFilled })}</p>
       {!alone && (
         <div className="progress-track search-progress">
           <span style={{ width: `${elapsedPct}%` }} />
@@ -88,23 +94,25 @@ function MatchmakingOverlay({
       )}
       <p className="search-note" role="status">
         {alone
-          ? 'Waiting for another player to join. A match needs at least 2 real players.'
+          ? t('Waiting for another player to join. A match needs at least 2 real players.')
           : waiting
-            ? `Bots fill open seats in ${seconds}s.`
-            : 'Seats filled. Dealing you in…'}
+            ? t('Bots fill open seats in {seconds}s.', { seconds })
+            : t('Seats filled. Dealing you in…')}
       </p>
       <p className="fine-print">
-        Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more
-        before bots fill spare seats. Entry is taken when the game starts.
+        {t(
+          'Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more before bots fill spare seats. Entry is taken when the game starts.'
+        )}
       </p>
       <button type="button" className="btn btn-secondary btn-block" onClick={onCancel}>
-        {alone ? 'Back out of waiting room' : 'Cancel search'}
+        {alone ? t('Back out of waiting room') : t('Cancel search')}
       </button>
     </Modal>
   );
 }
 
 export function App() {
+  const { t } = useI18n();
   const [booting, setBooting] = useState(true);
   const [bootError, setBootError] = useState('');
   const [token, setToken] = useState('');
@@ -247,8 +255,8 @@ export function App() {
             nextToken = exchanged.token;
             notice =
               exchanged.profile.id === data.profile.id
-                ? `${providerName} is connected to your account.`
-                : `Signed in with ${providerName}.`;
+                ? t('{provider} is connected to your account.', { provider: providerName })
+                : t('Signed in with {provider}.', { provider: providerName });
           } catch (error) {
             notice = errorMessage(error);
             noticeTone = 'error';
@@ -258,12 +266,14 @@ export function App() {
           const prefix = errorProvider === 'Microsoft' ? 'microsoft' : 'google';
           notice =
             authError === `${prefix}_denied`
-              ? `${errorProvider} sign-in was cancelled.`
+              ? t('{provider} sign-in was cancelled.', { provider: errorProvider })
               : authError === `${prefix}_unverified`
-                ? `${errorProvider} did not share an email address we can use.`
+                ? t('{provider} did not share an email address we can use.', {
+                    provider: errorProvider
+                  })
                 : authError === `${prefix}_expired`
-                  ? `${errorProvider} sign-in expired. Please try again.`
-                  : `${errorProvider} sign-in did not work. Please try again.`;
+                  ? t('{provider} sign-in expired. Please try again.', { provider: errorProvider })
+                  : t('{provider} sign-in did not work. Please try again.', { provider: errorProvider });
           noticeTone = 'error';
         }
         if (cancelled) return;
@@ -361,8 +371,14 @@ export function App() {
         const left = MAX_TIMEOUTS - count;
         showToast(
           left > 0
-            ? `Timeout ${count} of ${MAX_TIMEOUTS}. ${left} left before you are removed.`
-            : `Timeout ${MAX_TIMEOUTS} of ${MAX_TIMEOUTS}. The next timeout removes you from the game.`,
+            ? t('Timeout {count} of {max}. {left} left before you are removed.', {
+                count,
+                max: MAX_TIMEOUTS,
+                left
+              })
+            : t('Timeout {max} of {max}. The next timeout removes you from the game.', {
+                max: MAX_TIMEOUTS
+              }),
           left > 0 ? 'info' : 'error'
         );
       } else if (count < previous.count) {
@@ -376,7 +392,7 @@ export function App() {
         if (res?.ok && res.room) {
           enterRoom(res.room);
         } else {
-          showToast(res?.error ?? 'Could not join that room.', 'error');
+          showToast(t(res?.error ?? 'Could not join that room.'), 'error');
         }
       });
     };
@@ -404,7 +420,7 @@ export function App() {
         setRoom(null);
         setSearch(null);
         setScreen('home');
-        showToast(res.removed.message ?? 'A bot took over your seat.', 'error');
+        showToast(t(res.removed.message ?? 'A bot took over your seat.'), 'error');
         return;
       }
       const wasInGame = screenRef.current === 'game';
@@ -424,7 +440,7 @@ export function App() {
           setChat([]);
           setEndData(null);
           setScreen('home');
-          showToast('Your table has closed.', 'info');
+          showToast(t('Your table has closed.'), 'info');
         }
         if (inviteCode) tryInvite(inviteCode.trim().toUpperCase());
       });
@@ -456,7 +472,7 @@ export function App() {
 
     const handleConnect = () => {
       setConnected(true);
-      if (everConnected) showToast('Back online.', 'success');
+      if (everConnected) showToast(t('Back online.'), 'success');
       everConnected = true;
       lastServerAt = Date.now();
       s.emit('game:resume', {}, applyResume);
@@ -470,23 +486,25 @@ export function App() {
       // view on screen and let game:resume / room:resume restore on reconnect.
       setRoom(null);
       setScreen((prev) => (prev === 'room' ? 'home' : prev));
-      showToast('Connection lost. Reconnecting…', 'error');
+      showToast(t('Connection lost. Reconnecting…'), 'error');
     };
 
     const handleConnectError = (error: Error) => {
       if (error?.message === 'unauthorized') {
-        showToast('Session problem. Reload the app to reconnect.', 'error');
+        showToast(t('Session problem. Reload the app to reconnect.'), 'error');
       }
     };
 
     const handleAccountDeleted = () => {
-      showToast('Your account was deleted.', 'info');
+      showToast(t('Your account was deleted.'), 'info');
     };
 
     const handleAccountSuspended = (payload: { suspendedUntil?: number; reason?: string }) => {
       resetTable('home');
       showToast(
-        payload?.reason ? `Your account was suspended: ${payload.reason}` : 'Your account was suspended.',
+        payload?.reason
+          ? t('Your account was suspended: {reason}', { reason: payload.reason })
+          : t('Your account was suspended.'),
         'error'
       );
     };
@@ -528,7 +546,7 @@ export function App() {
 
     const handleGameRemoved = (payload: GameRemovedPayload) => {
       resetTable('home');
-      showToast(payload?.message ?? 'You were removed from the game.', 'error');
+      showToast(t(payload?.message ?? 'You were removed from the game.'), 'error');
     };
 
     const handleGameChat = (message: ChatMessage) => {
@@ -540,12 +558,17 @@ export function App() {
 
     const handleFriendRequest = (request: FriendSummary) => {
       if (!request?.name) return;
-      showToast(`${request.name} sent you a friend request. Open Profile to accept or decline.`, 'info');
+      showToast(
+        t('{name} sent you a friend request. Open Profile to accept or decline.', {
+          name: request.name
+        }),
+        'info'
+      );
     };
 
     const handleFriendAccepted = (friend: FriendSummary) => {
       if (!friend?.name) return;
-      showToast(`${friend.name} accepted your friend request.`, 'success');
+      showToast(t('{name} accepted your friend request.', { name: friend.name }), 'success');
     };
 
     const handleRoomUpdate = (next: RoomState) => {
@@ -556,12 +579,12 @@ export function App() {
     const handleRoomClosed = (payload: RoomClosedPayload) => {
       setRoom(null);
       setScreen((prev) => (prev === 'room' ? 'home' : prev));
-      showToast(payload?.message ?? 'The room was closed.', 'info');
+      showToast(t(payload?.message ?? 'The room was closed.'), 'info');
     };
 
     const handleQueueError = (payload: { message?: string }) => {
       setSearch(null);
-      showToast(payload?.message ?? 'Could not find a table.', 'error');
+      showToast(t(payload?.message ?? 'Could not find a table.'), 'error');
     };
 
     const handleQueueUpdate = (payload: {
@@ -683,7 +706,7 @@ export function App() {
   const startQuick = useCallback(
     (tierId: string) => {
       if (!socket) {
-        showToast('Still connecting. Try again in a moment.', 'info');
+        showToast(t('Still connecting. Try again in a moment.'), 'info');
         return;
       }
       setSearch({ tierId, fillAt: null, fillMs: 0, players: 1 });
@@ -706,7 +729,7 @@ export function App() {
             );
           } else {
             setSearch(null);
-            showToast(res?.error ?? 'Could not join matchmaking.', 'error');
+            showToast(t(res?.error ?? 'Could not join matchmaking.'), 'error');
           }
         }
       );
@@ -721,17 +744,17 @@ export function App() {
 
   const handleBots = (tierId: string) => {
     if (!socket) {
-      showToast('Still connecting. Try again in a moment.', 'info');
+      showToast(t('Still connecting. Try again in a moment.'), 'info');
       return;
     }
     socket.emit('bots:start', { tierId }, (res: Ack) => {
-      if (!res?.ok) showToast(res?.error ?? 'Could not start the game.', 'error');
+      if (!res?.ok) showToast(t(res?.error ?? 'Could not start the game.'), 'error');
     });
   };
 
   const handleCreateRoom = (tierId: string) => {
     if (!socket) {
-      showToast('Still connecting. Try again in a moment.', 'info');
+      showToast(t('Still connecting. Try again in a moment.'), 'info');
       return;
     }
     setSearch(null);
@@ -740,14 +763,14 @@ export function App() {
         setRoom(res.room);
         setScreen('room');
       } else {
-        showToast(res?.error ?? 'Could not create the room.', 'error');
+        showToast(t(res?.error ?? 'Could not create the room.'), 'error');
       }
     });
   };
 
   const handleJoinRoom = (code: string) => {
     if (!socket) {
-      showToast('Still connecting. Try again in a moment.', 'info');
+      showToast(t('Still connecting. Try again in a moment.'), 'info');
       return;
     }
     socket.emit('room:join', { code }, (res: Ack & { room?: RoomState }) => {
@@ -755,7 +778,7 @@ export function App() {
         setRoom(res.room);
         setScreen('room');
       } else {
-        showToast(res?.error ?? 'Could not join the room.', 'error');
+        showToast(t(res?.error ?? 'Could not join the room.'), 'error');
       }
     });
   };
@@ -764,13 +787,13 @@ export function App() {
     () =>
       new Promise<void>((resolve) => {
         if (!socket) {
-          showToast('Still connecting. Try again in a moment.', 'info');
+          showToast(t('Still connecting. Try again in a moment.'), 'info');
           resolve();
           return;
         }
         socket.emit('room:addBot', {}, (res: Ack & { room?: RoomState }) => {
           if (res?.ok && res.room) setRoom(res.room);
-          else if (!res?.ok) showToast(res?.error ?? 'Could not add a bot.', 'error');
+          else if (!res?.ok) showToast(t(res?.error ?? 'Could not add a bot.'), 'error');
           resolve();
         });
       }),
@@ -781,12 +804,12 @@ export function App() {
     () =>
       new Promise<void>((resolve) => {
         if (!socket) {
-          showToast('Still connecting. Try again in a moment.', 'info');
+          showToast(t('Still connecting. Try again in a moment.'), 'info');
           resolve();
           return;
         }
         socket.emit('room:start', {}, (res: Ack) => {
-          if (!res?.ok) showToast(res?.error ?? 'Could not start the game.', 'error');
+          if (!res?.ok) showToast(t(res?.error ?? 'Could not start the game.'), 'error');
           resolve();
         });
       }),
@@ -801,14 +824,14 @@ export function App() {
 
   const handleRoll = useCallback(() => {
     socket?.emit('game:roll', {}, (res: Ack) => {
-      if (res && !res.ok) showToast(res.error ?? 'Could not roll.', 'error');
+      if (res && !res.ok) showToast(t(res.error ?? 'Could not roll.'), 'error');
     });
   }, [socket, showToast]);
 
   const handleMove = useCallback(
     (tokenIndex: number) => {
       socket?.emit('game:move', { tokenIndex }, (res: Ack) => {
-        if (res && !res.ok) showToast(res.error ?? 'That move did not work.', 'error');
+        if (res && !res.ok) showToast(t(res.error ?? 'That move did not work.'), 'error');
       });
     },
     [socket, showToast]
@@ -818,12 +841,12 @@ export function App() {
     (text: string, kind: 'text' | 'phrase') =>
       new Promise<{ ok: boolean; error?: string }>((resolve) => {
         if (!socket) {
-          resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+          resolve({ ok: false, error: t('Not connected. Please wait a moment.') });
           return;
         }
         socket.emit('game:chat', { text, kind }, (res: Ack) => {
           if (res?.ok) resolve({ ok: true });
-          else resolve({ ok: false, error: res?.error ?? 'Message not sent.' });
+          else resolve({ ok: false, error: t(res?.error ?? 'Message not sent.') });
         });
       }),
     [socket]
@@ -833,12 +856,12 @@ export function App() {
     (emojiId: string, targetId: string) =>
       new Promise<{ ok: boolean; error?: string }>((resolve) => {
         if (!socket) {
-          resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+          resolve({ ok: false, error: t('Not connected. Please wait a moment.') });
           return;
         }
         socket.emit('game:emoji', { emojiId, targetId }, (res: Ack) => {
           if (res?.ok) resolve({ ok: true });
-          else resolve({ ok: false, error: res?.error ?? 'Emoji not sent.' });
+          else resolve({ ok: false, error: t(res?.error ?? 'Emoji not sent.') });
         });
       }),
     [socket]
@@ -848,12 +871,12 @@ export function App() {
     (playerId: string) =>
       new Promise<{ ok: boolean; stats?: PlayerStatsView; error?: string }>((resolve) => {
         if (!socket) {
-          resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+          resolve({ ok: false, error: t('Not connected. Please wait a moment.') });
           return;
         }
         socket.emit('player:stats', { playerId }, (res: Ack & { stats?: PlayerStatsView }) => {
           if (res?.ok && res.stats) resolve({ ok: true, stats: res.stats });
-          else resolve({ ok: false, error: res?.error ?? 'Could not load stats.' });
+          else resolve({ ok: false, error: t(res?.error ?? 'Could not load stats.') });
         });
       }),
     [socket]
@@ -883,7 +906,7 @@ export function App() {
     (playerId: string) =>
       new Promise<{ ok: boolean; error?: string }>((resolve) => {
         if (!socket) {
-          resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+          resolve({ ok: false, error: t('Not connected. Please wait a moment.') });
           return;
         }
         socket.emit(
@@ -901,7 +924,7 @@ export function App() {
               applyFriendLists(res);
               resolve({ ok: true });
             } else {
-              resolve({ ok: false, error: res?.error ?? 'Could not send friend request.' });
+              resolve({ ok: false, error: t(res?.error ?? 'Could not send friend request.') });
             }
           }
         );
@@ -913,7 +936,7 @@ export function App() {
     (playerId: string, action: 'accept' | 'decline') =>
       new Promise<{ ok: boolean; error?: string }>((resolve) => {
         if (!socket) {
-          resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+          resolve({ ok: false, error: t('Not connected. Please wait a moment.') });
           return;
         }
         socket.emit(
@@ -930,7 +953,7 @@ export function App() {
               applyFriendLists(res);
               resolve({ ok: true });
             } else {
-              resolve({ ok: false, error: res?.error ?? 'Could not answer the friend request.' });
+              resolve({ ok: false, error: t(res?.error ?? 'Could not answer the friend request.') });
             }
           }
         );
@@ -942,7 +965,7 @@ export function App() {
     (playerId: string) =>
       new Promise<{ ok: boolean; error?: string }>((resolve) => {
         if (!socket) {
-          resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+          resolve({ ok: false, error: t('Not connected. Please wait a moment.') });
           return;
         }
         socket.emit(
@@ -953,7 +976,7 @@ export function App() {
               applyFriendLists(res);
               resolve({ ok: true });
             } else {
-              resolve({ ok: false, error: res?.error ?? 'Could not cancel the request.' });
+              resolve({ ok: false, error: t(res?.error ?? 'Could not cancel the request.') });
             }
           }
         );
@@ -965,7 +988,7 @@ export function App() {
     (playerId: string) =>
       new Promise<{ ok: boolean; error?: string }>((resolve) => {
         if (!socket) {
-          resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+          resolve({ ok: false, error: t('Not connected. Please wait a moment.') });
           return;
         }
         socket.emit('friend:remove', { playerId }, (res: Ack & { friends?: FriendSummary[] }) => {
@@ -976,7 +999,7 @@ export function App() {
             }
             resolve({ ok: true });
           } else {
-            resolve({ ok: false, error: res?.error ?? 'Could not remove friend.' });
+            resolve({ ok: false, error: t(res?.error ?? 'Could not remove friend.') });
           }
         });
       }),
@@ -986,7 +1009,7 @@ export function App() {
   const blockPlayer = useCallback(
     (playerId: string) =>
       new Promise<{ ok: boolean; error?: string }>((resolve) => {
-        if (!socket) return resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+        if (!socket) return resolve({ ok: false, error: t('Not connected. Please wait a moment.') });
         socket.emit('moderation:block', { playerId }, (res: Ack & { blocked?: FriendSummary[] }) => {
           if (res?.ok) {
             if (Array.isArray(res.blocked)) {
@@ -994,7 +1017,7 @@ export function App() {
               setProfile((prev) => (prev ? { ...prev, blocked } : prev));
             }
             resolve({ ok: true });
-          } else resolve({ ok: false, error: res?.error ?? 'Could not block player.' });
+          } else resolve({ ok: false, error: t(res?.error ?? 'Could not block player.') });
         });
       }),
     [socket]
@@ -1003,7 +1026,7 @@ export function App() {
   const unblockPlayer = useCallback(
     (playerId: string) =>
       new Promise<{ ok: boolean; error?: string }>((resolve) => {
-        if (!socket) return resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+        if (!socket) return resolve({ ok: false, error: t('Not connected. Please wait a moment.') });
         socket.emit('moderation:unblock', { playerId }, (res: Ack & { blocked?: FriendSummary[] }) => {
           if (res?.ok) {
             if (Array.isArray(res.blocked)) {
@@ -1011,7 +1034,7 @@ export function App() {
               setProfile((prev) => (prev ? { ...prev, blocked } : prev));
             }
             resolve({ ok: true });
-          } else resolve({ ok: false, error: res?.error ?? 'Could not unblock player.' });
+          } else resolve({ ok: false, error: t(res?.error ?? 'Could not unblock player.') });
         });
       }),
     [socket]
@@ -1020,10 +1043,10 @@ export function App() {
   const reportPlayer = useCallback(
     (playerId: string, reason: string, messageId?: string) =>
       new Promise<{ ok: boolean; error?: string }>((resolve) => {
-        if (!socket) return resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+        if (!socket) return resolve({ ok: false, error: t('Not connected. Please wait a moment.') });
         socket.emit('moderation:report', { playerId, reason, messageId }, (res: Ack) => {
           if (res?.ok) resolve({ ok: true });
-          else resolve({ ok: false, error: res?.error ?? 'Could not send report.' });
+          else resolve({ ok: false, error: t(res?.error ?? 'Could not send report.') });
         });
       }),
     [socket]
@@ -1049,7 +1072,7 @@ export function App() {
             setScreen('home');
             contributedGames.current.clear();
             timeoutNoticeRef.current = { gameId: '', count: 0 };
-            showToast('Account restored on this device.', 'success');
+            showToast(t('Account restored on this device.'), 'success');
             resolve({ ok: true });
           } catch (error) {
             resolve({ ok: false, error: errorMessage(error) });
@@ -1094,7 +1117,7 @@ export function App() {
         // Private rematch: the server reopens a free room with the same table.
         socket?.emit('game:rematch', { gameId: game.id }, (res: Ack & { room?: RoomState }) => {
           if (res?.ok && res.room) enterRoom(res.room);
-          else if (!res?.ok) showToast(res?.error ?? 'Could not start a rematch.', 'error');
+          else if (!res?.ok) showToast(t(res?.error ?? 'Could not start a rematch.'), 'error');
         });
         return;
       }
@@ -1121,7 +1144,7 @@ export function App() {
           <span className="boot-dice">
             <Dices size={26} />
           </span>
-          <p>Opening the table…</p>
+          <p>{t('Opening the table…')}</p>
         </div>
       </div>
     );
@@ -1132,10 +1155,10 @@ export function App() {
       <div className="boot-screen">
         <BrandMark />
         <div className="boot-card">
-          <h2>We could not open the table.</h2>
-          <p>{bootError || 'Your session could not be loaded.'}</p>
+          <h2>{t('We could not open the table.')}</h2>
+          <p>{bootError || t('Your session could not be loaded.')}</p>
           <button type="button" className="btn btn-gold btn-block" onClick={() => window.location.reload()}>
-            <RefreshCw size={17} /> Try again
+            <RefreshCw size={17} /> {t('Try again')}
           </button>
         </div>
       </div>
@@ -1264,18 +1287,19 @@ export function App() {
 
       {!connected && !showingGame && screen !== 'room' ? (
         <div className="offline-pill" role="status">
-          Reconnecting to the table…
+          {t('Reconnecting to the table…')}
         </div>
       ) : null}
 
       {!ageConfirmed && !booting ? (
         <Modal dismissable={false} className="confirm-modal age-modal">
-          <span className="modal-kicker">BEFORE YOU PLAY</span>
-          <h2>Ludo Royale is for players 18 and over.</h2>
+          <LanguagePicker compact />
+          <span className="modal-kicker">{t('BEFORE YOU PLAY')}</span>
+          <h2>{t('Ludo Royale is for players 18 and over.')}</h2>
           <p className="confirm-desc">
-            This is a free-play game with play chips only. Chips have no cash value and cannot be cashed
-            out. By continuing, you confirm that you are 18 or older and accept the Terms and Privacy
-            Policy in your Profile.
+            {t(
+              'This is a free-play game with play chips only. Chips have no cash value and cannot be cashed out. By continuing, you confirm that you are 18 or older and accept the Terms and Privacy Policy in your Profile.'
+            )}
           </p>
           <button
             type="button"
@@ -1289,9 +1313,9 @@ export function App() {
               setAgeConfirmed(true);
             }}
           >
-            I am 18 or older
+            {t('I am 18 or older')}
           </button>
-          <p className="fine-print center-fineprint">If you are under 18, close the app.</p>
+          <p className="fine-print center-fineprint">{t('If you are under 18, close the app.')}</p>
         </Modal>
       ) : null}
 

@@ -8,6 +8,7 @@ import {
   hasItemAccess
 } from '../../shared/catalog';
 import type { GamePlayer, GameState, Profile, StoreItem, StoreItemType } from '../../shared/types';
+import { t, useI18n } from '../i18n';
 import { api } from '../lib/api';
 import { playSound } from '../lib/sound';
 import type { StoreTab, ToastTone } from '../types';
@@ -116,10 +117,11 @@ function ItemPreview({ item }: { item: StoreItem }) {
 
 /** Large, full-size item art used in the preview and confirmation dialogs. */
 function FullItemPreview({ item }: { item: StoreItem }) {
+  const { t } = useI18n();
   if (item.type === 'avatar') {
     return (
       <div className="full-preview-avatar">
-        <img src={avatarImage(item.id)} alt={`${item.name} portrait`} draggable={false} />
+        <img src={avatarImage(item.id)} alt={t('{item} portrait', { item: t(item.name) })} draggable={false} />
       </div>
     );
   }
@@ -159,6 +161,7 @@ export function StoreScreen({
   onOpenProfile,
   onOpenWheel
 }: StoreScreenProps) {
+  const { t } = useI18n();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [previewItem, setPreviewItem] = useState<StoreItem | null>(null);
   const [confirmItem, setConfirmItem] = useState<StoreItem | null>(null);
@@ -183,9 +186,9 @@ export function StoreScreen({
         body: { slot: item.type, itemId: item.id }
       });
       onProfileChange(res.profile);
-      onToast(`${item.name} equipped.`, 'success');
+      onToast(t('{item} equipped.', { item: t(item.name) }), 'success');
     } catch (error) {
-      onToast(errorText(error), 'error');
+      onToast(t(errorText(error)), 'error');
     } finally {
       setBusyId(null);
     }
@@ -203,7 +206,7 @@ export function StoreScreen({
       });
       onProfileChange(res.profile);
       setConfirmItem(null);
-      onToast(`${name} is yours and equipped.`, 'success');
+      onToast(t('{item} is yours and equipped.', { item: t(name) }), 'success');
       playSound('coin');
     } catch (error) {
       setBuyError(errorText(error));
@@ -223,15 +226,18 @@ export function StoreScreen({
     }
     if (item.vaultOnly && !profile.vaultUnlocked) {
       onTabChange('coins');
-      onToast('Buy any chip pack to open the Vault collection.', 'info');
+      onToast(t('Buy any chip pack to open the Vault collection.'), 'info');
       return;
     }
     if (item.unlockLevel) {
-      onToast(`Reach level ${item.unlockLevel} to unlock ${item.name}.`, 'info');
+      onToast(
+        t('Reach level {level} to unlock {item}.', { level: item.unlockLevel, item: t(item.name) }),
+        'info'
+      );
       return;
     }
     if (profile.chips < item.priceChips) {
-      onToast('Not enough chips. Pick a chip pack to top up your stack.', 'info');
+      onToast(t('Not enough chips. Pick a chip pack to top up your stack.'), 'info');
       return;
     }
     setBuyError('');
@@ -250,14 +256,14 @@ export function StoreScreen({
       return (
         <button type="button" className="btn item-action action-equipped" disabled>
           <Check size={15} strokeWidth={2.8} />
-          <span>Equipped</span>
+          <span>{t('Equipped')}</span>
         </button>
       );
     }
     if (busy) {
       return (
         <button type="button" className="btn item-action action-equipped" disabled>
-          <span>Working…</span>
+          <span>{t('Working…')}</span>
         </button>
       );
     }
@@ -265,7 +271,7 @@ export function StoreScreen({
       return (
         <button type="button" className="btn item-action action-equip" onClick={() => handleItemClick(item)}>
           <Check size={15} />
-          <span>Equip</span>
+          <span>{t('Equip')}</span>
         </button>
       );
     }
@@ -273,7 +279,7 @@ export function StoreScreen({
       return (
         <button type="button" className="btn item-action action-vault" onClick={() => handleItemClick(item)}>
           <Gem size={15} />
-          <span>Unlock Vault</span>
+          <span>{t('Unlock Vault')}</span>
         </button>
       );
     }
@@ -281,7 +287,7 @@ export function StoreScreen({
       return (
         <button type="button" className="btn item-action action-locked" disabled>
           <Lock size={14} />
-          <span>Level {item.unlockLevel}</span>
+          <span>{t('Level {level}', { level: item.unlockLevel })}</span>
         </button>
       );
     }
@@ -291,7 +297,7 @@ export function StoreScreen({
         className="btn item-action action-buy"
         onClick={() => {
           if (profile.chips < item.priceChips) {
-            onToast('Not enough chips. Pick a chip pack to top up your stack.', 'info');
+            onToast(t('Not enough chips. Pick a chip pack to top up your stack.'), 'info');
             return;
           }
           openConfirm(item);
@@ -315,15 +321,15 @@ export function StoreScreen({
       <div className="screen-body store-body">
         <div className="section-heading store-heading">
           <div>
-            <span className="kicker">THE BOUTIQUE</span>
-            <h1>Style your table.</h1>
+            <span className="kicker">{t('THE BOUTIQUE')}</span>
+            <h1>{t('Style your table.')}</h1>
           </div>
           <span className={`vault-chip ${profile.vaultUnlocked ? 'vault-chip-open' : ''}`}>
-            <Gem size={12} /> {profile.vaultUnlocked ? 'Vault open' : 'Vault locked'}
+            <Gem size={12} /> {profile.vaultUnlocked ? t('Vault open') : t('Vault locked')}
           </span>
         </div>
 
-        <div className="segment-tabs" role="tablist" aria-label="Shop sections">
+        <div className="segment-tabs" role="tablist" aria-label={t('Shop sections')}>
           {TABS.map((item) => (
             <button
               key={item.id}
@@ -333,7 +339,7 @@ export function StoreScreen({
               className={`segment-tab ${tab === item.id ? 'segment-tab-active' : ''}`}
               onClick={() => onTabChange(item.id)}
             >
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
         </div>
@@ -350,9 +356,9 @@ export function StoreScreen({
           <div className="items-panel">
             <div className="items-intro">
               <div>
-                <span className="kicker">{TAB_INTRO[tab].kicker}</span>
-                <h2>{TAB_INTRO[tab].title}</h2>
-                <p>{TAB_INTRO[tab].note}</p>
+                <span className="kicker">{t(TAB_INTRO[tab].kicker)}</span>
+                <h2>{t(TAB_INTRO[tab].title)}</h2>
+                <p>{t(TAB_INTRO[tab].note)}</p>
               </div>
             </div>
             <div className="item-grid">
@@ -373,28 +379,28 @@ export function StoreScreen({
                         type="button"
                         className="item-preview-open"
                         onClick={() => setPreviewItem(item)}
-                        aria-label={`Preview ${item.name} in full`}
+                        aria-label={t('Preview {item} in full', { item: t(item.name) })}
                       >
                         <ItemPreview item={item} />
                         <span className="preview-open-tag" aria-hidden="true">
-                          <Eye size={12} /> Preview
+                          <Eye size={12} /> {t('Preview')}
                         </span>
                       </button>
-                      <span className={`rarity-tag rarity-tag-${item.rarity.toLowerCase()}`}>{item.rarity}</span>
+                      <span className={`rarity-tag rarity-tag-${item.rarity.toLowerCase()}`}>{t(item.rarity)}</span>
                       {item.vaultOnly ? (
                         <span className="vault-ribbon">
-                          <Gem size={11} /> Limited
+                          <Gem size={11} /> {t('Limited')}
                         </span>
                       ) : null}
                       {equipped ? (
-                        <span className="equipped-dot" title="Equipped">
+                        <span className="equipped-dot" title={t('Equipped')}>
                           <Check size={12} strokeWidth={3} />
                         </span>
                       ) : null}
                     </div>
                     <div className="item-info">
-                      <h3>{item.name}</h3>
-                      <p>{item.description}</p>
+                      <h3>{t(item.name)}</h3>
+                      <p>{t(item.description)}</p>
                       {renderItemAction(item)}
                     </div>
                   </article>
@@ -403,7 +409,7 @@ export function StoreScreen({
             </div>
             {!profile.vaultUnlocked ? (
               <button type="button" className="vault-inline-link" onClick={() => handleVaultTeaser(onTabChange, onToast)}>
-                <Gem size={14} /> How do I open the Vault?
+                <Gem size={14} /> {t('How do I open the Vault?')}
               </button>
             ) : null}
           </div>
@@ -416,19 +422,19 @@ export function StoreScreen({
             type="button"
             className="modal-x"
             onClick={() => setPreviewItem(null)}
-            aria-label="Close preview"
+            aria-label={t('Close preview')}
           >
             <X size={19} />
           </button>
-          <span className="modal-kicker">FULL PREVIEW</span>
-          <h2>{previewItem.name}</h2>
+          <span className="modal-kicker">{t('FULL PREVIEW')}</span>
+          <h2>{t(previewItem.name)}</h2>
           <p className="preview-meta">
-            {previewItem.rarity} · {previewItem.type === 'board' ? 'Board' : previewItem.type === 'dice' ? 'Dice' : 'Avatar'}
+            {t(previewItem.rarity)} · {previewItem.type === 'board' ? t('Board') : previewItem.type === 'dice' ? t('Dice') : t('Avatar')}
           </p>
           <div className="full-preview-stage">
             <FullItemPreview item={previewItem} />
           </div>
-          <p className="confirm-desc">{previewItem.description}</p>
+          <p className="confirm-desc">{t(previewItem.description)}</p>
           {(() => {
             const access = hasItemAccess(profile, previewItem);
             const equipped = profile.equipped[previewItem.type] === previewItem.id;
@@ -442,54 +448,54 @@ export function StoreScreen({
               <>
                 <div className="order-summary">
                   <div>
-                    <span>Status</span>
+                    <span>{t('Status')}</span>
                     <span>
                       {equipped
-                        ? 'Equipped'
+                        ? t('Equipped')
                         : access
-                          ? 'Owned'
+                          ? t('Owned')
                           : previewItem.unlockLevel
-                            ? `Unlocks at level ${previewItem.unlockLevel}`
+                            ? t('Unlocks at level {level}', { level: previewItem.unlockLevel })
                             : vaultClosed
-                              ? 'Vault pack needed'
-                              : `${formatChips(previewItem.priceChips)} chips`}
+                              ? t('Vault pack needed')
+                              : t('{chips} chips', { chips: formatChips(previewItem.priceChips) })}
                     </span>
                   </div>
                   {!access && previewItem.priceChips > 0 ? (
                     <div>
-                      <span>Your balance</span>
+                      <span>{t('Your balance')}</span>
                       <span>
-                        <ChipIcon size={14} /> {formatChips(profile.chips)} chips
+                        <ChipIcon size={14} /> {t('{chips} chips', { chips: formatChips(profile.chips) })}
                       </span>
                     </div>
                   ) : null}
                 </div>
                 {equipped ? (
                   <button type="button" className="btn btn-secondary btn-block" disabled>
-                    <Check size={16} /> Equipped
+                    <Check size={16} /> {t('Equipped')}
                   </button>
                 ) : access ? (
                   <button type="button" className="btn btn-gold btn-block btn-lg" onClick={closeThenAct}>
-                    <Check size={16} /> Equip now
+                    <Check size={16} /> {t('Equip now')}
                   </button>
                 ) : vaultClosed ? (
                   <button type="button" className="btn btn-gold btn-block btn-lg" onClick={closeThenAct}>
-                    <Gem size={16} /> Unlock the Vault
+                    <Gem size={16} /> {t('Unlock the Vault')}
                   </button>
                 ) : previewItem.unlockLevel ? (
                   <button type="button" className="btn btn-secondary btn-block" disabled>
-                    <Lock size={15} /> Reach level {previewItem.unlockLevel} to unlock
+                    <Lock size={15} /> {t('Reach level {level} to unlock', { level: previewItem.unlockLevel })}
                   </button>
                 ) : (
                   <button type="button" className="btn btn-gold btn-block btn-lg" onClick={closeThenAct}>
-                    <ChipIcon size={16} /> Unlock for {formatChips(previewItem.priceChips)} chips
+                    <ChipIcon size={16} /> {t('Unlock for {chips} chips', { chips: formatChips(previewItem.priceChips) })}
                   </button>
                 )}
               </>
             );
           })()}
           <button type="button" className="btn btn-ghost btn-block" onClick={() => setPreviewItem(null)}>
-            Back to shop
+            {t('Back to shop')}
           </button>
         </Modal>
       ) : null}
@@ -507,31 +513,33 @@ export function StoreScreen({
             className="modal-x"
             onClick={() => setConfirmItem(null)}
             disabled={buyBusy}
-            aria-label="Close"
+            aria-label={t('Close')}
           >
             <X size={19} />
           </button>
-          <span className="modal-kicker">UNLOCK STYLE</span>
+          <span className="modal-kicker">{t('UNLOCK STYLE')}</span>
           <div className="confirm-preview confirm-preview-full">
             <FullItemPreview item={confirmItem} />
           </div>
-          <h2>{confirmItem.name}</h2>
-          <p className="confirm-desc">{confirmItem.description}</p>
+          <h2>{t(confirmItem.name)}</h2>
+          <p className="confirm-desc">{t(confirmItem.description)}</p>
           <div className="order-summary">
             <div>
-              <span>Price</span>
+              <span>{t('Price')}</span>
               <span>
-                <ChipIcon size={14} /> {formatChips(confirmItem.priceChips)} chips
+                <ChipIcon size={14} /> {t('{chips} chips', { chips: formatChips(confirmItem.priceChips) })}
               </span>
             </div>
             <div>
-              <span>Balance after</span>
-              <span>{formatChips(profile.chips - confirmItem.priceChips)} chips</span>
+              <span>{t('Balance after')}</span>
+              <span>
+                {t('{chips} chips', { chips: formatChips(profile.chips - confirmItem.priceChips) })}
+              </span>
             </div>
           </div>
           {buyError ? (
             <p className="form-error" role="alert">
-              {buyError}
+              {t(buyError)}
             </p>
           ) : null}
           <button
@@ -540,7 +548,9 @@ export function StoreScreen({
             disabled={buyBusy}
             onClick={() => void confirmBuy()}
           >
-            {buyBusy ? 'Unlocking…' : `Unlock for ${formatChips(confirmItem.priceChips)} chips`}
+            {buyBusy
+              ? t('Unlocking…')
+              : t('Unlock for {chips} chips', { chips: formatChips(confirmItem.priceChips) })}
           </button>
           <button
             type="button"
@@ -548,7 +558,7 @@ export function StoreScreen({
             disabled={buyBusy}
             onClick={() => setConfirmItem(null)}
           >
-            Not now
+            {t('Not now')}
           </button>
         </Modal>
       ) : null}
@@ -557,6 +567,6 @@ export function StoreScreen({
 }
 
 function handleVaultTeaser(onTabChange: (tab: StoreTab) => void, onToast: (text: string, tone?: ToastTone) => void) {
-  onToast('The Vault opens after any chip purchase. Vault access cannot be earned by playing.', 'info');
+  onToast(t('The Vault opens after any chip purchase. Vault access cannot be earned by playing.'), 'info');
   onTabChange('coins');
 }

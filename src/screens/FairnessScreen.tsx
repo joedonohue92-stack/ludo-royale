@@ -16,13 +16,14 @@ import {
 } from '../../shared/fair';
 import type { FairGameRecord } from '../../shared/types';
 import { api } from '../lib/api';
+import { localeFor, useI18n } from '../i18n';
 
 interface FairnessScreenProps {
   onBack: () => void;
 }
 
-function formatDate(ts: number): string {
-  return new Date(ts).toLocaleString('en-US', {
+function formatDate(ts: number, locale: string): string {
+  return new Date(ts).toLocaleString(locale, {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
@@ -31,6 +32,7 @@ function formatDate(ts: number): string {
 }
 
 function FairGameCard({ game, latest }: { game: FairGameRecord; latest: boolean }) {
+  const { t, lang } = useI18n();
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<FairVerifyResult | null>(null);
   const [verifyError, setVerifyError] = useState('');
@@ -46,7 +48,7 @@ function FairGameCard({ game, latest }: { game: FairGameRecord; latest: boolean 
       const outcome = await verifyFairGame(game);
       setResult(outcome);
     } catch (error) {
-      setVerifyError(error instanceof Error ? error.message : 'Could not verify this proof.');
+      setVerifyError(error instanceof Error ? t(error.message) : t('Could not verify this proof.'));
     } finally {
       setChecking(false);
     }
@@ -79,18 +81,27 @@ function FairGameCard({ game, latest }: { game: FairGameRecord; latest: boolean 
       <div className="fair-game-head">
         <div>
           <span className="fair-date">
-            {formatDate(game.finishedAt)}
-            {latest ? ' · Latest' : ''}
+            {formatDate(game.finishedAt, localeFor(lang))}
+            {latest ? ` · ${t('Latest')}` : ''}
           </span>
           <strong>
-            {tier?.name ?? 'Ludo table'}
-            {game.won ? ' · You won' : ''}
+            {tier ? t(tier.name) : t('Ludo table')}
+            {game.won ? ` · ${t('You won')}` : ''}
           </strong>
           <small>
-            {game.playerCount} players · {game.rolls.length} rolls ·{' '}
-            {game.playerSeeds > 0
-              ? `${game.playerSeeds} player seed${game.playerSeeds === 1 ? '' : 's'} mixed`
-              : 'server fallback client seed'}
+            {t('{players} players · {rolls} rolls · {seeds}', {
+              players: game.playerCount,
+              rolls: game.rolls.length,
+              seeds:
+                game.playerSeeds > 0
+                  ? t(
+                      game.playerSeeds === 1
+                        ? '{count} player seed mixed'
+                        : '{count} player seeds mixed',
+                      { count: game.playerSeeds }
+                    )
+                  : t('server fallback client seed')
+            })}
           </small>
         </div>
         <span
@@ -101,40 +112,40 @@ function FairGameCard({ game, latest }: { game: FairGameRecord; latest: boolean 
           {result ? (
             result.ok ? (
               <>
-                <Check size={12} strokeWidth={3} /> Verified
+                <Check size={12} strokeWidth={3} /> {t('Verified')}
               </>
             ) : (
               <>
-                <ShieldAlert size={12} /> Failed
+                <ShieldAlert size={12} /> {t('Failed')}
               </>
             )
           ) : (
-            'Proof ready'
+            t('Proof ready')
           )}
         </span>
       </div>
 
       <dl className="fair-proof-list">
         <div>
-          <dt>Game ID</dt>
+          <dt>{t('Game ID')}</dt>
           <dd>
             <code>{game.id}</code>
           </dd>
         </div>
         <div>
-          <dt>Seed fingerprint (SHA-256, shown before roll 1)</dt>
+          <dt>{t('Seed fingerprint (SHA-256, shown before roll 1)')}</dt>
           <dd>
             <code>{game.serverSeedHash}</code>
           </dd>
         </div>
         <div>
-          <dt>Server seed (revealed after the game)</dt>
+          <dt>{t('Server seed (revealed after the game)')}</dt>
           <dd>
             <code>{game.serverSeed}</code>
           </dd>
         </div>
         <div>
-          <dt>Client seed (locked before roll 1)</dt>
+          <dt>{t('Client seed (locked before roll 1)')}</dt>
           <dd>
             <code>{game.clientSeed}</code>
           </dd>
@@ -142,13 +153,13 @@ function FairGameCard({ game, latest }: { game: FairGameRecord; latest: boolean 
       </dl>
 
       <details className="fair-rolls-details">
-        <summary>Show all {game.rolls.length} rolled numbers</summary>
+        <summary>{t('Show all {count} rolled numbers', { count: game.rolls.length })}</summary>
         <div className="fair-rolls">
           {game.rolls.map((roll, index) => (
             <span
               key={`${index}-${roll}`}
               className={`fair-roll ${roll === 6 ? 'fair-roll-six' : ''}`}
-              title={`Roll ${index + 1}`}
+              title={t('Roll {number}', { number: index + 1 })}
             >
               {roll}
             </span>
@@ -159,17 +170,22 @@ function FairGameCard({ game, latest }: { game: FairGameRecord; latest: boolean 
       {result ? (
         result.ok ? (
           <p className="fair-result fair-result-ok" role="status">
-            <Check size={15} strokeWidth={2.8} /> Verified: the fingerprint matches the revealed seed,
-            and all {result.checked} rolls match the formula.
+            <Check size={15} strokeWidth={2.8} />{' '}
+            {t(
+              'Verified: the fingerprint matches the revealed seed, and all {count} rolls match the formula.',
+              { count: result.checked }
+            )}
           </p>
         ) : (
           <p className="fair-result fair-result-bad" role="alert">
-            This record did not match.{' '}
-            {!result.hashOk ? 'The fingerprint does not match the revealed server seed. ' : ''}
+            {t('This record did not match.')}{' '}
+            {!result.hashOk ? `${t('The fingerprint does not match the revealed server seed.')} ` : ''}
             {result.mismatches.length
-              ? `Rolls ${result.mismatches.slice(0, 6).join(', ')}${
-                  result.mismatches.length > 6 ? '…' : ''
-                } differed.`
+              ? t('Rolls {list} differed.', {
+                  list: `${result.mismatches.slice(0, 6).join(', ')}${
+                    result.mismatches.length > 6 ? '…' : ''
+                  }`
+                })
               : ''}
           </p>
         )
@@ -182,10 +198,11 @@ function FairGameCard({ game, latest }: { game: FairGameRecord; latest: boolean 
 
       <div className="fair-card-actions">
         <button type="button" className="btn btn-gold" onClick={() => void runVerify()} disabled={checking}>
-          <ShieldCheck size={16} /> {checking ? 'Checking…' : result ? 'Verify again' : 'Verify all rolls'}
+          <ShieldCheck size={16} />{' '}
+          {checking ? t('Checking…') : result ? t('Verify again') : t('Verify all rolls')}
         </button>
         <button type="button" className="btn btn-secondary" onClick={() => void copyProof()}>
-          <Copy size={15} /> {copied ? 'Proof copied' : 'Copy proof'}
+          <Copy size={15} /> {copied ? t('Proof copied') : t('Copy proof')}
         </button>
       </div>
     </article>
@@ -193,6 +210,7 @@ function FairGameCard({ game, latest }: { game: FairGameRecord; latest: boolean 
 }
 
 export function FairnessScreen({ onBack }: FairnessScreenProps) {
+  const { t, lang } = useI18n();
   const [games, setGames] = useState<FairGameRecord[] | null>(null);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
@@ -206,7 +224,8 @@ export function FairnessScreen({ onBack }: FairnessScreenProps) {
         if (!cancelled) setGames(res.games ?? []);
       })
       .catch((loadError) => {
-        if (!cancelled) setError(loadError instanceof Error ? loadError.message : 'Could not load your proofs.');
+        if (!cancelled)
+          setError(loadError instanceof Error ? t(loadError.message) : t('Could not load your proofs.'));
       });
     return () => {
       cancelled = true;
@@ -216,12 +235,12 @@ export function FairnessScreen({ onBack }: FairnessScreenProps) {
   return (
     <div className="screen fair-screen">
       <header className="subpage-topbar">
-        <button type="button" className="icon-btn" onClick={onBack} aria-label="Back to profile">
+        <button type="button" className="icon-btn" onClick={onBack} aria-label={t('Back to profile')}>
           <ArrowLeft size={20} />
         </button>
         <div className="subpage-title">
-          <span className="kicker">PROVABLY FAIR</span>
-          <strong>Dice fairness</strong>
+          <span className="kicker">{t('PROVABLY FAIR')}</span>
+          <strong>{t('Dice fairness')}</strong>
         </div>
         <span className="fair-top-icon" aria-hidden="true">
           <ShieldCheck size={20} />
@@ -233,78 +252,87 @@ export function FairnessScreen({ onBack }: FairnessScreenProps) {
           <div className="fair-intro-art" aria-hidden="true">
             <ShieldCheck size={28} />
           </div>
-          <span className="kicker">HOW A ROLL IS MADE</span>
-          <h1>Open proof for every roll.</h1>
+          <span className="kicker">{t('HOW A ROLL IS MADE')}</span>
+          <h1>{t('Open proof for every roll.')}</h1>
           <p>
-            Before roll 1, the server locks a secret seed and shows you its SHA-256 fingerprint. Player
-            devices also add random seeds. When the game ends, the server reveals its secret seed.
+            {t(
+              'Before roll 1, the server locks a secret seed and shows you its SHA-256 fingerprint. Player devices also add random seeds. When the game ends, the server reveals its secret seed.'
+            )}
           </p>
           <p>
-            You can then recompute every roll from those seeds and compare it with what you saw. Board
-            positions, players, turns and chip amounts are never used in the roll.
+            {t(
+              'You can then recompute every roll from those seeds and compare it with what you saw. Board positions, players, turns and chip amounts are never used in the roll.'
+            )}
           </p>
           <p className="fair-honest-note">
-            This page lets you check the maths for yourself. It is not a third-party gaming licence or
-            audit certificate.
+            {t(
+              'This page lets you check the maths for yourself. It is not a third-party gaming licence or audit certificate.'
+            )}
           </p>
         </section>
 
         <section className="fair-formula-card">
-          <span className="kicker">THE FORMULA · {FAIR_ALGORITHM.toUpperCase()}</span>
+          <span className="kicker">{t('THE FORMULA · {algorithm}', { algorithm: FAIR_ALGORITHM.toUpperCase() })}</span>
           <h2>HMAC-SHA256</h2>
           <ol>
             <li>
-              Key = the revealed server seed. Text = <code>gameId:rollNumber:clientSeed:attempt</code>,
-              starting with attempt 0.
+              {t('Key = the revealed server seed. Text =')}{' '}
+              <code>gameId:rollNumber:clientSeed:attempt</code>
+              {t(', starting with attempt 0.')}
             </li>
             <li>
-              Read the first 4 bytes of the result as a big-endian number from 0 to 4,294,967,295.
+              {t('Read the first 4 bytes of the result as a big-endian number from 0 to 4,294,967,295.')}
             </li>
             <li>
-              If the number is under {FAIR_REJECTION_LIMIT.toLocaleString('en-US')}, the die is{' '}
-              <code>(number mod 6) + 1</code>. Otherwise add 1 to <code>attempt</code> and try again.
+              {t('If the number is under {limit}, the die is', {
+                limit: FAIR_REJECTION_LIMIT.toLocaleString(localeFor(lang))
+              })}{' '}
+              <code>(number mod 6) + 1</code>. {t('Otherwise add 1 to')} <code>attempt</code>{' '}
+              {t('and try again.')}
             </li>
           </ol>
           <p>
-            The fingerprint check uses SHA-256. It proves that the revealed server seed is the same seed
-            that was committed before the first roll.
+            {t(
+              'The fingerprint check uses SHA-256. It proves that the revealed server seed is the same seed that was committed before the first roll.'
+            )}
           </p>
         </section>
 
         <section className="fair-history" aria-labelledby="fair-history-heading">
           <div className="section-heading">
             <div>
-              <span className="kicker">REVEALED GAMES</span>
-              <h2 id="fair-history-heading">Your last games</h2>
+              <span className="kicker">{t('REVEALED GAMES')}</span>
+              <h2 id="fair-history-heading">{t('Your last games')}</h2>
             </div>
-            <span className="section-note">Last 12</span>
+            <span className="section-note">{t('Last 12')}</span>
           </div>
 
           {error ? (
             <div className="fair-empty-card">
               <ShieldAlert size={24} />
-              <strong>Could not load your proofs.</strong>
+              <strong>{t('Could not load your proofs.')}</strong>
               <p>{error}</p>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => setReloadKey((value) => value + 1)}
               >
-                <RefreshCw size={14} /> Try again
+                <RefreshCw size={14} /> {t('Try again')}
               </button>
             </div>
           ) : games === null ? (
             <div className="fair-empty-card">
               <span className="spin fair-loader" aria-hidden="true" />
-              <strong>Loading your proofs…</strong>
+              <strong>{t('Loading your proofs…')}</strong>
             </div>
           ) : games.length === 0 ? (
             <div className="fair-empty-card">
               <ShieldCheck size={26} />
-              <strong>No finished games yet.</strong>
+              <strong>{t('No finished games yet.')}</strong>
               <p>
-                Finish a game, then come back here. Its server seed will be revealed, and you can verify
-                every roll.
+                {t(
+                  'Finish a game, then come back here. Its server seed will be revealed, and you can verify every roll.'
+                )}
               </p>
             </div>
           ) : (
