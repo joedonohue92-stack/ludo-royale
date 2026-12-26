@@ -1,16 +1,19 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Gift, Sparkles, X } from 'lucide-react';
+import { Check, Gift, Sparkles, Tv, X } from 'lucide-react';
 import {
   DAILY_LOGIN_REWARDS,
   DAILY_WHEEL_SEGMENTS,
   MEGA_SPIN_PACK,
+  SPIN_AD_ABOUT_SECONDS,
+  SPIN_AD_COUNT,
   formatChips
 } from '../../shared/catalog';
 import { formatLocalPrice, savedCurrency } from '../../shared/currency';
-import type { DailyReward, Profile } from '../../shared/types';
+import type { AdSlotInfo, AdStartResponse, DailyReward, Profile } from '../../shared/types';
 import { api } from '../lib/api';
 import { playSound } from '../lib/sound';
+import { AdBreakPlayer } from './AdReward';
 import { ChipIcon, Modal } from './ui';
 import { SEGMENT_ANGLE, WHEEL_GRADIENT, WHEEL_ODDS, type WheelShowMode } from './WheelShow';
 
@@ -41,6 +44,9 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
   const [claiming, setClaiming] = useState(false);
   const [error, setError] = useState('');
   const [coinRain, setCoinRain] = useState(0);
+  const [spinAd, setSpinAd] = useState<{ sessionId: string; ads: AdSlotInfo[] } | null>(null);
+  const [spinAdBusy, setSpinAdBusy] = useState(false);
+  const [spinAdWon, setSpinAdWon] = useState(false);
   const rainTimer = useRef<number | null>(null);
   const megaPrice = formatLocalPrice(MEGA_SPIN_PACK.priceUsd, savedCurrency());
 
@@ -74,6 +80,41 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
       setClaiming(false);
     }
   };
+
+  /* Extra daily spin advert: two short adverts, about 20 seconds in all. */
+  const startSpinAd = async () => {
+    if (spinAdBusy || spinAd) return;
+    setSpinAdBusy(true);
+    setError('');
+    try {
+      const res = await api<AdStartResponse>('/api/ads/start', { method: 'POST', body: { purpose: 'spin' } });
+      if (!res.ads[0]) throw new Error('No adverts are ready. Please try again.');
+      setSpinAd({ sessionId: res.sessionId, ads: res.ads });
+    } catch (adError) {
+      setError(adError instanceof Error ? adError.message : 'Could not start the adverts. Please try again.');
+    } finally {
+      setSpinAdBusy(false);
+    }
+  };
+
+  const finishSpinAd = useCallback(
+    async (sessionId: string) => {
+      try {
+        const res = await api<{ profile: Profile }>('/api/ads/complete', {
+          method: 'POST',
+          body: { sessionId, purpose: 'spin' }
+        });
+        setSpinAd(null);
+        onProfileChange(res.profile);
+        playSound('prize');
+        setSpinAdWon(true);
+      } catch (adError) {
+        setSpinAd(null);
+        setError(adError instanceof Error ? adError.message : 'Could not add your extra spin. Please try again.');
+      }
+    },
+    [onProfileChange]
+  );
 
   const claimedThrough = daily.claimedToday ? daily.loginDay : daily.loginDay - 1;
   const todayReward = DAILY_LOGIN_REWARDS[daily.loginDay - 1];
@@ -181,7 +222,9 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             role="status"
           >
             {daily.wheelAvailable
-              ? 'One free spin every day.'
+              ? daily.wheelClaimedToday && daily.bonusSpins > 0
+                ? 'Your extra spin is ready.'
+                : 'One free spin every day.'
               : revealPrize !== null
                 ? `You won +${formatChips(revealPrize)} chips today!`
                 : 'Wheel spun today.'}
@@ -192,7 +235,8 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
               className="btn btn-gold btn-block btn-lg daily-spin-btn"
               onClick={() => onOpenWheel('daily')}
             >
-              <Gift size={18} /> Spin the wheel
+              <Gift size={18} />{' '}
+              {daily.wheelClaimedToday && daily.bonusSpins > 0 ? 'Spin your extra spin' : 'Spin the wheel'}
             </button>
           ) : hasMegaSpins ? (
             <button
@@ -221,6 +265,46 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
                 ? 'Spin the Mega Wheel · unlimited'
                 : `Spin the Mega Wheel · ${daily.megaSpins} left`}
             </button>
+          ) : null}
+          {!daily.unlimitedSpins ? (
+            <div className={`daily-adspin-card ${daily.bonusSpins > 0 ? 'daily-adspin-ready' : ''}`}>
+              <div className="daily-adspin-copy">
+                <strong>
+                  <Tv size={13} /> Extra daily spin
+                </strong>
+                <small>
+                  {daily.bonusSpins > 0
+                    ? daily.wheelClaimedToday
+                      ? 'Your extra spin is ready. Spin the wheel above.'
+                      : 'Extra spin earned. It is yours after your free spin.'
+                    : daily.adSpinAvailable
+                      ? `Watch ${SPIN_AD_COUNT} short adverts (about ${SPIN_AD_ABOUT_SECONDS} seconds) to earn one more spin today.`
+                      : 'Extra spin claimed today. Come back tomorrow.'}
+                </small>
+              </div>
+              {daily.bonusSpins > 0 ? (
+                <button
+                  type="button"
+                  className="btn btn-gold btn-sm"
+                  onClick={() => onOpenWheel('daily')}
+                >
+                  Spin now
+                </button>
+              ) : daily.adSpinAvailable ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => void startSpinAd()}
+                  disabled={spinAdBusy || Boolean(spinAd)}
+                >
+                  <Tv size={14} /> {spinAdBusy ? 'Starting…' : 'Watch ads'}
+                </button>
+              ) : (
+                <span className="daily-adspin-done">
+                  <Check size={12} strokeWidth={3} /> Done
+                </span>
+              )}
+            </div>
           ) : null}
           {!daily.wheelAvailable && !hasMegaSpins ? (
             <div className="daily-mega-promo">
@@ -307,6 +391,53 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
           <p className="daily-reset-note">Daily gifts reset at 00:00 UTC. Play chips only.</p>
         </div>
       </Modal>
+
+      {spinAd ? (
+        <AdBreakPlayer
+          sessionId={spinAd.sessionId}
+          ads={spinAd.ads}
+          rewardNote={
+            <>
+              <Tv size={14} /> +1 daily spin after both ads
+            </>
+          }
+          loadingText="Adding your extra spin…"
+          onComplete={finishSpinAd}
+        />
+      ) : null}
+
+      {spinAdWon ? (
+        <Modal onClose={() => setSpinAdWon(false)} className="ad-modal">
+          <div className="checkout-success ad-success">
+            <div className="success-confetti" aria-hidden="true">
+              {Array.from({ length: 12 }).map((_, index) => (
+                <span key={index} style={{ '--i': index } as CSSProperties} />
+              ))}
+            </div>
+            <span className="success-check">
+              <Check size={28} strokeWidth={3} />
+            </span>
+            <span className="modal-kicker">ADS COMPLETE</span>
+            <h2>Extra spin ready!</h2>
+            <p className="checkout-success-copy">
+              Spin the wheel again for another prize. The extra spin is good until the daily reset.
+            </p>
+            <button
+              type="button"
+              className="btn btn-gold btn-block btn-lg"
+              onClick={() => {
+                setSpinAdWon(false);
+                onOpenWheel('daily');
+              }}
+            >
+              Spin the wheel
+            </button>
+            <button type="button" className="btn btn-ghost btn-block" onClick={() => setSpinAdWon(false)}>
+              Later
+            </button>
+          </div>
+        </Modal>
+      ) : null}
     </>
   );
 }

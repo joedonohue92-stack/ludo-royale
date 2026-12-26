@@ -17,6 +17,12 @@ export interface DailyRecord {
   lastMegaWheelPrize?: number | null;
   /** Account-only switch, set by hand: daily and Mega spins never run out. */
   unlimitedSpins?: boolean;
+  /** Extra daily spins earned from adverts that are still to use today. */
+  bonusSpins?: number;
+  /** UTC day key when bonusSpins were earned. Older bonus spins do not carry over. */
+  bonusSpinDay?: string | null;
+  /** UTC day key when the player last earned an extra daily spin from adverts. */
+  adSpinDay?: string | null;
 }
 
 export function freshDailyRecord(): DailyRecord {
@@ -27,7 +33,10 @@ export function freshDailyRecord(): DailyRecord {
     spins: 0,
     lastWheelPrize: null,
     megaSpins: 0,
-    lastMegaWheelPrize: null
+    lastMegaWheelPrize: null,
+    bonusSpins: 0,
+    bonusSpinDay: null,
+    adSpinDay: null
   };
 }
 
@@ -53,6 +62,8 @@ export function computeDailyStatus(record: DailyRecord, now: number = Date.now()
   const claimedYesterday = record.lastClaimDate === yesterday;
   const unlimitedSpins = record.unlimitedSpins === true;
   const wheelClaimedToday = !unlimitedSpins && record.lastWheelDate === today;
+  const bonusSpins = record.bonusSpinDay === today ? Math.max(0, record.bonusSpins || 0) : 0;
+  const adSpinAvailable = !unlimitedSpins && record.adSpinDay !== today;
 
   let streak = 0;
   let loginDay = 1;
@@ -72,11 +83,13 @@ export function computeDailyStatus(record: DailyRecord, now: number = Date.now()
     claimedToday,
     claimAvailable: !claimedToday,
     wheelClaimedToday,
-    wheelAvailable: unlimitedSpins || !wheelClaimedToday,
+    wheelAvailable: unlimitedSpins || !wheelClaimedToday || bonusSpins > 0,
     totalSpins: Math.max(0, record.spins || 0),
     lastWheelPrize: wheelClaimedToday ? record.lastWheelPrize ?? null : null,
     megaSpins: Math.max(0, record.megaSpins || 0),
-    unlimitedSpins
+    unlimitedSpins,
+    bonusSpins,
+    adSpinAvailable
   };
 }
 

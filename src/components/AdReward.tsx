@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Check, Crown, Gem, Gift, Sparkles, Tv } from 'lucide-react';
 import { AD_DAILY_LIMIT, formatChips } from '../../shared/catalog';
-import type { AdStartResponse, AdStatusView, Profile } from '../../shared/types';
+import type { AdSlotInfo, AdStartResponse, AdStatusView, Profile } from '../../shared/types';
 import { api } from '../lib/api';
 import { playSound } from '../lib/sound';
 import type { ToastTone } from '../types';
@@ -42,6 +42,117 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 }
 
+/**
+ * Full-screen advert break. Plays each advert for its set time, then calls
+ * onComplete once after the last advert ends. The parent closes it.
+ */
+export function AdBreakPlayer({
+  sessionId,
+  ads,
+  rewardNote,
+  loadingText,
+  onComplete
+}: {
+  sessionId: string;
+  ads: AdSlotInfo[];
+  rewardNote: ReactNode;
+  loadingText: string;
+  onComplete: (sessionId: string) => Promise<void> | void;
+}) {
+  const firstMs = Math.max(0, (ads[0]?.seconds ?? 0) * 1000);
+  const [adIndex, setAdIndex] = useState(0);
+  const [adRemainingMs, setAdRemainingMs] = useState(firstMs);
+  const adDeadlineRef = useRef(Date.now() + firstMs);
+  const completingRef = useRef(false);
+
+  /* Count down each ad. The completion call goes out only after the last ad ends. */
+  useEffect(() => {
+    const tick = () => {
+      const remaining = adDeadlineRef.current - Date.now();
+      if (remaining > 0) {
+        setAdRemainingMs(remaining);
+        return;
+      }
+      if (adIndex + 1 < ads.length) {
+        const nextIndex = adIndex + 1;
+        const nextMs = ads[nextIndex].seconds * 1000;
+        adDeadlineRef.current = Date.now() + nextMs;
+        setAdIndex(nextIndex);
+        setAdRemainingMs(nextMs);
+        return;
+      }
+      setAdRemainingMs(0);
+      if (!completingRef.current) {
+        completingRef.current = true;
+        void onComplete(sessionId);
+      }
+    };
+    const id = window.setInterval(tick, 200);
+    tick();
+    return () => window.clearInterval(id);
+  }, [adIndex, ads, onComplete, sessionId]);
+
+  const adCreative = AD_CREATIVES[adIndex % AD_CREATIVES.length];
+  const AdIcon = adCreative.icon;
+  const adLast = adIndex === ads.length - 1;
+  const adSecondsLeft = Math.max(1, Math.ceil(adRemainingMs / 1000));
+  const adTotalMs = Math.max(1, ads[adIndex].seconds * 1000);
+  const adPct = Math.min(100, Math.max(0, (1 - adRemainingMs / adTotalMs) * 100));
+
+  return (
+    <Modal dismissable={false} className="ad-modal">
+      {adRemainingMs <= 0 && adLast ? (
+        <div className="ad-loading" role="status">
+          <span className="boot-dice">
+            <Tv size={24} />
+          </span>
+          <h2>Both ads watched.</h2>
+          <p>{loadingText}</p>
+        </div>
+      ) : (
+        <div
+          className="ad-player"
+          style={{ '--ad-accent': adCreative.accent } as CSSProperties}
+          role="region"
+          aria-label={`Advert ${adIndex + 1} of ${ads.length}`}
+        >
+          <div className="ad-player-top">
+            <span className="ad-player-tag">SPONSORED</span>
+            <span className="ad-player-step">
+              AD {adIndex + 1} OF {ads.length}
+            </span>
+          </div>
+          <div className="ad-player-creative" key={adIndex}>
+            <span className="ad-player-icon" aria-hidden="true">
+              <AdIcon size={42} strokeWidth={1.9} />
+            </span>
+            <span className="ad-player-brand">{adCreative.brand}</span>
+            <strong>{adCreative.title}</strong>
+            <p>{adCreative.text}</p>
+          </div>
+          <div
+            className="ad-player-progress"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(adPct)}
+            aria-label="Advert progress"
+          >
+            <span style={{ width: `${adPct}%` }} />
+          </div>
+          <div className="ad-player-foot">
+            <span className="ad-player-count">{adSecondsLeft}s left</span>
+            <span className="ad-player-reward">{rewardNote}</span>
+          </div>
+          <p className="fine-print center-fineprint">
+            Keep this screen open until both ads finish. The reward is paid at the end.
+          </p>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
 /** Watch-ads-for-chips card and ad player. Used on the lobby and in the Coin Shop. */
 export function AdRewardCard({
   profile,
@@ -58,19 +169,15 @@ export function AdRewardCard({
   const [adStatus, setAdStatus] = useState<AdStatusView | null>(null);
   const [adSession, setAdSession] = useState<{
     sessionId: string;
-    ads: { index: number; seconds: number }[];
+    ads: AdSlotInfo[];
     reward: number;
   } | null>(null);
-  const [adIndex, setAdIndex] = useState(0);
-  const [adRemainingMs, setAdRemainingMs] = useState(0);
   const [adBusy, setAdBusy] = useState(false);
   const [adResult, setAdResult] = useState<{
     reward: number;
     balance: number;
     remainingToday: number;
   } | null>(null);
-  const adDeadlineRef = useRef(0);
-  const adCompletingRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -92,8 +199,7 @@ export function AdRewardCard({
           reward: number;
           remainingToday: number;
           limit: number;
-        }>('/api/ads/complete', { method: 'POST', body: { sessionId } });
-        adCompletingRef.current = false;
+        }>('/api/ads/complete', { method: 'POST', body: { sessionId, purpose: 'chips' } });
         setAdSession(null);
         setAdResult({
           reward: res.reward,
@@ -104,7 +210,6 @@ export function AdRewardCard({
         onProfileChange(res.profile);
         playSound('prize');
       } catch (error) {
-        adCompletingRef.current = false;
         setAdSession(null);
         onToast(errorText(error), 'error');
       }
@@ -112,47 +217,15 @@ export function AdRewardCard({
     [onProfileChange, onToast]
   );
 
-  /* Count down each ad. The reward claim goes out only after the last ad ends. */
-  useEffect(() => {
-    if (!adSession) return;
-    const tick = () => {
-      const remaining = adDeadlineRef.current - Date.now();
-      if (remaining > 0) {
-        setAdRemainingMs(remaining);
-        return;
-      }
-      if (adIndex + 1 < adSession.ads.length) {
-        const nextIndex = adIndex + 1;
-        const nextMs = adSession.ads[nextIndex].seconds * 1000;
-        adDeadlineRef.current = Date.now() + nextMs;
-        setAdIndex(nextIndex);
-        setAdRemainingMs(nextMs);
-        return;
-      }
-      setAdRemainingMs(0);
-      if (!adCompletingRef.current) {
-        adCompletingRef.current = true;
-        void finishAds(adSession.sessionId);
-      }
-    };
-    const id = window.setInterval(tick, 200);
-    tick();
-    return () => window.clearInterval(id);
-  }, [adSession, adIndex, finishAds]);
-
   const startAds = async () => {
     if (adBusy || adSession) return;
     setAdBusy(true);
     try {
-      const res = await api<AdStartResponse>('/api/ads/start', { method: 'POST' });
+      const res = await api<AdStartResponse>('/api/ads/start', { method: 'POST', body: { purpose: 'chips' } });
       const first = res.ads[0];
       if (!first) throw new Error('No adverts are ready. Please try again.');
-      adCompletingRef.current = false;
       setAdResult(null);
       setAdSession({ sessionId: res.sessionId, ads: res.ads, reward: res.reward });
-      setAdIndex(0);
-      setAdRemainingMs(first.seconds * 1000);
-      adDeadlineRef.current = Date.now() + first.seconds * 1000;
       setAdStatus({ reward: res.reward, remainingToday: res.remainingToday, limit: res.limit });
     } catch (error) {
       onToast(errorText(error), 'error');
@@ -162,12 +235,6 @@ export function AdRewardCard({
   };
 
   const adLimitReached = adStatus !== null && adStatus.remainingToday <= 0;
-  const adCreative = AD_CREATIVES[adIndex % AD_CREATIVES.length];
-  const AdIcon = adCreative.icon;
-  const adLast = adSession ? adIndex === adSession.ads.length - 1 : false;
-  const adSecondsLeft = Math.max(1, Math.ceil(adRemainingMs / 1000));
-  const adTotalMs = adSession ? adSession.ads[adIndex].seconds * 1000 : 1;
-  const adPct = adSession ? Math.min(100, Math.max(0, (1 - adRemainingMs / adTotalMs) * 100)) : 0;
   const adButtonLabel = adBusy
     ? 'Starting ad'
     : adLimitReached
@@ -195,58 +262,17 @@ export function AdRewardCard({
       </section>
 
       {adSession ? (
-        <Modal dismissable={false} className="ad-modal">
-          {adRemainingMs <= 0 && adLast ? (
-            <div className="ad-loading" role="status">
-              <span className="boot-dice">
-                <Tv size={24} />
-              </span>
-              <h2>Both ads watched.</h2>
-              <p>Adding your {formatChips(adSession.reward)} chips…</p>
-            </div>
-          ) : (
-            <div
-              className="ad-player"
-              style={{ '--ad-accent': adCreative.accent } as CSSProperties}
-              role="region"
-              aria-label={`Advert ${adIndex + 1} of ${adSession.ads.length}`}
-            >
-              <div className="ad-player-top">
-                <span className="ad-player-tag">SPONSORED</span>
-                <span className="ad-player-step">
-                  AD {adIndex + 1} OF {adSession.ads.length}
-                </span>
-              </div>
-              <div className="ad-player-creative" key={adIndex}>
-                <span className="ad-player-icon" aria-hidden="true">
-                  <AdIcon size={42} strokeWidth={1.9} />
-                </span>
-                <span className="ad-player-brand">{adCreative.brand}</span>
-                <strong>{adCreative.title}</strong>
-                <p>{adCreative.text}</p>
-              </div>
-              <div
-                className="ad-player-progress"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.round(adPct)}
-                aria-label="Advert progress"
-              >
-                <span style={{ width: `${adPct}%` }} />
-              </div>
-              <div className="ad-player-foot">
-                <span className="ad-player-count">{adSecondsLeft}s left</span>
-                <span className="ad-player-reward">
-                  <ChipIcon size={14} /> +{formatChips(adSession.reward)} chips after both ads
-                </span>
-              </div>
-              <p className="fine-print center-fineprint">
-                Keep this screen open until both ads finish. The reward is paid at the end.
-              </p>
-            </div>
-          )}
-        </Modal>
+        <AdBreakPlayer
+          sessionId={adSession.sessionId}
+          ads={adSession.ads}
+          rewardNote={
+            <>
+              <ChipIcon size={14} /> +{formatChips(adSession.reward)} chips after both ads
+            </>
+          }
+          loadingText={`Adding your ${formatChips(adSession.reward)} chips…`}
+          onComplete={finishAds}
+        />
       ) : null}
 
       {adResult ? (

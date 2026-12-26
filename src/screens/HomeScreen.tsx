@@ -59,13 +59,18 @@ export function HomeScreen({
   const isBroke = profile.chips < selected.entry;
   const xp = xpProgress(profile.xp);
   const daily = profile.daily;
-  const dailyReady = daily.claimAvailable || daily.wheelAvailable;
+  const freeReady = daily.claimAvailable || daily.wheelAvailable;
+  const dailyReady = freeReady || daily.adSpinAvailable;
   const todayReward = DAILY_LOGIN_REWARDS[daily.loginDay - 1];
   const dailySummary = daily.claimAvailable
     ? `Day ${daily.loginDay} reward +${formatChips(todayReward.chips)} chips${daily.wheelAvailable ? ' · wheel spin ready' : ''}.`
     : daily.wheelAvailable
-      ? 'Your free wheel spin is ready.'
-      : 'All done for today. Come back tomorrow.';
+      ? daily.wheelClaimedToday
+        ? 'Your extra wheel spin is ready.'
+        : 'Your free wheel spin is ready.'
+      : daily.adSpinAvailable
+        ? 'All free gifts used. Watch ads for one more spin.'
+        : 'All done for today. Come back tomorrow.';
   const wheelCtaMode: WheelShowMode | null = daily.wheelAvailable
     ? 'daily'
     : daily.megaSpins > 0
@@ -145,7 +150,9 @@ export function HomeScreen({
               <span className="daily-banner-kicker">
                 DAILY BONUS · DAY {daily.loginDay} OF {DAILY_LOGIN_REWARDS.length}
               </span>
-              <strong>{dailyReady ? 'Your daily gifts are ready' : 'Daily gifts claimed'}</strong>
+              <strong>
+                {freeReady ? 'Your daily gifts are ready' : daily.adSpinAvailable ? 'Extra daily spin' : 'Daily gifts claimed'}
+              </strong>
               <small>{dailySummary}</small>
             </span>
             {dailyReady ? <span className="daily-banner-dot" aria-hidden="true" /> : null}

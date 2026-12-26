@@ -1411,6 +1411,63 @@ body {
   margin-top: 6px;
 }
 
+/* Extra daily spin advert card in the daily bonus modal */
+
+.daily-adspin-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 10px;
+  text-align: left;
+  background: linear-gradient(135deg, rgba(143, 226, 255, 0.12), rgba(74, 20, 131, 0.5));
+  border: 1px solid rgba(143, 226, 255, 0.28);
+  border-radius: 12px;
+}
+
+.daily-adspin-ready {
+  border-color: rgba(238, 204, 137, 0.5);
+}
+
+.daily-adspin-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.daily-adspin-copy strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gold-pale);
+  font-size: 12.5px;
+}
+
+.daily-adspin-copy small {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.daily-adspin-card .btn {
+  flex: none;
+  min-height: 34px;
+  padding: 0 12px;
+}
+
+.daily-adspin-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 /* ==========================================================================
    Mega Wheel offer in the Coin Shop
    ========================================================================== */

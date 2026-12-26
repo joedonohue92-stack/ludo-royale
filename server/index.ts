@@ -20,6 +20,9 @@ import {
   QUICK_FILL_MAX_MS,
   QUICK_FILL_MIN_MS,
   QUICK_PHRASES,
+  SPIN_AD_COUNT,
+  SPIN_AD_MAX_SECONDS,
+  SPIN_AD_MIN_SECONDS,
   STORE_ITEMS,
   TURN_SECONDS,
   NO_MOVES_MS,
@@ -49,6 +52,7 @@ import {
 } from '../shared/ludo';
 import type {
   Ack,
+  AdPurpose,
   ChatMessage,
   EndReward,
   FairGameRecord,
@@ -642,6 +646,7 @@ app.post('/api/daily/wheel', requireAuth, (req, res) => {
   // Account-only switch: this profile never runs out of daily or Mega spins.
   const unlimited = record.daily.unlimitedSpins === true;
   const today = utcDayKey();
+  const bonusSpins = record.daily.bonusSpinDay === today ? Math.max(0, record.daily.bonusSpins || 0) : 0;
   if (mega) {
     if (!unlimited && (record.daily.megaSpins || 0) <= 0) {
       res.status(409).json({
@@ -650,7 +655,7 @@ app.post('/api/daily/wheel', requireAuth, (req, res) => {
       });
       return;
     }
-  } else if (!unlimited && record.daily.lastWheelDate === today) {
+  } else if (!unlimited && record.daily.lastWheelDate === today && bonusSpins <= 0) {
     res.status(409).json({
       error: "You already spun today's wheel. Come back tomorrow.",
       code: 'wheel_used'
@@ -666,7 +671,16 @@ app.post('/api/daily/wheel', requireAuth, (req, res) => {
     record.daily.lastMegaWheelPrize = prize;
   } else {
     if (!unlimited) {
-      record.daily.lastWheelDate = today;
+      if (record.daily.lastWheelDate === today) {
+        // The free spin is used, so this spin spends an extra spin earned from adverts.
+        record.daily.bonusSpins = bonusSpins - 1;
+      } else {
+        // First spin today: the free spin. Extra spins earned today wait for the next spin;
+        // extra spins from an older day do not carry over.
+        record.daily.lastWheelDate = today;
+        record.daily.bonusSpins = bonusSpins;
+        if (bonusSpins > 0) record.daily.bonusSpinDay = today;
+      }
       record.daily.lastWheelPrize = segment.chips;
     }
     record.daily.spins = (record.daily.spins || 0) + 1;
@@ -701,6 +715,7 @@ app.post('/api/daily/claim', requireAuth, (req, res) => {
 
 interface AdSession {
   profileId: string;
+  purpose: AdPurpose;
   durationsMs: number[];
   totalMs: number;
   startedAt: number;
@@ -711,10 +726,23 @@ const adSessions = new Map<string, AdSession>();
 const AD_SESSION_GRACE_MS = 3 * 60 * 1000;
 /** Small allowance for client timer drift, in favour of the player. */
 const AD_EARLY_TOLERANCE_MS = 1500;
+/** Advert lengths in milliseconds. Tests shorten them with these env values. */
+const AD_MIN_MS = Math.max(1, Number(process.env.AD_MIN_MS) || AD_MIN_SECONDS * 1000);
+const AD_MAX_MS = Math.max(AD_MIN_MS, Number(process.env.AD_MAX_MS) || AD_MAX_SECONDS * 1000);
+const SPIN_AD_MIN_MS = Math.max(1, Number(process.env.SPIN_AD_MIN_MS) || SPIN_AD_MIN_SECONDS * 1000);
+const SPIN_AD_MAX_MS = Math.max(SPIN_AD_MIN_MS, Number(process.env.SPIN_AD_MAX_MS) || SPIN_AD_MAX_SECONDS * 1000);
+/** The advert for an extra daily spin can be watched once per UTC day. */
+const SPIN_AD_DAILY_LIMIT = 1;
 
 function adRemainingToday(record: ProfileRecord): number {
   const used = record.adDay === utcDayKey() ? record.adCount ?? 0 : 0;
   return Math.max(0, AD_DAILY_LIMIT - used);
+}
+
+/** Extra-spin adverts left today: one, unless the account never runs out of spins. */
+function spinAdRemainingToday(record: ProfileRecord): number {
+  if (record.daily.unlimitedSpins === true) return 0;
+  return record.daily.adSpinDay === utcDayKey() ? 0 : SPIN_AD_DAILY_LIMIT;
 }
 
 function pruneAdSessions(now: number): void {
@@ -737,7 +765,20 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
   const id = (req as AuthedRequest).profileId!;
   const record = getRecord(id)!;
   const now = Date.now();
-  if (adRemainingToday(record) <= 0) {
+  const purpose: AdPurpose = req.body?.purpose === 'spin' ? 'spin' : 'chips';
+  if (purpose === 'spin') {
+    if (record.daily.unlimitedSpins === true) {
+      res.status(409).json({ error: 'Your account already has unlimited spins.', code: 'unlimited_spins' });
+      return;
+    }
+    if (spinAdRemainingToday(record) <= 0) {
+      res.status(429).json({
+        error: 'You already earned today’s extra spin. Come back tomorrow.',
+        code: 'spin_ad_used'
+      });
+      return;
+    }
+  } else if (adRemainingToday(record) <= 0) {
     res.status(429).json({
       error: 'You reached today’s ad reward limit. Come back tomorrow.',
       code: 'ad_limit'
@@ -749,14 +790,15 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
     return;
   }
   pruneAdSessions(now);
-  const durationsMs = Array.from(
-    { length: AD_COUNT },
-    () => crypto.randomInt(AD_MIN_SECONDS, AD_MAX_SECONDS + 1) * 1000
-  );
+  const count = purpose === 'spin' ? SPIN_AD_COUNT : AD_COUNT;
+  const minMs = purpose === 'spin' ? SPIN_AD_MIN_MS : AD_MIN_MS;
+  const maxMs = purpose === 'spin' ? SPIN_AD_MAX_MS : AD_MAX_MS;
+  const durationsMs = Array.from({ length: count }, () => crypto.randomInt(minMs, maxMs + 1));
   const totalMs = durationsMs.reduce((sum, ms) => sum + ms, 0);
   const sessionId = crypto.randomBytes(12).toString('hex');
   adSessions.set(sessionId, {
     profileId: id,
+    purpose,
     durationsMs,
     totalMs,
     startedAt: now,
@@ -765,10 +807,11 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
   const ads = durationsMs.map((ms, index) => ({ index: index + 1, seconds: ms / 1000 }));
   res.json({
     sessionId,
+    purpose,
     ads,
-    reward: AD_REWARD_CHIPS,
-    remainingToday: adRemainingToday(record),
-    limit: AD_DAILY_LIMIT
+    reward: purpose === 'spin' ? 0 : AD_REWARD_CHIPS,
+    remainingToday: purpose === 'spin' ? spinAdRemainingToday(record) : adRemainingToday(record),
+    limit: purpose === 'spin' ? SPIN_AD_DAILY_LIMIT : AD_DAILY_LIMIT
   });
 });
 
@@ -781,6 +824,40 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
   const session = adSessions.get(sessionId);
   if (!session || session.profileId !== id) {
     res.status(400).json({ error: 'This ad session has ended. Please start again.', code: 'ad_expired' });
+    return;
+  }
+  const today = utcDayKey(now);
+  if (session.purpose === 'spin') {
+    if (spinAdRemainingToday(record) <= 0) {
+      adSessions.delete(sessionId);
+      res.status(429).json({
+        error: 'You already earned today’s extra spin. Come back tomorrow.',
+        code: 'spin_ad_used'
+      });
+      return;
+    }
+    if (now - session.startedAt + AD_EARLY_TOLERANCE_MS < session.totalMs) {
+      res.status(400).json({
+        error: 'The adverts were not watched in full. Please watch both to the end.',
+        code: 'ad_incomplete'
+      });
+      return;
+    }
+    adSessions.delete(sessionId);
+    const held = record.daily.bonusSpinDay === today ? Math.max(0, record.daily.bonusSpins || 0) : 0;
+    record.daily.adSpinDay = today;
+    record.daily.bonusSpinDay = today;
+    record.daily.bonusSpins = held + 1;
+    saveRecord(record);
+    sendProfile(record.id);
+    logEvent('ads.spin', { profileId: id, bonusSpins: record.daily.bonusSpins });
+    res.json({
+      profile: publicProfile(record),
+      purpose: 'spin',
+      reward: 0,
+      remainingToday: spinAdRemainingToday(record),
+      limit: SPIN_AD_DAILY_LIMIT
+    });
     return;
   }
   if (adRemainingToday(record) <= 0) {
@@ -799,7 +876,6 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
     return;
   }
   adSessions.delete(sessionId);
-  const today = utcDayKey(now);
   const usedBefore = record.adDay === today ? record.adCount ?? 0 : 0;
   record.adDay = today;
   record.adCount = usedBefore + 1;
@@ -809,6 +885,7 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
   logEvent('ads.reward', { profileId: id, chips: AD_REWARD_CHIPS, claimsToday: record.adCount });
   res.json({
     profile: publicProfile(record),
+    purpose: 'chips',
     reward: AD_REWARD_CHIPS,
     remainingToday: adRemainingToday(record),
     limit: AD_DAILY_LIMIT

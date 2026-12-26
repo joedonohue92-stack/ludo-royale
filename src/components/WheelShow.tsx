@@ -540,6 +540,13 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
 
   const collectDaily = () => {
     setError('');
+    setReveal(null);
+    // An extra spin earned from adverts goes right after the free spin.
+    if (profile.daily.wheelAvailable) {
+      setMode('daily');
+      setPhase('ready');
+      return;
+    }
     setMode('offer');
     setPhase('offer');
   };
@@ -783,7 +790,9 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
                         ? unlimitedSpins
                           ? 'Unlimited Mega spins.'
                           : `${megaSpins} Mega ${megaSpins === 1 ? 'spin' : 'spins'} left.`
-                        : 'Your free spin is ready.'}
+                        : profile.daily.wheelClaimedToday && profile.daily.bonusSpins > 0
+                          ? 'Your extra spin is ready.'
+                          : 'Your free spin is ready.'}
                     </p>
                     <button
                       type="button"

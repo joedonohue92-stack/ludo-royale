@@ -97,6 +97,10 @@ export interface DailyStatus {
   megaSpins: number;
   /** Account-only switch: daily and Mega spins never run out. */
   unlimitedSpins: boolean;
+  /** Extra daily spins earned from adverts and still ready today. */
+  bonusSpins: number;
+  /** True when today's advert for an extra daily spin is still available. */
+  adSpinAvailable: boolean;
 }
 
 export interface FairState {
@@ -265,9 +269,14 @@ export interface AdSlotInfo {
   seconds: number;
 }
 
+/** Chips for watching the standard adverts, or an extra daily spin for the short advert break. */
+export type AdPurpose = 'chips' | 'spin';
+
 export interface AdStartResponse {
   sessionId: string;
+  purpose: AdPurpose;
   ads: AdSlotInfo[];
+  /** Chips paid for a 'chips' session. A 'spin' session pays 0 chips. */
   reward: number;
   remainingToday: number;
   limit: number;

@@ -595,6 +595,124 @@ test('unlimited spins: a flagged profile has no daily or Mega spin limits, other
   assert.equal((await wheel(other.token, { mega: true })).status, 409);
 });
 
+test('extra-spin adverts earn one more daily wheel spin and stay separate from chip adverts', async (t) => {
+  const server = await startServer({
+    AD_MIN_MS: '20',
+    AD_MAX_MS: '20',
+    SPIN_AD_MIN_MS: '20',
+    SPIN_AD_MAX_MS: '20'
+  });
+  t.after(() => server.stop());
+  const player = await createSession(server.url);
+  const headers = { 'Content-Type': 'application/json', 'x-session-token': player.token };
+  const post = (route: string, body: object = {}) =>
+    fetch(`${server.url}${route}`, { method: 'POST', headers, body: JSON.stringify(body) });
+  const profile = async () => {
+    const res = await fetch(`${server.url}/api/profile`, { headers: { 'x-session-token': player.token } });
+    return (
+      (await res.json()) as {
+        profile: {
+          chips: number;
+          daily: { wheelAvailable: boolean; wheelClaimedToday: boolean; bonusSpins: number; adSpinAvailable: boolean };
+        };
+      }
+    ).profile;
+  };
+
+  // A fresh profile can watch today's extra-spin advert and also has the free spin.
+  let p = await profile();
+  assert.equal(p.chips, STARTING_CHIPS);
+  assert.equal(p.daily.wheelAvailable, true);
+  assert.equal(p.daily.bonusSpins, 0);
+  assert.equal(p.daily.adSpinAvailable, true);
+
+  // The extra-spin advert break is two short adverts that pay a spin, not chips.
+  const start = await post('/api/ads/start', { purpose: 'spin' });
+  assert.equal(start.status, 200);
+  const session = (await start.json()) as {
+    sessionId: string;
+    purpose: string;
+    ads: { index: number; seconds: number }[];
+    reward: number;
+    remainingToday: number;
+    limit: number;
+  };
+  assert.equal(session.purpose, 'spin');
+  assert.equal(session.ads.length, 2);
+  assert.ok(session.ads.every((ad) => ad.seconds > 0 && ad.seconds <= 1), JSON.stringify(session.ads));
+  assert.equal(session.reward, 0);
+  assert.equal(session.remainingToday, 1);
+  assert.equal(session.limit, 1);
+
+  // Finishing both adverts adds one extra spin, pays no chips and closes today's advert.
+  const done = await post('/api/ads/complete', { sessionId: session.sessionId, purpose: 'spin' });
+  assert.equal(done.status, 200);
+  const doneBody = (await done.json()) as {
+    purpose: string;
+    reward: number;
+    profile: { chips: number; daily: { wheelAvailable: boolean; wheelClaimedToday: boolean; bonusSpins: number; adSpinAvailable: boolean } };
+  };
+  assert.equal(doneBody.purpose, 'spin');
+  assert.equal(doneBody.reward, 0);
+  assert.equal(doneBody.profile.chips, STARTING_CHIPS);
+  assert.equal(doneBody.profile.daily.bonusSpins, 1);
+  assert.equal(doneBody.profile.daily.wheelAvailable, true);
+  assert.equal(doneBody.profile.daily.wheelClaimedToday, false);
+  assert.equal(doneBody.profile.daily.adSpinAvailable, false);
+  const again = await post('/api/ads/start', { purpose: 'spin' });
+  assert.equal(again.status, 429);
+  assert.equal(((await again.json()) as { code: string }).code, 'spin_ad_used');
+
+  // The free spin and the extra spin both pay a normal prize; the third spin is refused.
+  let chips = STARTING_CHIPS;
+  for (let left = 1; left >= 0; left -= 1) {
+    const spin = await post('/api/daily/wheel');
+    assert.equal(spin.status, 200);
+    const body = (await spin.json()) as {
+      prize: number;
+      segmentIndex: number;
+      profile: { daily: { wheelAvailable: boolean; bonusSpins: number } };
+    };
+    assert.equal(body.prize, DAILY_WHEEL_SEGMENTS[body.segmentIndex].chips);
+    chips += body.prize;
+    assert.equal(body.profile.daily.bonusSpins, left);
+    assert.equal(body.profile.daily.wheelAvailable, left > 0);
+  }
+  p = await profile();
+  assert.equal(p.chips, chips);
+  assert.equal(p.daily.wheelClaimedToday, true);
+  assert.equal(p.daily.bonusSpins, 0);
+  const spent = await post('/api/daily/wheel');
+  assert.equal(spent.status, 409);
+  assert.equal(((await spent.json()) as { code: string }).code, 'wheel_used');
+
+  // The chip advert space is untouched: five rewards a day, still at 200 chips each.
+  const statusRes = await fetch(`${server.url}/api/ads/status`, { headers: { 'x-session-token': player.token } });
+  const status = (await statusRes.json()) as { reward: number; remainingToday: number; limit: number };
+  assert.equal(status.reward, 200);
+  assert.equal(status.remainingToday, 5);
+  assert.equal(status.limit, 5);
+  const chipStart = await post('/api/ads/start', { purpose: 'chips' });
+  assert.equal(chipStart.status, 200);
+  const chipSession = (await chipStart.json()) as {
+    sessionId: string;
+    purpose: string;
+    reward: number;
+    ads: { seconds: number }[];
+    remainingToday: number;
+  };
+  assert.equal(chipSession.purpose, 'chips');
+  assert.equal(chipSession.reward, 200);
+  assert.equal(chipSession.ads.length, 2);
+  assert.equal(chipSession.remainingToday, 5);
+  const chipDone = await post('/api/ads/complete', { sessionId: chipSession.sessionId, purpose: 'chips' });
+  assert.equal(chipDone.status, 200);
+  const chipDoneBody = (await chipDone.json()) as { reward: number; remainingToday: number; profile: { chips: number } };
+  assert.equal(chipDoneBody.reward, 200);
+  assert.equal(chipDoneBody.remainingToday, 4);
+  assert.equal(chipDoneBody.profile.chips, chips + 200);
+});
+
 test('quick match waits for a second real player before a 20 to 30 second bot-fill window', async (t) => {
   const server = await startServer();
   t.after(() => server.stop());

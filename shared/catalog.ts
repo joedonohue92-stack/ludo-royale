@@ -219,6 +219,13 @@ export const AD_MAX_SECONDS = 30;
 export const AD_DAILY_LIMIT = 5;
 export const AD_REWARD_CHIPS = TABLES[0].entry * 2;
 
+/** Extra daily spin advert: two short ads that take about 20 seconds in all. */
+export const SPIN_AD_COUNT = 2;
+export const SPIN_AD_MIN_SECONDS = 9;
+export const SPIN_AD_MAX_SECONDS = 11;
+/** Typical length of the extra-spin advert break in whole seconds, for copy. */
+export const SPIN_AD_ABOUT_SECONDS = SPIN_AD_COUNT * ((SPIN_AD_MIN_SECONDS + SPIN_AD_MAX_SECONDS) / 2);
+
 export const STORE_ITEMS: StoreItem[] = [
   {
     id: 'avatar_ace',
