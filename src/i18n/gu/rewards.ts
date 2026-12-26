@@ -1,0 +1,182 @@
+import type { Dict } from '../types';
+
+/** Daily bonus, prize wheels and the coin shop (Gujarati). */
+const rewards: Dict = {
+  // DailyRewards
+  "Could not claim today’s reward.": "આજનું ઇનામ લઈ શકાયું નથી.",
+  "No adverts are ready. Please try again.": "કોઈ જાહેરાત તૈયાર નથી. ફરી પ્રયાસ કરો.",
+  "Could not start the adverts. Please try again.": "જાહેરાત શરૂ થઈ શકી નથી. ફરી પ્રયાસ કરો.",
+  "Could not add your extra spin. Please try again.": "તમારો વધારાનો સ્પિન ઉમેરી શકાયો નથી. ફરી પ્રયાસ કરો.",
+  "Day {day}: +{chips} chips · {label}": "દિવસ {day}: +{chips} ચિપ્સ · {label}",
+  "Day {day}: +{chips} chips": "દિવસ {day}: +{chips} ચિપ્સ",
+  "Day {day}": "દિવસ {day}",
+  "Day {day} claimed": "દિવસ {day} મેળવાયો",
+  "DAILY BONUS": "દૈનિક બોનસ",
+  "Spin. Claim. Repeat.": "સ્પિન કરો. મેળવો. ફરી કરો.",
+  "One free wheel spin and a growing login reward, up to 14 days.":
+    "રોજ એક મફત ચક્ર સ્પિન અને 14 દિવસ સુધી વધતું લોગિન ઇનામ.",
+  "Close daily bonus": "દૈનિક બોનસ બંધ કરો",
+  "Daily prize wheel with prizes from {min} to {max} chips":
+    "દૈનિક ઇનામ ચક્ર, {min} થી {max} ચિપ્સ સુધીના ઇનામ સાથે",
+  "DAILY": "દૈનિક",
+  "Your extra spin is ready.": "તમારો વધારાનો સ્પિન તૈયાર છે.",
+  "One free spin every day.": "દરરોજ એક મફત સ્પિન.",
+  "You won +{chips} chips today!": "તમે આજે +{chips} ચિપ્સ જીત્યા!",
+  "Wheel spun today.": "આજે ચક્ર ઘૂમાવ્યું.",
+  "Spin your extra spin": "તમારો વધારાનો સ્પિન કરો",
+  "Spin the wheel": "ચક્ર ઘૂમાવો",
+  "Spin the Mega Wheel · unlimited": "મેગા વ્હીલ ઘૂમાવો · અમર્યાદિત",
+  "Spin the Mega Wheel · {n} left": "મેગા વ્હીલ ઘૂમાવો · {n} બાકી",
+  "Wheel spun today · +{chips}": "આજે ચક્ર ઘૂમાવ્યું · +{chips}",
+  "Wheel spun today": "આજે ચક્ર ઘૂમાવ્યું",
+  "Extra daily spin": "વધારાનો દૈનિક સ્પિન",
+  "Your extra spin is ready. Spin the wheel above.": "તમારો વધારાનો સ્પિન તૈયાર છે. ઉપરનું ચક્ર ઘૂમાવો.",
+  "Extra spin earned. It is yours after your free spin.":
+    "વધારાનો સ્પિન મળ્યો. તમારા મફત સ્પિન પછી તે તમારો છે.",
+  "Watch {count} short adverts (about {seconds} seconds) to earn one more spin today.":
+    "આજે એક વધુ સ્પિન મેળવવા {count} ટૂંકી જાહેરાતો (લગભગ {seconds} સેકન્ડ) જુઓ.",
+  "Extra spin claimed today. Come back tomorrow.": "આજનો વધારાનો સ્પિન મેળવાઈ ગયો. કાલે ફરી આવો.",
+  "Starting…": "શરૂ થઈ રહ્યું છે…",
+  "Mega Wheel": "મેગા વ્હીલ",
+  "Every prize ×5 · 3 spins for {price}.": "દરેક ઇનામ ×5 · {price} માં 3 સ્પિન.",
+  "Get spins": "સ્પિન મેળવો",
+  "Prize odds": "ઇનામની શક્યતાઓ",
+  "Each spin is a secure random draw with these exact chances.":
+    "દરેક સ્પિન આ ચોક્કસ શક્યતાઓ સાથે સુરક્ષિત રેન્ડમ ડ્રો છે.",
+  "chips · {weight}%": "ચિપ્સ · {weight}%",
+  "LOGIN STREAK": "લોગિન સ્ટ્રીક",
+  "Day {day} of {total}": "દિવસ {day} / {total}",
+  "Claimed today": "આજે મેળવ્યું",
+  "Ready to claim": "મેળવવા તૈયાર",
+  "WEEK 1": "અઠવાડિયું 1",
+  "WEEK 2": "અઠવાડિયું 2",
+  "Claiming…": "મેળવાઈ રહ્યું છે…",
+  "Claim Day {day} · +{chips} chips": "દિવસ {day} મેળવો · +{chips} ચિપ્સ",
+  "Day {day} claimed today": "દિવસ {day} આજે મેળવાયો",
+  "Miss a day and the streak restarts at Day 1. {label} today.":
+    "એક દિવસ ચૂકી જશો તો સ્ટ્રીક દિવસ 1 થી ફરી શરૂ થશે. આજે {label}.",
+  "Miss a day and the streak restarts at Day 1.":
+    "એક દિવસ ચૂકી જશો તો સ્ટ્રીક દિવસ 1 થી ફરી શરૂ થશે.",
+  "Come back tomorrow for Day {day} · +{chips} chips (new cycle).":
+    "કાલે દિવસ {day} માટે આવો · +{chips} ચિપ્સ (નવું ચક્ર).",
+  "Come back tomorrow for Day {day} · +{chips} chips.":
+    "કાલે દિવસ {day} માટે આવો · +{chips} ચિપ્સ.",
+  "Balance {chips} chips": "બેલેન્સ {chips} ચિપ્સ",
+  "Back to the lobby": "લોબી પર પાછા જાઓ",
+  "Daily gifts reset at 00:00 UTC. Play chips only.":
+    "દૈનિક ભેટ 00:00 UTC એ રીસેટ થાય છે. ફક્ત રમતની ચિપ્સ.",
+  "+1 daily spin after both ads": "બંને જાહેરાત પછી +1 દૈનિક સ્પિન",
+  "Adding your extra spin…": "તમારો વધારાનો સ્પિન ઉમેરાઈ રહ્યો છે…",
+  "ADS COMPLETE": "જાહેરાત પૂરી",
+  "Extra spin ready!": "વધારાનો સ્પિન તૈયાર!",
+  "Spin the wheel again for another prize. The extra spin is good until the daily reset.":
+    "બીજું ઇનામ મેળવવા ચક્ર ફરી ઘૂમાવો. વધારાનો સ્પિન દૈનિક રીસેટ સુધી માન્ય છે.",
+  "Week 1 bonus": "અઠવાડિયું 1 બોનસ",
+  "Grand prize": "મોટું ઇનામ",
+
+  // WheelShow
+  "Could not spin the wheel.": "ચક્ર ઘૂમાવી શકાયું નથી.",
+  "Could not buy Mega spins.": "મેગા સ્પિન ખરીદી શકાયા નથી.",
+  "Mega Wheel offer": "મેગા વ્હીલ ઓફર",
+  "Mega prize wheel show": "મેગા ઇનામ ચક્ર શો",
+  "Daily prize wheel show": "દૈનિક ઇનામ ચક્ર શો",
+  "Close the wheel": "ચક્ર બંધ કરો",
+  "MEGA WHEEL": "મેગા વ્હીલ",
+  "The Mega Wheel": "મેગા વ્હીલ",
+  "Every prize is {multiplier}× bigger.": "દરેક ઇનામ {multiplier}× મોટું છે.",
+  "{min} – {max} chips a spin": "દરેક સ્પિનમાં {min} – {max} ચિપ્સ",
+  "{n} spins": "{n} સ્પિન",
+  "You have": "તમારી પાસે",
+  "unlimited Mega spins": "અમર્યાદિત મેગા સ્પિન",
+  "{n} Mega spin": "{n} મેગા સ્પિન",
+  "{n} Mega spins": "{n} મેગા સ્પિન",
+  "ready.": "તૈયાર છે.",
+  "ready": "તૈયાર",
+  "Spin the Mega Wheel": "મેગા વ્હીલ ઘૂમાવો",
+  "Three Mega spins for": "ત્રણ મેગા સ્પિન માટે",
+  "Processing payment…": "પેમેન્ટ પ્રોસેસ થઈ રહ્યું છે…",
+  "Get {name} · {price}": "{name} મેળવો · {price}",
+  "Mega spins are not on sale right now.": "મેગા સ્પિન અત્યારે વેચાણમાં નથી.",
+  "No thanks": "ના, આભાર",
+  "Prizes are {multiplier}× the daily wheel, from {min} to {max} chips. Play chips only.":
+    "ઇનામ દૈનિક ચક્ર કરતાં {multiplier}× છે, {min} થી {max} ચિપ્સ સુધી. ફક્ત રમતની ચિપ્સ.",
+  "MEGA WHEEL · PRIZES ×{multiplier}": "મેગા વ્હીલ · ઇનામ ×{multiplier}",
+  "DAILY JACKPOT SPIN": "દૈનિક જેકપોટ સ્પિન",
+  "The Golden Wheel": "સોનેરી ચક્ર",
+  "MEGA ×{multiplier}": "મેગા ×{multiplier}",
+  "Unlimited Mega spins.": "અમર્યાદિત મેગા સ્પિન.",
+  "{n} Mega spin left.": "{n} મેગા સ્પિન બાકી.",
+  "{n} Mega spins left.": "{n} મેગા સ્પિન બાકી.",
+  "Your free spin is ready.": "તમારો મફત સ્પિન તૈયાર છે.",
+  "Spin": "સ્પિન",
+  "Easy now… almost there…": "શાંતિ રાખો… લગભગ પહોંચી ગયા…",
+  "Miss Vega gives the Mega Wheel a spin…": "મિસ વેગા મેગા વ્હીલ ઘૂમાવે છે…",
+  "Miss Vega gives the wheel a spin…": "મિસ વેગા ચક્ર ઘૂમાવે છે…",
+  "MEGA WIN · PRIZES ×{multiplier}": "મેગા જીત · ઇનામ ×{multiplier}",
+  "YOU WON": "તમે જીત્યા",
+  "+{chips} chips!": "+{chips} ચિપ્સ!",
+  "Spin again": "ફરી સ્પિન કરો",
+  "Spin again · {n} left": "ફરી સ્પિન કરો · {n} બાકી",
+  "Collect chips": "ચિપ્સ લો",
+
+  // CoinShopScreen
+  "Something went wrong. Please try again.": "કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.",
+  "Get {name} for {price}. Every prize is {multiplier} times bigger.":
+    "{price} માં {name} મેળવો. દરેક ઇનામ {multiplier} ગણું મોટું છે.",
+  "COIN SHOP": "ચિપ દુકાન",
+  "Top up your stack.": "તમારો ઢગલો વધારો.",
+  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Vault collection for good.":
+    "ઓફર {min} થી {max} ચિપ્સ સુધી છે. ટેબલની એન્ટ્રી અને બુટિક અનલોક માટે ચિપ્સ વાપરો. તમારો પહેલો પેક વોલ્ટ કલેક્શન કાયમ માટે ખોલે છે.",
+  "Every prize is {multiplier}× bigger: {min} to {max} chips a spin.":
+    "દરેક ઇનામ {multiplier}× મોટું છે: દરેક સ્પિનમાં {min} થી {max} ચિપ્સ.",
+  "Unlimited Mega spins": "અમર્યાદિત મેગા સ્પિન",
+  "are on for this account.": "આ ખાતા માટે ચાલુ છે.",
+  "Currency": "કરન્સી",
+  "Currency for chip prices": "ચિપ ભાવ માટે કરન્સી",
+  "XP & LEVELS": "XP અને લેવલ",
+  "Level up for chips.": "લેવલ વધારો અને ચિપ્સ મેળવો.",
+  "LV {level}": "લેવલ {level}",
+  "Win a game for +150 XP or lose for +40 XP. Higher tables add bonus XP. Every level pays more chips than the one before.":
+    "રમત જીતીને +150 XP કે હારીને +40 XP મેળવો. ઊંચા ટેબલ વધારાનું XP આપે છે. દરેક લેવલ પહેલાં કરતાં વધુ ચિપ્સ આપે છે.",
+  "You reached the top level.": "તમે સૌથી ઊંચા લેવલ પર પહોંચ્યા છો.",
+  "{xp} XP to level {level} (+{chips} chips)": "લેવલ {level} માટે {xp} XP (+{chips} ચિપ્સ)",
+  "{name}: {chips} chips for {price}.": "{name}: {price} માં {chips} ચિપ્સ.",
+  "Buy · {price}": "ખરીદો · {price}",
+  "The Vault collection": "વોલ્ટ કલેક્શન",
+  "Vault access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
+    "કોઈપણ ચિપ ખરીદીથી વોલ્ટનો ઍક્સેસ ખૂલે છે. તે રમીને મેળવી શકાતો નથી. એક વાર ખૂલ્યા પછી ખાસ બોર્ડ, પાસા અને પોર્ટ્રેટ ચિપ્સથી અનલોક કરી શકાય છે.",
+  "Chips have no cash value.": "ચિપ્સની કોઈ રોકડ કિંમત નથી.",
+  "Chip packs are not on sale right now. Chips you earn from play still work at every table.":
+    "ચિપ પેક અત્યારે વેચાણમાં નથી. રમીને કમાયેલી ચિપ્સ દરેક ટેબલ પર ચાલે છે.",
+  "Chip packs are not on sale right now.": "ચિપ પેક અત્યારે વેચાણમાં નથી.",
+  "PAYMENT COMPLETE": "પેમેન્ટ પૂર્ણ",
+  "+{name}": "+{name}",
+  "Every prize is {multiplier}× the daily wheel.": "દરેક ઇનામ દૈનિક ચક્ર કરતાં {multiplier}× છે.",
+  "Back to the Coin Shop": "ચિપ દુકાન પર પાછા જાઓ",
+  "+{chips} chips": "+{chips} ચિપ્સ",
+  "Your balance is now": "તમારું બેલેન્સ હવે",
+  "{chips} chips": "{chips} ચિપ્સ",
+  "Vault unlocked.": "વોલ્ટ અનલોક થયું.",
+  "Exclusive boards, dice and portraits are now open to buy.":
+    "ખાસ બોર્ડ, પાસા અને પોર્ટ્રેટ હવે ખરીદવા માટે ખુલ્લા છે.",
+  "Explore the Vault": "વોલ્ટ જુઓ",
+  "Close checkout": "ચેકઆઉટ બંધ કરો",
+  "Pack": "પેક",
+  "Total": "કુલ",
+  "Included free": "મફતમાં સામેલ",
+  "Vault access": "વોલ્ટ ઍક્સેસ",
+  "Secure checkout.": "સુરક્ષિત ચેકઆઉટ.",
+  "Your chips and Vault access arrive as soon as payment is complete.":
+    "પેમેન્ટ પૂરું થતાં જ તમારી ચિપ્સ અને વોલ્ટ ઍક્સેસ મળી જાય છે.",
+  "Pay {price}": "{price} ચૂકવો",
+  "Mega spins": "મેગા સ્પિન",
+  "Offer": "ઓફર",
+  "Prizes": "ઇનામ",
+  "Every prize ×{multiplier} ({min} to {max} chips)": "દરેક ઇનામ ×{multiplier} ({min} થી {max} ચિપ્સ)",
+  "Your Mega spins arrive as soon as payment is complete.":
+    "પેમેન્ટ પૂરું થતાં જ તમારા મેગા સ્પિન મળી જાય છે.",
+  "Prizes are {multiplier}× the daily wheel. Play chips only.":
+    "ઇનામ દૈનિક ચક્ર કરતાં {multiplier}× છે. ફક્ત રમતની ચિપ્સ."
+};
+
+export default rewards;

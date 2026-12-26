@@ -1,81 +1,69 @@
 import { useSyncExternalStore } from 'react';
 import type { Dict, Vars } from './types';
-import esApp from './es/app';
-import esHome from './es/home';
-import esRewards from './es/rewards';
-import esGame from './es/game';
-import esProfile from './es/profile';
-import esRoom from './es/room';
-import esShared from './es/shared';
-import esCommon from './es/common';
-import ptApp from './pt/app';
-import ptHome from './pt/home';
-import ptRewards from './pt/rewards';
-import ptGame from './pt/game';
-import ptProfile from './pt/profile';
-import ptRoom from './pt/room';
-import ptShared from './pt/shared';
-import ptCommon from './pt/common';
-import hiApp from './hi/app';
-import hiHome from './hi/home';
-import hiRewards from './hi/rewards';
-import hiGame from './hi/game';
-import hiProfile from './hi/profile';
-import hiRoom from './hi/room';
-import hiShared from './hi/shared';
-import hiCommon from './hi/common';
+import es from './es';
+import pt from './pt';
+import hi from './hi';
+import bn from './bn';
+import mr from './mr';
+import te from './te';
+import ta from './ta';
+import gu from './gu';
+import kn from './kn';
+import ml from './ml';
+import pa from './pa';
 
 export type { Dict, Vars };
 
-export type Lang = 'en' | 'es' | 'pt' | 'hi';
+export type Lang =
+  | 'en'
+  | 'es'
+  | 'pt'
+  | 'hi'
+  | 'bn'
+  | 'mr'
+  | 'te'
+  | 'ta'
+  | 'gu'
+  | 'kn'
+  | 'ml'
+  | 'pa';
 
 /** Languages in the picker. Each name is written in its own language. */
 export const LANGUAGES: { code: Lang; label: string; htmlLang: string }[] = [
   { code: 'en', label: 'English', htmlLang: 'en' },
   { code: 'es', label: 'Español', htmlLang: 'es' },
   { code: 'pt', label: 'Português (Brasil)', htmlLang: 'pt-BR' },
-  { code: 'hi', label: 'हिन्दी', htmlLang: 'hi' }
+  { code: 'hi', label: 'हिन्दी', htmlLang: 'hi' },
+  { code: 'bn', label: 'বাংলা', htmlLang: 'bn' },
+  { code: 'mr', label: 'मराठी', htmlLang: 'mr' },
+  { code: 'te', label: 'తెలుగు', htmlLang: 'te' },
+  { code: 'ta', label: 'தமிழ்', htmlLang: 'ta' },
+  { code: 'gu', label: 'ગુજરાતી', htmlLang: 'gu' },
+  { code: 'kn', label: 'ಕನ್ನಡ', htmlLang: 'kn' },
+  { code: 'ml', label: 'മലയാളം', htmlLang: 'ml' },
+  { code: 'pa', label: 'ਪੰਜਾਬੀ', htmlLang: 'pa' }
 ];
 
-/** Terms used on many screens. They are merged last, so these win on conflicts. */
+/** One merged dictionary per language. English is the key itself. */
 export const DICTS: Record<Exclude<Lang, 'en'>, Dict> = {
-  es: {
-    ...esShared,
-    ...esApp,
-    ...esHome,
-    ...esRewards,
-    ...esGame,
-    ...esProfile,
-    ...esRoom,
-    ...esCommon
-  },
-  pt: {
-    ...ptShared,
-    ...ptApp,
-    ...ptHome,
-    ...ptRewards,
-    ...ptGame,
-    ...ptProfile,
-    ...ptRoom,
-    ...ptCommon
-  },
-  hi: {
-    ...hiShared,
-    ...hiApp,
-    ...hiHome,
-    ...hiRewards,
-    ...hiGame,
-    ...hiProfile,
-    ...hiRoom,
-    ...hiCommon
-  }
+  es,
+  pt,
+  hi,
+  bn,
+  mr,
+  te,
+  ta,
+  gu,
+  kn,
+  ml,
+  pa
 };
 
 const STORAGE_KEY = 'ludo_royale_lang';
 const listeners = new Set<() => void>();
 
 function isLang(value: unknown): value is Lang {
-  return value === 'en' || value === 'es' || value === 'pt' || value === 'hi';
+  return typeof value === 'string' && LANGUAGES.some((item) => item.code === value);
 }
 
 function htmlLangFor(lang: Lang): string {
@@ -84,7 +72,21 @@ function htmlLangFor(lang: Lang): string {
 
 /** Locale for dates and numbers in the chosen language. */
 export function localeFor(lang: Lang): string {
-  return lang === 'es' ? 'es-419' : lang === 'pt' ? 'pt-BR' : lang === 'hi' ? 'hi-IN' : 'en-US';
+  const locales: Record<Lang, string> = {
+    en: 'en-US',
+    es: 'es-419',
+    pt: 'pt-BR',
+    hi: 'hi-IN',
+    bn: 'bn-IN',
+    mr: 'mr-IN',
+    te: 'te-IN',
+    ta: 'ta-IN',
+    gu: 'gu-IN',
+    kn: 'kn-IN',
+    ml: 'ml-IN',
+    pa: 'pa-IN'
+  };
+  return locales[lang] ?? 'en-US';
 }
 
 /** Saved choice first, then the phone or browser language, then English. */
@@ -97,10 +99,8 @@ function detectLang(): Lang {
         ? [...(navigator.languages ?? []), navigator.language ?? '']
         : [];
     for (const raw of candidates) {
-      const lower = String(raw).toLowerCase();
-      if (lower.startsWith('es')) return 'es';
-      if (lower.startsWith('pt')) return 'pt';
-      if (lower.startsWith('hi')) return 'hi';
+      const base = String(raw).toLowerCase().split(/[-_]/)[0];
+      if (isLang(base)) return base;
     }
   } catch {
     // Private mode can block storage.

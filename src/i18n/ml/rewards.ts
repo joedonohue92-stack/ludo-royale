@@ -1,0 +1,182 @@
+import type { Dict } from '../types';
+
+/** Daily bonus, prize wheels and the coin shop (Malayalam). */
+const rewards: Dict = {
+  // DailyRewards
+  "Could not claim today’s reward.": "ഇന്നത്തെ സമ്മാനം ക്ലെയിം ചെയ്യാനായില്ല.",
+  "No adverts are ready. Please try again.": "പരസ്യങ്ങൾ തയ്യാറല്ല. വീണ്ടും ശ്രമിക്കുക.",
+  "Could not start the adverts. Please try again.": "പരസ്യങ്ങൾ ആരംഭിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  "Could not add your extra spin. Please try again.": "അധിക സ്പിൻ ചേർക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  "Day {day}: +{chips} chips · {label}": "ദിവസം {day}: +{chips} ചിപ്സ് · {label}",
+  "Day {day}: +{chips} chips": "ദിവസം {day}: +{chips} ചിപ്സ്",
+  "Day {day}": "ദിവസം {day}",
+  "Day {day} claimed": "ദിവസം {day} ക്ലെയിം ചെയ്തു",
+  "DAILY BONUS": "ഡെയിലി ബോണസ്",
+  "Spin. Claim. Repeat.": "സ്പിൻ ചെയ്യുക. ക്ലെയിം ചെയ്യുക. ആവർത്തിക്കുക.",
+  "One free wheel spin and a growing login reward, up to 14 days.":
+    "ഒരു സൗജന്യ വീൽ സ്പിൻ, 14 ദിവസം വരെ വർധിക്കുന്ന ലോഗിൻ സമ്മാനം.",
+  "Close daily bonus": "ഡെയിലി ബോണസ് അടയ്ക്കുക",
+  "Daily prize wheel with prizes from {min} to {max} chips":
+    "{min} മുതൽ {max} ചിപ്സ് വരെ സമ്മാനങ്ങളുള്ള ഡെയിലി പ്രൈസ് വീൽ",
+  "DAILY": "ഡെയിലി",
+  "Your extra spin is ready.": "നിങ്ങളുടെ അധിക സ്പിൻ തയ്യാറാണ്.",
+  "One free spin every day.": "എല്ലാ ദിവസവും ഒരു സൗജന്യ സ്പിൻ.",
+  "You won +{chips} chips today!": "ഇന്ന് നിങ്ങൾ +{chips} ചിപ്സ് നേടി!",
+  "Wheel spun today.": "ഇന്ന് വീൽ കറക്കി.",
+  "Spin your extra spin": "അധിക സ്പിൻ ഉപയോഗിക്കുക",
+  "Spin the wheel": "വീൽ കറക്കുക",
+  "Spin the Mega Wheel · unlimited": "മെഗാ വീൽ കറക്കുക · അപരിമിതം",
+  "Spin the Mega Wheel · {n} left": "മെഗാ വീൽ കറക്കുക · {n} ബാക്കി",
+  "Wheel spun today · +{chips}": "ഇന്ന് വീൽ കറക്കി · +{chips}",
+  "Wheel spun today": "ഇന്ന് വീൽ കറക്കി",
+  "Extra daily spin": "അധിക ഡെയിലി സ്പിൻ",
+  "Your extra spin is ready. Spin the wheel above.": "നിങ്ങളുടെ അധിക സ്പിൻ തയ്യാറാണ്. മുകളിലെ വീൽ കറക്കുക.",
+  "Extra spin earned. It is yours after your free spin.":
+    "അധിക സ്പിൻ ലഭിച്ചു. സൗജന്യ സ്പിന് ശേഷം അത് നിങ്ങളുടേതാണ്.",
+  "Watch {count} short adverts (about {seconds} seconds) to earn one more spin today.":
+    "ഇന്ന് ഒരു സ്പിൻ കൂടി നേടാൻ {count} ചെറിയ പരസ്യങ്ങൾ (ഏകദേശം {seconds} സെക്കൻഡ്) കാണുക.",
+  "Extra spin claimed today. Come back tomorrow.": "അധിക സ്പിൻ ഇന്ന് ക്ലെയിം ചെയ്തു. നാളെ വീണ്ടും വരിക.",
+  "Starting…": "ആരംഭിക്കുന്നു…",
+  "Mega Wheel": "മെഗാ വീൽ",
+  "Every prize ×5 · 3 spins for {price}.": "എല്ലാ സമ്മാനവും ×5 · {price}-ന് 3 സ്പിനുകൾ.",
+  "Get spins": "സ്പിനുകൾ നേടുക",
+  "Prize odds": "സമ്മാന സാധ്യതകൾ",
+  "Each spin is a secure random draw with these exact chances.":
+    "ഓരോ സ്പിനും ഈ കൃത്യമായ സാധ്യതകളുള്ള സുരക്ഷിതമായ റാൻഡം നറുക്കെടുപ്പാണ്.",
+  "chips · {weight}%": "ചിപ്സ് · {weight}%",
+  "LOGIN STREAK": "ലോഗിൻ സ്ട്രീക്ക്",
+  "Day {day} of {total}": "ദിവസം {day} / {total}",
+  "Claimed today": "ഇന്ന് ക്ലെയിം ചെയ്തു",
+  "Ready to claim": "ക്ലെയിം ചെയ്യാൻ തയ്യാർ",
+  "WEEK 1": "ആഴ്ച 1",
+  "WEEK 2": "ആഴ്ച 2",
+  "Claiming…": "ക്ലെയിം ചെയ്യുന്നു…",
+  "Claim Day {day} · +{chips} chips": "ദിവസം {day} ക്ലെയിം ചെയ്യുക · +{chips} ചിപ്സ്",
+  "Day {day} claimed today": "ദിവസം {day} ഇന്ന് ക്ലെയിം ചെയ്തു",
+  "Miss a day and the streak restarts at Day 1. {label} today.":
+    "ഒരു ദിവസം നഷ്ടപ്പെട്ടാൽ സ്ട്രീക്ക് വീണ്ടും ദിവസം 1-ൽ നിന്ന് തുടങ്ങും. ഇന്ന്: {label}.",
+  "Miss a day and the streak restarts at Day 1.":
+    "ഒരു ദിവസം നഷ്ടപ്പെട്ടാൽ സ്ട്രീക്ക് വീണ്ടും ദിവസം 1-ൽ നിന്ന് തുടങ്ങും.",
+  "Come back tomorrow for Day {day} · +{chips} chips (new cycle).":
+    "ദിവസം {day}-നായി നാളെ വരിക · +{chips} ചിപ്സ് (പുതിയ സൈക്കിൾ).",
+  "Come back tomorrow for Day {day} · +{chips} chips.":
+    "ദിവസം {day}-നായി നാളെ വരിക · +{chips} ചിപ്സ്.",
+  "Balance {chips} chips": "ബാലൻസ് {chips} ചിപ്സ്",
+  "Back to the lobby": "ലോബിയിലേക്ക് മടങ്ങുക",
+  "Daily gifts reset at 00:00 UTC. Play chips only.":
+    "ഡെയിലി സമ്മാനങ്ങൾ 00:00 UTC-ന് പുതുക്കും. കളി ചിപ്സ് മാത്രം.",
+  "+1 daily spin after both ads": "രണ്ട് പരസ്യങ്ങൾക്കും ശേഷം +1 ഡെയിലി സ്പിൻ",
+  "Adding your extra spin…": "നിങ്ങളുടെ അധിക സ്പിൻ ചേർക്കുന്നു…",
+  "ADS COMPLETE": "പരസ്യങ്ങൾ പൂർത്തിയായി",
+  "Extra spin ready!": "അധിക സ്പിൻ തയ്യാറായി!",
+  "Spin the wheel again for another prize. The extra spin is good until the daily reset.":
+    "മറ്റൊരു സമ്മാനത്തിനായി വീണ്ടും വീൽ കറക്കുക. അധിക സ്പിൻ ഡെയിലി റീസെറ്റ് വരെ സാധുവാണ്.",
+  "Week 1 bonus": "ആഴ്ച 1 ബോണസ്",
+  "Grand prize": "വലിയ സമ്മാനം",
+
+  // WheelShow
+  "Could not spin the wheel.": "വീൽ കറക്കാനായില്ല.",
+  "Could not buy Mega spins.": "മെഗാ സ്പിനുകൾ വാങ്ങാനായില്ല.",
+  "Mega Wheel offer": "മെഗാ വീൽ ഓഫർ",
+  "Mega prize wheel show": "മെഗാ പ്രൈസ് വീൽ ഷോ",
+  "Daily prize wheel show": "ഡെയിലി പ്രൈസ് വീൽ ഷോ",
+  "Close the wheel": "വീൽ അടയ്ക്കുക",
+  "MEGA WHEEL": "മെഗാ വീൽ",
+  "The Mega Wheel": "മെഗാ വീൽ",
+  "Every prize is {multiplier}× bigger.": "എല്ലാ സമ്മാനവും {multiplier}× വലുതാണ്.",
+  "{min} – {max} chips a spin": "ഒരു സ്പിന് {min} – {max} ചിപ്സ്",
+  "{n} spins": "{n} സ്പിനുകൾ",
+  "You have": "നിങ്ങൾക്കുണ്ട്",
+  "unlimited Mega spins": "അപരിമിതമായ മെഗാ സ്പിനുകൾ",
+  "{n} Mega spin": "{n} മെഗാ സ്പിൻ",
+  "{n} Mega spins": "{n} മെഗാ സ്പിനുകൾ",
+  "ready.": "തയ്യാർ.",
+  "ready": "തയ്യാർ",
+  "Spin the Mega Wheel": "മെഗാ വീൽ കറക്കുക",
+  "Three Mega spins for": "മൂന്ന് മെഗാ സ്പിനുകൾക്ക്",
+  "Processing payment…": "പേയ്മെന്റ് പ്രോസസ് ചെയ്യുന്നു…",
+  "Get {name} · {price}": "{name} നേടുക · {price}",
+  "Mega spins are not on sale right now.": "മെഗാ സ്പിനുകൾ ഇപ്പോൾ വിൽപ്പനയ്ക്കില്ല.",
+  "No thanks": "വേണ്ട, നന്ദി",
+  "Prizes are {multiplier}× the daily wheel, from {min} to {max} chips. Play chips only.":
+    "സമ്മാനങ്ങൾ ഡെയിലി വീലിന്റെ {multiplier}× ആണ്, {min} മുതൽ {max} ചിപ്സ് വരെ. കളി ചിപ്സ് മാത്രം.",
+  "MEGA WHEEL · PRIZES ×{multiplier}": "മെഗാ വീൽ · സമ്മാനങ്ങൾ ×{multiplier}",
+  "DAILY JACKPOT SPIN": "ഡെയിലി ജാക്ക്പോട്ട് സ്പിൻ",
+  "The Golden Wheel": "ഗോൾഡൻ വീൽ",
+  "MEGA ×{multiplier}": "മെഗാ ×{multiplier}",
+  "Unlimited Mega spins.": "അപരിമിതമായ മെഗാ സ്പിനുകൾ.",
+  "{n} Mega spin left.": "{n} മെഗാ സ്പിൻ ബാക്കി.",
+  "{n} Mega spins left.": "{n} മെഗാ സ്പിനുകൾ ബാക്കി.",
+  "Your free spin is ready.": "നിങ്ങളുടെ സൗജന്യ സ്പിൻ തയ്യാറാണ്.",
+  "Spin": "കറക്കുക",
+  "Easy now… almost there…": "പതിയെ… ഏകദേശം എത്തി…",
+  "Miss Vega gives the Mega Wheel a spin…": "മിസ് വേഗ മെഗാ വീൽ കറക്കുന്നു…",
+  "Miss Vega gives the wheel a spin…": "മിസ് വേഗ വീൽ കറക്കുന്നു…",
+  "MEGA WIN · PRIZES ×{multiplier}": "മെഗാ വിൻ · സമ്മാനങ്ങൾ ×{multiplier}",
+  "YOU WON": "നിങ്ങൾ ജയിച്ചു",
+  "+{chips} chips!": "+{chips} ചിപ്സ്!",
+  "Spin again": "വീണ്ടും കറക്കുക",
+  "Spin again · {n} left": "വീണ്ടും കറക്കുക · {n} ബാക്കി",
+  "Collect chips": "ചിപ്സ് സ്വീകരിക്കുക",
+
+  // CoinShopScreen
+  "Something went wrong. Please try again.": "എന്തോ കുഴപ്പം സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.",
+  "Get {name} for {price}. Every prize is {multiplier} times bigger.":
+    "{price}-ന് {name} നേടുക. എല്ലാ സമ്മാനവും {multiplier} മടങ്ങ് വലുതാണ്.",
+  "COIN SHOP": "കോയിൻ ഷോപ്പ്",
+  "Top up your stack.": "നിങ്ങളുടെ സ്റ്റാക്ക് നിറയ്ക്കുക.",
+  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Vault collection for good.":
+    "ഓഫറുകൾ {min} മുതൽ {max} ചിപ്സ് വരെയാണ്. ടേബിൾ എൻട്രികൾക്കും ബൂട്ടിക് അൺലോക്കുകൾക്കും ചിപ്സ് ഉപയോഗിക്കുക. നിങ്ങളുടെ ആദ്യ പാക്ക് വോൾട്ട് കളക്ഷൻ എന്നെന്നേക്കുമായി തുറക്കും.",
+  "Every prize is {multiplier}× bigger: {min} to {max} chips a spin.":
+    "എല്ലാ സമ്മാനവും {multiplier}× വലുതാണ്: ഒരു സ്പിന് {min} മുതൽ {max} ചിപ്സ് വരെ.",
+  "Unlimited Mega spins": "അപരിമിതമായ മെഗാ സ്പിനുകൾ",
+  "are on for this account.": "ഈ അക്കൗണ്ടിനായി പ്രവർത്തനക്ഷമമാണ്.",
+  "Currency": "കറൻസി",
+  "Currency for chip prices": "ചിപ്സ് വിലകൾക്കുള്ള കറൻസി",
+  "XP & LEVELS": "XP & ലെവലുകൾ",
+  "Level up for chips.": "ലെവൽ കൂട്ടി ചിപ്സ് നേടുക.",
+  "LV {level}": "ലെവൽ {level}",
+  "Win a game for +150 XP or lose for +40 XP. Higher tables add bonus XP. Every level pays more chips than the one before.":
+    "ഗെയിം ജയിച്ചാൽ +150 XP, തോറ്റാൽ +40 XP. ഉയർന്ന ടേബിളുകൾ ബോണസ് XP നൽകുന്നു. ഓരോ ലെവലും മുൻപത്തേതിനേക്കാൾ കൂടുതൽ ചിപ്സ് നൽകുന്നു.",
+  "You reached the top level.": "നിങ്ങൾ പരമാവധി ലെവലിൽ എത്തി.",
+  "{xp} XP to level {level} (+{chips} chips)": "ലെവൽ {level}-ലേക്ക് {xp} XP (+{chips} ചിപ്സ്)",
+  "{name}: {chips} chips for {price}.": "{name}: {price}-ന് {chips} ചിപ്സ്.",
+  "Buy · {price}": "വാങ്ങുക · {price}",
+  "The Vault collection": "വോൾട്ട് കളക്ഷൻ",
+  "Vault access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
+    "ഏതെങ്കിലും ചിപ്സ് വാങ്ങിയാൽ വോൾട്ട് ആക്സസ് തുറക്കും. കളിച്ച് ഇത് നേടാൻ കഴിയില്ല. തുറന്നാൽ, എക്സ്ക്ലൂസീവ് ബോർഡുകളും പകിടകളും പോർട്രെയ്റ്റുകളും ചിപ്സ് ഉപയോഗിച്ച് അൺലോക്ക് ചെയ്യാം.",
+  "Chips have no cash value.": "ചിപ്സിന് ക്യാഷ് മൂല്യമില്ല.",
+  "Chip packs are not on sale right now. Chips you earn from play still work at every table.":
+    "ചിപ് പാക്കുകൾ ഇപ്പോൾ വിൽപ്പനയ്ക്കില്ല. കളിച്ച് നേടുന്ന ചിപ്സ് എല്ലാ ടേബിളുകളിലും പ്രവർത്തിക്കും.",
+  "Chip packs are not on sale right now.": "ചിപ് പാക്കുകൾ ഇപ്പോൾ വിൽപ്പനയ്ക്കില്ല.",
+  "PAYMENT COMPLETE": "പേയ്മെന്റ് പൂർത്തിയായി",
+  "+{name}": "+{name}",
+  "Every prize is {multiplier}× the daily wheel.": "എല്ലാ സമ്മാനവും ഡെയിലി വീലിന്റെ {multiplier}× ആണ്.",
+  "Back to the Coin Shop": "കോയിൻ ഷോപ്പിലേക്ക് മടങ്ങുക",
+  "+{chips} chips": "+{chips} ചിപ്സ്",
+  "Your balance is now": "നിങ്ങളുടെ ബാലൻസ് ഇപ്പോൾ",
+  "{chips} chips": "{chips} ചിപ്സ്",
+  "Vault unlocked.": "വോൾട്ട് അൺലോക്ക് ചെയ്തു.",
+  "Exclusive boards, dice and portraits are now open to buy.":
+    "എക്സ്ക്ലൂസീവ് ബോർഡുകളും പകിടകളും പോർട്രെയ്റ്റുകളും ഇപ്പോൾ വാങ്ങാൻ ലഭ്യമാണ്.",
+  "Explore the Vault": "വോൾട്ട് പര്യവേക്ഷണം ചെയ്യുക",
+  "Close checkout": "ചെക്കൗട്ട് അടയ്ക്കുക",
+  "Pack": "പാക്ക്",
+  "Total": "ആകെ",
+  "Included free": "സൗജന്യമായി ഉൾപ്പെടുന്നു",
+  "Vault access": "വോൾട്ട് ആക്സസ്",
+  "Secure checkout.": "സുരക്ഷിത ചെക്കൗട്ട്.",
+  "Your chips and Vault access arrive as soon as payment is complete.":
+    "പേയ്മെന്റ് പൂർത്തിയാകുമ്പോൾ നിങ്ങളുടെ ചിപ്സും വോൾട്ട് ആക്സസും ലഭിക്കും.",
+  "Pay {price}": "{price} അടയ്ക്കുക",
+  "Mega spins": "മെഗാ സ്പിനുകൾ",
+  "Offer": "ഓഫർ",
+  "Prizes": "സമ്മാനങ്ങൾ",
+  "Every prize ×{multiplier} ({min} to {max} chips)": "എല്ലാ സമ്മാനവും ×{multiplier} ({min} മുതൽ {max} ചിപ്സ് വരെ)",
+  "Your Mega spins arrive as soon as payment is complete.":
+    "പേയ്മെന്റ് പൂർത്തിയാകുമ്പോൾ നിങ്ങളുടെ മെഗാ സ്പിനുകൾ ലഭിക്കും.",
+  "Prizes are {multiplier}× the daily wheel. Play chips only.":
+    "സമ്മാനങ്ങൾ ഡെയിലി വീലിന്റെ {multiplier}× ആണ്. കളി ചിപ്സ് മാത്രം."
+};
+
+export default rewards;

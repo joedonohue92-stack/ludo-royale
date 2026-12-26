@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 const TOKEN_KEY = 'ludo_royale_token';
 
 export class ApiError extends Error {
@@ -78,7 +80,8 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   }
 
   if (!response.ok) {
-    const message = typeof data.error === 'string' ? data.error : 'Something went wrong. Please try again.';
+    // Known server messages are translated here; other text stays as the server sent it.
+    const message = typeof data.error === 'string' ? t(data.error) : t('Something went wrong. Please try again.');
     const code = typeof data.code === 'string' ? data.code : undefined;
     throw new ApiError(message, response.status, code);
   }

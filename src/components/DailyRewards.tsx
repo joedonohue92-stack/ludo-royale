@@ -16,6 +16,7 @@ import { useI18n } from '../i18n';
 import { playSound } from '../lib/sound';
 import { AdBreakPlayer } from './AdReward';
 import { ChipIcon, Modal } from './ui';
+import { LanguagePicker } from './LanguagePicker';
 import { SEGMENT_ANGLE, WHEEL_GRADIENT, WHEEL_ODDS, type WheelShowMode } from './WheelShow';
 
 interface DailyRewardsProps {
@@ -187,6 +188,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
           )
         : null}
       <Modal onClose={onClose} className="daily-modal">
+        <LanguagePicker compact />
         <div className="daily-head">
           <div>
             <span className="modal-kicker">{t('DAILY BONUS')}</span>

@@ -194,12 +194,12 @@ export function App() {
     }
   }, [soundOn]);
 
-  /* Open the daily bonus once when the app loads, if anything is still unclaimed. */
+  /* Open the daily bonus once, after the age check, if anything is still unclaimed. */
   useEffect(() => {
-    if (!profile || dailyAutoChecked.current) return;
+    if (!profile || !ageConfirmed || dailyAutoChecked.current) return;
     dailyAutoChecked.current = true;
     if (profile.daily.claimAvailable || profile.daily.wheelAvailable) setDailyOpen(true);
-  }, [profile]);
+  }, [profile, ageConfirmed]);
 
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
@@ -1262,7 +1262,7 @@ export function App() {
         />
       ) : null}
 
-      {dailyOpen && !showingGame && !showingRoom && screen !== 'fairness' ? (
+      {dailyOpen && ageConfirmed && !showingGame && !showingRoom && screen !== 'fairness' ? (
         <DailyRewards
           profile={profile}
           onProfileChange={setProfile}
