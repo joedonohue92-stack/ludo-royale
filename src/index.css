@@ -4978,6 +4978,7 @@ img {
   flex-direction: column;
   width: min(100%, 480px);
   height: min(68dvh, 620px);
+  max-height: 100%;
   padding: 8px 14px calc(12px + var(--safe-bottom));
   background: linear-gradient(180deg, #52188f 0%, #3a1170 65%, #240944 100%);
   border: 1px solid rgba(238, 204, 137, 0.28);

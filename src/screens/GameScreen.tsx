@@ -173,6 +173,7 @@ export function GameScreen({
     [chat, blockedIds]
   );
   const [chatOpen, setChatOpen] = useState(false);
+  const chatBackdropRef = useRef<HTMLDivElement | null>(null);
   const [chatText, setChatText] = useState('');
   const [chatError, setChatError] = useState('');
   const [chatBusy, setChatBusy] = useState(false);
@@ -419,6 +420,29 @@ export function GameScreen({
     if (!chatOpen) return;
     chatEndRef.current?.scrollIntoView({ block: 'end' });
   }, [chat.length, chatOpen]);
+
+  /* The on-screen keyboard shrinks only the visible part of the page on most
+     phones. Fit the chat sheet to that part so its header and close button stay
+     on screen while the keyboard is open. */
+  useEffect(() => {
+    if (!chatOpen) return;
+    const viewport = window.visualViewport;
+    const backdrop = chatBackdropRef.current;
+    if (!viewport || !backdrop) return;
+    const fit = () => {
+      backdrop.style.top = `${Math.round(viewport.offsetTop)}px`;
+      backdrop.style.height = `${Math.round(viewport.height)}px`;
+    };
+    fit();
+    viewport.addEventListener('resize', fit);
+    viewport.addEventListener('scroll', fit);
+    window.addEventListener('resize', fit);
+    return () => {
+      viewport.removeEventListener('resize', fit);
+      viewport.removeEventListener('scroll', fit);
+      window.removeEventListener('resize', fit);
+    };
+  }, [chatOpen]);
 
   const openChat = () => {
     setChatOpen(true);
@@ -1066,6 +1090,7 @@ export function GameScreen({
         ? createPortal(
             <div
               className="sheet-backdrop"
+              ref={chatBackdropRef}
               onMouseDown={(event) => {
                 if (event.target === event.currentTarget) closeChat();
               }}
