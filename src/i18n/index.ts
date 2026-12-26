@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Dict, Vars } from './types';
 import es from './es';
+import fr from './fr';
 import pt from './pt';
 import hi from './hi';
 import bn from './bn';
@@ -26,12 +27,14 @@ export type Lang =
   | 'gu'
   | 'kn'
   | 'ml'
-  | 'pa';
+  | 'pa'
+  | 'fr';
 
 /** Languages in the picker. Each name is written in its own language. */
 export const LANGUAGES: { code: Lang; label: string; htmlLang: string }[] = [
   { code: 'en', label: 'English', htmlLang: 'en' },
   { code: 'es', label: 'Español', htmlLang: 'es' },
+  { code: 'fr', label: 'Français', htmlLang: 'fr' },
   { code: 'pt', label: 'Português (Brasil)', htmlLang: 'pt-BR' },
   { code: 'hi', label: 'हिन्दी', htmlLang: 'hi' },
   { code: 'bn', label: 'বাংলা', htmlLang: 'bn' },
@@ -47,6 +50,7 @@ export const LANGUAGES: { code: Lang; label: string; htmlLang: string }[] = [
 /** One merged dictionary per language. English is the key itself. */
 export const DICTS: Record<Exclude<Lang, 'en'>, Dict> = {
   es,
+  fr,
   pt,
   hi,
   bn,
@@ -75,6 +79,7 @@ export function localeFor(lang: Lang): string {
   const locales: Record<Lang, string> = {
     en: 'en-US',
     es: 'es-419',
+    fr: 'fr-FR',
     pt: 'pt-BR',
     hi: 'hi-IN',
     bn: 'bn-IN',

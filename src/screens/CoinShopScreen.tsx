@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Check, Crown, Gem, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { Check, Gem, ShieldCheck, Sparkles, X } from 'lucide-react';
 import {
   CHIP_PACKS,
   DAILY_WHEEL_SEGMENTS,
-  MAX_PLAYER_LEVEL,
   MEGA_SPIN_PACK,
   MEGA_WHEEL_MULTIPLIER,
   formatChips,
-  levelUpChips,
-  megaSpinPrize,
-  xpProgress
+  megaSpinPrize
 } from '../../shared/catalog';
 import {
   CURRENCIES,
@@ -150,11 +147,6 @@ export function CoinShopScreen({
     }
   };
 
-  const xp = xpProgress(profile.xp);
-  const nextLevel = Math.min(MAX_PLAYER_LEVEL, xp.level + 1);
-  const upcomingLevels = Array.from({ length: 4 }, (_, i) => xp.level + 1 + i).filter(
-    (level) => level <= MAX_PLAYER_LEVEL
-  );
   const megaSpins = profile.daily.megaSpins;
   const unlimitedSpins = profile.daily.unlimitedSpins;
   const megaPrice = formatLocalPrice(MEGA_SPIN_PACK.priceUsd, currency);
@@ -279,59 +271,6 @@ export function CoinShopScreen({
           </select>
         </label>
       </div>
-
-      <section className="level-reward-card" aria-labelledby="level-reward-heading">
-        <div className="level-reward-head">
-          <div>
-            <span className="kicker">{t('XP & LEVELS')}</span>
-            <h3 id="level-reward-heading">{t('Level up for chips.')}</h3>
-          </div>
-          <span className="level-reward-badge">
-            <Crown size={13} /> {t('LV {level}', { level: xp.level })}
-          </span>
-        </div>
-        <p className="level-reward-copy">
-          {t(
-            'Win a game for +150 XP or lose for +40 XP. Higher tables add bonus XP. Every level pays more chips than the one before.'
-          )}
-        </p>
-        <div className="level-reward-current">
-          <div className="level-reward-now">
-            <strong>{t('Level {level}', { level: xp.level })}</strong>
-            <small>
-              {xp.inLevel} / {xp.needed} XP
-            </small>
-          </div>
-          <div className="progress-track">
-            <span style={{ width: `${xp.pct}%` }} />
-          </div>
-          <small className="level-reward-next">
-            {xp.level >= MAX_PLAYER_LEVEL
-              ? t('You reached the top level.')
-              : t('{xp} XP to level {level} (+{chips} chips)', {
-                  xp: xp.toNext,
-                  level: nextLevel,
-                  chips: formatChips(levelUpChips(nextLevel))
-                })}
-          </small>
-        </div>
-        {upcomingLevels.length ? (
-          <div className="level-reward-list">
-            {upcomingLevels.map((level) => (
-              <div
-                key={level}
-                className={`level-reward-row ${level === nextLevel ? 'level-reward-row-next' : ''}`}
-              >
-                <span className="level-reward-lv">{level}</span>
-                <span className="level-reward-name">{t('Level {level}', { level })}</span>
-                <span className="level-reward-pay">
-                  <ChipIcon size={13} /> +{formatChips(levelUpChips(level))}
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : null}
-      </section>
 
       <div className="pack-grid">
         {CHIP_PACKS.map((pack) => (
