@@ -12,7 +12,7 @@ import {
 } from '../../shared/catalog';
 import { formatLocalPrice, savedCurrency } from '../../shared/currency';
 import type { Profile } from '../../shared/types';
-import { api } from '../lib/api';
+import { api, newRequestId } from '../lib/api';
 import { playSound } from '../lib/sound';
 import { ChipIcon } from './ui';
 
@@ -551,15 +551,19 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
     setPhase('offer');
   };
 
+  const megaBuyKeyRef = useRef('');
   const buyMegaSpins = async () => {
     if (buying) return;
+    // The same id is reused after an error, so a retry cannot buy twice.
+    if (!megaBuyKeyRef.current) megaBuyKeyRef.current = newRequestId();
     setBuying(true);
     setError('');
     try {
       const res = await api<{ profile: Profile }>('/api/wallet/test-purchase', {
         method: 'POST',
-        body: { packId: MEGA_SPIN_PACK.id, currency }
+        body: { packId: MEGA_SPIN_PACK.id, currency, idempotencyKey: megaBuyKeyRef.current }
       });
+      megaBuyKeyRef.current = '';
       onProfileChange(res.profile);
       playSound('coin');
       setMode('mega');

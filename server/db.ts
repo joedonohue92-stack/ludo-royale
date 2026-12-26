@@ -122,6 +122,7 @@ sqlite.exec(`
     currency TEXT NOT NULL DEFAULT 'USD',
     price_local REAL,
     test INTEGER NOT NULL DEFAULT 1,
+    idempotency_key TEXT,
     created_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS purchases_profile_idx ON purchases(profile_id, created_at);
@@ -213,6 +214,13 @@ if (!purchaseColumns.includes('price_local')) {
   sqlite.exec('ALTER TABLE purchases ADD COLUMN price_local REAL');
   sqlite.exec('UPDATE purchases SET price_local = price_usd WHERE price_local IS NULL');
 }
+if (!purchaseColumns.includes('idempotency_key')) {
+  sqlite.exec('ALTER TABLE purchases ADD COLUMN idempotency_key TEXT');
+}
+// One purchase row per checkout attempt. Old rows have NULL and are not compared.
+sqlite.exec(
+  'CREATE UNIQUE INDEX IF NOT EXISTS purchases_idem_idx ON purchases(profile_id, idempotency_key)'
+);
 
 const cache = new Map<string, ProfileRecord>();
 const PROFILE_CACHE_LIMIT = 500;
@@ -241,9 +249,12 @@ const stmtUpsertProfile = sqlite.prepare(`
 const stmtDeleteProfile = sqlite.prepare('DELETE FROM profiles WHERE id = ?');
 const stmtAllProfileIds = sqlite.prepare('SELECT id FROM profiles');
 const stmtInsertPurchase = sqlite.prepare(`
-  INSERT INTO purchases (id, profile_id, pack_id, chips, price_usd, currency, price_local, test, created_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+  INSERT INTO purchases (id, profile_id, pack_id, chips, price_usd, currency, price_local, test, idempotency_key, created_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
 `);
+const stmtGetPurchaseByIdem = sqlite.prepare(
+  'SELECT id, profile_id, pack_id, chips, price_usd, currency, price_local, test, created_at FROM purchases WHERE profile_id = ? AND idempotency_key = ?'
+);
 const stmtCountPurchasesSince = sqlite.prepare(
   'SELECT COUNT(*) AS count FROM purchases WHERE profile_id = ? AND created_at >= ?'
 );
@@ -388,6 +399,7 @@ function migrateLegacyJson(): void {
         purchase.priceUsd,
         currency,
         typeof purchase.priceLocal === 'number' ? purchase.priceLocal : localPrice(purchase.priceUsd, currency),
+        null,
         purchase.createdAt ?? now
       );
     }
@@ -545,10 +557,47 @@ export function publicProfile(record: ProfileRecord): Profile {
   };
 }
 
+interface PurchaseRow {
+  id: string;
+  profile_id: string;
+  pack_id: string;
+  chips: number;
+  price_usd: number;
+  currency: string | null;
+  price_local: number | null;
+  test: number;
+  created_at: number;
+}
+
+function purchaseFromRow(row: PurchaseRow): PurchaseRecord {
+  const currency = row.currency || 'USD';
+  return {
+    id: row.id,
+    profileId: row.profile_id,
+    packId: row.pack_id,
+    chips: row.chips,
+    priceUsd: row.price_usd,
+    currency,
+    priceLocal: row.price_local ?? localPrice(row.price_usd, currency),
+    test: true,
+    createdAt: row.created_at
+  };
+}
+
+/** Find the purchase already made for a checkout attempt, if any. */
+export function findPurchaseByIdempotencyKey(
+  profileId: string,
+  idempotencyKey: string
+): PurchaseRecord | undefined {
+  const row = stmtGetPurchaseByIdem.get(profileId, idempotencyKey) as unknown as PurchaseRow | undefined;
+  return row ? purchaseFromRow(row) : undefined;
+}
+
 export function recordTestPurchase(
   record: ProfileRecord,
   pack: ChipPack,
-  currencyCode = 'USD'
+  currencyCode = 'USD',
+  idempotencyKey: string | null = null
 ): PurchaseRecord {
   const currency = String(currencyCode || 'USD').trim().toUpperCase();
   const purchase: PurchaseRecord = {
@@ -574,6 +623,7 @@ export function recordTestPurchase(
       purchase.priceUsd,
       purchase.currency,
       purchase.priceLocal,
+      idempotencyKey,
       purchase.createdAt
     );
   });
@@ -581,7 +631,11 @@ export function recordTestPurchase(
 }
 
 /** Add paid Mega Wheel spins to a profile and save the purchase row. */
-export function recordMegaSpinPurchase(record: ProfileRecord, currencyCode = 'USD'): PurchaseRecord {
+export function recordMegaSpinPurchase(
+  record: ProfileRecord,
+  currencyCode = 'USD',
+  idempotencyKey: string | null = null
+): PurchaseRecord {
   const currency = String(currencyCode || 'USD').trim().toUpperCase();
   const purchase: PurchaseRecord = {
     id: `order_${crypto.randomBytes(6).toString('hex')}`,
@@ -605,6 +659,7 @@ export function recordMegaSpinPurchase(record: ProfileRecord, currencyCode = 'US
       purchase.priceUsd,
       purchase.currency,
       purchase.priceLocal,
+      idempotencyKey,
       purchase.createdAt
     );
   });
@@ -896,31 +951,8 @@ export function deleteModeratorSession(tokenHash: string): void {
 }
 
 export function listPurchases(profileId: string): PurchaseRecord[] {
-  const rows = stmtListPurchases.all(profileId) as unknown as {
-    id: string;
-    profile_id: string;
-    pack_id: string;
-    chips: number;
-    price_usd: number;
-    currency: string | null;
-    price_local: number | null;
-    test: number;
-    created_at: number;
-  }[];
-  return rows.map((row) => {
-    const currency = row.currency || 'USD';
-    return {
-      id: row.id,
-      profileId: row.profile_id,
-      packId: row.pack_id,
-      chips: row.chips,
-      priceUsd: row.price_usd,
-      currency,
-      priceLocal: row.price_local ?? localPrice(row.price_usd, currency),
-      test: true,
-      createdAt: row.created_at
-    };
-  });
+  const rows = stmtListPurchases.all(profileId) as unknown as PurchaseRow[];
+  return rows.map(purchaseFromRow);
 }
 
 /** Every profile with a suspension still in force, for the moderation console. */

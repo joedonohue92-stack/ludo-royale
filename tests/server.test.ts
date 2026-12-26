@@ -410,13 +410,14 @@ test('HTTP hardening, purchase limits, test checkout gate and account deletion',
   const config = (await (await fetch(`${server.url}/api/config`)).json()) as { testCheckout: boolean };
   assert.equal(config.testCheckout, true);
   const buyer = await createSession(server.url);
-  const buy = (packId = 'pouch', currency = 'USD') =>
+  const buy = (packId = 'pouch', currency = 'USD', extra: Record<string, unknown> = {}) =>
     fetch(`${server.url}/api/wallet/test-purchase`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-session-token': buyer.token },
-      body: JSON.stringify({ packId, currency })
+      body: JSON.stringify({ packId, currency, ...extra })
     });
-  const first = await buy('pouch', 'GBP');
+  // Price and chip amounts sent by the client are ignored.
+  const first = await buy('pouch', 'GBP', { chips: 999999, priceUsd: 0, priceLocal: 0 });
   assert.equal(first.status, 200);
   const firstBody = (await first.json()) as {
     profile: { chips: number; vaultUnlocked: boolean };
@@ -462,6 +463,67 @@ test('test checkout is off when disabled', async (t) => {
   assert.equal(res.status, 403);
   const body = (await res.json()) as { code: string };
   assert.equal(body.code, 'test_checkout_disabled');
+});
+
+test('test checkout stays off in production even when the env flag is set', async (t) => {
+  const server = await startServer({ NODE_ENV: 'production', TEST_PURCHASES_ENABLED: '1' });
+  t.after(() => server.stop());
+  const config = (await (await fetch(`${server.url}/api/config`)).json()) as { testCheckout: boolean };
+  assert.equal(config.testCheckout, false);
+  const player = await createSession(server.url);
+  const res = await fetch(`${server.url}/api/wallet/test-purchase`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-session-token': player.token },
+    body: JSON.stringify({ packId: 'pouch' })
+  });
+  assert.equal(res.status, 403);
+  const body = (await res.json()) as { code: string };
+  assert.equal(body.code, 'test_checkout_disabled');
+});
+
+test('a checkout retry with the same request id grants chips once', async (t) => {
+  const server = await startServer({ TEST_PURCHASES_ENABLED: '1' });
+  t.after(() => server.stop());
+  const buyer = await createSession(server.url);
+  const buy = (body: Record<string, unknown>) =>
+    fetch(`${server.url}/api/wallet/test-purchase`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': buyer.token },
+      body: JSON.stringify(body)
+    });
+
+  const key = 'checkout-retry-0001';
+  const first = await buy({ packId: 'pouch', currency: 'USD', idempotencyKey: key });
+  assert.equal(first.status, 200);
+  const firstBody = (await first.json()) as {
+    profile: { chips: number };
+    purchase: { id: string; chips: number };
+  };
+  assert.equal(firstBody.profile.chips, STARTING_CHIPS + 1000);
+
+  // The client missed the first reply and sends the same request again at once.
+  const retry = await buy({ packId: 'pouch', currency: 'USD', idempotencyKey: key });
+  assert.equal(retry.status, 200);
+  const retryBody = (await retry.json()) as {
+    profile: { chips: number };
+    purchase: { id: string; chips: number };
+  };
+  assert.equal(retryBody.purchase.id, firstBody.purchase.id);
+  assert.equal(retryBody.profile.chips, STARTING_CHIPS + 1000);
+
+  // The same id cannot be used for a different item.
+  const wrongItem = await buy({ packId: 'stack', currency: 'USD', idempotencyKey: key });
+  assert.equal(wrongItem.status, 409);
+
+  const badKey = await buy({ packId: 'pouch', currency: 'USD', idempotencyKey: 'bad key!' });
+  assert.equal(badKey.status, 400);
+
+  const exported = (await (
+    await fetch(`${server.url}/api/profile/export`, {
+      headers: { 'x-session-token': buyer.token }
+    })
+  ).json()) as { purchases: { id: string }[] };
+  assert.equal(exported.purchases.length, 1);
 });
 
 test('Mega Wheel: three paid spins pay 5x prizes and count down', async (t) => {

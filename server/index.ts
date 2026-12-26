@@ -85,6 +85,7 @@ import {
   findProfileByMicrosoftSub,
   findProfileByRecoveryCode,
   findProfileByToken,
+  findPurchaseByIdempotencyKey,
   generateRecoveryCode,
   getModeratorById,
   getModeratorBySession,
@@ -129,10 +130,13 @@ const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const ENV_FLAG_OFF = (value: string | undefined) =>
   value !== undefined && ['0', 'false', 'off', 'no'].includes(value.trim().toLowerCase());
 
-/** Test checkout stays on for local builds and is off in production unless enabled. */
-const TEST_CHECKOUT_ENABLED = process.env.TEST_PURCHASES_ENABLED
-  ? !ENV_FLAG_OFF(process.env.TEST_PURCHASES_ENABLED)
-  : !IS_PRODUCTION;
+const TEST_PURCHASES_FLAG = process.env.TEST_PURCHASES_ENABLED;
+/** Test checkout is for local builds only. Production always keeps it off. */
+const TEST_CHECKOUT_ENABLED = IS_PRODUCTION
+  ? false
+  : TEST_PURCHASES_FLAG
+    ? !ENV_FLAG_OFF(TEST_PURCHASES_FLAG)
+    : true;
 const TEST_PURCHASE_DAILY_LIMIT = Math.max(1, Number(process.env.TEST_PURCHASE_DAILY_LIMIT) || 10);
 const TEST_PURCHASE_COOLDOWN_MS = 1500;
 /** How long a disconnected player keeps their seat before a bot replaces them. */
@@ -172,6 +176,10 @@ const MICROSOFT_AUTH_ENABLED = Boolean(MICROSOFT_CLIENT_ID && MICROSOFT_CLIENT_S
 
 function logEvent(event: string, data: Record<string, unknown> = {}): void {
   console.log(JSON.stringify({ ts: new Date().toISOString(), event, ...data }));
+}
+
+if (IS_PRODUCTION && TEST_PURCHASES_FLAG && !ENV_FLAG_OFF(TEST_PURCHASES_FLAG)) {
+  logEvent('checkout.test.ignored', { reason: 'Test checkout cannot be enabled in production.' });
 }
 
 function isSuspendedRecord(record: ProfileRecord, now = Date.now()): boolean {
@@ -587,6 +595,26 @@ app.post('/api/wallet/test-purchase', requireAuth, (req, res) => {
     res.status(404).json({ error: 'That chip pack does not exist.' });
     return;
   }
+  // One id per checkout attempt. A retry returns the original order instead of granting twice.
+  const rawKey = req.body?.idempotencyKey;
+  let idempotencyKey: string | null = null;
+  if (rawKey !== undefined && rawKey !== null && rawKey !== '') {
+    if (typeof rawKey !== 'string' || !/^[A-Za-z0-9_-]{8,80}$/.test(rawKey)) {
+      res.status(400).json({ error: 'Invalid purchase request id.' });
+      return;
+    }
+    idempotencyKey = rawKey;
+    const existing = findPurchaseByIdempotencyKey(id, idempotencyKey);
+    if (existing) {
+      const wantedPackId = pack ? pack.id : MEGA_SPIN_PACK.id;
+      if (existing.packId !== wantedPackId) {
+        res.status(409).json({ error: 'This purchase request was already used for another item.' });
+        return;
+      }
+      res.json({ profile: publicProfile(record), purchase: existing });
+      return;
+    }
+  }
   const now = Date.now();
   if (!takeRate(`purchase:${id}`, 10, 60 * 60 * 1000)) {
     res.status(429).json({ error: 'Too many purchases. Please wait before trying again.' });
@@ -602,8 +630,8 @@ app.post('/api/wallet/test-purchase', requireAuth, (req, res) => {
   }
   const currency = normalizeCurrency(req.body?.currency);
   const purchase = pack
-    ? recordTestPurchase(record, pack, currency)
-    : recordMegaSpinPurchase(record, currency);
+    ? recordTestPurchase(record, pack, currency, idempotencyKey)
+    : recordMegaSpinPurchase(record, currency, idempotencyKey);
   logEvent('purchase.test', {
     profileId: id,
     packId: purchase.packId,

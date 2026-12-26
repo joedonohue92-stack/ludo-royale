@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Check, Crown, Gem, ShieldCheck, Sparkles, X } from 'lucide-react';
 import {
   CHIP_PACKS,
@@ -20,7 +20,7 @@ import {
   normalizeCurrency
 } from '../../shared/currency';
 import type { ChipPack, Profile } from '../../shared/types';
-import { api } from '../lib/api';
+import { api, newRequestId } from '../lib/api';
 import { playSound } from '../lib/sound';
 import type { ToastTone } from '../types';
 import { AdRewardCard } from '../components/AdReward';
@@ -74,6 +74,7 @@ export function CoinShopScreen({
     megaSpins: number;
   } | null>(null);
   const [checkoutOn, setCheckoutOn] = useState(true);
+  const checkoutKeyRef = useRef('');
   const [currency, setCurrency] = useState<string>(() => {
     try {
       const saved = localStorage.getItem('ludo_royale_currency');
@@ -105,6 +106,7 @@ export function CoinShopScreen({
   }, []);
 
   const openCheckout = (item: ShopCheckoutItem) => {
+    checkoutKeyRef.current = newRequestId();
     setCheckoutItem(item);
     setCheckoutDone(null);
     setCheckoutError('');
@@ -122,12 +124,14 @@ export function CoinShopScreen({
     if (!checkoutItem || checkoutBusy) return;
     setCheckoutBusy(true);
     setCheckoutError('');
+    if (!checkoutKeyRef.current) checkoutKeyRef.current = newRequestId();
     try {
       const res = await api<{ profile: Profile }>('/api/wallet/test-purchase', {
         method: 'POST',
         body: {
           packId: checkoutItem.kind === 'pack' ? checkoutItem.pack.id : MEGA_SPIN_PACK.id,
-          currency
+          currency,
+          idempotencyKey: checkoutKeyRef.current
         }
       });
       const unlockedVault = checkoutItem.kind === 'pack' && !profile.vaultUnlocked;

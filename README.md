@@ -29,8 +29,8 @@ npm run typecheck
 | --- | --- | --- |
 | `PORT` | `3000` | HTTP + Socket.IO port |
 | `DATA_DIR` | `./data` | SQLite directory (mount a volume in production) |
-| `NODE_ENV` | – | `production` turns test checkout off by default |
-| `TEST_PURCHASES_ENABLED` | on unless production | Label of the test chip-purchase endpoint (`0` disables it) |
+| `NODE_ENV` | – | `production` turns test checkout off; it cannot be enabled in production |
+| `TEST_PURCHASES_ENABLED` | on unless production | Test chip-purchase endpoint (`0` disables it; production ignores it) |
 | `TEST_PURCHASE_DAILY_LIMIT` | `10` | Max test purchases per profile per 24 h |
 | `DISCONNECT_GRACE_MS` | `90000` | Time a disconnected game seat is held before a bot takes over |
 | `ROOM_RESERVE_MS` | `120000` | Time a disconnected private-room seat is held |
@@ -136,7 +136,7 @@ Free plan limits:
 
 Still open after the code changes in this repo:
 
-- **Real payments:** test checkout shows fixed local price points for 23 currencies (for example $0.99, £0.99, €0.99, ₹99, ¥150) with a currency picker, in the style of app-store price tiers. Connect a payment provider with live local-currency pricing, webhooks, receipts, refunds and purchase history; keep `TEST_PURCHASES_ENABLED=0` until it is verified. Choose a provider that accepts play-chip sales in each market.
+- **Real payments:** the app does not collect or store card data, and it must stay that way. On iOS and Android, sell digital chips and spins through Apple In-App Purchase and Google Play Billing, and verify each store receipt on the server (App Store Server API, Google Play Developer API) before you grant chips. On the web, use a provider's hosted checkout page (for example Stripe Checkout), so card numbers go straight to the provider and never touch this server. Grant chips only from a signature-verified webhook, once per provider transaction id (a unique index, as `idempotencyKey` does for the test checkout). Take prices and chip amounts only from the server catalog. Store only provider ids and amounts, never card numbers or CVC. Handle refunds and chargebacks by revoking chips. Add the provider's domains to the CSP only if embedded card fields need it. Keep `TEST_PURCHASES_ENABLED` unset; production ignores it. Test checkout shows fixed local price points for 23 currencies (for example $0.99, £0.99, €0.99, ₹99, ¥150) with a currency picker, in the style of app-store price tiers. Choose a provider that accepts play-chip sales in each market.
 - **Email verification and password reset:** email + password and Google sign-in now work. Sending verification or password-reset emails needs an email provider and credentials; add templates and rate limits when you connect one.
 - **Push notifications:** turn reminders and disconnect alerts need Web Push (VAPID keys) and a notification opt-in; they are not built yet.
 - **Hosting setup:** domain, HTTPS, `TRUST_PROXY=1`, `ALLOWED_ORIGINS`, `APP_URL` (or `GOOGLE_REDIRECT_URI`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_TOKEN`, `SUPPORT_EMAIL`, backup timer, uptime alerts and log shipping are deployment steps.
