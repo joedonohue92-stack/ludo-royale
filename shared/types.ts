@@ -132,6 +132,10 @@ export interface Profile {
   vaultUnlocked: boolean;
   stats: ProfileStats;
   friends: FriendSummary[];
+  /** Players who asked to be your friend and wait for your answer. */
+  friendRequests: FriendSummary[];
+  /** Players you asked to be friends; they have not answered yet. */
+  sentFriendRequests: FriendSummary[];
   blocked: FriendSummary[];
   /** Email linked to this account, or null for a guest device profile. */
   email: string | null;

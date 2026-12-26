@@ -148,6 +148,9 @@ async function getProfile(url: string, token: string) {
         name: string;
         chips: number;
         stats: { games: number };
+        friends: { playerId: string; name: string }[];
+        friendRequests: { playerId: string; name: string }[];
+        sentFriendRequests: { playerId: string; name: string }[];
         blocked: unknown[];
         suspendedUntil: number | null;
         suspensionReason: string | null;
@@ -696,6 +699,101 @@ test('quick match never starts with one human, and fills bots only with two huma
   ]);
   assert.equal(profileA.body.profile.chips, 4900);
   assert.equal(profileB.body.profile.chips, 4900);
+});
+
+test('friend requests wait for an answer and only an accept links both players', async (t) => {
+  const server = await startServer({ QUICK_FILL_MIN_MS: '200', QUICK_FILL_MAX_MS: '200' });
+  t.after(() => server.stop());
+  const a = await createSession(server.url);
+  const b = await createSession(server.url);
+  const sa = await connectSocket(server.url, a.token);
+  const sb = await connectSocket(server.url, b.token);
+  t.after(() => {
+    sa.disconnect();
+    sb.disconnect();
+  });
+
+  const startA = waitForEvent<{ state: GameState }>(sa, 'game:start', undefined, 4000);
+  const startB = waitForEvent<{ state: GameState }>(sb, 'game:start', undefined, 4000);
+  await emitAck(sa, 'queue:join', { tierId: 'fremont' });
+  await emitAck(sb, 'queue:join', { tierId: 'fremont' });
+  await Promise.all([startA, startB]);
+
+  const ids = (list: { playerId: string }[]) => list.map((entry) => entry.playerId);
+  const lists = async (token: string) => (await getProfile(server.url, token)).body.profile;
+
+  // A asks B: B gets a request, but neither player is a friend yet.
+  const requestEvent = waitForEvent<{ playerId: string }>(sb, 'friend:request');
+  const sent = await emitAck<Ack & { status?: string; friends?: { playerId: string }[]; sentFriendRequests?: { playerId: string }[] }>(
+    sa,
+    'friend:add',
+    { playerId: b.profile.id }
+  );
+  assert.equal(sent.ok, true, JSON.stringify(sent));
+  assert.equal(sent.status, 'pending');
+  assert.deepEqual(ids(sent.sentFriendRequests ?? []), [b.profile.id]);
+  assert.deepEqual(sent.friends ?? [], []);
+  assert.equal((await requestEvent).playerId, a.profile.id);
+  let la = await lists(a.token);
+  let lb = await lists(b.token);
+  assert.deepEqual(ids(la.friends), []);
+  assert.deepEqual(ids(lb.friends), []);
+  assert.deepEqual(ids(la.sentFriendRequests), [b.profile.id]);
+  assert.deepEqual(ids(lb.friendRequests), [a.profile.id]);
+
+  // A second tap does not add a duplicate request.
+  const again = await emitAck<Ack & { status?: string; sentFriendRequests?: { playerId: string }[] }>(sa, 'friend:add', {
+    playerId: b.profile.id
+  });
+  assert.equal(again.ok, true);
+  assert.equal(again.status, 'pending');
+  assert.equal((again.sentFriendRequests ?? []).length, 1);
+
+  // B declines: both sides go back to empty lists, and the old request cannot be answered again.
+  const declined = await emitAck<Ack & { friends?: { playerId: string }[]; friendRequests?: { playerId: string }[] }>(
+    sb,
+    'friend:respond',
+    { playerId: a.profile.id, action: 'decline' }
+  );
+  assert.equal(declined.ok, true, JSON.stringify(declined));
+  assert.deepEqual(declined.friendRequests ?? [], []);
+  assert.deepEqual(declined.friends ?? [], []);
+  la = await lists(a.token);
+  lb = await lists(b.token);
+  assert.deepEqual(ids(la.sentFriendRequests), []);
+  assert.deepEqual(ids(lb.friendRequests), []);
+  assert.deepEqual(ids(la.friends), []);
+  assert.deepEqual(ids(lb.friends), []);
+  const stale = await emitAck(sb, 'friend:respond', { playerId: a.profile.id, action: 'accept' });
+  assert.equal(stale.ok, false);
+
+  // A asks again; B accepts: both players are friends and the sender is told.
+  const second = await emitAck<Ack & { status?: string }>(sa, 'friend:add', { playerId: b.profile.id });
+  assert.equal(second.ok, true, JSON.stringify(second));
+  assert.equal(second.status, 'pending');
+  const acceptedNotice = waitForEvent<{ playerId: string }>(sa, 'friend:accepted');
+  const accepted = await emitAck<Ack & { friends?: { playerId: string }[]; friendRequests?: { playerId: string }[] }>(
+    sb,
+    'friend:respond',
+    { playerId: a.profile.id, action: 'accept' }
+  );
+  assert.equal(accepted.ok, true, JSON.stringify(accepted));
+  assert.deepEqual(ids(accepted.friends ?? []), [a.profile.id]);
+  assert.equal((await acceptedNotice).playerId, b.profile.id);
+  la = await lists(a.token);
+  lb = await lists(b.token);
+  assert.deepEqual(ids(la.friends), [b.profile.id]);
+  assert.deepEqual(ids(lb.friends), [a.profile.id]);
+  assert.deepEqual(ids(la.sentFriendRequests), []);
+  assert.deepEqual(ids(lb.friendRequests), []);
+
+  // Removing the friend clears both lists.
+  const removed = await emitAck(sa, 'friend:remove', { playerId: b.profile.id });
+  assert.equal(removed.ok, true, JSON.stringify(removed));
+  la = await lists(a.token);
+  lb = await lists(b.token);
+  assert.deepEqual(ids(la.friends), []);
+  assert.deepEqual(ids(lb.friends), []);
 });
 
 test('a private room holds a disconnected seat until the reserve window ends', async (t) => {

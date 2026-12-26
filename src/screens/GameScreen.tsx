@@ -64,6 +64,7 @@ interface GameScreenProps {
   onSendEmoji: (emojiId: string, targetId: string) => Promise<{ ok: boolean; error?: string }>;
   loadPlayerStats: (playerId: string) => Promise<{ ok: boolean; stats?: PlayerStatsView; error?: string }>;
   onAddFriend: (playerId: string) => Promise<{ ok: boolean; error?: string }>;
+  onRespondFriendRequest: (playerId: string, action: 'accept' | 'decline') => Promise<{ ok: boolean; error?: string }>;
   connected: boolean;
   onBlockPlayer: (playerId: string) => Promise<{ ok: boolean; error?: string }>;
   onUnblockPlayer: (playerId: string) => Promise<{ ok: boolean; error?: string }>;
@@ -121,6 +122,7 @@ export function GameScreen({
   onSendEmoji,
   loadPlayerStats,
   onAddFriend,
+  onRespondFriendRequest,
   connected,
   onBlockPlayer,
   onUnblockPlayer,
@@ -515,11 +517,26 @@ export function GameScreen({
     setFriendError('');
     const result = await onAddFriend(statsData.playerId);
     setFriendBusy(false);
-    if (!result.ok) setFriendError(result.error ?? 'Could not add friend.');
+    if (!result.ok) setFriendError(result.error ?? 'Could not send friend request.');
+  };
+
+  const handleRespondFriend = async (action: 'accept' | 'decline') => {
+    if (!statsData || statsData.isBot || statsData.playerId === profile.id || friendBusy) return;
+    setFriendBusy(true);
+    setFriendError('');
+    const result = await onRespondFriendRequest(statsData.playerId, action);
+    setFriendBusy(false);
+    if (!result.ok) setFriendError(result.error ?? 'Could not answer the friend request.');
   };
 
   const statsIsFriend = Boolean(
     statsData && profile.friends.some((friend) => friend.playerId === statsData.playerId)
+  );
+  const statsRequestIncoming = Boolean(
+    statsData && (profile.friendRequests ?? []).some((entry) => entry.playerId === statsData.playerId)
+  );
+  const statsRequestSent = Boolean(
+    statsData && (profile.sentFriendRequests ?? []).some((entry) => entry.playerId === statsData.playerId)
   );
   const statsIsBlocked = Boolean(
     statsData && blockedIds.has(statsData.playerId)
@@ -1270,6 +1287,34 @@ export function GameScreen({
                     <button type="button" className="btn btn-secondary btn-block friend-added-btn" disabled>
                       <UserCheck size={17} /> Friend added
                     </button>
+                  ) : statsRequestIncoming ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-gold btn-block"
+                        onClick={() => void handleRespondFriend('accept')}
+                        disabled={friendBusy}
+                      >
+                        <UserCheck size={17} /> {friendBusy ? 'Working…' : 'Accept friend request'}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-block"
+                        onClick={() => void handleRespondFriend('decline')}
+                        disabled={friendBusy}
+                      >
+                        Decline
+                      </button>
+                    </>
+                  ) : statsRequestSent ? (
+                    <>
+                      <button type="button" className="btn btn-secondary btn-block friend-added-btn" disabled>
+                        <Clock size={17} /> Request sent
+                      </button>
+                      <p className="stats-friend-hint">
+                        Waiting for {statsData.name} to accept or decline.
+                      </p>
+                    </>
                   ) : (
                     <button
                       type="button"
@@ -1277,7 +1322,7 @@ export function GameScreen({
                       onClick={() => void handleAddFriend()}
                       disabled={friendBusy}
                     >
-                      <UserPlus size={17} /> {friendBusy ? 'Adding…' : 'Add friend'}
+                      <UserPlus size={17} /> {friendBusy ? 'Sending…' : 'Add friend'}
                     </button>
                   )}
                   {friendError ? (

@@ -295,10 +295,12 @@ const NAV_ITEMS: { id: TabId; label: string; icon: typeof House }[] = [
 
 export function BottomNav({
   active,
-  onChange
+  onChange,
+  badges
 }: {
   active: TabId;
   onChange: (tab: TabId) => void;
+  badges?: Partial<Record<TabId, number>>;
 }) {
   return (
     <nav className="bottom-nav" aria-label="Main navigation">
@@ -306,6 +308,7 @@ export function BottomNav({
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = item.id === active;
+          const badge = badges?.[item.id] ?? 0;
           return (
             <button
               key={item.id}
@@ -313,8 +316,12 @@ export function BottomNav({
               className={`nav-btn ${isActive ? 'nav-btn-active' : ''}`}
               onClick={() => onChange(item.id)}
               aria-current={isActive ? 'page' : undefined}
+              aria-label={badge > 0 ? `${item.label}, ${badge} waiting` : undefined}
             >
-              <Icon size={20} strokeWidth={isActive ? 2.4 : 1.9} />
+              <span className="nav-icon">
+                <Icon size={20} strokeWidth={isActive ? 2.4 : 1.9} />
+                {badge > 0 ? <span className="nav-badge">{badge > 9 ? '9+' : badge}</span> : null}
+              </span>
               <span>{item.label}</span>
             </button>
           );

@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import {
   AlertTriangle,
+  Check,
   ChevronRight,
+  Clock,
   Copy,
   Crosshair,
   Download,
@@ -25,7 +27,8 @@ import {
   UserMinus,
   UserPlus,
   Volume2,
-  VolumeX
+  VolumeX,
+  X
 } from 'lucide-react';
 import {
   MAX_PLAYER_LEVEL,
@@ -52,6 +55,8 @@ interface ProfileScreenProps {
   onProfileChange: (profile: Profile) => void;
   onAccountSession: (profile: Profile, token: string, notice?: string) => void;
   onRemoveFriend: (playerId: string) => Promise<{ ok: boolean; error?: string }>;
+  onRespondFriendRequest: (playerId: string, action: 'accept' | 'decline') => Promise<{ ok: boolean; error?: string }>;
+  onCancelFriendRequest: (playerId: string) => Promise<{ ok: boolean; error?: string }>;
   onUnblockPlayer: (playerId: string) => Promise<{ ok: boolean; error?: string }>;
   onRestoreAccount: (code: string) => Promise<{ ok: boolean; error?: string }>;
   onToast: (text: string, tone?: ToastTone) => void;
@@ -120,6 +125,8 @@ export function ProfileScreen({
   onProfileChange,
   onAccountSession,
   onRemoveFriend,
+  onRespondFriendRequest,
+  onCancelFriendRequest,
   onUnblockPlayer,
   onRestoreAccount,
   onToast,
@@ -169,6 +176,27 @@ export function ProfileScreen({
     setFriendBusyId('');
     if (result.ok) onToast(`${name} removed from friends.`, 'success');
     else onToast(result.error ?? 'Could not remove friend.', 'error');
+  };
+
+  const handleRespondFriend = async (playerId: string, name: string, action: 'accept' | 'decline') => {
+    if (friendBusyId) return;
+    setFriendBusyId(playerId);
+    const result = await onRespondFriendRequest(playerId, action);
+    setFriendBusyId('');
+    if (result.ok) {
+      onToast(action === 'accept' ? `${name} is now your friend.` : `Request from ${name} declined.`, 'success');
+    } else {
+      onToast(result.error ?? 'Could not answer the friend request.', 'error');
+    }
+  };
+
+  const handleCancelRequest = async (playerId: string, name: string) => {
+    if (friendBusyId) return;
+    setFriendBusyId(playerId);
+    const result = await onCancelFriendRequest(playerId);
+    setFriendBusyId('');
+    if (result.ok) onToast(`Request to ${name} cancelled.`, 'success');
+    else onToast(result.error ?? 'Could not cancel the request.', 'error');
   };
 
   const handleUnblock = async (playerId: string, name: string) => {
@@ -564,6 +592,44 @@ export function ProfileScreen({
               {profile.friends.length ? `${profile.friends.length} added` : 'None yet'}
             </span>
           </div>
+          {(profile.friendRequests ?? []).length ? (
+            <div className="friend-requests" aria-label="Friend requests">
+              <p className="friend-requests-title">
+                <UserPlus size={13} /> Friend requests · {profile.friendRequests.length} waiting
+              </p>
+              <div className="friends-list">
+                {profile.friendRequests.map((request) => (
+                  <div key={request.playerId} className="friend-row friend-request-row">
+                    <Avatar avatarId={request.avatarId} size={40} />
+                    <div className="friend-copy">
+                      <strong>{request.name}</strong>
+                      <small>Level {request.level} · wants to be your friend</small>
+                    </div>
+                    <div className="friend-request-actions">
+                      <button
+                        type="button"
+                        className="friend-accept-btn"
+                        onClick={() => void handleRespondFriend(request.playerId, request.name, 'accept')}
+                        disabled={friendBusyId === request.playerId}
+                        aria-label={`Accept friend request from ${request.name}`}
+                      >
+                        <Check size={14} /> Accept
+                      </button>
+                      <button
+                        type="button"
+                        className="friend-decline-btn"
+                        onClick={() => void handleRespondFriend(request.playerId, request.name, 'decline')}
+                        disabled={friendBusyId === request.playerId}
+                        aria-label={`Decline friend request from ${request.name}`}
+                      >
+                        <X size={14} /> Decline
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
           {profile.friends.length ? (
             <div className="friends-list">
               {profile.friends.map((friend) => (
@@ -592,10 +658,38 @@ export function ProfileScreen({
                 <UserPlus size={19} />
               </span>
               <p>
-                No friends yet. Tap a player’s picture at a table, then choose <strong>Add friend</strong>.
+                No friends yet. Tap a player’s picture at a table, then choose <strong>Add friend</strong>. They get a
+                request to accept or decline here.
               </p>
             </div>
           )}
+          {(profile.sentFriendRequests ?? []).length ? (
+            <div className="friend-sent" aria-label="Sent friend requests">
+              <p className="friend-requests-title">
+                <Clock size={13} /> Waiting for an answer
+              </p>
+              <div className="friends-list">
+                {profile.sentFriendRequests.map((request) => (
+                  <div key={request.playerId} className="friend-row">
+                    <Avatar avatarId={request.avatarId} size={36} />
+                    <div className="friend-copy">
+                      <strong>{request.name}</strong>
+                      <small>Request sent</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="friend-remove-btn"
+                      onClick={() => void handleCancelRequest(request.playerId, request.name)}
+                      disabled={friendBusyId === request.playerId}
+                      aria-label={`Cancel friend request to ${request.name}`}
+                    >
+                      {friendBusyId === request.playerId ? 'Cancelling…' : 'Cancel'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </section>
 
         {profile.blocked.length ? (

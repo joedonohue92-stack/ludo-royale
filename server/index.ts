@@ -1899,6 +1899,21 @@ function sendProfile(profileId: string): void {
   }
 }
 
+/** Send a one-off event to every open socket of a profile. */
+function emitToProfile(profileId: string, event: string, payload: unknown): void {
+  const sockets = profileSockets.get(profileId);
+  if (!sockets) return;
+  for (const socketId of sockets) {
+    io.to(socketId).emit(event, payload);
+  }
+}
+
+/** The friend lists shown in the owner's own profile. */
+function friendLists(profileId: string) {
+  const view = publicProfile(getRecord(profileId)!);
+  return { friends: view.friends, friendRequests: view.friendRequests, sentFriendRequests: view.sentFriendRequests };
+}
+
 function makeBotPlayer(color: PlayerColor, usedNames: Set<string>): GamePlayer {
   const choices = BOT_POOL.filter((b) => !usedNames.has(b.name));
   const pick = (choices.length ? choices : BOT_POOL)[crypto.randomInt(0, Math.max(1, choices.length || BOT_POOL.length))];
@@ -3567,30 +3582,150 @@ io.on('connection', (socket) => {
     if (!target) {
       return respond(ack, { ok: false, error: 'Bots cannot be added as friends.' });
     }
-    if (!Array.isArray(record.friendIds)) record.friendIds = [];
     if (!allowSocket(profileId, 'friend', 20, 60_000)) {
       return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
     }
-    if (!record.friendIds.includes(targetId)) {
-      record.friendIds.push(targetId);
+    if (!Array.isArray(record.friendIds)) record.friendIds = [];
+    if (!Array.isArray(record.friendRequestIn)) record.friendRequestIn = [];
+    if (!Array.isArray(record.friendRequestOut)) record.friendRequestOut = [];
+    if (!Array.isArray(target.friendIds)) target.friendIds = [];
+    if (!Array.isArray(target.friendRequestIn)) target.friendRequestIn = [];
+    if (!Array.isArray(target.friendRequestOut)) target.friendRequestOut = [];
+    if (record.friendIds.includes(targetId)) {
+      return respond(ack, { ok: true, status: 'friends', ...friendLists(profileId) });
+    }
+    if ((record.blockedIds ?? []).includes(targetId)) {
+      return respond(ack, { ok: false, error: 'Unblock this player before adding them as a friend.' });
+    }
+    if ((target.blockedIds ?? []).includes(profileId)) {
+      return respond(ack, { ok: false, error: 'This player cannot receive friend requests right now.' });
+    }
+    const me = { playerId: record.id, name: record.name, avatarId: record.equipped.avatar, level: record.level };
+    // They already asked: this tap accepts their request.
+    if (record.friendRequestIn.includes(targetId)) {
+      record.friendRequestIn = record.friendRequestIn.filter((id) => id !== targetId);
+      record.friendRequestOut = record.friendRequestOut.filter((id) => id !== targetId);
+      target.friendRequestOut = target.friendRequestOut.filter((id) => id !== profileId);
+      target.friendRequestIn = target.friendRequestIn.filter((id) => id !== profileId);
+      if (!record.friendIds.includes(targetId)) record.friendIds.push(targetId);
+      if (!target.friendIds.includes(profileId)) target.friendIds.push(profileId);
+      saveRecord(record);
+      saveRecord(target);
+      sendProfile(profileId);
+      sendProfile(targetId);
+      emitToProfile(targetId, 'friend:accepted', me);
+      return respond(ack, { ok: true, status: 'accepted', ...friendLists(profileId) });
+    }
+    // Already asked and still waiting for an answer.
+    if (record.friendRequestOut.includes(targetId)) {
+      return respond(ack, { ok: true, status: 'pending', ...friendLists(profileId) });
+    }
+    record.friendRequestOut.push(targetId);
+    target.friendRequestIn = [...target.friendRequestIn.filter((id) => id !== profileId), profileId];
+    saveRecord(record);
+    saveRecord(target);
+    sendProfile(profileId);
+    sendProfile(targetId);
+    emitToProfile(targetId, 'friend:request', me);
+    respond(ack, { ok: true, status: 'pending', ...friendLists(profileId) });
+  });
+
+  socket.on('friend:respond', (payload: { playerId?: string; action?: string }, ack?: (res: Ack) => void) => {
+    const fromId = String(payload?.playerId ?? '');
+    const action = payload?.action === 'accept' ? 'accept' : payload?.action === 'decline' ? 'decline' : null;
+    const record = getRecord(profileId);
+    if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+    if (!action) return respond(ack, { ok: false, error: 'Choose to accept or decline.' });
+    if (!allowSocket(profileId, 'friend-respond', 30, 60_000)) {
+      return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
+    }
+    if (!Array.isArray(record.friendRequestIn)) record.friendRequestIn = [];
+    if (!record.friendRequestIn.includes(fromId)) {
+      return respond(ack, { ok: false, error: 'That friend request is no longer available.' });
+    }
+    record.friendRequestIn = record.friendRequestIn.filter((id) => id !== fromId);
+    record.friendRequestOut = (record.friendRequestOut ?? []).filter((id) => id !== fromId);
+    const other = getRecord(fromId);
+    if (other) {
+      other.friendRequestOut = (other.friendRequestOut ?? []).filter((id) => id !== profileId);
+      other.friendRequestIn = (other.friendRequestIn ?? []).filter((id) => id !== profileId);
+      if (action === 'accept') {
+        if (!Array.isArray(record.friendIds)) record.friendIds = [];
+        if (!Array.isArray(other.friendIds)) other.friendIds = [];
+        if (!record.friendIds.includes(fromId)) record.friendIds.push(fromId);
+        if (!other.friendIds.includes(profileId)) other.friendIds.push(profileId);
+      }
+      saveRecord(other);
+      sendProfile(fromId);
+    }
+    saveRecord(record);
+    sendProfile(profileId);
+    if (action === 'accept' && other) {
+      emitToProfile(fromId, 'friend:accepted', {
+        playerId: record.id,
+        name: record.name,
+        avatarId: record.equipped.avatar,
+        level: record.level
+      });
+    }
+    respond(ack, { ok: true, action, ...friendLists(profileId) });
+  });
+
+  socket.on('friend:cancel', (payload: { playerId?: string }, ack?: (res: Ack) => void) => {
+    const targetId = String(payload?.playerId ?? '');
+    const record = getRecord(profileId);
+    if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
+    const before = record.friendRequestOut ?? [];
+    if (before.includes(targetId)) {
+      record.friendRequestOut = before.filter((id) => id !== targetId);
       saveRecord(record);
       sendProfile(profileId);
+      const target = getRecord(targetId);
+      if (target && (target.friendRequestIn ?? []).includes(profileId)) {
+        target.friendRequestIn = (target.friendRequestIn ?? []).filter((id) => id !== profileId);
+        saveRecord(target);
+        sendProfile(targetId);
+      }
     }
-    respond(ack, { ok: true, friends: publicProfile(record).friends });
+    respond(ack, { ok: true, sentFriendRequests: publicProfile(record).sentFriendRequests });
   });
 
   socket.on('friend:remove', (payload: { playerId?: string }, ack?: (res: Ack) => void) => {
     const targetId = String(payload?.playerId ?? '');
     const record = getRecord(profileId);
     if (!record) return respond(ack, { ok: false, error: 'Your session has expired.' });
-    const before = record.friendIds ?? [];
-    const next = before.filter((id) => id !== targetId);
-    if (next.length !== before.length) {
-      record.friendIds = next;
+    const friendIds = (record.friendIds ?? []).filter((id) => id !== targetId);
+    const out = (record.friendRequestOut ?? []).filter((id) => id !== targetId);
+    const inn = (record.friendRequestIn ?? []).filter((id) => id !== targetId);
+    const changed =
+      friendIds.length !== (record.friendIds ?? []).length ||
+      out.length !== (record.friendRequestOut ?? []).length ||
+      inn.length !== (record.friendRequestIn ?? []).length;
+    if (changed) {
+      record.friendIds = friendIds;
+      record.friendRequestOut = out;
+      record.friendRequestIn = inn;
       saveRecord(record);
       sendProfile(profileId);
+      const target = getRecord(targetId);
+      if (target) {
+        const nextFriends = (target.friendIds ?? []).filter((id) => id !== profileId);
+        const nextOut = (target.friendRequestOut ?? []).filter((id) => id !== profileId);
+        const nextIn = (target.friendRequestIn ?? []).filter((id) => id !== profileId);
+        if (
+          nextFriends.length !== (target.friendIds ?? []).length ||
+          nextOut.length !== (target.friendRequestOut ?? []).length ||
+          nextIn.length !== (target.friendRequestIn ?? []).length
+        ) {
+          target.friendIds = nextFriends;
+          target.friendRequestOut = nextOut;
+          target.friendRequestIn = nextIn;
+          saveRecord(target);
+          sendProfile(targetId);
+        }
+      }
     }
-    respond(ack, { ok: true, friends: publicProfile(record).friends });
+    respond(ack, { ok: true, ...friendLists(profileId) });
   });
 
   /* ------------------------------ Moderation ----------------------------- */

@@ -766,6 +766,30 @@ img {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
+.nav-icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.nav-badge {
+  position: absolute;
+  top: -6px;
+  right: -12px;
+  display: grid;
+  place-items: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(180deg, #ff6b6b 0%, #d92d3a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
 /* ------------------------------ Ad banner -------------------------------- */
 
 .ad-banner {
@@ -2986,6 +3010,74 @@ img {
 }
 
 .friend-remove-btn:disabled {
+  opacity: 0.6;
+}
+
+.friend-requests {
+  margin-bottom: 9px;
+  padding: 8px;
+  background: rgba(245, 200, 105, 0.07);
+  border: 1px solid rgba(245, 200, 105, 0.3);
+  border-radius: 14px;
+}
+
+.friend-sent {
+  margin-top: 9px;
+  padding: 8px;
+  background: rgba(22, 6, 46, 0.35);
+  border: 1px solid rgba(255, 214, 130, 0.14);
+  border-radius: 14px;
+}
+
+.friend-requests-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 2px 7px;
+  color: var(--gold-bright);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.friend-sent .friend-requests-title {
+  color: var(--muted);
+}
+
+.friend-request-actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.friend-accept-btn,
+.friend-decline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 10px;
+  font-size: 10px;
+  font-weight: 800;
+  border-radius: 999px;
+}
+
+.friend-accept-btn {
+  color: #2b1b06;
+  background: linear-gradient(180deg, #ffe5a6 0%, #e9bd6b 55%, #c8933c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.friend-decline-btn {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.friend-accept-btn:disabled,
+.friend-decline-btn:disabled {
   opacity: 0.6;
 }
 

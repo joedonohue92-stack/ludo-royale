@@ -12,6 +12,8 @@ export interface ProfileRecord
     Profile,
     | 'daily'
     | 'friends'
+    | 'friendRequests'
+    | 'sentFriendRequests'
     | 'blocked'
     | 'hasRecoveryCode'
     | 'suspendedUntil'
@@ -28,6 +30,10 @@ export interface ProfileRecord
   daily: DailyRecord;
   fairGames: FairGameRecord[];
   friendIds: string[];
+  /** Player ids who asked to be friends with this profile. */
+  friendRequestIn: string[];
+  /** Player ids this profile asked to be friends with. */
+  friendRequestOut: string[];
   blockedIds: string[];
   /** UTC day key and claim count for rewarded demo ads. */
   adDay?: string;
@@ -313,6 +319,8 @@ function sanitizeRecord(raw: Partial<ProfileRecord>): ProfileRecord {
   if (!record.daily || typeof record.daily !== 'object') record.daily = freshDailyRecord();
   if (!Array.isArray(record.fairGames)) record.fairGames = [];
   if (!Array.isArray(record.friendIds)) record.friendIds = [];
+  if (!Array.isArray(record.friendRequestIn)) record.friendRequestIn = [];
+  if (!Array.isArray(record.friendRequestOut)) record.friendRequestOut = [];
   if (!Array.isArray(record.blockedIds)) record.blockedIds = [];
   if (!Array.isArray(record.owned)) record.owned = [...DEFAULT_OWNED];
   if (!record.equipped || typeof record.equipped !== 'object') record.equipped = { ...DEFAULT_EQUIPPED };
@@ -470,6 +478,8 @@ export function createProfile(): { record: ProfileRecord; token: string } {
     daily: freshDailyRecord(),
     fairGames: [],
     friendIds: [],
+    friendRequestIn: [],
+    friendRequestOut: [],
     blockedIds: [],
     suspendedUntil: null,
     suspensionReason: null,
@@ -508,6 +518,8 @@ export function publicProfile(record: ProfileRecord): Profile {
     daily,
     fairGames: _fairGames,
     friendIds,
+    friendRequestIn,
+    friendRequestOut,
     blockedIds,
     adDay: _adDay,
     adCount: _adCount,
@@ -526,6 +538,8 @@ export function publicProfile(record: ProfileRecord): Profile {
     suspensionReason: record.suspensionReason ?? null,
     hasRecoveryCode: Boolean(stmtGetRecoveryByProfile.get(record.id)),
     friends: summariesFor(friendIds ?? []),
+    friendRequests: summariesFor(friendRequestIn ?? []),
+    sentFriendRequests: summariesFor(friendRequestOut ?? []),
     blocked: summariesFor(blockedIds ?? []),
     daily: computeDailyStatus(daily)
   };
@@ -978,9 +992,18 @@ export function deleteProfile(id: string): boolean {
       const other = getRecord(otherId);
       if (!other) continue;
       const friendIds = (other.friendIds ?? []).filter((value) => value !== id);
+      const requestIn = (other.friendRequestIn ?? []).filter((value) => value !== id);
+      const requestOut = (other.friendRequestOut ?? []).filter((value) => value !== id);
       const blockedIds = (other.blockedIds ?? []).filter((value) => value !== id);
-      if (friendIds.length !== (other.friendIds ?? []).length || blockedIds.length !== (other.blockedIds ?? []).length) {
+      if (
+        friendIds.length !== (other.friendIds ?? []).length ||
+        requestIn.length !== (other.friendRequestIn ?? []).length ||
+        requestOut.length !== (other.friendRequestOut ?? []).length ||
+        blockedIds.length !== (other.blockedIds ?? []).length
+      ) {
         other.friendIds = friendIds;
+        other.friendRequestIn = requestIn;
+        other.friendRequestOut = requestOut;
         other.blockedIds = blockedIds;
         saveRecord(other);
       }

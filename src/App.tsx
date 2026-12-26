@@ -538,6 +538,16 @@ export function App() {
 
     const handleProfileUpdate = (next: Profile) => setProfile(next);
 
+    const handleFriendRequest = (request: FriendSummary) => {
+      if (!request?.name) return;
+      showToast(`${request.name} sent you a friend request. Open Profile to accept or decline.`, 'info');
+    };
+
+    const handleFriendAccepted = (friend: FriendSummary) => {
+      if (!friend?.name) return;
+      showToast(`${friend.name} accepted your friend request.`, 'success');
+    };
+
     const handleRoomUpdate = (next: RoomState) => {
       // Entering or returning to a room always leaves a finished game table.
       enterRoom(next);
@@ -586,6 +596,8 @@ export function App() {
     s.on('account:suspended', handleAccountSuspended);
     s.on('account:moved', handleAccountMoved);
     s.on('profile:update', handleProfileUpdate);
+    s.on('friend:request', handleFriendRequest);
+    s.on('friend:accepted', handleFriendAccepted);
     s.on('room:update', handleRoomUpdate);
     s.on('room:closed', handleRoomClosed);
     s.on('queue:error', handleQueueError);
@@ -636,6 +648,8 @@ export function App() {
       s.off('account:suspended', handleAccountSuspended);
       s.off('account:moved', handleAccountMoved);
       s.off('profile:update', handleProfileUpdate);
+      s.off('friend:request', handleFriendRequest);
+      s.off('friend:accepted', handleFriendAccepted);
       s.off('room:update', handleRoomUpdate);
       s.off('room:closed', handleRoomClosed);
       s.off('queue:error', handleQueueError);
@@ -845,6 +859,26 @@ export function App() {
     [socket]
   );
 
+  const applyFriendLists = useCallback(
+    (res: {
+      friends?: FriendSummary[];
+      friendRequests?: FriendSummary[];
+      sentFriendRequests?: FriendSummary[];
+    }) => {
+      setProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              ...(Array.isArray(res.friends) ? { friends: res.friends } : {}),
+              ...(Array.isArray(res.friendRequests) ? { friendRequests: res.friendRequests } : {}),
+              ...(Array.isArray(res.sentFriendRequests) ? { sentFriendRequests: res.sentFriendRequests } : {})
+            }
+          : prev
+      );
+    },
+    []
+  );
+
   const addFriend = useCallback(
     (playerId: string) =>
       new Promise<{ ok: boolean; error?: string }>((resolve) => {
@@ -852,19 +886,79 @@ export function App() {
           resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
           return;
         }
-        socket.emit('friend:add', { playerId }, (res: Ack & { friends?: FriendSummary[] }) => {
-          if (res?.ok) {
-            if (Array.isArray(res.friends)) {
-              const friends = res.friends;
-              setProfile((prev) => (prev ? { ...prev, friends } : prev));
+        socket.emit(
+          'friend:add',
+          { playerId },
+          (
+            res: Ack & {
+              status?: string;
+              friends?: FriendSummary[];
+              friendRequests?: FriendSummary[];
+              sentFriendRequests?: FriendSummary[];
             }
-            resolve({ ok: true });
-          } else {
-            resolve({ ok: false, error: res?.error ?? 'Could not add friend.' });
+          ) => {
+            if (res?.ok) {
+              applyFriendLists(res);
+              resolve({ ok: true });
+            } else {
+              resolve({ ok: false, error: res?.error ?? 'Could not send friend request.' });
+            }
           }
-        });
+        );
       }),
-    [socket]
+    [socket, applyFriendLists]
+  );
+
+  const respondFriendRequest = useCallback(
+    (playerId: string, action: 'accept' | 'decline') =>
+      new Promise<{ ok: boolean; error?: string }>((resolve) => {
+        if (!socket) {
+          resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+          return;
+        }
+        socket.emit(
+          'friend:respond',
+          { playerId, action },
+          (
+            res: Ack & {
+              friends?: FriendSummary[];
+              friendRequests?: FriendSummary[];
+              sentFriendRequests?: FriendSummary[];
+            }
+          ) => {
+            if (res?.ok) {
+              applyFriendLists(res);
+              resolve({ ok: true });
+            } else {
+              resolve({ ok: false, error: res?.error ?? 'Could not answer the friend request.' });
+            }
+          }
+        );
+      }),
+    [socket, applyFriendLists]
+  );
+
+  const cancelFriendRequest = useCallback(
+    (playerId: string) =>
+      new Promise<{ ok: boolean; error?: string }>((resolve) => {
+        if (!socket) {
+          resolve({ ok: false, error: 'Not connected. Please wait a moment.' });
+          return;
+        }
+        socket.emit(
+          'friend:cancel',
+          { playerId },
+          (res: Ack & { sentFriendRequests?: FriendSummary[] }) => {
+            if (res?.ok) {
+              applyFriendLists(res);
+              resolve({ ok: true });
+            } else {
+              resolve({ ok: false, error: res?.error ?? 'Could not cancel the request.' });
+            }
+          }
+        );
+      }),
+    [socket, applyFriendLists]
   );
 
   const removeFriend = useCallback(
@@ -1071,6 +1165,7 @@ export function App() {
           onSendEmoji={sendEmoji}
           loadPlayerStats={loadPlayerStats}
           onAddFriend={addFriend}
+          onRespondFriendRequest={respondFriendRequest}
           connected={connected}
           onBlockPlayer={blockPlayer}
           onUnblockPlayer={unblockPlayer}
@@ -1112,6 +1207,8 @@ export function App() {
           onProfileChange={setProfile}
           onAccountSession={applyAccountSession}
           onRemoveFriend={removeFriend}
+          onRespondFriendRequest={respondFriendRequest}
+          onCancelFriendRequest={cancelFriendRequest}
           onUnblockPlayer={unblockPlayer}
           onRestoreAccount={restoreAccount}
           onToast={showToast}
@@ -1135,7 +1232,11 @@ export function App() {
       )}
 
       {!showingGame && !showingRoom ? (
-        <BottomNav active={activeTab} onChange={(tab) => setScreen(tab)} />
+        <BottomNav
+          active={activeTab}
+          badges={{ profile: (profile.friendRequests ?? []).length }}
+          onChange={(tab) => setScreen(tab)}
+        />
       ) : null}
 
       {dailyOpen && !showingGame && !showingRoom && screen !== 'fairness' ? (
