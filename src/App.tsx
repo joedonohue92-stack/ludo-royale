@@ -1217,6 +1217,7 @@ export function App() {
           endData={endData}
           boardId={profile.equipped.board}
           diceId={profile.equipped.dice}
+          lobbyAd={lobbyAd}
           soundOn={soundOn}
           onToggleSound={() => setSoundOn((value) => !value)}
           onRoll={handleRoll}

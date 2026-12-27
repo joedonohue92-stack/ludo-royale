@@ -211,7 +211,7 @@ function logEvent(event: string, data: Record<string, unknown> = {}): void {
   console.log(JSON.stringify({ ts: new Date().toISOString(), event, ...data }));
 }
 
-/** Optional direct-sold banner in the lobby. Both the image path and the https link turn it on. */
+/** Optional direct-sold banner in the lobby and at the table. Both the image path and the https link turn it on. */
 function parseLobbyAd(): LobbyAdConfig | null {
   const image = (process.env.LOBBY_AD_IMAGE ?? '').trim();
   const rawUrl = (process.env.LOBBY_AD_URL ?? '').trim();

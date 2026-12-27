@@ -187,34 +187,15 @@ const ADS = [
   }
 ];
 
-export function AdBanner() {
-  const { t } = useI18n();
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % ADS.length), 6500);
-    return () => window.clearInterval(id);
-  }, []);
-  const ad = ADS[index];
-  const Icon = ad.icon;
-  return (
-    <div className="ad-banner" role="complementary" aria-label={t('Advertisement')}>
-      <span className="ad-tag">{t('SPONSORED')}</span>
-      <div className="ad-creative" key={index}>
-        <span className="ad-icon" style={{ color: ad.color }}>
-          <Icon size={16} strokeWidth={2.2} />
-        </span>
-        <span className="ad-copy">
-          <strong>{t(ad.title)}</strong>
-          <span>{t(ad.text)}</span>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/** Lobby banner slot: a standard 320×50 mobile advert. A set sponsor image and link
-    fill it; otherwise house promos rotate inside the same reserved space. */
-export function LobbyAd({ ad = null }: { ad?: LobbyAdConfig | null }) {
+/** Standard 320×50 mobile advert slot for the lobby and the game table. A set sponsor
+    image and link fill it; otherwise house promos rotate inside the same reserved space. */
+export function AdSlot({
+  ad = null,
+  placement = 'lobby'
+}: {
+  ad?: LobbyAdConfig | null;
+  placement?: 'lobby' | 'game';
+}) {
   const { t } = useI18n();
   const [index, setIndex] = useState(0);
   const [imageFailed, setImageFailed] = useState(false);
@@ -235,7 +216,7 @@ export function LobbyAd({ ad = null }: { ad?: LobbyAdConfig | null }) {
   const Icon = house.icon;
 
   return (
-    <aside className="lobby-ad" aria-label={t('Advertisement')}>
+    <aside className={`lobby-ad lobby-ad-${placement}`} aria-label={t('Advertisement')}>
       <span className="lobby-ad-label">{t('Advertisement')}</span>
       <div className="lobby-ad-slot">
         {showSponsor && ad ? (

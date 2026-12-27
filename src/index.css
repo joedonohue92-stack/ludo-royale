@@ -790,79 +790,7 @@ img {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 }
 
-/* ------------------------------ Ad banner -------------------------------- */
-
-.ad-banner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  height: 36px;
-  margin: 0 3px;
-  padding: 0 9px 0 7px;
-  overflow: hidden;
-  background: linear-gradient(90deg, rgba(59, 5, 94, 0.92), rgba(39, 3, 64, 0.86));
-  border: 1px solid rgba(238, 204, 137, 0.16);
-  border-radius: 12px;
-}
-
-.ad-tag {
-  flex: none;
-  padding: 3px 5px;
-  color: var(--gold);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(238, 204, 137, 0.38);
-  border-radius: 5px;
-}
-
-.ad-creative {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  animation: fadeSlide 0.45s ease;
-}
-
-.ad-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  background: rgba(255, 255, 255, 0.07);
-  border-radius: 9px;
-}
-
-.ad-copy {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.ad-copy strong {
-  flex: none;
-  color: var(--cream);
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.ad-copy span {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 10.5px;
-  text-overflow: ellipsis;
-}
-
-/* --------------------------- Lobby ad slot (320×50) ----------------------- */
+/* ----------------------------- Ad slot (320×50) -------------------------- */
 
 .lobby-ad {
   display: flex;
@@ -873,6 +801,11 @@ img {
   width: 320px;
   /* Stay 320 px wide on narrow phones by using the screen side padding. */
   margin: 0 calc((100% - 320px) / 2) 10px;
+}
+
+/* The in-game slot sits between the top bar and the turn banner. */
+.lobby-ad-game {
+  margin-bottom: 0;
 }
 
 .lobby-ad-label {
@@ -6733,15 +6666,34 @@ img {
 
 @media (max-height: 700px) {
   .game-screen {
-    gap: 3px;
+    gap: 2px;
+    padding-bottom: calc(4px + var(--safe-bottom));
   }
 
   .game-topbar {
-    min-height: 42px;
+    min-height: 38px;
+    padding-top: calc(2px + var(--safe-top));
+  }
+
+  .lobby-ad-game {
+    gap: 2px;
   }
 
   .turn-banner {
-    padding: 2px 10px 2px 3px;
+    padding: 0 10px 0 3px;
+  }
+
+  /* Keep room for the 320×50 advert and the whole table on one screen. */
+  .game-board-wrap {
+    width: calc(100% - 20px);
+  }
+
+  .turn-panel {
+    padding: 4px 8px;
+  }
+
+  .timeout-strip {
+    padding: 2px 9px;
   }
 
   .emoji-bar {
@@ -6758,8 +6710,8 @@ img {
   }
 
   .chat-launcher {
-    min-height: 36px;
-    padding: 4px 9px;
+    min-height: 34px;
+    padding: 2px 9px;
   }
 
   .chat-launcher-icon {
@@ -6926,10 +6878,6 @@ img {
 
   .game-title small {
     font-size: 9px;
-  }
-
-  .ad-copy span {
-    display: none;
   }
 
   .emoji-bar {

@@ -44,13 +44,14 @@ import type {
   GameEndPayload,
   GamePlayer,
   GameState,
+  LobbyAdConfig,
   PlayerStatsView,
   Profile
 } from '../../shared/types';
 import { playSound } from '../lib/sound';
 import { useCountdown } from '../lib/useCountdown';
 import { Board } from '../components/Board';
-import { AdBanner, Avatar, ChipIcon, Dice, Modal } from '../components/ui';
+import { AdSlot, Avatar, ChipIcon, Dice, Modal } from '../components/ui';
 import { useI18n } from '../i18n';
 
 interface GameScreenProps {
@@ -60,6 +61,7 @@ interface GameScreenProps {
   endData: GameEndPayload | null;
   boardId: string;
   diceId: string;
+  lobbyAd?: LobbyAdConfig | null;
   soundOn: boolean;
   onToggleSound: () => void;
   onRoll: () => void;
@@ -118,6 +120,7 @@ export function GameScreen({
   endData,
   boardId,
   diceId,
+  lobbyAd,
   soundOn,
   onToggleSound,
   onRoll,
@@ -821,7 +824,7 @@ export function GameScreen({
         </div>
       </header>
 
-      <AdBanner />
+      <AdSlot ad={lobbyAd ?? null} placement="game" />
 
       {game.phase !== 'finished' ? (
         <div

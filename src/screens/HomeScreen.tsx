@@ -30,7 +30,7 @@ import { useI18n } from '../i18n';
 import type { StoreTab, ToastTone } from '../types';
 import type { WheelShowMode } from '../components/WheelShow';
 import { AdRewardCard, useChipAdReward } from '../components/AdReward';
-import { ChipIcon, Dice, LobbyAd, Modal, TopBar } from '../components/ui';
+import { AdSlot, ChipIcon, Dice, Modal, TopBar } from '../components/ui';
 
 interface HomeScreenProps {
   profile: Profile;
@@ -126,7 +126,7 @@ export function HomeScreen({
       />
 
       <div className="screen-body lobby-body">
-        <LobbyAd ad={lobbyAd ?? null} />
+        <AdSlot ad={lobbyAd ?? null} />
 
         <section className="hero-card">
           <div className="hero-pattern" aria-hidden="true" />
