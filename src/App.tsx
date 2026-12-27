@@ -8,6 +8,7 @@ import type {
   ChatMessage,
   FriendSummary,
   GameEndPayload,
+  GameMode,
   GameRemovedPayload,
   GameStartPayload,
   GameState,
@@ -37,6 +38,7 @@ type Screen = 'home' | 'store' | 'profile' | 'fairness' | 'room' | 'game';
 
 interface SearchState {
   tierId: string;
+  mode: GameMode;
   players: number;
 }
 
@@ -67,7 +69,10 @@ function MatchmakingOverlay({
           <Dices size={26} />
         </span>
       </div>
-      <span className="modal-kicker">{t('QUICK MATCH')}</span>
+      <span className="modal-kicker">
+        {t('QUICK MATCH')}
+        {search.mode === 'killer' ? ` · ${t('Killer')}` : ''}
+      </span>
       <h2>{needed > 0 ? t('Waiting for players…') : t('Seats filled. Dealing you in…')}</h2>
       <p className="search-tier">
         {tier ? t(tier.name) : t('Table')} · {t('Entry')} <ChipIcon size={14} />{' '}
@@ -130,10 +135,11 @@ export function App() {
   const [microsoftAuth, setMicrosoftAuth] = useState(false);
   const dailyAutoChecked = useRef(false);
   const contributedGames = useRef<Set<string>>(new Set());
-  const localConfigRef = useRef<{ tierId: string; humans: number; fillBots: boolean }>({
+  const localConfigRef = useRef<{ tierId: string; humans: number; fillBots: boolean; mode: GameMode }>({
     tierId: 'fremont',
     humans: 2,
-    fillBots: false
+    fillBots: false,
+    mode: 'classic'
   });
   const localProfileIdRef = useRef<string | null>(null);
   const screenRef = useRef<Screen>('home');
@@ -592,13 +598,20 @@ export function App() {
       showToast(t(payload?.message ?? 'Could not find a table.'), 'error');
     };
 
-    const handleQueueUpdate = (payload: { tierId?: string; players?: number; serverNow?: number }) => {
+    const handleQueueUpdate = (payload: {
+      tierId?: string;
+      mode?: string;
+      players?: number;
+      serverNow?: number;
+    }) => {
       if (!payload?.tierId) return;
+      const mode: GameMode = payload.mode === 'killer' ? 'killer' : 'classic';
       syncServerClock(payload.serverNow);
       setSearch((prev) => {
-        if (!prev || prev.tierId !== payload.tierId) return prev;
+        if (!prev || prev.tierId !== payload.tierId || prev.mode !== mode) return prev;
         return {
           tierId: prev.tierId,
+          mode: prev.mode,
           players: typeof payload.players === 'number' ? payload.players : prev.players
         };
       });
@@ -701,20 +714,24 @@ export function App() {
   }, []);
 
   const startQuick = useCallback(
-    (tierId: string) => {
+    (tierId: string, mode: GameMode = 'classic') => {
       if (!socket) {
         showToast(t('Still connecting. Try again in a moment.'), 'info');
         return;
       }
-      setSearch({ tierId, players: 1 });
+      setSearch({ tierId, mode, players: 1 });
       socket.emit(
         'queue:join',
-        { tierId },
+        { tierId, mode },
         (res: Ack & { players?: number; serverNow?: number }) => {
           if (res?.ok) {
             syncServerClock(res.serverNow);
             const players = typeof res.players === 'number' ? res.players : 1;
-            setSearch((prev) => (prev && prev.tierId === tierId ? { tierId, players } : prev));
+            setSearch((prev) =>
+              prev && prev.tierId === tierId && prev.mode === mode
+                ? { tierId, mode, players }
+                : prev
+            );
           } else {
             setSearch(null);
             showToast(t(res?.error ?? 'Could not join matchmaking.'), 'error');
@@ -741,26 +758,26 @@ export function App() {
   };
 
   const handleLocalStart = useCallback(
-    (tierId: string, humans: number, fillBots: boolean) => {
+    (tierId: string, humans: number, fillBots: boolean, mode: GameMode = 'classic') => {
       if (!socket) {
         showToast(t('Still connecting. Try again in a moment.'), 'info');
         return;
       }
-      localConfigRef.current = { tierId, humans, fillBots };
-      socket.emit('local:start', { tierId, humans, fillBots }, (res: Ack) => {
+      localConfigRef.current = { tierId, humans, fillBots, mode };
+      socket.emit('local:start', { tierId, humans, fillBots, mode }, (res: Ack) => {
         if (res && !res.ok) showToast(t(res.error ?? 'Could not start the game.'), 'error');
       });
     },
     [socket, showToast]
   );
 
-  const handleCreateRoom = (tierId: string) => {
+  const handleCreateRoom = (tierId: string, mode: GameMode = 'classic') => {
     if (!socket) {
       showToast(t('Still connecting. Try again in a moment.'), 'info');
       return;
     }
     setSearch(null);
-    socket.emit('room:create', { tierId }, (res: Ack & { room?: RoomState }) => {
+    socket.emit('room:create', { tierId, mode }, (res: Ack & { room?: RoomState }) => {
       if (res?.ok && res.room) {
         setRoom(res.room);
         setScreen('room');
@@ -1138,7 +1155,12 @@ export function App() {
         const config = localConfigRef.current;
         socket?.emit(
           'local:start',
-          { tierId: config.tierId ?? tierId, humans: config.humans, fillBots: config.fillBots },
+          {
+            tierId: config.tierId ?? tierId,
+            humans: config.humans,
+            fillBots: config.fillBots,
+            mode: config.mode
+          },
           (res: Ack) => {
             if (res && !res.ok) showToast(t(res.error ?? 'Could not start the game.'), 'error');
           }
@@ -1161,7 +1183,7 @@ export function App() {
         return;
       }
       goLobby();
-      startQuick(tierId);
+      startQuick(tierId, game?.mode === 'killer' ? 'killer' : 'classic');
     },
     [game, socket, goLobby, startQuick, showToast, enterRoom]
   );

@@ -15,10 +15,12 @@ import {
   FINISH,
   FINISH_SPOTS,
   HOME_LANES,
+  REMOVED,
   SAFE_INDICES,
   START_COLORS,
   TRACK,
   YARD_SPOTS,
+  allResolved,
   trackIndex,
   type Cell
 } from '../../shared/ludo';
@@ -199,6 +201,8 @@ function computeTokenViews(
   const raw: RawToken[] = [];
   for (const player of game.players) {
     player.tokens.forEach((steps, tokenIndex) => {
+      // Killer: a removed counter leaves the board for good.
+      if (steps === REMOVED) return;
       if (steps === -1) {
         const spot = rotateGridPoint(YARD_SPOTS[player.color][tokenIndex], rotation);
         raw.push({
@@ -355,7 +359,7 @@ function buildMovePlan(
       if (from === to) continue;
       if (to > from) {
         forward.push({ player, tokenIndex, from, to });
-      } else if (to === -1 && from >= 0) {
+      } else if ((to === -1 || to === REMOVED) && from >= 0) {
         const key = tokenKey(player.id, tokenIndex);
         if (!previousViews) previousViews = computeTokenViews(previous, new Set<number>(), rotation);
         const view = previousViews.find(
@@ -800,6 +804,8 @@ export function Board({
           const timeoutsUsed = Math.min(MAX_TIMEOUTS, Math.max(0, player.timeouts ?? 0));
           // The first player home keeps a 1ST flag while the table plays on for second place.
           const firstPlace = Boolean(game.winnerId && game.winnerId === player.id);
+          // Killer: a player with no counters left on the board is out of the turn order.
+          const out = game.mode === 'killer' && allResolved(player) && game.phase !== 'finished';
           return (
             <div
               key={`badge-${player.id}`}
@@ -861,13 +867,17 @@ export function Board({
                   <span className="yard-turn-flag">{t('TURN')}</span>
                 ) : firstPlace && game.phase !== 'finished' ? (
                   <span className="yard-turn-flag yard-first-flag">{t('1ST')}</span>
+                ) : out ? (
+                  <span className="yard-turn-flag yard-out-flag">{t('OUT')}</span>
                 ) : null}
                 <span className="yard-badge-pill">
                   <strong>{isLocal ? t('You') : shortName(player.name)}</strong>
                   <small>
                     {firstPlace && game.phase !== 'finished'
                       ? t('1st place')
-                      : player.isBot
+                      : out
+                        ? t('OUT')
+                        : player.isBot
                         ? t('Bot · {home}/4', { home })
                         : !player.connected
                           ? t('Reconnecting…')

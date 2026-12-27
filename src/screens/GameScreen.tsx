@@ -38,7 +38,7 @@ import {
   xpProgress
 } from '../../shared/catalog';
 import { validateChatText } from '../../shared/safety';
-import { FINISH } from '../../shared/ludo';
+import { FINISH, allResolved, nextColor } from '../../shared/ludo';
 import type {
   ChatMessage,
   GameEndPayload,
@@ -142,11 +142,14 @@ export function GameScreen({
   const { t } = useI18n();
   const tier = getTier(game.tierId);
   const isLocal = Boolean(game.local);
+  const isKiller = game.mode === 'killer';
   const current = game.players.find((player) => player.color === game.turnColor);
   const localPlayer = game.players.find((player) => player.id === profile.id);
   const winner = game.players.find((player) => player.id === game.winnerId);
   const localWon = game.local ? Boolean(winner && !winner.isBot) : game.winnerId === profile.id;
-  const localFinished = Boolean(localPlayer && localPlayer.tokens.every((t) => t === FINISH));
+  const localFinished = Boolean(
+    localPlayer && (isKiller ? allResolved(localPlayer) : localPlayer.tokens.every((t) => t === FINISH))
+  );
   // Pass and play: any human seat on this phone can act on its turn.
   const isMyTurn = Boolean(current && !current.isBot && (isLocal || localPlayer?.id === current.id));
   // The die rattles three times on every roll before it shows the real number.
@@ -619,9 +622,11 @@ export function GameScreen({
     setModNotice(t('Report sent to moderation.'));
   };
 
-  const turnIndex = game.players.findIndex((player) => player.color === game.turnColor);
-  const nextPlayer =
-    turnIndex >= 0 ? game.players[(turnIndex + 1) % game.players.length] : undefined;
+  // Killer skips a player with no counters left; nextColor handles both modes.
+  const nextPlayer = game.players.find(
+    (player) =>
+      player.color === nextColor(game.players, game.turnColor, isKiller ? 'killer' : 'classic')
+  );
   const currentFirstName = current ? firstName(current.name).toUpperCase() : '';
   const turnBannerText = turnEnding
     ? nextPlayer
@@ -782,6 +787,7 @@ export function GameScreen({
         <div className="game-title">
           <strong>{t(tier?.name ?? 'Ludo Table')}</strong>
           <small>
+            {isKiller ? `${t('Killer')} · ` : ''}
             {game.local ? (
               t('Pass and play · Free · No rewards')
             ) : game.solo ? (
@@ -1613,6 +1619,7 @@ export function GameScreen({
                     : t('{name} took first place.', { name: winner?.name ?? t('The winner') })}
             </h2>
             <p>
+              {isKiller ? `${t('Killer')} · ` : ''}
               {t(tier?.name ?? '')} ·{' '}
               {isLocal
                 ? t('Pass and play · Free play · No rewards')
@@ -1626,6 +1633,13 @@ export function GameScreen({
                       })}
             </p>
           </div>
+
+          {isKiller ? (
+            <div className="private-result-note">
+              <Crosshair size={15} />
+              <span>{t('Most counters home wins. Ties go to the most jumps.')}</span>
+            </div>
+          ) : null}
 
           {isLocal ? (
             <div className="private-result-note">
@@ -1722,7 +1736,14 @@ export function GameScreen({
                     {standing.playerId === profile.id ? t('You') : standing.name}
                     {standing.isBot ? ` · ${t('Bot')}` : ''}
                   </strong>
-                  <small>{t('{home}/4 tokens home', { home: standing.finished })}</small>
+                  <small>
+                    {endData.state.mode === 'killer'
+                      ? t('{home}/4 tokens home · {jumps} jumps', {
+                          home: standing.finished,
+                          jumps: standing.jumps ?? 0
+                        })
+                      : t('{home}/4 tokens home', { home: standing.finished })}
+                  </small>
                 </div>
                 {standing.won ? (
                   <span className="standing-winner">

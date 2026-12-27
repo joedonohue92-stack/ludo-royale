@@ -1,4 +1,6 @@
 export type PlayerColor = 'red' | 'green' | 'yellow' | 'blue';
+/** Classic returns jumped counters to the yard. Killer removes them from the game. */
+export type GameMode = 'classic' | 'killer';
 export type StoreItemType = 'board' | 'dice' | 'avatar';
 export type Rarity = 'Starter' | 'Classic' | 'Rare' | 'Epic' | 'Vault';
 
@@ -232,6 +234,8 @@ export interface GameState {
   soloPrize?: number;
   /** True for pass-and-play on one phone: every human seat is played from the owner's screen. */
   local?: boolean;
+  /** Rules set for this game. Older saved games without a mode are Classic. */
+  mode?: GameMode;
   fair: FairState;
   createdAt: number;
   /** Server clock at the moment this state was sent, for countdowns. */
@@ -270,6 +274,10 @@ export interface Standing {
   isBot: boolean;
   finished: number;
   progress: number;
+  /** Opponent counters jumped by this player. */
+  jumps?: number;
+  /** This player's counters removed from a Killer game. */
+  removed?: number;
   placement: number;
   won: boolean;
 }
@@ -359,6 +367,8 @@ export interface RoomState {
   maxPlayers: number;
   /** Host choice: fill every open seat with a bot when the game starts. */
   fillBots?: boolean;
+  /** Rules set chosen when the room opens. Killer rooms are human-only. */
+  mode?: GameMode;
   createdAt: number;
 }
 

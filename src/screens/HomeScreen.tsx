@@ -3,6 +3,7 @@ import {
   Bot,
   Check,
   ChevronRight,
+  Crosshair,
   Crown,
   Gem,
   Gift,
@@ -25,7 +26,7 @@ import {
   getTier,
   xpProgress
 } from '../../shared/catalog';
-import type { LobbyAdConfig, Profile, TableTier } from '../../shared/types';
+import type { GameMode, LobbyAdConfig, Profile, TableTier } from '../../shared/types';
 import { useI18n } from '../i18n';
 import type { StoreTab, ToastTone } from '../types';
 import type { WheelShowMode } from '../components/WheelShow';
@@ -38,10 +39,10 @@ interface HomeScreenProps {
   onProfileChange: (profile: Profile) => void;
   onOpenDaily: () => void;
   onOpenWheel: (mode: WheelShowMode) => void;
-  onQuick: (tierId: string) => void;
+  onQuick: (tierId: string, mode: GameMode) => void;
   onBots: (tierId: string) => void;
-  onLocal: (tierId: string, humans: number, fillBots: boolean) => void;
-  onCreateRoom: (tierId: string) => void;
+  onLocal: (tierId: string, humans: number, fillBots: boolean, mode: GameMode) => void;
+  onCreateRoom: (tierId: string, mode: GameMode) => void;
   onJoinRoom: (code: string) => void;
   onOpenStore: (tab: StoreTab) => void;
   onOpenProfile: () => void;
@@ -66,11 +67,13 @@ export function HomeScreen({
   const { t } = useI18n();
   const chipAds = useChipAdReward({ onProfileChange, onToast });
   const [tierId, setTierId] = useState('fremont');
+  const [mode, setMode] = useState<GameMode>('classic');
   const [code, setCode] = useState('');
   const [localOpen, setLocalOpen] = useState(false);
   const [localHumans, setLocalHumans] = useState(2);
   const [localFillBots, setLocalFillBots] = useState(true);
   const selected = getTier(tierId) ?? TABLES[0];
+  const isKiller = mode === 'killer';
   const isLocked = profile.level < selected.minLevel;
   const isBroke = profile.chips < selected.entry;
   const xp = xpProgress(profile.xp);
@@ -276,6 +279,37 @@ export function HomeScreen({
             })}
           </div>
 
+          <div className="mode-picker" role="group" aria-label={t('Game mode')}>
+            <button
+              type="button"
+              className={`mode-option ${mode === 'classic' ? 'is-active' : ''}`}
+              aria-pressed={mode === 'classic'}
+              onClick={() => setMode('classic')}
+            >
+              <strong>{t('Classic')}</strong>
+              <small>{t('Standard Ludo rules')}</small>
+            </button>
+            <button
+              type="button"
+              className={`mode-option mode-option-killer ${mode === 'killer' ? 'is-active' : ''}`}
+              aria-pressed={mode === 'killer'}
+              onClick={() => setMode('killer')}
+            >
+              <strong>{t('Killer')}</strong>
+              <small>{t('Jumped counters are out')}</small>
+            </button>
+          </div>
+          {isKiller ? (
+            <p className="mode-note">
+              <Crosshair size={13} aria-hidden="true" />
+              <span>
+                {t(
+                  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps. Human players only.'
+                )}
+              </span>
+            </p>
+          ) : null}
+
           <div className="action-card">
             <div className="action-summary">
               <div>
@@ -297,7 +331,7 @@ export function HomeScreen({
               type="button"
               className="btn btn-gold quick-btn"
               disabled={isLocked || isBroke}
-              onClick={() => onQuick(selected.id)}
+              onClick={() => onQuick(selected.id, mode)}
             >
               <span className="quick-icon" aria-hidden="true">
                 <Zap size={19} fill="currentColor" />
@@ -313,6 +347,8 @@ export function HomeScreen({
               <button
                 type="button"
                 className="btn btn-secondary"
+                disabled={isKiller}
+                title={isKiller ? t('Killer is for human tables only.') : undefined}
                 onClick={() => onBots(selected.id)}
               >
                 <Bot size={18} />
@@ -321,7 +357,7 @@ export function HomeScreen({
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={() => onCreateRoom(selected.id)}
+                onClick={() => onCreateRoom(selected.id, mode)}
               >
                 <Users size={18} />
                 <span>{t('Private room')}</span>
@@ -337,14 +373,20 @@ export function HomeScreen({
               <span>{t('Pass and play on this phone')}</span>
             </button>
 
-            <p className="inline-note bot-note">
-              <Bot size={13} />{' '}
-              {daily.botPrizeAvailable
-                ? t('Vs bots is free: your first win today pays {chips} chips.', {
-                    chips: formatChips(BOT_WIN_REWARD)
-                  })
-                : t('Vs bots is free: you won today’s prize. Free play until tomorrow.')}
-            </p>
+            {isKiller ? (
+              <p className="inline-note bot-note">
+                <Crosshair size={13} /> {t('Killer is for human tables only.')}
+              </p>
+            ) : (
+              <p className="inline-note bot-note">
+                <Bot size={13} />{' '}
+                {daily.botPrizeAvailable
+                  ? t('Vs bots is free: your first win today pays {chips} chips.', {
+                      chips: formatChips(BOT_WIN_REWARD)
+                    })
+                  : t('Vs bots is free: you won today’s prize. Free play until tomorrow.')}
+              </p>
+            )}
             <p className="inline-note">
               <Users size={13} /> {t('Private rooms are free. No entry fee and no XP or chip rewards.')}
             </p>
@@ -418,7 +460,11 @@ export function HomeScreen({
           <span className="modal-kicker">{t('PASS AND PLAY')}</span>
           <h2>{t('Play together on one phone')}</h2>
           <p className="confirm-desc">
-            {t('Players take turns on this device. Free to play: no chips or XP change hands.')}
+            {isKiller
+              ? t(
+                  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps. Human players only.'
+                )
+              : t('Players take turns on this device. Free to play: no chips or XP change hands.')}
           </p>
           <div className="local-players-label">{t('Players on this phone')}</div>
           <div className="local-players-options" role="group" aria-label={t('Players on this phone')}>
@@ -434,7 +480,7 @@ export function HomeScreen({
               </button>
             ))}
           </div>
-          {localHumans < 4 ? (
+          {!isKiller && localHumans < 4 ? (
             <div className="setting-row local-fill-row">
               <span className="setting-icon">
                 <Bot size={18} />
@@ -461,7 +507,12 @@ export function HomeScreen({
               className="btn btn-gold btn-block btn-lg"
               onClick={() => {
                 setLocalOpen(false);
-                onLocal(selected.id, localHumans, localHumans < 4 ? localFillBots : false);
+                onLocal(
+                  selected.id,
+                  localHumans,
+                  isKiller ? false : localHumans < 4 ? localFillBots : false,
+                  mode
+                );
               }}
             >
               <Play size={18} fill="currentColor" /> {t('Start game')}

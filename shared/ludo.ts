@@ -1,4 +1,4 @@
-import type { GamePlayer, LegalMove, PlayerColor } from './types';
+import type { GameMode, GamePlayer, LegalMove, PlayerColor } from './types';
 
 export interface Cell {
   x: number;
@@ -44,7 +44,8 @@ export const START_COLORS: Record<number, PlayerColor> = {
   39: 'blue'
 };
 
-/** A token's step count: -1 = yard, 0..50 = shared track, 51..55 = home lane, 56 = home. */
+/** A token's step count: -2 = removed (Killer), -1 = yard, 0..50 = shared track, 51..55 = home lane, 56 = home. */
+export const REMOVED = -2;
 export const FINISH = 56;
 export const LAST_TRACK_STEP = 50;
 
@@ -85,7 +86,7 @@ export function legalMovesFor(
   const moves: LegalMove[] = [];
 
   player.tokens.forEach((steps, tokenIndex) => {
-    if (steps === FINISH) return;
+    if (steps === FINISH || steps === REMOVED) return;
 
     let to: number;
     if (steps === -1) {
@@ -131,7 +132,8 @@ export function legalMovesFor(
 export function applyMove(
   players: GamePlayer[],
   color: PlayerColor,
-  move: LegalMove
+  move: LegalMove,
+  mode: GameMode = 'classic'
 ): void {
   const actor = players.find((p) => p.color === color);
   if (!actor) return;
@@ -139,7 +141,7 @@ export function applyMove(
 
   for (const capture of move.captures) {
     const victim = players.find((p) => p.color === capture.color);
-    if (victim) victim.tokens[capture.tokenIndex] = -1;
+    if (victim) victim.tokens[capture.tokenIndex] = mode === 'killer' ? REMOVED : -1;
   }
   actor.captured += move.captures.length;
 }
@@ -148,20 +150,58 @@ export function allFinished(player: GamePlayer): boolean {
   return player.tokens.every((t) => t === FINISH);
 }
 
+/** Killer: a player is done when every counter is home or removed. */
+export function allResolved(player: GamePlayer): boolean {
+  return player.tokens.every((t) => t === FINISH || t === REMOVED);
+}
+
 export function finishedCount(player: GamePlayer): number {
   return player.tokens.filter((t) => t === FINISH).length;
+}
+
+export function removedCount(player: GamePlayer): number {
+  return player.tokens.filter((t) => t === REMOVED).length;
+}
+
+/** Killer standings: most home, then most jumps, fewest lost, furthest remaining, seat order. */
+export function killerRanking(players: GamePlayer[]): GamePlayer[] {
+  return players
+    .map((player, index) => ({ player, index }))
+    .sort((a, b) => {
+      const homeDiff = finishedCount(b.player) - finishedCount(a.player);
+      if (homeDiff !== 0) return homeDiff;
+      const jumpDiff = b.player.captured - a.player.captured;
+      if (jumpDiff !== 0) return jumpDiff;
+      const lostDiff = removedCount(a.player) - removedCount(b.player);
+      if (lostDiff !== 0) return lostDiff;
+      const progressDiff = progressScore(b.player) - progressScore(a.player);
+      if (progressDiff !== 0) return progressDiff;
+      return a.index - b.index;
+    })
+    .map((entry) => entry.player);
 }
 
 export function progressScore(player: GamePlayer): number {
   return player.tokens.reduce((sum, t) => sum + (t === FINISH ? FINISH : Math.max(0, t)), 0);
 }
 
-export function nextColor(players: GamePlayer[], current: PlayerColor): PlayerColor {
+export function nextColor(
+  players: GamePlayer[],
+  current: PlayerColor,
+  mode: GameMode = 'classic'
+): PlayerColor {
   const start = CLOCKWISE.indexOf(current);
   for (let i = 1; i <= CLOCKWISE.length; i += 1) {
     const candidate = CLOCKWISE[(start + i) % CLOCKWISE.length];
-    // A player with all four tokens home is out of the turn order.
-    if (players.some((p) => p.color === candidate && !allFinished(p))) return candidate;
+    // A finished player is out of the turn order. In Killer that includes a player
+    // with no counters left on the board, even if some counters are not home.
+    if (
+      players.some((p) =>
+        p.color === candidate && !(mode === 'killer' ? allResolved(p) : allFinished(p))
+      )
+    ) {
+      return candidate;
+    }
   }
   return current;
 }

@@ -29,7 +29,9 @@ const NEW_KEYS = [
   '{name} is already in another game.',
   '{name}: {message}',
   'Your account is suspended until {until} UTC.',
-  'Your account is suspended until {until} UTC. Reason: {reason}'
+  'Your account is suspended until {until} UTC. Reason: {reason}',
+  'Killer is for human tables only.',
+  'Invite at least one friend to start.'
 ];
 
 test('every language has the same keys and no empty value', () => {

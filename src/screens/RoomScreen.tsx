@@ -4,6 +4,7 @@ import {
   Bot,
   Check,
   Copy,
+  Crosshair,
   Crown,
   LoaderCircle,
   Play,
@@ -72,6 +73,7 @@ export function RoomScreen({
 
   const inviteLink = `${window.location.origin}${window.location.pathname}?room=${room.code}`;
   const fillBots = Boolean(room.fillBots);
+  const isKiller = room.mode === 'killer';
 
   /* Opens WhatsApp with a ready-to-send invite. If the pop-up is blocked, fall back to the share sheet, then to copying the link. */
   const shareOnWhatsApp = () => {
@@ -146,7 +148,10 @@ export function RoomScreen({
           <ArrowLeft size={20} />
         </button>
         <div className="subpage-title">
-          <span className="kicker">{t('PRIVATE TABLE')}</span>
+          <span className="kicker">
+            {t('PRIVATE TABLE')}
+            {isKiller ? ` · ${t('Killer')}` : ''}
+          </span>
           <strong>{tier ? t(tier.name) : t('Ludo Table')}</strong>
         </div>
         <button
@@ -203,6 +208,15 @@ export function RoomScreen({
           </div>
         </div>
 
+        {isKiller ? (
+          <p className="inline-note room-killer-note">
+            <Crosshair size={13} />{' '}
+            {t(
+              'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps. Human players only.'
+            )}
+          </p>
+        ) : null}
+
         <section aria-labelledby="room-players-heading">
           <div className="section-heading">
             <div>
@@ -251,9 +265,11 @@ export function RoomScreen({
                   <div className="room-seat-info">
                     <strong>{t('Open seat')}</strong>
                     <small>
-                      {fillBots
+                      {fillBots && !isKiller
                         ? t('A bot fills this seat at the start')
-                        : t('Invite a friend or add a bot')}
+                        : isKiller
+                          ? t('Invite a friend to join this Killer table.')
+                          : t('Invite a friend or add a bot')}
                     </small>
                   </div>
                 </div>
@@ -262,7 +278,7 @@ export function RoomScreen({
           </div>
         </section>
 
-        {isHost ? (
+        {isHost && !isKiller ? (
           <div className="setting-row room-fill-row">
             <span className="setting-icon">
               <Bot size={18} />
@@ -283,7 +299,7 @@ export function RoomScreen({
               <span />
             </button>
           </div>
-        ) : fillBots ? (
+        ) : !isHost && fillBots && !isKiller ? (
           <p className="inline-note room-fill-note">
             <Bot size={13} /> {t('The host fills empty seats with bots when the game starts.')}
           </p>
@@ -308,7 +324,7 @@ export function RoomScreen({
                   </>
                 )}
               </button>
-              {room.players.length < room.maxPlayers && !fillBots ? (
+              {room.players.length < room.maxPlayers && !fillBots && !isKiller ? (
                 <button
                   type="button"
                   className="btn btn-secondary btn-block"
@@ -328,9 +344,11 @@ export function RoomScreen({
               ) : null}
               {room.players.length < 2 ? (
                 <p className="inline-note">
-                  {fillBots
-                    ? t('Invite at least one friend to start. Bots fill only the empty seats.')
-                    : t('You need at least two seats to start. Add a bot, invite a friend, or turn on bot fill.')}
+                  {isKiller
+                    ? t('Invite at least one friend to start.')
+                    : fillBots
+                      ? t('Invite at least one friend to start. Bots fill only the empty seats.')
+                      : t('You need at least two seats to start. Add a bot, invite a friend, or turn on bot fill.')}
                 </p>
               ) : (
                 <p className="inline-note">

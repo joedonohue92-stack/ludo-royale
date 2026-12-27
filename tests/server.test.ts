@@ -3195,3 +3195,221 @@ test('friend request, accepted and online pushes use the language of the recipie
   assert.equal(onlinePush.payload.body, pushMessage('es', 'friend-online', { name: nameB }));
   assert.equal(onlinePush.payload.tag, `friend-${b.profile.id}`);
 });
+
+test('Quick Match keeps Killer and Classic queues apart', async (t) => {
+  const server = await startServer();
+  t.after(() => server.stop());
+  const a = await createSession(server.url);
+  const b = await createSession(server.url);
+  const sa = await connectSocket(server.url, a.token);
+  const sb = await connectSocket(server.url, b.token);
+  t.after(() => {
+    sa.disconnect();
+    sb.disconnect();
+  });
+
+  const killerQueue = await emitAck<Ack & { players?: number; mode?: string }>(sa, 'queue:join', {
+    tierId: 'fremont',
+    mode: 'killer'
+  });
+  assert.equal(killerQueue.ok, true, JSON.stringify(killerQueue));
+  assert.equal(killerQueue.mode, 'killer');
+  assert.equal(killerQueue.players, 1);
+
+  const classicQueue = await emitAck<Ack & { players?: number; mode?: string }>(sb, 'queue:join', {
+    tierId: 'fremont',
+    mode: 'classic'
+  });
+  assert.equal(classicQueue.ok, true, JSON.stringify(classicQueue));
+  assert.equal(classicQueue.mode, 'classic');
+  assert.equal(classicQueue.players, 1, 'a Killer search must not fill a Classic seat');
+});
+
+test('Killer private rooms and pass-and-play are human-only and start in Killer mode', async (t) => {
+  const server = await startServer();
+  t.after(() => server.stop());
+  const a = await createSession(server.url);
+  const b = await createSession(server.url);
+  const c = await createSession(server.url);
+  const sa = await connectSocket(server.url, a.token);
+  const sb = await connectSocket(server.url, b.token);
+  const sc = await connectSocket(server.url, c.token);
+  t.after(() => {
+    sa.disconnect();
+    sb.disconnect();
+    sc.disconnect();
+  });
+
+  const created = await emitAck<Ack & { room?: RoomState }>(sa, 'room:create', {
+    tierId: 'fremont',
+    mode: 'killer'
+  });
+  assert.equal(created.ok, true, JSON.stringify(created));
+  assert.equal(created.room!.mode, 'killer');
+  const code = created.room!.code;
+
+  // Killer tables never accept bots.
+  const addBot = await emitAck(sa, 'room:addBot');
+  assert.equal(addBot.ok, false);
+  assert.match(addBot.error ?? '', /human/i);
+  const fillBots = await emitAck<Ack & { room?: RoomState }>(sa, 'room:fillBots', { enabled: true });
+  assert.equal(fillBots.ok, false);
+  assert.match(fillBots.error ?? '', /human/i);
+  assert.equal(fillBots.room, undefined);
+
+  const joined = await emitAck<Ack & { room?: RoomState }>(sb, 'room:join', { code });
+  assert.equal(joined.ok, true, JSON.stringify(joined));
+  assert.equal(joined.room!.mode, 'killer');
+  assert.equal(joined.room!.players.length, 2);
+
+  const startA = waitForEvent<{ state: GameState }>(sa, 'game:start', undefined, 4000);
+  const startB = waitForEvent<{ state: GameState }>(sb, 'game:start', undefined, 4000);
+  const started = await emitAck(sa, 'room:start');
+  assert.equal(started.ok, true, JSON.stringify(started));
+  const [{ state: killerRoomState }] = await Promise.all([startA, startB]);
+  assert.equal(killerRoomState.mode, 'killer');
+  assert.equal(killerRoomState.private, true);
+  assert.equal(killerRoomState.players.length, 2);
+  assert.equal(killerRoomState.players.some((player) => player.isBot), false);
+
+  // Pass and play: Killer rejects bot fill, then starts with two humans only.
+  const blockedLocal = await emitAck(sc, 'local:start', {
+    tierId: 'fremont',
+    humans: 2,
+    fillBots: true,
+    mode: 'killer'
+  });
+  assert.equal(blockedLocal.ok, false);
+  assert.match(blockedLocal.error ?? '', /human/i);
+
+  const localStart = waitForEvent<{ state: GameState }>(sc, 'game:start', undefined, 4000);
+  const localAck = await emitAck(sc, 'local:start', {
+    tierId: 'fremont',
+    humans: 2,
+    fillBots: false,
+    mode: 'killer'
+  });
+  assert.equal(localAck.ok, true, JSON.stringify(localAck));
+  const { state: localState } = await localStart;
+  assert.equal(localState.mode, 'killer');
+  assert.equal(localState.local, true);
+  assert.equal(localState.players.length, 2);
+  assert.equal(localState.players.some((player) => player.isBot), false);
+});
+
+test('a Killer game ends when every counter is home or removed and ranks by jumps after home counters', async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-killer-end-'));
+  const port = await freePort();
+  const env = { DISCONNECT_GRACE_MS: '20000' };
+  let server = await startServer(env, { dataDir, port });
+  t.after(async () => {
+    await server.stop();
+    await rm(dataDir, { recursive: true, force: true }).catch(() => undefined);
+  });
+
+  const a = await createSession(server.url);
+  const b = await createSession(server.url);
+  let sa = await connectSocket(server.url, a.token);
+  let sb = await connectSocket(server.url, b.token);
+  const created = await emitAck<Ack & { room?: RoomState }>(sa, 'room:create', {
+    tierId: 'fremont',
+    mode: 'killer'
+  });
+  assert.equal(created.ok, true, JSON.stringify(created));
+  const code = created.room!.code;
+  assert.equal((await emitAck(sb, 'room:join', { code })).ok, true);
+  const startA = waitForEvent<{ state: GameState }>(sa, 'game:start', undefined, 4000);
+  const startB = waitForEvent<{ state: GameState }>(sb, 'game:start', undefined, 4000);
+  const started = await emitAck(sa, 'room:start');
+  assert.equal(started.ok, true, JSON.stringify(started));
+  const [{ state }] = await Promise.all([startA, startB]);
+  assert.equal(state.mode, 'killer');
+  sa.disconnect();
+  sb.disconnect();
+  await server.stop();
+
+  const db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
+  try {
+    const row = db.prepare('SELECT data FROM live_games WHERE id = ?').get(state.id) as
+      | { data: string }
+      | undefined;
+    assert.ok(row, 'live Killer game snapshot should exist');
+    const snap = JSON.parse(row.data);
+    snap.humanIds = [a.profile.id, b.profile.id];
+    const winner = snap.state.players.find(
+      (entry: { id: string; isBot: boolean }) => entry.id === a.profile.id && !entry.isBot
+    );
+    const rival = snap.state.players.find(
+      (entry: { id: string; isBot: boolean }) => entry.id === b.profile.id && !entry.isBot
+    );
+    assert.ok(winner && rival);
+    winner.tokens = [56, 55, -2, -2];
+    winner.captured = 1;
+    rival.tokens = [56, 56, -2, -2];
+    rival.captured = 0;
+    snap.state.turnColor = winner.color;
+    snap.state.phase = 'move';
+    snap.state.dice = 1;
+    snap.state.legalMoves = [
+      {
+        tokenIndex: 1,
+        from: 55,
+        to: 56,
+        captures: [],
+        finishes: true,
+        entersBoard: false,
+        entersLane: false
+      }
+    ];
+    snap.state.consecutiveSixes = 0;
+    snap.state.message = null;
+    snap.state.winnerId = null;
+    snap.seedReady = true;
+    snap.offlineSince = [];
+    db.prepare('UPDATE live_games SET data = ?, updated_at = ? WHERE id = ?').run(
+      JSON.stringify(snap),
+      Date.now(),
+      state.id
+    );
+  } finally {
+    db.close();
+  }
+
+  server = await startServer(env, { dataDir, port });
+  sa = await connectSocket(server.url, a.token);
+  sb = await connectSocket(server.url, b.token);
+  t.after(() => {
+    sa.disconnect();
+    sb.disconnect();
+  });
+  const resumedA = await emitAck<Ack & { state?: GameState }>(sa, 'game:resume');
+  const resumedB = await emitAck<Ack & { state?: GameState }>(sb, 'game:resume');
+  assert.equal(resumedA.ok, true, server.logs());
+  assert.equal(resumedB.ok, true, server.logs());
+  assert.equal(resumedA.state?.id, state.id);
+  await sleep(60);
+
+  const endA = waitForEvent<GameEndPayload>(sa, 'game:end', undefined, 4000);
+  const endB = waitForEvent<GameEndPayload>(sb, 'game:end', undefined, 4000);
+  const moveAck = await emitAck(sa, 'game:move', { tokenIndex: 1 });
+  assert.equal(moveAck.ok, true, JSON.stringify(moveAck));
+  const [ended] = await Promise.all([endA, endB]);
+
+  assert.equal(ended.state.phase, 'finished');
+  assert.equal(ended.state.mode, 'killer');
+  assert.equal(ended.state.winnerId, a.profile.id, 'the jump tie-break decides a home-count tie');
+  assert.deepEqual(
+    ended.standings.map((standing) => ({
+      playerId: standing.playerId,
+      placement: standing.placement,
+      finished: standing.finished,
+      jumps: standing.jumps,
+      removed: standing.removed,
+      won: standing.won
+    })),
+    [
+      { playerId: a.profile.id, placement: 1, finished: 2, jumps: 1, removed: 2, won: true },
+      { playerId: b.profile.id, placement: 2, finished: 2, jumps: 0, removed: 2, won: false }
+    ]
+  );
+});

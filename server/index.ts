@@ -58,12 +58,15 @@ import {
   CLOCKWISE,
   ROOM_SEAT_COLORS,
   allFinished,
+  allResolved,
   applyMove,
   finishedCount,
+  killerRanking,
   legalMovesFor,
   nextColor,
   pickBestMove,
-  progressScore
+  progressScore,
+  removedCount
 } from '../shared/ludo';
 import type {
   Ack,
@@ -72,6 +75,7 @@ import type {
   EndReward,
   FairGameRecord,
   GameEndPayload,
+  GameMode,
   GamePlayer,
   GameRemovedPayload,
   GameState,
@@ -2208,6 +2212,22 @@ interface QueueEntry {
 
 interface QueueRuntime {
   entries: QueueEntry[];
+  tierId: string;
+  mode: GameMode;
+}
+
+/** Game modes are opt-in; a missing or unknown value means Classic. */
+function normalizeMode(value: unknown): GameMode {
+  return value === 'killer' ? 'killer' : 'classic';
+}
+
+function gameMode(state: GameState): GameMode {
+  return normalizeMode(state.mode);
+}
+
+/** True when a seat has no turns left: all home in Classic, home or removed in Killer. */
+function playerIsDone(state: GameState, player: GamePlayer): boolean {
+  return gameMode(state) === 'killer' ? allResolved(player) : allFinished(player);
 }
 
 const games = new Map<string, GameRuntime>();
@@ -2535,6 +2555,7 @@ function makeRuntime(
     soloPrize?: number;
     prizeEligible?: boolean;
     local?: boolean;
+    mode?: GameMode;
   }
 ): GameRuntime {
   const ordered = sortClockwise(players);
@@ -2564,6 +2585,7 @@ function makeRuntime(
     winnerId: null,
     quick: opts.quick,
     private: isPrivate,
+    mode: normalizeMode(opts.mode),
     ...(isSolo ? { solo: true, soloPrize: Math.max(0, opts.soloPrize ?? 0) } : {}),
     ...(isLocal ? { local: true } : {}),
     fair: {
@@ -2993,9 +3015,26 @@ function performMove(game: GameRuntime, tokenIndex: number): void {
 
   const die = state.dice ?? 0;
   const captureCount = move.captures.length;
-  applyMove(state.players, player.color, move);
+  const mode = gameMode(state);
+  applyMove(state.players, player.color, move, mode);
 
-  if (allFinished(player)) {
+  if (mode === 'killer') {
+    for (const capture of move.captures) {
+      const victim = state.players.find((p) => p.color === capture.color);
+      if (victim && allResolved(victim)) {
+        addSystemMessage(game, victim, `${victim.name} is out of counters.`);
+      }
+    }
+    if (allResolved(player)) {
+      if (state.players.every((p) => allResolved(p))) {
+        finishGame(game);
+        return;
+      }
+      addSystemMessage(game, player, `${player.name} has no counters left on the board.`);
+      passTurn(game);
+      return;
+    }
+  } else if (allFinished(player)) {
     playerFinished(game, player);
     return;
   }
@@ -3036,7 +3075,7 @@ function passTurn(game: GameRuntime, message = 'Turn over — next player up.'):
 
   const handOver = () => {
     if (state.phase === 'finished' || !games.has(state.id)) return;
-    state.turnColor = nextColor(state.players, state.turnColor);
+    state.turnColor = nextColor(state.players, state.turnColor, gameMode(state));
     state.phase = 'roll';
     state.dice = null;
     state.legalMoves = [];
@@ -3088,22 +3127,35 @@ function finishGame(game: GameRuntime): void {
   const state = game.state;
   if (state.phase === 'finished') return;
 
+  const mode = gameMode(state);
+  let ordered: GamePlayer[];
+  if (mode === 'killer') {
+    // Killer is over when every counter is home or removed. Most counters home
+    // wins; most jumps breaks a tie, then fewest lost, progress and seat order.
+    ordered = killerRanking(state.players);
+    state.winnerId = ordered[0]?.id ?? null;
+  } else {
+    ordered = [...state.players].sort((a, b) => {
+      if (a.id === state.winnerId) return -1;
+      if (b.id === state.winnerId) return 1;
+      const byFinished = finishedCount(b) - finishedCount(a);
+      if (byFinished !== 0) return byFinished;
+      return progressScore(b) - progressScore(a);
+    });
+  }
   const first = state.players.find((p) => p.id === state.winnerId) ?? null;
   state.phase = 'finished';
   state.legalMoves = [];
   state.turnDeadline = 0;
-  state.message = first ? `${first.name} takes first place!` : 'Game over.';
+  state.message = first
+    ? mode === 'killer'
+      ? `${first.name} wins with ${finishedCount(first)} counters home!`
+      : `${first.name} takes first place!`
+    : 'Game over.';
   clearGameTimers(game);
   lockFairClientSeed(game);
 
   const tier = getTier(state.tierId);
-  const ordered = [...state.players].sort((a, b) => {
-    if (a.id === state.winnerId) return -1;
-    if (b.id === state.winnerId) return 1;
-    const byFinished = finishedCount(b) - finishedCount(a);
-    if (byFinished !== 0) return byFinished;
-    return progressScore(b) - progressScore(a);
-  });
 
   const standings: Standing[] = ordered.map((p, index) => ({
     playerId: p.id,
@@ -3113,6 +3165,8 @@ function finishGame(game: GameRuntime): void {
     isBot: p.isBot,
     finished: finishedCount(p),
     progress: progressScore(p),
+    jumps: p.captured,
+    removed: removedCount(p),
     placement: index + 1,
     won: p.id === state.winnerId
   }));
@@ -3319,16 +3373,22 @@ function removeHumanFromGame(
   const player = state.players.find((p) => p.id === profileId && !p.isBot);
   if (!player) return;
 
-  // A seat that already finished first has no turns left. Never replace it with a bot
+  // A seat that already finished has no turns left. Never replace it with a bot
   // or count it as a loss: the seat stays for the final payout.
-  if (allFinished(player)) {
+  if (playerIsDone(state, player)) {
     clearOfflineTimer(game, profileId);
     player.connected = false;
     if (profileGames.get(profileId) === state.id) profileGames.delete(profileId);
     if (reason === 'forfeit' && sourceSocketId) {
       io.sockets.sockets.get(sourceSocketId)?.leave(gameRoom(state.id));
     }
-    addSystemMessage(game, player, `${player.name} left the table with first place.`);
+    addSystemMessage(
+      game,
+      player,
+      gameMode(state) === 'killer'
+        ? `${player.name} left the table with no counters on the board.`
+        : `${player.name} left the table with first place.`
+    );
     emitState(game);
     return;
   }
@@ -3464,8 +3524,8 @@ function markPlayerOffline(game: GameRuntime, profileId: string): void {
   player.connected = false;
   const now = Date.now();
   game.offlineSince.set(profileId, now);
-  // First place is already secured and there are no turns left to cover: no bot takeover.
-  if (allFinished(player)) {
+  // The seat has no turns left to cover: no bot takeover.
+  if (playerIsDone(game.state, player)) {
     emitState(game);
     return;
   }
@@ -3559,11 +3619,22 @@ function openRoom(
   hostId: string,
   tierId: string,
   players: RoomSeat[],
-  sockets: Map<string, string>
+  sockets: Map<string, string>,
+  mode: GameMode = 'classic'
 ): RoomRuntime {
   const code = generateRoomCode();
   const room: RoomRuntime = {
-    state: { code, hostId, tierId, entry: 0, players, maxPlayers: 4, fillBots: false, createdAt: Date.now() },
+    state: {
+      code,
+      hostId,
+      tierId,
+      entry: 0,
+      players,
+      maxPlayers: 4,
+      fillBots: false,
+      mode: normalizeMode(mode),
+      createdAt: Date.now()
+    },
     sockets,
     timer: null,
     reserveTimers: new Map()
@@ -3756,10 +3827,13 @@ function isQueued(profileId: string): boolean {
   return false;
 }
 
+const queueKey = (tierId: string, mode: GameMode) => `${tierId}:${mode}`;
+
 /** What a waiting player needs to show the search state. */
 function queueSnapshot(tierId: string, queue: QueueRuntime) {
   return {
     tierId,
+    mode: queue.mode,
     players: queue.entries.length,
     /** Seats still open before the four-player table can start. */
     needed: Math.max(0, QUICK_MATCH_PLAYERS - queue.entries.length),
@@ -3778,25 +3852,26 @@ function broadcastQueue(tierId: string, queue: QueueRuntime): void {
 }
 
 function removeFromQueues(profileId: string): void {
-  for (const [tierId, queue] of [...queues.entries()]) {
+  for (const [key, queue] of [...queues.entries()]) {
     const before = queue.entries.length;
     queue.entries = queue.entries.filter((e) => e.profileId !== profileId);
     if (queue.entries.length === before) continue;
     if (queue.entries.length === 0) {
-      queues.delete(tierId);
+      queues.delete(key);
       continue;
     }
-    broadcastQueue(tierId, queue);
+    broadcastQueue(queue.tierId, queue);
   }
 }
 
-function startQuickMatch(tierId: string): void {
-  const queue = queues.get(tierId);
+function startQuickMatch(tierId: string, mode: GameMode): void {
+  const key = queueKey(tierId, mode);
+  const queue = queues.get(key);
   if (!queue) return;
 
   const tier = getTier(tierId);
   if (!tier) {
-    queues.delete(tierId);
+    queues.delete(key);
     return;
   }
   const valid: { entry: QueueEntry; record: ProfileRecord; socket: Socket }[] = [];
@@ -3828,14 +3903,14 @@ function startQuickMatch(tierId: string): void {
     // players who want to face bots use the solo bot mode instead.
     queue.entries = valid.map((v) => v.entry);
     if (queue.entries.length === 0) {
-      queues.delete(tierId);
+      queues.delete(key);
       return;
     }
     broadcastQueue(tierId, queue);
     return;
   }
 
-  queues.delete(tierId);
+  queues.delete(key);
   // Every seat holds a real player, so the pot is the full four entries.
   const humans = valid.slice(0, QUICK_MATCH_PLAYERS);
   const players: GamePlayer[] = humans.map(({ record }, index) => humanPlayer(record, CLOCKWISE[index]));
@@ -3850,7 +3925,8 @@ function startQuickMatch(tierId: string): void {
   const game = makeRuntime(players, tier, {
     quick: true,
     roomCode: code,
-    humanIds: humans.map((h) => h.record.id)
+    humanIds: humans.map((h) => h.record.id),
+    mode
   });
 
   for (const h of humans) sendProfile(h.record.id);
@@ -3924,10 +4000,11 @@ io.on('connection', (socket) => {
 
   /* ----------------------------- Matchmaking ----------------------------- */
 
-  socket.on('queue:join', (payload: { tierId?: string }, ack?: (res: Ack) => void) => {
+  socket.on('queue:join', (payload: { tierId?: string; mode?: string }, ack?: (res: Ack) => void) => {
     if (!allowSocket(profileId, 'queue', 8, 10_000)) {
       return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
     }
+    const mode = normalizeMode(payload?.mode);
     const tier = getTier(String(payload?.tierId ?? ''));
     if (!tier) return respond(ack, { ok: false, error: 'That table does not exist.' });
     const record = getRecord(profileId);
@@ -3946,10 +4023,11 @@ io.on('connection', (socket) => {
     removeFromQueues(profileId);
 
     const now = Date.now();
-    let queue = queues.get(tier.id);
+    const key = queueKey(tier.id, mode);
+    let queue = queues.get(key);
     if (!queue) {
-      queue = { entries: [] };
-      queues.set(tier.id, queue);
+      queue = { entries: [], tierId: tier.id, mode };
+      queues.set(key, queue);
     }
     if (queue.entries.length >= QUICK_MATCH_PLAYERS) {
       return respond(ack, { ok: false, error: 'That table is filling. Try again in a moment.' });
@@ -3961,7 +4039,7 @@ io.on('connection', (socket) => {
 
     // A Quick Match table starts only when all four seats hold real players.
     if (queue.entries.length >= QUICK_MATCH_PLAYERS) {
-      setImmediate(() => startQuickMatch(tier.id));
+      setImmediate(() => startQuickMatch(tier.id, mode));
     }
   });
 
@@ -3984,7 +4062,7 @@ io.on('connection', (socket) => {
 
   socket.on(
     'local:start',
-    (payload: { tierId?: string; humans?: number; fillBots?: boolean }, ack?: (res: Ack) => void) => {
+    (payload: { tierId?: string; humans?: number; fillBots?: boolean; mode?: string }, ack?: (res: Ack) => void) => {
       if (!allowSocket(profileId, 'local:start', 10, 10_000)) {
         return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
       }
@@ -3997,6 +4075,10 @@ io.on('connection', (socket) => {
       }
       const humans = Math.min(4, Math.max(2, Math.round(Number(payload?.humans) || 2)));
       const fillBots = Boolean(payload?.fillBots);
+      const mode = normalizeMode(payload?.mode);
+      if (mode === 'killer' && fillBots) {
+        return respond(ack, { ok: false, error: 'Killer is for human tables only.' });
+      }
       const tier = getTier(String(payload?.tierId ?? '')) ?? getTier('fremont');
       if (!tier) return respond(ack, { ok: false, error: 'That table does not exist.' });
 
@@ -4019,7 +4101,8 @@ io.on('connection', (socket) => {
         roomCode: `L${crypto.randomInt(1000, 10000)}`,
         humanIds: [record.id],
         isPrivate: true,
-        local: true
+        local: true,
+        mode
       });
       socket.data.roomCode = undefined;
       respond(ack, { ok: true });
@@ -4029,11 +4112,12 @@ io.on('connection', (socket) => {
 
   /* ------------------------------ Private rooms ------------------------- */
 
-  socket.on('room:create', (payload: { tierId?: string }, ack?: (res: Ack) => void) => {
+  socket.on('room:create', (payload: { tierId?: string; mode?: string }, ack?: (res: Ack) => void) => {
     if (!allowSocket(profileId, 'room:create', 10, 10 * 60 * 1000)) {
       return respond(ack, { ok: false, error: 'Too many rooms created. Please wait a few minutes.' });
     }
     if (rooms.size >= 500) return respond(ack, { ok: false, error: 'Too many open rooms right now. Try again shortly.' });
+    const mode = normalizeMode(payload?.mode);
     const tier = getTier(String(payload?.tierId ?? ''));
     if (!tier) return respond(ack, { ok: false, error: 'That table does not exist.' });
     const record = getRecord(profileId);
@@ -4050,7 +4134,8 @@ io.on('connection', (socket) => {
       record.id,
       tier.id,
       [humanSeat(record, ROOM_SEAT_COLORS[0])],
-      new Map([[profileId, socket.id]])
+      new Map([[profileId, socket.id]]),
+      mode
     );
     const code = room.state.code;
     socket.data.roomCode = code;
@@ -4119,6 +4204,9 @@ io.on('connection', (socket) => {
     const room = code ? rooms.get(code) : undefined;
     if (!room) return respond(ack, { ok: false, error: 'You are not in a room.' });
     if (room.state.hostId !== profileId) return respond(ack, { ok: false, error: 'Only the host can add bots.' });
+    if (room.state.mode === 'killer') {
+      return respond(ack, { ok: false, error: 'Killer is for human tables only.' });
+    }
     if (room.state.players.length >= room.state.maxPlayers) {
       return respond(ack, { ok: false, error: 'The room is already full.' });
     }
@@ -4141,6 +4229,14 @@ io.on('connection', (socket) => {
     if (room.state.hostId !== profileId) {
       return respond(ack, { ok: false, error: 'Only the host can change bot seats.' });
     }
+    if (room.state.mode === 'killer') {
+      if (payload?.enabled) {
+        return respond(ack, { ok: false, error: 'Killer is for human tables only.' });
+      }
+      room.state.fillBots = false;
+      respond(ack, { ok: true, room: room.state });
+      return;
+    }
     room.state.fillBots = Boolean(payload?.enabled);
     broadcastRoom(room);
     respond(ack, { ok: true, room: room.state });
@@ -4156,14 +4252,23 @@ io.on('connection', (socket) => {
     const room = code ? rooms.get(code) : undefined;
     if (!room) return respond(ack, { ok: false, error: 'You are not in a room.' });
     if (room.state.hostId !== profileId) return respond(ack, { ok: false, error: 'Only the host can start the game.' });
-    if (room.state.players.length < 2) return respond(ack, { ok: false, error: 'Add a friend or a bot before you start.' });
+    const roomMode = normalizeMode(room.state.mode);
+    if (room.state.players.length < 2) {
+      return respond(ack, {
+        ok: false,
+        error: roomMode === 'killer' ? 'Invite at least one friend to start.' : 'Add a friend or a bot before you start.'
+      });
+    }
 
     const tier = getTier(room.state.tierId);
     if (!tier) return respond(ack, { ok: false, error: 'This room has an unknown table.' });
+    if (roomMode === 'killer' && (room.state.fillBots || room.state.players.some((p) => p.isBot))) {
+      return respond(ack, { ok: false, error: 'Killer is for human tables only.' });
+    }
 
     // Host choice: fill every open seat with a bot so a private table can start
     // with 2, 3 or 4 people. Bots make no stake and win nothing.
-    if (room.state.fillBots) {
+    if (roomMode !== 'killer' && room.state.fillBots) {
       const usedNames = new Set(room.state.players.map((p) => p.name));
       for (const color of ROOM_SEAT_COLORS) {
         if (room.state.players.length >= room.state.maxPlayers) break;
@@ -4227,7 +4332,8 @@ io.on('connection', (socket) => {
       quick: false,
       roomCode: room.state.code,
       humanIds: humanSeats.map((s) => s.id),
-      isPrivate: true
+      isPrivate: true,
+      mode: roomMode
     });
     for (const socketId of room.sockets.values()) {
       const sock = io.sockets.sockets.get(socketId);
@@ -4767,11 +4873,13 @@ io.on('connection', (socket) => {
     for (const other of rooms.values()) {
       for (const seat of other.state.players) if (!seat.isBot) seatedElsewhere.add(seat.id);
     }
+    const roomMode = normalizeMode(oldGame.state.mode);
     const seats: RoomSeat[] = [];
     const socketFor = new Map<string, string>();
     for (const player of oldGame.state.players) {
       if (player.isBot) {
-        seats.push(botRoomSeat(player));
+        // Killer tables are human-only, even if a bot covered a seat in the old game.
+        if (roomMode !== 'killer') seats.push(botRoomSeat(player));
         continue;
       }
       if (player.id === profileId) {
@@ -4798,7 +4906,7 @@ io.on('connection', (socket) => {
     leaveRoom(socket);
     removeFromQueues(profileId);
 
-    const room = openRoom(requester.id, tier.id, seats, socketFor);
+    const room = openRoom(requester.id, tier.id, seats, socketFor, roomMode);
     const code = room.state.code;
     rematchRooms.set(gameId, code);
     for (const socketId of socketFor.values()) {
@@ -4872,6 +4980,7 @@ function restoreRuntime(): void {
     }
     const state = snap.state;
     state.private = Boolean(state.private);
+    state.mode = normalizeMode(state.mode);
     // Pass and play games have no clock and no stakes; a restart simply closes them.
     if (state.local) {
       deleteLiveGame(id);
@@ -4931,7 +5040,7 @@ function restoreRuntime(): void {
     // A snapshot taken during the hand-over pause has no clock. Finish the
     // hand-over now so a restart never stalls the next player or adds a timeout.
     if (state.phase === 'move' && state.legalMoves.length === 0) {
-      state.turnColor = nextColor(state.players, state.turnColor);
+      state.turnColor = nextColor(state.players, state.turnColor, gameMode(state));
       state.phase = 'roll';
       state.dice = null;
       state.consecutiveSixes = 0;
@@ -4942,7 +5051,7 @@ function restoreRuntime(): void {
 
     for (const pid of [...humanIds]) {
       const seat = state.players.find((p) => p.id === pid && !p.isBot);
-      if (seat && allFinished(seat)) continue;
+      if (seat && playerIsDone(state, seat)) continue;
       const offlineAt = game.offlineSince.get(pid) ?? Date.now();
       const remaining = Math.max(0, DISCONNECT_GRACE_MS - (Date.now() - offlineAt));
       const timer = setTimeout(() => {
@@ -4968,6 +5077,11 @@ function restoreRuntime(): void {
       continue;
     }
     snap.state.entry = 0;
+    snap.state.mode = normalizeMode(snap.state.mode);
+    if (snap.state.mode === 'killer') {
+      snap.state.fillBots = false;
+      snap.state.players = snap.state.players.filter((seat) => !seat.isBot);
+    }
     const room: RoomRuntime = {
       state: snap.state,
       sockets: new Map(),

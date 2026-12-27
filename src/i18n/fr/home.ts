@@ -124,6 +124,20 @@ const dict: Dict = {
   'Fill empty seats with bots': 'Remplir les places libres avec des bots',
   'Bots fill the other seats: {count}.': 'Les bots occupent les autres places : {count}.',
   'PASS AND PLAY': 'À TOUR DE RÔLE',
+  // Killer mode
+  Classic: 'Classique',
+  Killer: 'Killer',
+  'Game mode': 'Mode de jeu',
+  'Standard Ludo rules': 'Règles classiques du Ludo',
+  'Jumped counters are out': 'Les pions capturés sont éliminés',
+  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps. Human players only.':
+    'Killer : les pions capturés quittent la partie. Le joueur avec le plus de pions à la maison gagne ; en cas d’égalité, celui avec le plus de captures. Joueurs humains uniquement.',
+  'Killer is for human tables only.': 'Killer est réservé aux tables de joueurs humains.',
+  'Invite a friend to join this Killer table.': 'Invitez un ami à rejoindre cette table Killer.',
+  'Invite at least one friend to start.': 'Invitez au moins un ami pour commencer.',
+  'Most counters home wins. Ties go to the most jumps.': 'Le joueur avec le plus de pions à la maison gagne. En cas d’égalité, celui avec le plus de captures.',
+  '{home}/4 tokens home · {jumps} jumps': '{home}/4 pions à la maison · {jumps} captures',
+  OUT: 'ÉLIMINÉ',
 };
 
 export default dict;

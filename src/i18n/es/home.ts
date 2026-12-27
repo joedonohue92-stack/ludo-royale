@@ -124,6 +124,20 @@ const dict: Dict = {
   'Fill empty seats with bots': 'Llenar asientos libres con bots',
   'Bots fill the other seats: {count}.': 'Los bots llenan los otros asientos: {count}.',
   'PASS AND PLAY': 'POR TURNOS',
+  // Killer mode
+  Classic: 'Clásico',
+  Killer: 'Killer',
+  'Game mode': 'Modo de juego',
+  'Standard Ludo rules': 'Reglas clásicas del Ludo',
+  'Jumped counters are out': 'Las fichas capturadas salen',
+  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps. Human players only.':
+    'Killer: las fichas capturadas salen del juego. Gana quien tenga más fichas en casa; en empate, quien tenga más capturas. Solo jugadores humanos.',
+  'Killer is for human tables only.': 'Killer es solo para mesas de jugadores humanos.',
+  'Invite a friend to join this Killer table.': 'Invita a un amigo a esta mesa Killer.',
+  'Invite at least one friend to start.': 'Invita al menos a un amigo para empezar.',
+  'Most counters home wins. Ties go to the most jumps.': 'Gana quien tenga más fichas en casa. En empate, gana quien tenga más capturas.',
+  '{home}/4 tokens home · {jumps} jumps': '{home}/4 fichas en casa · {jumps} capturas',
+  OUT: 'FUERA',
 };
 
 export default dict;
