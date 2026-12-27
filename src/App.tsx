@@ -11,6 +11,7 @@ import type {
   GameRemovedPayload,
   GameStartPayload,
   GameState,
+  LobbyAdConfig,
   PlayerStatsView,
   Profile,
   RoomClosedPayload,
@@ -124,6 +125,7 @@ export function App() {
   const [dailyOpen, setDailyOpen] = useState(false);
   const [wheelShow, setWheelShow] = useState<{ mode: WheelShowMode; key: number } | null>(null);
   const [supportEmail, setSupportEmail] = useState('');
+  const [lobbyAd, setLobbyAd] = useState<LobbyAdConfig | null>(null);
   const [googleAuth, setGoogleAuth] = useState(false);
   const [microsoftAuth, setMicrosoftAuth] = useState(false);
   const dailyAutoChecked = useRef(false);
@@ -155,10 +157,21 @@ export function App() {
   /* Public app settings from the server, such as the support address. */
   useEffect(() => {
     let cancelled = false;
-    api<{ supportEmail?: string; googleAuth?: boolean; microsoftAuth?: boolean }>('/api/config')
+    api<{
+      supportEmail?: string;
+      lobbyAd?: LobbyAdConfig | null;
+      googleAuth?: boolean;
+      microsoftAuth?: boolean;
+    }>('/api/config')
       .then((res) => {
         if (cancelled) return;
         setSupportEmail(typeof res.supportEmail === 'string' ? res.supportEmail : '');
+        const ad = res.lobbyAd;
+        setLobbyAd(
+          ad && typeof ad.image === 'string' && typeof ad.url === 'string'
+            ? { image: ad.image, url: ad.url, alt: typeof ad.alt === 'string' ? ad.alt : '' }
+            : null
+        );
         setGoogleAuth(res.googleAuth === true);
         setMicrosoftAuth(res.microsoftAuth === true);
       })
@@ -1266,6 +1279,7 @@ export function App() {
       ) : (
         <HomeScreen
           profile={profile}
+          lobbyAd={lobbyAd}
           onProfileChange={setProfile}
           onOpenDaily={() => setDailyOpen(true)}
           onOpenWheel={openWheel}

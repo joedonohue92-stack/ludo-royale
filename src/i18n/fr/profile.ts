@@ -143,8 +143,8 @@ const dict: Dict = {
   'Free-play rules, fair play and purchase terms.':
     'Règles du jeu gratuit, fair-play et conditions d’achat.',
   'Play chips only': 'Jetons de jeu uniquement',
-  'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
-    'Les jetons n’ont aucune valeur en espèces et ne peuvent pas être encaissés. Les publicités sont des bannières de démonstration et ne bloquent jamais le jeu.',
+  'Chips have no cash value and cannot be cashed out. Adverts never block play.':
+    'Les jetons n’ont aucune valeur en espèces et ne peuvent pas être encaissés. Les publicités ne bloquent jamais le jeu.',
   'Delete account': 'Supprimer le compte',
   'Erase your profile, stats, friends, sign-in details and purchase history.':
     'Effacez votre profil, vos statistiques, vos amis, vos identifiants de connexion et votre historique d’achats.',

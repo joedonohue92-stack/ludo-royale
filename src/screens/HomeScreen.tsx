@@ -25,15 +25,16 @@ import {
   getTier,
   xpProgress
 } from '../../shared/catalog';
-import type { Profile, TableTier } from '../../shared/types';
+import type { LobbyAdConfig, Profile, TableTier } from '../../shared/types';
 import { useI18n } from '../i18n';
 import type { StoreTab, ToastTone } from '../types';
 import type { WheelShowMode } from '../components/WheelShow';
 import { AdRewardCard, useChipAdReward } from '../components/AdReward';
-import { AdBanner, ChipIcon, Dice, Modal, TopBar } from '../components/ui';
+import { ChipIcon, Dice, LobbyAd, Modal, TopBar } from '../components/ui';
 
 interface HomeScreenProps {
   profile: Profile;
+  lobbyAd?: LobbyAdConfig | null;
   onProfileChange: (profile: Profile) => void;
   onOpenDaily: () => void;
   onOpenWheel: (mode: WheelShowMode) => void;
@@ -49,6 +50,7 @@ interface HomeScreenProps {
 
 export function HomeScreen({
   profile,
+  lobbyAd,
   onProfileChange,
   onOpenDaily,
   onOpenWheel,
@@ -124,7 +126,7 @@ export function HomeScreen({
       />
 
       <div className="screen-body lobby-body">
-        <AdBanner />
+        <LobbyAd ad={lobbyAd ?? null} />
 
         <section className="hero-card">
           <div className="hero-pattern" aria-hidden="true" />

@@ -74,6 +74,7 @@ import type {
   GamePlayer,
   GameRemovedPayload,
   GameState,
+  LobbyAdConfig,
   PlayerColor,
   PlayerStatsView,
   Profile,
@@ -208,6 +209,33 @@ const MICROSOFT_AUTH_ENABLED = Boolean(MICROSOFT_CLIENT_ID && MICROSOFT_CLIENT_S
 
 function logEvent(event: string, data: Record<string, unknown> = {}): void {
   console.log(JSON.stringify({ ts: new Date().toISOString(), event, ...data }));
+}
+
+/** Optional direct-sold banner in the lobby. Both the image path and the https link turn it on. */
+function parseLobbyAd(): LobbyAdConfig | null {
+  const image = (process.env.LOBBY_AD_IMAGE ?? '').trim();
+  const rawUrl = (process.env.LOBBY_AD_URL ?? '').trim();
+  if (!/^\/ads\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png|webp)$/i.test(image)) return null;
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:' || url.username || url.password) return null;
+  const alt =
+    (process.env.LOBBY_AD_ALT ?? '')
+      .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 120) || 'Sponsored offer';
+  return { image, url: url.toString(), alt };
+}
+const LOBBY_AD = parseLobbyAd();
+if ((process.env.LOBBY_AD_IMAGE || process.env.LOBBY_AD_URL) && !LOBBY_AD) {
+  logEvent('ads.lobby.invalid', {
+    reason: 'Set LOBBY_AD_IMAGE to /ads/<file>.jpg|png|webp and LOBBY_AD_URL to an https:// link.'
+  });
 }
 
 /** Web Push signing keys. Environment keys win; otherwise one pair is made and kept in the database. */
@@ -513,7 +541,8 @@ app.get('/api/config', (_req, res) => {
     googleAuth: GOOGLE_AUTH_ENABLED,
     microsoftAuth: MICROSOFT_AUTH_ENABLED,
     pushEnabled: Boolean(VAPID),
-    vapidPublicKey: VAPID?.publicKey ?? ''
+    vapidPublicKey: VAPID?.publicKey ?? '',
+    lobbyAd: LOBBY_AD
   });
 });
 

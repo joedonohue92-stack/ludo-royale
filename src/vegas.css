@@ -999,10 +999,6 @@ body {
   margin-top: 2px;
 }
 
-.lobby-body > .ad-banner {
-  margin-bottom: 10px;
-}
-
 @media (max-width: 365px) {
   .ad-reward-card {
     gap: 8px;

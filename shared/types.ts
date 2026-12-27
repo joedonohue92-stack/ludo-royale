@@ -2,6 +2,16 @@ export type PlayerColor = 'red' | 'green' | 'yellow' | 'blue';
 export type StoreItemType = 'board' | 'dice' | 'avatar';
 export type Rarity = 'Starter' | 'Classic' | 'Rare' | 'Epic' | 'Vault';
 
+/** One direct-sold banner in the lobby. The image is served from this site. */
+export interface LobbyAdConfig {
+  /** Path under /ads/ (for example /ads/lobby.jpg), at a 6.4:1 ratio. */
+  image: string;
+  /** https landing page opened when the banner is tapped. */
+  url: string;
+  /** Alt text for the advert image. */
+  alt: string;
+}
+
 export interface TableTier {
   id: string;
   name: string;

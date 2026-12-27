@@ -143,8 +143,8 @@ const dict: Dict = {
   'Free-play rules, fair play and purchase terms.':
     'મફત રમતના નિયમો, ન્યાયી રમત અને ખરીદીની શરતો.',
   'Play chips only': 'ફક્ત રમતની ચિપ્સ',
-  'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
-    'ચિપ્સની કોઈ રોકડ કિંમત નથી અને તેને રોકડમાં બદલી શકાતી નથી. જાહેરાતો ડેમો બૅનર છે અને રમતને ક્યારેય રોકતી નથી.',
+  'Chips have no cash value and cannot be cashed out. Adverts never block play.':
+    'ચિપ્સની કોઈ રોકડ કિંમત નથી અને તેને રોકડમાં બદલી શકાતી નથી. જાહેરાતો રમતને ક્યારેય રોકતી નથી.',
   'Delete account': 'ખાતું ડિલીટ કરો',
   'Erase your profile, stats, friends, sign-in details and purchase history.':
     'તમારી પ્રોફાઇલ, આંકડા, મિત્રો, સાઇન-ઇન વિગતો અને ખરીદીનો ઇતિહાસ ભૂંસી નાખો.',

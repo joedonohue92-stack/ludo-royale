@@ -862,6 +862,102 @@ img {
   text-overflow: ellipsis;
 }
 
+/* --------------------------- Lobby ad slot (320×50) ----------------------- */
+
+.lobby-ad {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 320px;
+  /* Stay 320 px wide on narrow phones by using the screen side padding. */
+  margin: 0 calc((100% - 320px) / 2) 10px;
+}
+
+.lobby-ad-label {
+  color: var(--muted-2);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.lobby-ad-slot {
+  width: 100%;
+  height: 50px;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(59, 5, 94, 0.94), rgba(39, 3, 64, 0.9));
+  border: 1px solid rgba(238, 204, 137, 0.24);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.lobby-ad-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lobby-ad-link:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: -2px;
+}
+
+.lobby-ad-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lobby-ad-house {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 100%;
+  padding: 0 10px;
+  animation: fadeSlide 0.45s ease;
+}
+
+.lobby-ad-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+}
+
+.lobby-ad-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.lobby-ad-copy strong,
+.lobby-ad-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lobby-ad-copy strong {
+  color: var(--cream);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.lobby-ad-copy span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.25;
+}
+
 /* ------------------------------ Board swatch ----------------------------- */
 
 .board-swatch {

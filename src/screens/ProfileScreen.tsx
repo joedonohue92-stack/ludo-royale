@@ -983,7 +983,7 @@ export function ProfileScreen({
             </span>
             <div className="setting-copy">
               <strong>{t('Play chips only')}</strong>
-              <small>{t('Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.')}</small>
+              <small>{t('Chips have no cash value and cannot be cashed out. Adverts never block play.')}</small>
             </div>
           </div>
           <div className="setting-divider" />

@@ -48,6 +48,9 @@ npm run typecheck
 | `APP_URL` | request host | Public base URL used for OAuth callbacks when no redirect URI is set |
 | `ADMIN_TOKEN` | – | Password for the `/admin` moderation console and for managing moderator accounts; admin routes stay off while it is empty and no moderators exist |
 | `SUPPORT_EMAIL` | – | Public support address shown in the app and on the legal pages |
+| `LOBBY_AD_IMAGE` | – | Lobby 320×50 advert image path under `/ads/` (for example `/ads/lobby.jpg`; use 640×100 px or larger at 6.4:1) |
+| `LOBBY_AD_URL` | – | `https://` landing page for the lobby advert; both the image and URL must be set to turn it on |
+| `LOBBY_AD_ALT` | `Sponsored offer` | Alt text for the lobby advert image |
 | `BACKUP_DIR` | `data/backups` | Where backup files are written |
 | `BACKUP_KEEP` | `14` | Number of recent backups to keep |
 | `PUSH_ENABLED` | on | Set `0` to turn Web Push notifications off |
@@ -103,6 +106,18 @@ Moderation reports are stored in SQLite with status, handler and timestamp. Repo
 ## Legal pages and support email
 
 Public pages are served at `/privacy` and `/terms` and are linked from the legal modals in Profile. Set `SUPPORT_EMAIL` to show a real contact address in the app and on both pages. The pages in `public/legal/` are clear starting templates; have a lawyer review them for your launch markets before you publish.
+
+## Lobby advert
+
+The lobby has one labelled 320×50 mobile banner slot. Without a sponsor advert it shows the house promos inside the same reserved space.
+
+To go live with a direct-sold advert:
+
+1. Add a 640×100 px (or 1280×200 px) JPG, PNG or WebP image under `public/ads/`. Keep the 6.4:1 ratio and keep key text away from the 8 px rounded corners. Use a file name without spaces.
+2. Set `LOBBY_AD_IMAGE` to its path (for example `/ads/lobby-acme.jpg`) and `LOBBY_AD_URL` to the sponsor's `https://` landing page. Set `LOBBY_AD_ALT` to a short description of the advert.
+3. Restart or deploy. The banner opens the link in a new tab with `rel="sponsored"` and falls back to the house promos if the image fails to load.
+
+The image is served from this site and no third-party ad script runs. A third-party ad network needs its own account, ad IDs, script and CSP rules; connect it separately when you have them.
 
 ## Backups, logs and restarts
 

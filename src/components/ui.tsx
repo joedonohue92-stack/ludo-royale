@@ -12,7 +12,7 @@ import {
   Users
 } from 'lucide-react';
 import { avatarImage } from '../../shared/catalog';
-import type { Profile } from '../../shared/types';
+import type { LobbyAdConfig, Profile } from '../../shared/types';
 import { useI18n } from '../i18n';
 
 /* --------------------------------- Brand --------------------------------- */
@@ -209,6 +209,58 @@ export function AdBanner() {
         </span>
       </div>
     </div>
+  );
+}
+
+/** Lobby banner slot: a standard 320×50 mobile advert. A set sponsor image and link
+    fill it; otherwise house promos rotate inside the same reserved space. */
+export function LobbyAd({ ad = null }: { ad?: LobbyAdConfig | null }) {
+  const { t } = useI18n();
+  const [index, setIndex] = useState(0);
+  const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [ad?.image]);
+
+  useEffect(() => {
+    if (ad) return;
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % ADS.length), 6500);
+    return () => window.clearInterval(id);
+  }, [ad]);
+
+  const house = ADS[index];
+  const Icon = house.icon;
+  const showSponsor = Boolean(ad && !imageFailed);
+
+  return (
+    <aside className="lobby-ad" aria-label={t('Advertisement')}>
+      <span className="lobby-ad-label">{t('Advertisement')}</span>
+      <div className="lobby-ad-slot">
+        {showSponsor && ad ? (
+          <a className="lobby-ad-link" href={ad.url} target="_blank" rel="sponsored noopener noreferrer">
+            <img
+              src={ad.image}
+              alt={ad.alt}
+              width={320}
+              height={50}
+              decoding="async"
+              onError={() => setImageFailed(true)}
+            />
+          </a>
+        ) : (
+          <div className="lobby-ad-house" key={index}>
+            <span className="lobby-ad-icon" style={{ color: house.color }} aria-hidden="true">
+              <Icon size={18} strokeWidth={2.2} />
+            </span>
+            <span className="lobby-ad-copy">
+              <strong>{t(house.title)}</strong>
+              <span>{t(house.text)}</span>
+            </span>
+          </div>
+        )}
+      </div>
+    </aside>
   );
 }
 
