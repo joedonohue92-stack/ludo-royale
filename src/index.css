@@ -7207,8 +7207,9 @@ img {
 .setting-row-danger .setting-icon {
   color: #ff9b9b;
 }
-.age-modal {
-  z-index: 120;
+.push-test-btn {
+  width: fit-content;
+  margin: 0 0 10px 42px;
 }
 
 /* Account recovery, suspension and admin links */

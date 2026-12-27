@@ -1,6 +1,6 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation, adverts and age gate (Gujarati). */
+/** App shell, navigation and adverts (Gujarati). */
 const dict: Dict = {
   'Daily ad rewards used. Come back tomorrow.': 'આજનાં જાહેરાત ઇનામો વપરાઈ ગયાં. કાલે ફરી આવો.',
   'Free Chips: finish a paid game to earn a credit': 'મફત ચિપ્સ: ક્રેડિટ મેળવવા માટે એક પેઇડ ગેમ પૂરી કરો',
@@ -16,7 +16,6 @@ const dict: Dict = {
   'Advert progress': 'જાહેરાતની પ્રગતિ',
   'Advert {n} of {total}': 'જાહેરાત {n} / {total}',
   Advertisement: 'જાહેરાત',
-  'BEFORE YOU PLAY': 'રમતા પહેલાં',
   'Back online.': 'ફરી ઑનલાઇન.',
   'Back out of waiting room': 'વેઇટિંગ રૂમમાંથી બહાર નીકળો',
   'Both ads watched.': 'બંને જાહેરાત જોઈ લીધી.',
@@ -36,13 +35,10 @@ const dict: Dict = {
   'Free Chips: watch ads for {chips} chips': 'મફત ચિપ્સ: {chips} ચિપ્સ માટે જાહેરાતો જુઓ',
   Great: 'સરસ',
   'Hot food at your table, 24 hours a day.': 'તમારા ટેબલ પર ગરમ જમવાનું, ચોવીસે કલાક.',
-  'I am 18 or older': 'હું 18 કે તેથી વધુ ઉંમરનો છું',
-  'If you are under 18, close the app.': 'જો તમારી ઉંમર 18થી ઓછી છે, તો એપ બંધ કરો.',
   'Keep this screen open until both ads finish. The reward is paid at the end.':
     'બંને જાહેરાત પૂરી થાય ત્યાં સુધી આ સ્ક્રીન ખુલ્લી રાખો. ઇનામ અંતે મળે છે.',
   'LV {level}': 'સ્તર {level}',
   'Late Night Bites': 'મોડી રાતના નાસ્તા',
-  'Ludo Royale is for players 18 and over.': 'Ludo Royale 18 અને તેથી વધુ ઉંમરના ખેલાડીઓ માટે છે.',
   'Main navigation': 'મુખ્ય નેવિગેશન',
   'New in the Vault': 'વોલ્ટમાં નવું',
   'New tables and late-night games every night.': 'દરેક રાત્રે નવાં ટેબલ અને મોડી રાતની રમત.',
@@ -70,8 +66,6 @@ const dict: Dict = {
   'The Diamond Empire board is here': 'Diamond Empire બોર્ડ આવી ગયું છે',
   'The Diamond collection drops this weekend.': 'ડાયમંડ કલેક્શન આ વીકએન્ડે આવે છે.',
   'The big table is calling': 'મોટું ટેબલ બોલાવે છે',
-  'This is a free-play game with play chips only. Chips have no cash value and cannot be cashed out. By continuing, you confirm that you are 18 or older and accept the Terms and Privacy Policy in your Profile.':
-    'આ ફક્ત રમતની ચિપ્સ વાળી ફ્રી-પ્લે ગેમ છે. ચિપ્સની કોઈ રોકડ કિંમત નથી અને તેને રોકડમાં બદલી શકાતી નથી. આગળ વધીને તમે પુષ્ટિ કરો છો કે તમારી ઉંમર 18 કે તેથી વધુ છે અને તમે તમારી પ્રોફાઇલમાંની શરતો અને ગોપનીયતા નીતિ સ્વીકારો છો.',
   'Timeout {count} of {max}. {left} left before you are removed.':
     'ટાઇમઆઉટ {count} / {max}. બહાર નીકળો તે પહેલાં {left} બાકી.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':

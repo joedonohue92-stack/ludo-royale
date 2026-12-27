@@ -38,10 +38,11 @@ import {
 import {
   adClaimsToday,
   adCreditsToday,
+  botPrizeAvailable,
   claimableLoginReward,
   consumeAdCredit,
-  consumeBotGame,
   grantAdCredit,
+  grantBotPrize,
   pickWheelSegment,
   utcDayKey
 } from '../shared/daily';
@@ -568,6 +569,38 @@ app.post('/api/push/unsubscribe', requireAuth, (req, res) => {
   const endpoint = typeof req.body?.endpoint === 'string' ? req.body.endpoint.slice(0, 1024) : '';
   if (endpoint) deletePushSubscription(id, endpoint);
   res.json({ ok: true });
+});
+
+/** Sends one test notification to every device that turned push on for this profile. */
+app.post('/api/push/test', requireAuth, async (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  if (!VAPID) {
+    res.status(503).json({ error: 'Notifications are not available right now.' });
+    return;
+  }
+  if (!takeRate(`push-test:${id}`, 5, 10 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many requests. Please wait a moment.' });
+    return;
+  }
+  if (!hasPushSubscriptions(id)) {
+    res.status(400).json({ error: 'Turn on notifications on this device first.' });
+    return;
+  }
+  try {
+    const sent = await sendPushToProfile(id, {
+      title: 'Ludo Royale',
+      body: 'Test notification. Push is on for this device.',
+      url: '/',
+      tag: `test-${Date.now()}`
+    });
+    if (sent === 0) {
+      res.status(502).json({ error: 'Could not send the test notification.' });
+      return;
+    }
+    res.json({ ok: true, sent });
+  } catch {
+    res.status(502).json({ error: 'Could not send the test notification.' });
+  }
 });
 
 app.patch('/api/profile', requireAuth, (req, res) => {
@@ -2021,7 +2054,7 @@ interface GameRuntime {
   offlineTimers: Map<string, NodeJS.Timeout>;
   offlineSince: Map<string, number>;
   epoch: number;
-  /** Solo games only: true while first place still pays the daily chip prize. */
+  /** Solo games only: true when first place can still take today's chip prize. */
   prizeEligible: boolean;
   /** Pending "it is your turn" phone reminder for an offline player. */
   pushTimer: NodeJS.Timeout | null;
@@ -2032,7 +2065,7 @@ interface PersistedGame {
   state: GameState;
   humanIds: string[];
   chat: ChatMessage[];
-  /** Solo games only: true when this game still carries the daily 100-chip prize. */
+  /** Solo games only: true when first place in this game can still take the daily 100-chip prize. */
   prizeEligible?: boolean;
   fair: {
     serverSeed: string;
@@ -2604,8 +2637,12 @@ function scheduleTurn(game: GameRuntime): void {
   if (game.state.phase === 'finished' || !game.seedReady || game.passTimer) return;
   if (game.turnTimer) clearTimeout(game.turnTimer);
   if (game.botTimer) clearTimeout(game.botTimer);
+  // A phone reminder armed for the previous player is stale once a new turn starts.
+  if (game.pushTimer) clearTimeout(game.pushTimer);
   game.turnTimer = null;
   game.botTimer = null;
+  game.pushTimer = null;
+  game.pushFor = null;
   const epoch = (game.epoch += 1);
   const local = Boolean(game.state.local);
   const player = currentPlayer(game);
@@ -2994,16 +3031,17 @@ function finishGame(game: GameRuntime): void {
     }
 
     if (state.solo) {
-      // Solo games against bots are free. First place can win the daily chip prize;
-      // the prize is paid only while this game's prize slot was free when it started.
+      // Solo games against bots are free. First place pays the daily chip prize
+      // while the prize is open; the first win of the day takes it.
+      // Solo play has a flat XP reward: table XP bonuses belong to paid tables.
       const levelBefore = record.level;
-      const xpGained = (won ? 150 : 40) + (tier?.xpBonus ?? 0);
+      const xpGained = won ? 150 : 40;
       let chipsDelta = 0;
       if (won) {
         record.stats.wins += 1;
         record.stats.streak += 1;
         record.stats.bestStreak = Math.max(record.stats.bestStreak, record.stats.streak);
-        if (game.prizeEligible && state.soloPrize && state.soloPrize > 0) {
+        if (game.prizeEligible && state.soloPrize && state.soloPrize > 0 && grantBotPrize(record.daily)) {
           record.chips += state.soloPrize;
           record.stats.chipsWon += state.soloPrize;
           chipsDelta = state.soloPrize;
@@ -3681,10 +3719,9 @@ function startBotMatch(socket: Socket, tier: TableTier): { ok: boolean; error?: 
 
   leaveRoomsForProfile(record.id);
   removeFromQueues(record.id);
-  // Solo games against bots are free. Each day the first BOT_DAILY_GAMES games
-  // started carry the 100-chip first-place prize; later games are free play.
-  const { prizeEligible } = consumeBotGame(record.daily);
-  saveRecord(record);
+  // Solo games against bots are free. Each UTC day the first win pays the
+  // 100-chip prize; losses and later wins are free play with no prize.
+  const prizeEligible = botPrizeAvailable(record.daily);
 
   const usedNames = new Set<string>();
   const players: GamePlayer[] = [humanPlayer(record, 'red')];

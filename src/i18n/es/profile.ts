@@ -140,9 +140,9 @@ const dict: Dict = {
   'What we store, why we store it, and how to delete it.':
     'Qué guardamos, por qué lo guardamos y cómo borrarlo.',
   'Terms of Use': 'Términos de uso',
-  '18+ free-play rules, fair play and purchase terms.':
-    'Reglas de juego gratis para mayores de 18, juego limpio y condiciones de compra.',
-  '18+ · Play chips only': '18+ · Solo fichas de juego',
+  'Free-play rules, fair play and purchase terms.':
+    'Reglas del juego gratis, juego limpio y condiciones de compra.',
+  'Play chips only': 'Solo fichas de juego',
   'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
     'Las fichas no tienen valor en efectivo y no se pueden canjear. Los anuncios son de demostración y nunca bloquean el juego.',
   'Delete account': 'Eliminar cuenta',
@@ -161,11 +161,11 @@ const dict: Dict = {
     'Los datos se usan solo para operar el juego, mantener el juego limpio y gestionar abusos. No vendemos datos personales. Puedes quitar a personas de tu lista de amigos en cualquier momento y puedes eliminar toda tu cuenta desde esta pantalla.',
   'Questions about your data can be sent to': 'Las preguntas sobre tus datos se pueden enviar a',
   'the support contact listed in the app': 'el contacto de soporte indicado en la app',
-  'This is a play-chips-only game for adults aged 18 and over.':
-    'Este es un juego solo de fichas para adultos de 18 años o más.',
+  'This is a play-chips-only game.':
+    'Este es un juego solo de fichas.',
   'Open the full Privacy Policy': 'Abrir la Política de Privacidad completa',
-  'Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Royale es un juego gratuito, solo de fichas, para jugadores de 18 años o más. Las fichas, los artículos y los objetos de la Bóveda no tienen valor en efectivo y no se pueden cambiar por dinero. Puedes jugar como invitado o añadir un correo, inicio de sesión con Google o con Microsoft para guardar tu progreso.',
+  'Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale es un juego gratuito, solo de fichas. Las fichas, los artículos y los objetos de la Bóveda no tienen valor en efectivo y no se pueden cambiar por dinero. Puedes jugar como invitado o añadir un correo, inicio de sesión con Google o con Microsoft para guardar tu progreso.',
   'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
     'Juega limpio. No uses bots, scripts, varias cuentas para aprovecharte de las mesas ni chat abusivo. Podemos retirar a jugadores que rompan las reglas. Los tiempos agotados y las desconexiones se rigen por las reglas del juego: tras varios tiempos agotados, o cuando termina el tiempo de reconexión, un bot completa el asiento y la entrada se queda en el bote.',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
@@ -249,6 +249,10 @@ const dict: Dict = {
   'Notifications are not available right now.': 'Las notificaciones no están disponibles ahora mismo.',
   'Notifications are not ready yet. Reload the app and try again.': 'Las notificaciones aún no están listas. Recarga la app e inténtalo de nuevo.',
   'Could not turn on notifications.': 'No se pudieron activar las notificaciones.',
+  'Send test notification': 'Enviar notificación de prueba',
+  'Test notification sent. Check your device.': 'Notificación de prueba enviada. Revisa tu dispositivo.',
+  'Turn on notifications on this device first.': 'Primero activa las notificaciones en este dispositivo.',
+  'Could not send the test notification.': 'No se pudo enviar la notificación de prueba.',
 };
 
 export default dict;

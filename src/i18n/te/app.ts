@@ -1,6 +1,6 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation, adverts and age gate (Telugu). */
+/** App shell, navigation and adverts (Telugu). */
 const dict: Dict = {
   'Daily ad rewards used. Come back tomorrow.': 'ఈ రోజు యాడ్ రివార్డ్స్ అయిపోయాయి. రేపు మళ్లీ రండి.',
   'Free Chips: finish a paid game to earn a credit': 'ఉచిత చిప్స్: క్రెడిట్ పొందడానికి ఒక పెయిడ్ గేమ్ పూర్తి చేయండి',
@@ -16,7 +16,6 @@ const dict: Dict = {
   'Advert progress': 'యాడ్ పురోగతి',
   'Advert {n} of {total}': 'యాడ్ {n} / {total}',
   Advertisement: 'ప్రకటన',
-  'BEFORE YOU PLAY': 'ఆడే ముందు',
   'Back online.': 'మళ్లీ ఆన్‌లైన్‌లో ఉన్నారు.',
   'Back out of waiting room': 'వెయిటింగ్ రూమ్ నుండి వెనుకకు',
   'Both ads watched.': 'రెండు యాడ్స్ చూశారు.',
@@ -36,13 +35,10 @@ const dict: Dict = {
   'Free Chips: watch ads for {chips} chips': 'ఉచిత చిప్స్: {chips} చిప్స్ కోసం యాడ్స్ చూడండి',
   Great: 'బాగుంది',
   'Hot food at your table, 24 hours a day.': 'మీ టేబుల్‌లో రోజంతా వేడి ఆహారం.',
-  'I am 18 or older': 'నా వయస్సు 18 లేదా ఎక్కువ',
-  'If you are under 18, close the app.': 'మీ వయస్సు 18 కంటే తక్కువైతే యాప్‌ను మూసివేయండి.',
   'Keep this screen open until both ads finish. The reward is paid at the end.':
     'రెండు యాడ్స్ పూర్తయ్యే వరకు ఈ స్క్రీన్‌ను తెరిచి ఉంచండి. రివార్డ్ చివరిలో ఇస్తారు.',
   'LV {level}': 'లెవెల్ {level}',
   'Late Night Bites': 'లేట్ నైట్ బైట్స్',
-  'Ludo Royale is for players 18 and over.': 'Ludo Royale 18 ఏళ్లు పైబడిన వారికి మాత్రమే.',
   'Main navigation': 'ప్రధాన నావిగేషన్',
   'New in the Vault': 'వాల్ట్‌లో కొత్తది',
   'New tables and late-night games every night.': 'ప్రతి రాత్రి కొత్త టేబుల్స్, చివరి వరకు ఆటలు.',
@@ -70,8 +66,6 @@ const dict: Dict = {
   'The Diamond Empire board is here': 'Diamond Empire బోర్డ్ వచ్చేసింది',
   'The Diamond collection drops this weekend.': 'డైమండ్ కలెక్షన్ ఈ వీకెండ్ వస్తోంది.',
   'The big table is calling': 'పెద్ద టేబుల్ మిమ్మల్ని పిలుస్తోంది',
-  'This is a free-play game with play chips only. Chips have no cash value and cannot be cashed out. By continuing, you confirm that you are 18 or older and accept the Terms and Privacy Policy in your Profile.':
-    'ఇది కేవలం ఆట చిప్స్‌తో ఆడే ఉచిత ఆట. చిప్స్‌కు నగదు విలువ లేదు, వాటిని డబ్బుగా మార్చుకోలేరు. కొనసాగించడం ద్వారా మీరు 18 ఏళ్లు లేదా ఎక్కువ వయస్సు ఉన్నవారని నిర్ధారిస్తున్నారు మరియు మీ ప్రొఫైల్‌లోని నిబంధనలు, గోప్యతా విధానాన్ని అంగీకరిస్తున్నారు.',
   'Timeout {count} of {max}. {left} left before you are removed.':
     'టైమ్‌అవుట్ {count}/{max}. మిమ్మల్ని తీసేసే ముందు ఇంకా {left} మిగిలాయి.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':

@@ -140,9 +140,9 @@ const dict: Dict = {
   'What we store, why we store it, and how to delete it.':
     'અમે શું રાખીએ છીએ, કેમ રાખીએ છીએ, અને તે કેવી રીતે ડિલીટ કરવું.',
   'Terms of Use': 'વપરાશની શરતો',
-  '18+ free-play rules, fair play and purchase terms.':
-    '18+ મફત રમતના નિયમો, ન્યાયી રમત અને ખરીદીની શરતો.',
-  '18+ · Play chips only': '18+ · ફક્ત રમતની ચિપ્સ',
+  'Free-play rules, fair play and purchase terms.':
+    'મફત રમતના નિયમો, ન્યાયી રમત અને ખરીદીની શરતો.',
+  'Play chips only': 'ફક્ત રમતની ચિપ્સ',
   'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
     'ચિપ્સની કોઈ રોકડ કિંમત નથી અને તેને રોકડમાં બદલી શકાતી નથી. જાહેરાતો ડેમો બૅનર છે અને રમતને ક્યારેય રોકતી નથી.',
   'Delete account': 'ખાતું ડિલીટ કરો',
@@ -161,11 +161,10 @@ const dict: Dict = {
     'ડેટા ફક્ત રમત ચલાવવા, રમત ન્યાયી રાખવા અને દુરુપયોગ સંભાળવા વપરાય છે. અમે વ્યક્તિગત ડેટા વેચતા નથી. તમે ગમે ત્યારે તમારી મિત્રોની યાદીમાંથી લોકોને દૂર કરી શકો છો, અને આ સ્ક્રીન પરથી તમારું આખું ખાતું ડિલીટ કરી શકો છો.',
   'Questions about your data can be sent to': 'તમારા ડેટા વિશે પ્રશ્નો મોકલી શકાય છે',
   'the support contact listed in the app': 'એપમાં દર્શાવેલા સપોર્ટ સંપર્ક પર',
-  'This is a play-chips-only game for adults aged 18 and over.':
-    'આ 18 વર્ષ કે તેથી વધુની ઉંમરના પુખ્તો માટે ફક્ત રમતની ચિપ્સવાળી રમત છે.',
+  'This is a play-chips-only game.': 'આ ફક્ત રમતની ચિપ્સવાળી રમત છે.',
   'Open the full Privacy Policy': 'સંપૂર્ણ ગોપનીયતા નીતિ ખોલો',
-  'Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Royale 18 વર્ષ કે તેથી વધુની ઉંમરના ખિલાડીઓ માટે મફત, ફક્ત રમતની ચિપ્સવાળી રમત છે. ચિપ્સ, કોસ્મેટિક્સ અને વોલ્ટ આઇટમની કોઈ રોકડ કિંમત નથી અને તેને પૈસામાં બદલી શકાતી નથી. તમે મહેમાન તરીકે રમી શકો છો અથવા પ્રગતિ સાચવવા ઇમેઇલ, Google સાઇન-ઇન કે Microsoft સાઇન-ઇન ઉમેરી શકો છો.',
+  'Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale મફત, ફક્ત રમતની ચિપ્સવાળી રમત છે. ચિપ્સ, કોસ્મેટિક્સ અને વોલ્ટ આઇટમની કોઈ રોકડ કિંમત નથી અને તેને પૈસામાં બદલી શકાતી નથી. તમે મહેમાન તરીકે રમી શકો છો અથવા પ્રગતિ સાચવવા ઇમેઇલ, Google સાઇન-ઇન કે Microsoft સાઇન-ઇન ઉમેરી શકો છો.',
   'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
     'ન્યાયી રમો. બોટ, સ્ક્રિપ્ટ, ટેબલનો ગેરફાયદો લેવા અનેક ખાતાં કે ગાળોવાળી ચેટ વાપરશો નહીં. નિયમ તોડનાર ખિલાડીઓને અમે દૂર કરી શકીએ છીએ. ટાઇમઆઉટ અને ડિસ્કનેક્ટ રમતના નિયમો હેઠળ આવે છે: વારંવાર ટાઇમઆઉટ થાય કે ફરી જોડાવાનો સમય પૂરો થાય તો બોટ સીટ પૂરી કરે છે અને એન્ટ્રી પોટમાં રહે છે.',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
@@ -253,7 +252,11 @@ const dict: Dict = {
   'Notifications are not available right now.': 'હમણાં નોટિફિકેશન ઉપલબ્ધ નથી.',
   'Notifications are not ready yet. Reload the app and try again.':
     'નોટિફિકેશન હજી તૈયાર નથી. એપ ફરી લોડ કરો અને ફરી પ્રયાસ કરો.',
-  'Could not turn on notifications.': 'નોટિફિકેશન ચાલુ કરી શકાયા નથી.'
+  'Could not turn on notifications.': 'નોટિફિકેશન ચાલુ કરી શકાયા નથી.',
+  'Send test notification': 'પરીક્ષણ નોટિફિકેશન મોકલો',
+  'Test notification sent. Check your device.': 'પરીક્ષણ નોટિફિકેશન મોકલાયું છે. તમારું ઉપકરણ તપાસો.',
+  'Turn on notifications on this device first.': 'પહેલાં આ ઉપકરણ પર નોટિફિકેશન ચાલુ કરો.',
+  'Could not send the test notification.': 'પરીક્ષણ નોટિફિકેશન મોકલી શકાયું નથી.'
 };
 
 export default dict;

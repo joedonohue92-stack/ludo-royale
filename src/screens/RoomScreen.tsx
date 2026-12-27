@@ -73,7 +73,7 @@ export function RoomScreen({
   const inviteLink = `${window.location.origin}${window.location.pathname}?room=${room.code}`;
   const fillBots = Boolean(room.fillBots);
 
-  /* Opens WhatsApp with a ready-to-send invite. If pop-ups are blocked, fall back to the share sheet. */
+  /* Opens WhatsApp with a ready-to-send invite. If the pop-up is blocked, fall back to the share sheet, then to copying the link. */
   const shareOnWhatsApp = () => {
     const text = t('Play Ludo Royale with me! Room code {code}. Tap to join: {link}', {
       code: room.code,
@@ -82,7 +82,10 @@ export function RoomScreen({
     const shareUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
     let opened: Window | null = null;
     try {
-      opened = window.open(shareUrl, '_blank', 'noopener,noreferrer');
+      // Do not pass "noopener" here: window.open then returns null even when the
+      // tab opens, and the fallbacks would run as well. Cut the opener link by hand.
+      opened = window.open(shareUrl, '_blank');
+      if (opened) opened.opener = null;
     } catch {
       opened = null;
     }

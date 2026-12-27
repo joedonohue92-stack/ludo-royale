@@ -140,9 +140,9 @@ const dict: Dict = {
   'What we store, why we store it, and how to delete it.':
     'మేము ఏమి ఉంచుతాము, ఎందుకు ఉంచుతాము, ఎలా తొలగించాలి.',
   'Terms of Use': 'వినియోగ నిబంధనలు',
-  '18+ free-play rules, fair play and purchase terms.':
-    '18+ ఉచిత ఆట నియమాలు, న్యాయ ఆట మరియు కొనుగోలు నిబంధనలు.',
-  '18+ · Play chips only': '18+ · ప్లే చిప్స్ మాత్రమే',
+  'Free-play rules, fair play and purchase terms.':
+    'ఉచిత ఆట నియమాలు, న్యాయ ఆట మరియు కొనుగోలు నిబంధనలు.',
+  'Play chips only': 'ప్లే చిప్స్ మాత్రమే',
   'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
     'చిప్స్‌కు నగదు విలువ లేదు, వాటిని డబ్బుగా మార్చలేరు. ప్రకటనలు డెమో బ్యానర్లు, అవి ఆటను ఎప్పుడూ ఆపవు.',
   'Delete account': 'ఖాతా తొలగించండి',
@@ -161,11 +161,10 @@ const dict: Dict = {
     'డేటాను ఆటను నడపడానికి, ఆటను న్యాయంగా ఉంచడానికి మరియు దుర్వినియోగాన్ని నిర్వహించడానికి మాత్రమే వాడుతాము. మేము వ్యక్తిగత డేటాను అమ్మము. మీరు ఎప్పుడైనా మీ ఫ్రెండ్స్ జాబితా నుండి వ్యక్తులను తీసివేయవచ్చు, ఈ స్క్రీన్ నుండి మీ మొత్తం ఖాతాను తొలగించవచ్చు.',
   'Questions about your data can be sent to': 'మీ డేటా గురించిన ప్రశ్నలను ఇక్కడికి పంపవచ్చు:',
   'the support contact listed in the app': 'యాప్‌లో ఉన్న సపోర్ట్ సంప్రదింపు',
-  'This is a play-chips-only game for adults aged 18 and over.':
-    'ఇది 18 ఏళ్లు మరియు పైబడిన వయోజనుల కోసం ప్లే-చిప్స్ మాత్రమే ఉన్న ఆట.',
+  'This is a play-chips-only game.': 'ఇది ప్లే-చిప్స్ మాత్రమే ఉన్న ఆట.',
   'Open the full Privacy Policy': 'పూర్తి గోప్యతా విధానం తెరవండి',
-  'Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Royale అనేది 18 ఏళ్లు మరియు పైబడిన ఆటగాళ్ల కోసం ఉచితంగా ఆడే, ప్లే-చిప్స్ మాత్రమే ఉన్న ఆట. చిప్స్, కాస్మెటిక్స్ మరియు వాల్ట్ వస్తువులకు నగదు విలువ లేదు, వాటిని డబ్బుకు మార్చలేరు. మీరు అతిథిగా ఆడవచ్చు లేదా మీ ప్రగతిని ఉంచుకోవడానికి ఇమెయిల్, Google సైన్-ఇన్ లేదా Microsoft సైన్-ఇన్ జోడించవచ్చు.',
+  'Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale అనేది ఉచితంగా ఆడే, ప్లే-చిప్స్ మాత్రమే ఉన్న ఆట. చిప్స్, కాస్మెటిక్స్ మరియు వాల్ట్ వస్తువులకు నగదు విలువ లేదు, వాటిని డబ్బుకు మార్చలేరు. మీరు అతిథిగా ఆడవచ్చు లేదా మీ ప్రగతిని ఉంచుకోవడానికి ఇమెయిల్, Google సైన్-ఇన్ లేదా Microsoft సైన్-ఇన్ జోడించవచ్చు.',
   'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
     'న్యాయంగా ఆడండి. బాట్‌లు, స్క్రిప్ట్‌లు, టేబుల్స్‌ను దోచుకోవడానికి పలు ఖాతాలు లేదా దుర్భాషల చాట్ వాడకండి. నియమాలు ఉల్లంఘించే ఆటగాళ్లను మేము తొలగించవచ్చు. టైమౌట్‌లు మరియు డిస్‌కనెక్ట్‌లు ఆట నియమాల ప్రకారం నిర్వహించబడతాయి: పదే పదే టైమౌట్‌ల తర్వాత లేదా రీకనెక్ట్ సమయం ముగిసిన తర్వాత, బాట్ ఆ సీటును పూర్తి చేస్తుంది మరియు ఎంట్రీ పాట్‌లో ఉండిపోతుంది.',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
@@ -253,7 +252,11 @@ const dict: Dict = {
   'Notifications are not available right now.': 'నోటిఫికేషన్లు ఇప్పుడు అందుబాటులో లేవు.',
   'Notifications are not ready yet. Reload the app and try again.':
     'నోటిఫికేషన్లు ఇంకా సిద్ధంగా లేవు. యాప్‌ను రీలోడ్ చేసి మళ్లీ ప్రయత్నించండి.',
-  'Could not turn on notifications.': 'నోటిఫికేషన్లను ఆన్ చేయలేకపోయాం.'
+  'Could not turn on notifications.': 'నోటిఫికేషన్లను ఆన్ చేయలేకపోయాం.',
+  'Send test notification': 'పరీక్ష నోటిఫికేషన్ పంపండి',
+  'Test notification sent. Check your device.': 'పరీక్ష నోటిఫికేషన్ పంపబడింది. మీ పరికరంలో చూడండి.',
+  'Turn on notifications on this device first.': 'మొదట ఈ పరికరంలో నోటిఫికేషన్లను ఆన్ చేయండి.',
+  'Could not send the test notification.': 'పరీక్ష నోటిఫికేషన్ పంపలేకపోయాం.'
 };
 
 export default dict;

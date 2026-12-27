@@ -1,6 +1,6 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation, adverts and age gate (French). */
+/** App shell, navigation and adverts (French). */
 const dict: Dict = {
   'Daily ad rewards used. Come back tomorrow.': 'Récompenses publicitaires du jour épuisées. Revenez demain.',
   'Free Chips: finish a paid game to earn a credit':
@@ -18,7 +18,6 @@ const dict: Dict = {
   'Advert progress': 'Progression de la publicité',
   'Advert {n} of {total}': 'Publicité {n} sur {total}',
   Advertisement: 'Publicité',
-  'BEFORE YOU PLAY': 'AVANT DE JOUER',
   'Back online.': 'De retour en ligne.',
   'Back out of waiting room': 'Quitter la salle d’attente',
   'Both ads watched.': 'Les deux publicités sont terminées.',
@@ -38,13 +37,10 @@ const dict: Dict = {
   'Free Chips: watch ads for {chips} chips': 'Jetons gratuits : regardez des publicités pour {chips} jetons',
   Great: 'Super',
   'Hot food at your table, 24 hours a day.': 'Des plats chauds à votre table, 24 heures sur 24.',
-  'I am 18 or older': 'J’ai 18 ans ou plus',
-  'If you are under 18, close the app.': 'Si vous avez moins de 18 ans, fermez l’application.',
   'Keep this screen open until both ads finish. The reward is paid at the end.':
     'Gardez cet écran ouvert jusqu’à la fin des deux publicités. La récompense est versée à la fin.',
   'LV {level}': 'Niv. {level}',
   'Late Night Bites': 'Bouchées de nuit',
-  'Ludo Royale is for players 18 and over.': 'Ludo Royale est réservé aux joueurs de 18 ans ou plus.',
   'Main navigation': 'Navigation principale',
   'New in the Vault': 'Nouveau au Coffre',
   'New tables and late-night games every night.': 'De nouvelles tables et des parties de nuit chaque soir.',
@@ -72,8 +68,6 @@ const dict: Dict = {
   'The Diamond Empire board is here': 'Le plateau Empire de diamant est arrivé',
   'The Diamond collection drops this weekend.': 'La collection Diamant sort ce week-end.',
   'The big table is calling': 'La grande table vous appelle',
-  'This is a free-play game with play chips only. Chips have no cash value and cannot be cashed out. By continuing, you confirm that you are 18 or older and accept the Terms and Privacy Policy in your Profile.':
-    'Ceci est un jeu de loisir avec des jetons virtuels uniquement. Les jetons n’ont aucune valeur monétaire et ne peuvent pas être encaissés. En continuant, vous confirmez avoir 18 ans ou plus et accepter les Conditions et la Politique de confidentialité dans votre Profil.',
   'Timeout {count} of {max}. {left} left before you are removed.':
     'Temps écoulé {count} sur {max}. Il vous reste {left} avant d’être retiré.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':

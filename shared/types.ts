@@ -107,10 +107,8 @@ export interface DailyStatus {
   adCredits: number;
   /** True when the player can claim chip adverts now: a credit is ready and daily claims are left. */
   adChipAvailable: boolean;
-  /** Solo games against bots played today (prize games and free games in all). */
-  botGamesToday: number;
-  /** Prize solo games against bots still free to play today. */
-  botGamesLeft: number;
+  /** True while today's solo bot prize is open: the first win of the day pays it. */
+  botPrizeAvailable: boolean;
 }
 
 export interface FairState {
@@ -220,7 +218,7 @@ export interface GameState {
   private: boolean;
   /** True for a solo game against bots: no entry fee, and first place can win a chip prize. */
   solo?: boolean;
-  /** Chips paid to first place in this solo game (0 when today's prize games are used up). */
+  /** Chips paid to first place in this solo game (0 when today's prize is already won). */
   soloPrize?: number;
   /** True for pass-and-play on one phone: every human seat is played from the owner's screen. */
   local?: boolean;

@@ -1,6 +1,6 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation, adverts and age gate (Hindi). */
+/** App shell, navigation and adverts (Hindi). */
 const dict: Dict = {
   'Daily ad rewards used. Come back tomorrow.': 'आज के विज्ञापन इनाम पूरे हुए। कल फिर आएँ।',
   'Free Chips: finish a paid game to earn a credit': 'मुफ़्त चिप्स: क्रेडिट पाने के लिए एक पेड गेम पूरा करें',
@@ -16,7 +16,6 @@ const dict: Dict = {
   'Advert progress': 'विज्ञापन की प्रगति',
   'Advert {n} of {total}': 'विज्ञापन {n} / {total}',
   Advertisement: 'विज्ञापन',
-  'BEFORE YOU PLAY': 'खेलने से पहले',
   'Back online.': 'फिर से ऑनलाइन।',
   'Back out of waiting room': 'वेटिंग रूम से बाहर निकलें',
   'Both ads watched.': 'दोनों विज्ञापन देख लिए गए।',
@@ -36,13 +35,10 @@ const dict: Dict = {
   'Free Chips: watch ads for {chips} chips': 'मुफ़्त चिप्स: विज्ञापन देखकर {chips} चिप्स पाएँ',
   Great: 'बढ़िया',
   'Hot food at your table, 24 hours a day.': 'आपकी टेबल पर गरम खाना, 24 घंटे।',
-  'I am 18 or older': 'मेरी उम्र 18 या उससे ज़्यादा है',
-  'If you are under 18, close the app.': 'अगर आपकी उम्र 18 से कम है, तो ऐप बंद करें।',
   'Keep this screen open until both ads finish. The reward is paid at the end.':
     'दोनों विज्ञापन खत्म होने तक यह स्क्रीन खुली रखें। इनाम अंत में दिया जाता है।',
   'LV {level}': 'स्तर {level}',
   'Late Night Bites': 'नाइट बाइट्स',
-  'Ludo Royale is for players 18 and over.': 'Ludo Royale 18 वर्ष या उससे ज़्यादा उम्र के खिलाड़ियों के लिए है।',
   'Main navigation': 'मुख्य नेविगेशन',
   'New in the Vault': 'वॉल्ट में नया',
   'New tables and late-night games every night.': 'हर रात नई टेबलें और देर रात के खेल।',
@@ -70,8 +66,6 @@ const dict: Dict = {
   'The Diamond Empire board is here': 'Diamond Empire बोर्ड आ गया है',
   'The Diamond collection drops this weekend.': 'Diamond कलेक्शन इस वीकेंड आ रहा है।',
   'The big table is calling': 'बड़ी टेबल बुला रही है',
-  'This is a free-play game with play chips only. Chips have no cash value and cannot be cashed out. By continuing, you confirm that you are 18 or older and accept the Terms and Privacy Policy in your Profile.':
-    'यह सिर्फ़ खेलने की चिप्स वाला मुफ़्त खेल है। चिप्स की कोई नकद कीमत नहीं है और इन्हें नकद में नहीं बदला जा सकता। आगे बढ़ने पर आप पुष्टि करते हैं कि आपकी उम्र 18 या उससे ज़्यादा है और आप अपनी प्रोफ़ाइल में दी गई शर्तें और प्राइवेसी नीति स्वीकार करते हैं।',
   'Timeout {count} of {max}. {left} left before you are removed.':
     'टाइमआउट {count} / {max}। हटाए जाने से पहले {left} बाकी हैं।',
   'Timeout {max} of {max}. The next timeout removes you from the game.':

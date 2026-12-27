@@ -6,7 +6,6 @@ import {
   AD_MAX_SECONDS,
   AD_MIN_SECONDS,
   AD_REWARD_CHIPS,
-  BOT_DAILY_GAMES,
   BOT_WIN_REWARD,
   DAILY_LOGIN_REWARDS,
   DAILY_WHEEL_SEGMENTS,
@@ -18,12 +17,12 @@ import {
   megaSpinPrize
 } from '../shared/catalog';
 import {
-  botGamesToday,
+  botPrizeAvailable,
   computeDailyStatus,
   consumeAdCredit,
-  consumeBotGame,
   freshDailyRecord,
   grantAdCredit,
+  grantBotPrize,
   utcDayKey
 } from '../shared/daily';
 
@@ -105,36 +104,24 @@ test('ad credits: one per finished paid game, three claims a day, no carry-over'
   assert.equal(consumeAdCredit(record, nextDay), false);
 });
 
-test('solo bot prize: the first three games a day carry the 100-chip prize, then free play, reset next UTC day', () => {
-  assert.equal(BOT_DAILY_GAMES, 3);
+test('solo bot prize: the first win each UTC day pays 100 chips, later wins are free play, reset next UTC day', () => {
   assert.equal(BOT_WIN_REWARD, 100);
   const day = Date.UTC(2026, 11, 26, 12, 0, 0);
   const record = freshDailyRecord();
-  assert.equal(botGamesToday(record, day), 0);
-  let status = computeDailyStatus(record, day);
-  assert.equal(status.botGamesToday, 0);
-  assert.equal(status.botGamesLeft, 3);
+  assert.equal(botPrizeAvailable(record, day), true);
+  assert.equal(computeDailyStatus(record, day).botPrizeAvailable, true);
 
-  for (let i = 1; i <= 3; i += 1) {
-    const result = consumeBotGame(record, day);
-    assert.equal(result.prizeEligible, true);
-    assert.equal(result.gamesUsed, i);
-    assert.equal(result.limit, 3);
-  }
+  // The first win pays, and the prize closes for the rest of the day.
+  assert.equal(grantBotPrize(record, day), true);
+  assert.equal(botPrizeAvailable(record, day), false);
+  assert.equal(computeDailyStatus(record, day).botPrizeAvailable, false);
 
-  // The fourth game of the day is free play with no prize.
-  const fourth = consumeBotGame(record, day);
-  assert.equal(fourth.prizeEligible, false);
-  assert.equal(fourth.gamesUsed, 4);
-  status = computeDailyStatus(record, day);
-  assert.equal(status.botGamesToday, 4);
-  assert.equal(status.botGamesLeft, 0);
+  // A second win the same day is free play; a loss never calls grantBotPrize.
+  assert.equal(grantBotPrize(record, day), false);
 
-  // A new UTC day brings three fresh prize games and keeps no leftovers.
+  // A new UTC day opens one fresh prize and keeps no leftovers.
   const nextDay = day + 24 * 60 * 60 * 1000;
-  assert.equal(botGamesToday(record, nextDay), 0);
-  status = computeDailyStatus(record, nextDay);
-  assert.equal(status.botGamesToday, 0);
-  assert.equal(status.botGamesLeft, 3);
-  assert.equal(consumeBotGame(record, nextDay).prizeEligible, true);
+  assert.equal(botPrizeAvailable(record, nextDay), true);
+  assert.equal(computeDailyStatus(record, nextDay).botPrizeAvailable, true);
+  assert.equal(grantBotPrize(record, nextDay), true);
 });

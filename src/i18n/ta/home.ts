@@ -117,10 +117,10 @@ const dict: Dict = {
   'Pot {amount}': 'பாட் {amount}',
   'Needs 4 players · no bots': '4 வீரர்கள் தேவை · பாட்கள் இல்லை',
   'Pass and play on this phone': 'இந்த போனிலேயே பாஸ் அண்ட் பிளே',
-  'Vs bots is free: {left} of {total} prize games left today. First place wins {chips} chips.':
-    'பாட்களுடன் விளையாடுவது இலவசம்: இன்று {total} பரிசு ஆட்டங்களில் {left} மீதம் உள்ளன. முதல் இடம் வந்தால் {chips} சிப்ஸ்.',
-  'Vs bots is free: today’s prize games are used. Free play only until tomorrow.':
-    'பாட்களுடன் விளையாடுவது இலவசம்: இன்றைய பரிசு ஆட்டங்கள் முடிந்தன. நாளை வரை இலவச விளையாட்டு மட்டுமே.',
+  'Vs bots is free: your first win today pays {chips} chips.':
+    'பாட்களுடன் விளையாடுவது இலவசம்: இன்று உங்கள் முதல் வெற்றி {chips} சிப்ஸ் தரும்.',
+  'Vs bots is free: you won today’s prize. Free play until tomorrow.':
+    'பாட்களுடன் விளையாடுவது இலவசம்: இன்றைய பரிசை நீங்கள் வென்றுவிட்டீர்கள். நாளை வரை இலவச விளையாட்டு.',
   'Play together on one phone': 'ஒரே போனில் ஒன்றாக விளையாடுங்கள்',
   'Players take turns on this device. Free to play: no chips or XP change hands.':
     'வீரர்கள் இந்தச் சாதனத்தில் முறை வைத்து விளையாடுவார்கள். இலவச விளையாட்டு: சிப்ஸ் அல்லது XP மாறாது.',

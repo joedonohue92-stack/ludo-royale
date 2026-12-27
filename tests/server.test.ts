@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
+import http from 'node:http';
 import net from 'node:net';
+import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -152,8 +154,7 @@ async function getProfile(url: string, token: string) {
         daily: {
           adCredits: number;
           adChipAvailable: boolean;
-          botGamesToday: number;
-          botGamesLeft: number;
+          botPrizeAvailable: boolean;
         };
         friends: { playerId: string; name: string }[];
         friendRequests: { playerId: string; name: string }[];
@@ -1062,7 +1063,7 @@ test('quick match needs all four real players and never fills seats with bots', 
   }
 });
 
-test('play bots is free solo play: first place wins 100 chips for three games a day and never grants ad credit', async (t) => {
+test('play bots is free solo play: the first win each day pays 100 chips, later games are free play and never grant ad credit', async (t) => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-solo-'));
   const port = await freePort();
   const env = { DISCONNECT_GRACE_MS: '20000' };
@@ -1086,11 +1087,10 @@ test('play bots is free solo play: first place wins 100 chips for three games a 
   assert.equal(state.pot, 0);
   assert.equal(state.soloPrize, 100);
 
-  // Entry is free and the first game of the day carries the 100-chip prize.
+  // Entry is free and the prize is open at the start of the first game of the day.
   let profile = await getProfile(server.url, player.token);
   assert.equal(profile.body.profile.chips, STARTING_CHIPS);
-  assert.equal(profile.body.profile.daily.botGamesToday, 1);
-  assert.equal(profile.body.profile.daily.botGamesLeft, 2);
+  assert.equal(profile.body.profile.daily.botPrizeAvailable, true);
   socket.disconnect();
   await server.stop();
 
@@ -1135,7 +1135,6 @@ test('play bots is free solo play: first place wins 100 chips for three games a 
   const ended = await endPromise;
   assert.equal(ended.state.phase, 'finished');
   assert.equal(ended.state.winnerId, player.profile.id);
-  socket.disconnect();
 
   // First place pays the 100-chip prize plus the usual first-win level-up bonus; no ad credit.
   const reward = ended.rewards[player.profile.id];
@@ -1149,15 +1148,30 @@ test('play bots is free solo play: first place wins 100 chips for three games a 
   assert.equal(profile.body.profile.daily.adCredits, 0);
   assert.equal(profile.body.profile.daily.adChipAvailable, false);
   assert.equal(profile.body.profile.stats.games, 1);
+  assert.equal(profile.body.profile.daily.botPrizeAvailable, false, 'the first win took today’s prize');
 
-  // Three prize games a day: after them, solo games stay free but carry no prize.
+  // One prize win a day: the next game is free play and carries no prize.
+  const secondStart = waitForEvent<{ state: GameState }>(socket, 'game:start');
+  const second = await emitAck(socket, 'bots:start', { tierId: 'fremont' });
+  assert.equal(second.ok, true, JSON.stringify(second));
+  const secondState = (await secondStart).state;
+  assert.equal(secondState.solo, true);
+  assert.equal(secondState.soloPrize, 0);
+  assert.equal(secondState.entry, 0);
+  assert.equal(secondState.players.length, 4);
+  profile = await getProfile(server.url, player.token);
+  assert.equal(profile.body.profile.daily.botPrizeAvailable, false);
+  const forfeitSecond = await emitAck(socket, 'game:forfeit');
+  assert.equal(forfeitSecond.ok, true, JSON.stringify(forfeitSecond));
+  socket.disconnect();
+
+  // A previous day's prize win does not close today's prize.
   await server.stop();
   const db2 = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
   try {
     const row = db2.prepare('SELECT data FROM profiles WHERE id = ?').get(player.profile.id) as { data: string };
     const data = JSON.parse(row.data);
-    data.daily.botDay = new Date().toISOString().slice(0, 10);
-    data.daily.botGames = 3;
+    data.daily.botWinDay = '2020-01-01';
     db2.prepare('UPDATE profiles SET data = ? WHERE id = ?').run(JSON.stringify(data), player.profile.id);
   } finally {
     db2.close();
@@ -1166,18 +1180,17 @@ test('play bots is free solo play: first place wins 100 chips for three games a 
   const socket2 = await connectSocket(server.url, player.token);
   t.after(() => socket2.disconnect());
   profile = await getProfile(server.url, player.token);
-  assert.equal(profile.body.profile.daily.botGamesLeft, 0);
-  const fourthStart = waitForEvent<{ state: GameState }>(socket2, 'game:start');
-  const fourth = await emitAck(socket2, 'bots:start', { tierId: 'fremont' });
-  assert.equal(fourth.ok, true, JSON.stringify(fourth));
-  const fourthState = (await fourthStart).state;
-  assert.equal(fourthState.solo, true);
-  assert.equal(fourthState.soloPrize, 0);
-  assert.equal(fourthState.entry, 0);
-  assert.equal(fourthState.players.length, 4);
+  assert.equal(profile.body.profile.daily.botPrizeAvailable, true);
+  const thirdStart = waitForEvent<{ state: GameState }>(socket2, 'game:start');
+  const third = await emitAck(socket2, 'bots:start', { tierId: 'fremont' });
+  assert.equal(third.ok, true, JSON.stringify(third));
+  const thirdState = (await thirdStart).state;
+  assert.equal(thirdState.solo, true);
+  assert.equal(thirdState.soloPrize, 100);
+  assert.equal(thirdState.entry, 0);
+  assert.equal(thirdState.players.length, 4);
   profile = await getProfile(server.url, player.token);
-  assert.equal(profile.body.profile.daily.botGamesLeft, 0);
-  assert.equal(profile.body.profile.daily.botGamesToday, 4, 'the free fourth game still counts toward the day');
+  assert.equal(profile.body.profile.daily.botPrizeAvailable, true);
 });
 
 test('friend requests wait for an answer and only an accept links both players', async (t) => {
@@ -1958,7 +1971,6 @@ test('a live game survives a graceful restart', async (t) => {
   assert.equal(me!.connected, true);
   const profile = await getProfile(server.url, player.token);
   assert.equal(profile.body.profile.chips, STARTING_CHIPS, 'solo games are free');
-  assert.equal(profile.body.profile.daily.botGamesToday, 1);
 });
 
 test('private rematch reopens a free room with the same table', async (t) => {
@@ -2089,9 +2101,11 @@ test('private rematch reopens a free room with the same table', async (t) => {
 test('play goes on for second place after the first finish, and second place gets the entry back', async (t) => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-second-'));
   const port = await freePort();
+  // A long turn clock keeps the restored snapshot stable while the two test
+  // players reconnect; a 500 ms clock could time out under parallel test load.
   const env = {
     DISCONNECT_GRACE_MS: '20000',
-    TURN_WAIT_MS: '500'
+    TURN_WAIT_MS: '4000'
   };
   let server = await startServer(env, { dataDir, port });
   t.after(async () => {
@@ -2527,7 +2541,6 @@ test('pass and play runs local seats with bots, has no turn clock and pays no re
   const profile = await getProfile(server.url, player.token);
   assert.equal(profile.body.profile.chips, STARTING_CHIPS);
   assert.equal(profile.body.profile.stats.games, 0);
-  assert.equal(profile.body.profile.daily.botGamesToday, 0);
 
   // Four people on one phone: no bots, seats named Player 2 to Player 4.
   const four = await emitAck(socket, 'local:start', { tierId: 'fremont', humans: 4, fillBots: true });
@@ -2585,6 +2598,18 @@ test('push notifications expose a VAPID key, store device subscriptions and vali
       body: JSON.stringify(body)
     });
 
+  // A test notification needs a signed-in player with a subscribed device.
+  const testPush = (token: string) =>
+    fetch(`${server.url}/api/push/test`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': token },
+      body: '{}'
+    });
+  assert.equal((await testPush('')).status, 401);
+  const noDevice = await testPush(player.token);
+  assert.equal(noDevice.status, 400);
+  assert.deepEqual(await noDevice.json(), { error: 'Turn on notifications on this device first.' });
+
   // Bad subscriptions are refused; the endpoint must be https with real key sizes.
   assert.equal((await subscribe({ endpoint, keys: validKeys }, false)).status, 401);
   assert.equal((await subscribe({ endpoint: 'http://insecure.example/push', keys: validKeys })).status, 400);
@@ -2622,9 +2647,47 @@ test('push notifications expose a VAPID key, store device subscriptions and vali
   } finally {
     db.close();
   }
+  // A test notification goes to the subscribed device. The receiver is a local
+  // HTTP server; the stored row skips the https check that subscribe applies.
+  let receivedHeaders: http.IncomingHttpHeaders = {};
+  let receivedBytes = 0;
+  const receiver = http.createServer((req, res) => {
+    req.on('data', (chunk: Buffer) => {
+      receivedBytes += chunk.length;
+    });
+    req.on('end', () => {
+      receivedHeaders = req.headers;
+      res.writeHead(201, { 'Content-Type': 'text/plain' });
+      res.end('ok');
+    });
+  });
+  await new Promise<void>((resolve) => receiver.listen(0, '127.0.0.1', resolve));
+  t.after(
+    () =>
+      new Promise<void>((resolve) => {
+        receiver.closeAllConnections();
+        receiver.close(() => resolve());
+      })
+  );
+  const receiverPort = (receiver.address() as AddressInfo).port;
+  const localEndpoint = `http://127.0.0.1:${receiverPort}/push/test-device`;
+  db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
+  try {
+    db.prepare(
+      'INSERT OR REPLACE INTO push_subscriptions (endpoint, profile_id, p256dh, auth, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)'
+    ).run(localEndpoint, player.profile.id, validKeys.p256dh, validKeys.auth, Date.now(), Date.now());
+  } finally {
+    db.close();
+  }
   server = await startServer({}, { dataDir, port });
+  const tested = await testPush(player.token);
+  assert.equal(tested.status, 200, server.logs());
+  assert.deepEqual(await tested.json(), { ok: true, sent: 1 });
+  assert.match(String(receivedHeaders.authorization), /^vapid t=[^,]+, k=/);
+  assert.equal(receivedHeaders['content-encoding'], 'aes128gcm');
+  assert.ok(receivedBytes > 20, 'the test notification has an encrypted body');
 
-  // PUSH_ENABLED=0 turns push off in the client config.
+  // PUSH_ENABLED=0 turns push off in the client config and refuses test sends.
   const offServer = await startServer({ PUSH_ENABLED: '0' });
   t.after(() => offServer.stop());
   const offConfig = (await (await fetch(`${offServer.url}/api/config`)).json()) as {
@@ -2633,4 +2696,12 @@ test('push notifications expose a VAPID key, store device subscriptions and vali
   };
   assert.equal(offConfig.pushEnabled, false);
   assert.equal(offConfig.vapidPublicKey, '');
+  const offPlayer = await createSession(offServer.url);
+  const offTest = await fetch(`${offServer.url}/api/push/test`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-session-token': offPlayer.token },
+    body: '{}'
+  });
+  assert.equal(offTest.status, 503);
+  assert.deepEqual(await offTest.json(), { error: 'Notifications are not available right now.' });
 });

@@ -140,9 +140,9 @@ const dict: Dict = {
   'What we store, why we store it, and how to delete it.':
     'आम्ही काय साठवतो, का साठवतो आणि ते कसे हटवायचे.',
   'Terms of Use': 'वापरण्याच्या अटी',
-  '18+ free-play rules, fair play and purchase terms.':
-    '18+ मोफत खेळाचे नियम, निष्पक्ष खेळ आणि खरेदीच्या अटी.',
-  '18+ · Play chips only': '18+ · फक्त खेळाचे चिप्स',
+  'Free-play rules, fair play and purchase terms.':
+    'मोफत खेळाचे नियम, निष्पक्ष खेळ आणि खरेदीच्या अटी.',
+  'Play chips only': 'फक्त खेळाचे चिप्स',
   'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
     'चिप्सना रोख मूल्य नाही आणि ते रोखीत बदलता येत नाहीत. जाहिराती डेमो बॅनर आहेत आणि खेळ कधीही अडवत नाहीत.',
   'Delete account': 'खाते हटवा',
@@ -161,11 +161,11 @@ const dict: Dict = {
     'डेटा फक्त खेळ चालवण्यासाठी, खेळ निष्पक्ष ठेवण्यासाठी आणि गैरवर्तन हाताळण्यासाठी वापरला जातो. आम्ही वैयक्तिक डेटा विकत नाही. तुम्ही कधीही तुमच्या मित्र यादीतील लोकांना काढू शकता आणि याच स्क्रीनवरून तुमचे संपूर्ण खाते हटवू शकता.',
   'Questions about your data can be sent to': 'तुमच्या डेटाबद्दल प्रश्न येथे पाठवा:',
   'the support contact listed in the app': 'अ‍ॅपमध्ये दिलेला सपोर्ट संपर्क',
-  'This is a play-chips-only game for adults aged 18 and over.':
-    'हे 18 वर्षे आणि त्याहून अधिक वयाच्या व्यक्तींसाठी फक्त खेळाच्या चिप्सचा खेळ आहे.',
+  'This is a play-chips-only game.':
+    'हे फक्त खेळाच्या चिप्सचा खेळ आहे.',
   'Open the full Privacy Policy': 'संपूर्ण गोपनीयता धोरण उघडा',
-  'Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Royale हा 18 वर्षे आणि त्याहून अधिक वयाच्या खेळाडूंसाठी मोफत, फक्त खेळाच्या चिप्सचा खेळ आहे. चिप्स, कॉस्मेटिक वस्तू आणि व्हॉल्ट आयटम यांना रोख मूल्य नाही आणि ते पैशात बदलता येत नाहीत. तुम्ही पाहुणे म्हणून खेळू शकता किंवा तुमची प्रगती ठेवण्यासाठी ईमेल, Google साइन-इन किंवा Microsoft साइन-इन जोडू शकता.',
+  'Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale हा मोफत, फक्त खेळाच्या चिप्सचा खेळ आहे. चिप्स, कॉस्मेटिक वस्तू आणि व्हॉल्ट आयटम यांना रोख मूल्य नाही आणि ते पैशात बदलता येत नाहीत. तुम्ही पाहुणे म्हणून खेळू शकता किंवा तुमची प्रगती ठेवण्यासाठी ईमेल, Google साइन-इन किंवा Microsoft साइन-इन जोडू शकता.',
   'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
     'निष्पक्ष खेळा. बॉट, स्क्रिप्ट, टेबलचा गैरफायदा घेण्यासाठी एकापेक्षा जास्त खाती किंवा अपमानकारक चॅट वापरू नका. नियम मोडणाऱ्या खेळाडूंना आम्ही काढून टाकू शकतो. टाइमआउट आणि कनेक्शन तुटणे खेळाच्या नियमांतर्गत येते: वारंवार टाइमआउट झाल्यावर किंवा पुन्हा कनेक्ट होण्याची मुदत संपल्यावर, बॉट जागा पूर्ण करतो आणि एंट्री पॉटमध्येच राहते.',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
@@ -253,7 +253,11 @@ const dict: Dict = {
   'Notifications are not available right now.': 'सध्या सूचना उपलब्ध नाहीत.',
   'Notifications are not ready yet. Reload the app and try again.':
     'सूचना अजून तयार नाहीत. अॅप रीलोड करा आणि पुन्हा प्रयत्न करा.',
-  'Could not turn on notifications.': 'सूचना सुरू करता आल्या नाहीत.'
+  'Could not turn on notifications.': 'सूचना सुरू करता आल्या नाहीत.',
+  'Send test notification': 'चाचणी सूचना पाठवा',
+  'Test notification sent. Check your device.': 'चाचणी सूचना पाठवली. तुमचे डिव्हाइस तपासा.',
+  'Turn on notifications on this device first.': 'आधी या डिव्हाइसवर सूचना सुरू करा.',
+  'Could not send the test notification.': 'चाचणी सूचना पाठवता आली नाही.'
 };
 
 export default dict;

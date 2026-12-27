@@ -140,9 +140,9 @@ const dict: Dict = {
   'What we store, why we store it, and how to delete it.':
     'Ce que nous stockons, pourquoi, et comment le supprimer.',
   'Terms of Use': 'Conditions d’utilisation',
-  '18+ free-play rules, fair play and purchase terms.':
-    'Règles du jeu gratuit 18+, fair-play et conditions d’achat.',
-  '18+ · Play chips only': '18+ · Jetons de jeu uniquement',
+  'Free-play rules, fair play and purchase terms.':
+    'Règles du jeu gratuit, fair-play et conditions d’achat.',
+  'Play chips only': 'Jetons de jeu uniquement',
   'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
     'Les jetons n’ont aucune valeur en espèces et ne peuvent pas être encaissés. Les publicités sont des bannières de démonstration et ne bloquent jamais le jeu.',
   'Delete account': 'Supprimer le compte',
@@ -161,11 +161,11 @@ const dict: Dict = {
     'Les données servent uniquement à faire fonctionner le jeu, à garantir un jeu équitable et à gérer les abus. Nous ne vendons pas de données personnelles. Vous pouvez retirer les personnes de votre liste d’amis à tout moment et supprimer tout votre compte depuis cet écran.',
   'Questions about your data can be sent to': 'Les questions sur vos données peuvent être envoyées à',
   'the support contact listed in the app': 'le contact d’assistance indiqué dans l’application',
-  'This is a play-chips-only game for adults aged 18 and over.':
-    'Ceci est un jeu avec jetons de jeu uniquement, réservé aux adultes de 18 ans et plus.',
+  'This is a play-chips-only game.':
+    'Ceci est un jeu avec jetons de jeu uniquement.',
   'Open the full Privacy Policy': 'Ouvrir la Politique de confidentialité complète',
-  'Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Royale est un jeu gratuit, avec jetons de jeu uniquement, pour les joueurs de 18 ans et plus. Les jetons, les cosmétiques et les objets du Coffre n’ont aucune valeur en espèces et ne peuvent pas être échangés contre de l’argent. Vous pouvez jouer en invité ou ajouter une adresse e-mail, une connexion Google ou Microsoft pour garder votre progression.',
+  'Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale est un jeu gratuit, avec jetons de jeu uniquement. Les jetons, les cosmétiques et les objets du Coffre n’ont aucune valeur en espèces et ne peuvent pas être échangés contre de l’argent. Vous pouvez jouer en invité ou ajouter une adresse e-mail, une connexion Google ou Microsoft pour garder votre progression.',
   'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
     'Jouez fair-play. N’utilisez pas de bots, de scripts, de comptes multiples pour exploiter les tables, ni de chat abusif. Nous pouvons retirer les joueurs qui enfreignent les règles. Les temps écoulés et les déconnexions sont régis par les règles du jeu : après plusieurs temps écoulés, ou à la fin du délai de reconnexion, un bot termine la place et la mise reste dans la cagnotte.',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
@@ -249,6 +249,10 @@ const dict: Dict = {
   'Notifications are not available right now.': 'Les notifications ne sont pas disponibles pour le moment.',
   'Notifications are not ready yet. Reload the app and try again.': 'Les notifications ne sont pas encore prêtes. Rechargez l’app et réessayez.',
   'Could not turn on notifications.': 'Impossible d’activer les notifications.',
+  'Send test notification': 'Envoyer une notification de test',
+  'Test notification sent. Check your device.': 'Notification de test envoyée. Vérifiez votre appareil.',
+  'Turn on notifications on this device first.': 'Activez d’abord les notifications sur cet appareil.',
+  'Could not send the test notification.': 'Impossible d’envoyer la notification de test.',
 };
 
 export default dict;

@@ -140,9 +140,9 @@ const dict: Dict = {
   'What we store, why we store it, and how to delete it.':
     'আমরা কী রাখি, কেন রাখি এবং কীভাবে মুছবেন।',
   'Terms of Use': 'ব্যবহারের শর্তাবলি',
-  '18+ free-play rules, fair play and purchase terms.':
-    '১৮+ ফ্রি খেলার নিয়ম, ন্যায্য খেলা ও কেনাকাটার শর্ত।',
-  '18+ · Play chips only': '১৮+ · শুধু খেলার চিপস',
+  'Free-play rules, fair play and purchase terms.':
+    'ফ্রি খেলার নিয়ম, ন্যায্য খেলা ও কেনাকাটার শর্ত।',
+  'Play chips only': 'শুধু খেলার চিপস',
   'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
     'চিপসের কোনো নগদ মূল্য নেই, নগদে বদলানো যায় না। বিজ্ঞাপনগুলো ডেমো ব্যানার এবং কখনো খেলায় বাধা দেয় না।',
   'Delete account': 'অ্যাকাউন্ট মুছুন',
@@ -161,11 +161,11 @@ const dict: Dict = {
     'ডেটা শুধু খেলা চালাতে, খেলা ন্যায্য রাখতে ও অপব্যবহার সামলাতে ব্যবহৃত হয়। আমরা ব্যক্তিগত ডেটা বিক্রি করি না। আপনি যেকোনো সময় বন্ধু তালিকার মানুষদের সরাতে পারেন এবং এই স্ক্রিন থেকে পুরো অ্যাকাউন্ট মুছে ফেলতে পারেন।',
   'Questions about your data can be sent to': 'আপনার ডেটা নিয়ে প্রশ্ন পাঠাতে পারেন',
   'the support contact listed in the app': 'অ্যাপে দেওয়া সাপোর্ট ঠিকানায়',
-  'This is a play-chips-only game for adults aged 18 and over.':
-    'এটি ১৮ বছর বা তার বেশি বয়সীদের জন্য শুধু খেলার চিপসের খেলা।',
+  'This is a play-chips-only game.':
+    'এটি শুধু খেলার চিপসের খেলা।',
   'Open the full Privacy Policy': 'পূর্ণ প্রাইভেসি পলিসি খুলুন',
-  'Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Royale ১৮ বছর বা তার বেশি বয়সী খেলোয়াড়দের জন্য ফ্রি, শুধু খেলার চিপসের খেলা। চিপস, কসমেটিকস ও ভল্টের জিনিসের কোনো নগদ মূল্য নেই এবং টাকায় বদলানো যায় না। আপনি অতিথি হিসেবে খেলতে পারেন, অথবা অগ্রগতি রাখতে ইমেল, Google সাইন-ইন বা Microsoft সাইন-ইন যোগ করতে পারেন।',
+  'Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale ফ্রি, শুধু খেলার চিপসের খেলা। চিপস, কসমেটিকস ও ভল্টের জিনিসের কোনো নগদ মূল্য নেই এবং টাকায় বদলানো যায় না। আপনি অতিথি হিসেবে খেলতে পারেন, অথবা অগ্রগতি রাখতে ইমেল, Google সাইন-ইন বা Microsoft সাইন-ইন যোগ করতে পারেন।',
   'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
     'ন্যায্য খেলুন। বট, স্ক্রিপ্ট, টেবিলের সুযোগ নিতে একাধিক অ্যাকাউন্ট বা অপমানজনক চ্যাট ব্যবহার করবেন না। নিয়ম ভাঙা খেলোয়াড়দের আমরা বাদ দিতে পারি। সময় শেষ হওয়া ও কানেকশন চলে যাওয়া খেলার নিয়মেই আছে: বারবার সময় শেষ হলে বা রিকানেক্টের সময় পার হলে একটি বট সিটটি শেষ করে এবং এন্ট্রি পটেই থাকে।',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
@@ -253,7 +253,11 @@ const dict: Dict = {
   'Notifications are not available right now.': 'এখন নোটিফিকেশন উপলব্ধ নেই।',
   'Notifications are not ready yet. Reload the app and try again.':
     'নোটিফিকেশন এখনো প্রস্তুত নয়। অ্যাপটি রিলোড করে আবার চেষ্টা করুন।',
-  'Could not turn on notifications.': 'নোটিফিকেশন চালু করা যায়নি।'
+  'Could not turn on notifications.': 'নোটিফিকেশন চালু করা যায়নি।',
+  'Send test notification': 'পরীক্ষামূলক নোটিফিকেশন পাঠান',
+  'Test notification sent. Check your device.': 'পরীক্ষামূলক নোটিফিকেশন পাঠানো হয়েছে। আপনার ডিভাইস দেখুন।',
+  'Turn on notifications on this device first.': 'আগে এই ডিভাইসে নোটিফিকেশন চালু করুন।',
+  'Could not send the test notification.': 'পরীক্ষামূলক নোটিফিকেশন পাঠানো যায়নি।'
 };
 
 export default dict;

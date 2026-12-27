@@ -140,9 +140,9 @@ const dict: Dict = {
   'What we store, why we store it, and how to delete it.':
     'ನಾವು ಏನು ಸಂಗ್ರಹಿಸುತ್ತೇವೆ, ಏಕೆ ಸಂಗ್ರಹಿಸುತ್ತೇವೆ ಮತ್ತು ಅದನ್ನು ಹೇಗೆ ಅಳಿಸುವುದು.',
   'Terms of Use': 'ಬಳಕೆಯ ನಿಯಮಗಳು',
-  '18+ free-play rules, fair play and purchase terms.':
-    '18+ ಉಚಿತ ಆಟದ ನಿಯಮಗಳು, ನ್ಯಾಯೋಚಿತ ಆಟ ಮತ್ತು ಖರೀದಿ ನಿಯಮಗಳು.',
-  '18+ · Play chips only': '18+ · ಆಟದ ಚಿಪ್ಸ್ ಮಾತ್ರ',
+  'Free-play rules, fair play and purchase terms.':
+    'ಉಚಿತ ಆಟದ ನಿಯಮಗಳು, ನ್ಯಾಯೋಚಿತ ಆಟ ಮತ್ತು ಖರೀದಿ ನಿಯಮಗಳು.',
+  'Play chips only': 'ಆಟದ ಚಿಪ್ಸ್ ಮಾತ್ರ',
   'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
     'ಚಿಪ್ಸ್‌ಗಳಿಗೆ ನಗದು ಮೌಲ್ಯವಿಲ್ಲ ಮತ್ತು ಅವನ್ನು ಹಣವಾಗಿ ಪಡೆಯಲಾಗುವುದಿಲ್ಲ. ಜಾಹೀರಾತುಗಳು ಡೆಮೊ ಬ್ಯಾನರ್‌ಗಳು ಮತ್ತು ಆಟವನ್ನು ಎಂದಿಗೂ ತಡೆಯುವುದಿಲ್ಲ.',
   'Delete account': 'ಖಾತೆ ಅಳಿಸಿ',
@@ -161,11 +161,10 @@ const dict: Dict = {
     'ಡೇಟಾವನ್ನು ಆಟ ನಡೆಸಲು, ಆಟವನ್ನು ನ್ಯಾಯೋಚಿತವಾಗಿಡಲು ಮತ್ತು ದುರುಪಯೋಗ ನಿರ್ವಹಿಸಲು ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ. ನಾವು ವೈಯಕ್ತಿಕ ಡೇಟಾ ಮಾರಾಟ ಮಾಡುವುದಿಲ್ಲ. ನಿಮ್ಮ ಸ್ನೇಹಿತರ ಪಟ್ಟಿಯಲ್ಲಿರುವವರನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ತೆಗೆಯಬಹುದು, ಮತ್ತು ಈ ಪರದೆಯಿಂದ ನಿಮ್ಮ ಇಡೀ ಖಾತೆಯನ್ನು ಅಳಿಸಬಹುದು.',
   'Questions about your data can be sent to': 'ನಿಮ್ಮ ಡೇಟಾ ಬಗ್ಗೆ ಪ್ರಶ್ನೆಗಳನ್ನು ಇವರಿಗೆ ಕಳುಹಿಸಬಹುದು',
   'the support contact listed in the app': 'ಆ್ಯಪ್‌ನಲ್ಲಿ ತೋರಿಸಿರುವ ಸಪೋರ್ಟ್ ಸಂಪರ್ಕ',
-  'This is a play-chips-only game for adults aged 18 and over.':
-    'ಇದು 18 ವರ್ಷ ಮತ್ತು ಮೇಲ್ಪಟ್ಟ ವಯಸ್ಕರಿಗಾಗಿ ಆಟದ ಚಿಪ್ಸ್ ಮಾತ್ರ ಇರುವ ಆಟ.',
+  'This is a play-chips-only game.': 'ಇದು ಆಟದ ಚಿಪ್ಸ್ ಮಾತ್ರ ಇರುವ ಆಟ.',
   'Open the full Privacy Policy': 'ಪೂರ್ಣ ಗೌಪ್ಯತಾ ನೀತಿ ತೆರೆಯಿರಿ',
-  'Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Royale 18 ವರ್ಷ ಮತ್ತು ಮೇಲ್ಪಟ್ಟ ಆಟಗಾರರಿಗಾಗಿ ಉಚಿತ ಆಟ, ಆಟದ ಚಿಪ್ಸ್ ಮಾತ್ರ ಇರುವ ಆಟ. ಚಿಪ್ಸ್, ಕಾಸ್ಮೆಟಿಕ್‌ಗಳು ಮತ್ತು ವಾಲ್ಟ್ ವಸ್ತುಗಳಿಗೆ ನಗದು ಮೌಲ್ಯವಿಲ್ಲ ಮತ್ತು ಅವನ್ನು ಹಣಕ್ಕೆ ಬದಲಾಯಿಸಲಾಗುವುದಿಲ್ಲ. ನೀವು ಅತಿಥಿಯಾಗಿ ಆಡಬಹುದು ಅಥವಾ ನಿಮ್ಮ ಪ್ರಗತಿ ಉಳಿಸಲು ಇಮೇಲ್, Google ಸೈನ್-ಇನ್ ಅಥವಾ Microsoft ಸೈನ್-ಇನ್ ಸೇರಿಸಬಹುದು.',
+  'Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale ಉಚಿತ ಆಟ, ಆಟದ ಚಿಪ್ಸ್ ಮಾತ್ರ ಇರುವ ಆಟ. ಚಿಪ್ಸ್, ಕಾಸ್ಮೆಟಿಕ್‌ಗಳು ಮತ್ತು ವಾಲ್ಟ್ ವಸ್ತುಗಳಿಗೆ ನಗದು ಮೌಲ್ಯವಿಲ್ಲ ಮತ್ತು ಅವನ್ನು ಹಣಕ್ಕೆ ಬದಲಾಯಿಸಲಾಗುವುದಿಲ್ಲ. ನೀವು ಅತಿಥಿಯಾಗಿ ಆಡಬಹುದು ಅಥವಾ ನಿಮ್ಮ ಪ್ರಗತಿ ಉಳಿಸಲು ಇಮೇಲ್, Google ಸೈನ್-ಇನ್ ಅಥವಾ Microsoft ಸೈನ್-ಇನ್ ಸೇರಿಸಬಹುದು.',
   'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
     'ನ್ಯಾಯೋಚಿತವಾಗಿ ಆಡಿ. ಬಾಟ್, ಸ್ಕ್ರಿಪ್ಟ್, ಟೇಬಲ್ ದುರುಪಯೋಗಕ್ಕಾಗಿ ಹಲವು ಖಾತೆಗಳು ಅಥವಾ ಅಭದ್ರ ಚಾಟ್ ಬಳಸಬೇಡಿ. ನಿಯಮ ಮುರಿಯುವ ಆಟಗಾರರನ್ನು ನಾವು ತೆಗೆಯಬಹುದು. ಟೈಮ್‌ಔಟ್ ಮತ್ತು ಡಿಸ್‌ಕನೆಕ್ಟ್‌ಗಳಿಗೆ ಆಟದ ನಿಯಮಗಳೇ ಅನ್ವಯ: ಪದೇ ಪದೇ ಟೈಮ್‌ಔಟ್ ಆದರೆ, ಅಥವಾ ಮತ್ತೆ ಸೇರುವ ಸಮಯ ಮುಗಿದರೆ, ಬಾಟ್ ಆ ಸೀಟನ್ನು ಮುಗಿಸುತ್ತದೆ ಮತ್ತು ಎಂಟ್ರಿ ಪಾಟ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
@@ -254,7 +253,11 @@ const dict: Dict = {
   'Notifications are not available right now.': 'ಅಧಿಸೂಚನೆಗಳು ಈಗ ಲಭ್ಯವಿಲ್ಲ.',
   'Notifications are not ready yet. Reload the app and try again.':
     'ಅಧಿಸೂಚನೆಗಳು ಇನ್ನೂ ಸಿದ್ಧವಿಲ್ಲ. ಆ್ಯಪ್ ಮರುಲೋಡ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
-  'Could not turn on notifications.': 'ಅಧಿಸೂಚನೆಗಳನ್ನು ಆನ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.'
+  'Could not turn on notifications.': 'ಅಧಿಸೂಚನೆಗಳನ್ನು ಆನ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.',
+  'Send test notification': 'ಪರೀಕ್ಷಣಾ ಅಧಿಸೂಚನೆ ಕಳುಹಿಸಿ',
+  'Test notification sent. Check your device.': 'ಪರೀಕ್ಷಣಾ ಅಧಿಸೂಚನೆ ಕಳುಹಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಸಾಧನವನ್ನು ಪರಿಶೀಲಿಸಿ.',
+  'Turn on notifications on this device first.': 'ಮೊದಲು ಈ ಸಾಧನದಲ್ಲಿ ಅಧಿಸೂಚನೆಗಳನ್ನು ಆನ್ ಮಾಡಿ.',
+  'Could not send the test notification.': 'ಪರೀಕ್ಷಣಾ ಅಧಿಸೂಚನೆ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.'
 };
 
 export default dict;

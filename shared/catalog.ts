@@ -4,9 +4,7 @@ import type { ChipPack, DailyReward, GameEmoji, StoreItem, TableTier } from './t
 export const STARTING_CHIPS = 500;
 /** Quick Match seats: a competitive table starts only when all four seats hold real players. */
 export const QUICK_MATCH_PLAYERS = 4;
-/** Free solo games against bots that pay a chip prize each UTC day. */
-export const BOT_DAILY_GAMES = 3;
-/** Chips paid to the winner of a prize solo game against bots. */
+/** Chips paid for the first solo bot win of each UTC day. */
 export const BOT_WIN_REWARD = 100;
 export const TURN_SECONDS = 10;
 export const NO_MOVES_MS = 1500;

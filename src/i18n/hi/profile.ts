@@ -140,9 +140,9 @@ const dict: Dict = {
   'What we store, why we store it, and how to delete it.':
     'हम क्या रखते हैं, क्यों रखते हैं और उसे कैसे हटाएँ।',
   'Terms of Use': 'उपयोग की शर्तें',
-  '18+ free-play rules, fair play and purchase terms.':
-    '18+ के लिए मुफ़्त खेल के नियम, निष्पक्ष खेल और खरीद की शर्तें।',
-  '18+ · Play chips only': '18+ · केवल खेलने वाली चिप्स',
+  'Free-play rules, fair play and purchase terms.':
+    'मुफ़्त खेल के नियम, निष्पक्ष खेल और खरीद की शर्तें।',
+  'Play chips only': 'केवल खेलने वाली चिप्स',
   'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
     'चिप्स का कोई नकद मूल्य नहीं है और उन्हें नकद नहीं किया जा सकता। विज्ञापन डेमो बैनर हैं और खेल को कभी नहीं रोकते।',
   'Delete account': 'खाता हटाएँ',
@@ -161,11 +161,10 @@ const dict: Dict = {
     'डेटा का उपयोग केवल खेल चलाने, निष्पक्ष खेल बनाए रखने और दुरुपयोग संभालने के लिए होता है। हम व्यक्तिगत डेटा नहीं बेचते। आप कभी भी अपनी दोस्त सूची से लोगों को हटा सकते हैं, और इस स्क्रीन से अपना पूरा खाता हटा सकते हैं।',
   'Questions about your data can be sent to': 'अपने डेटा के बारे में सवाल यहाँ भेजें:',
   'the support contact listed in the app': 'ऐप में दिया गया सपोर्ट संपर्क',
-  'This is a play-chips-only game for adults aged 18 and over.':
-    'यह 18 वर्ष या उससे अधिक उम्र के वयस्कों के लिए केवल चिप्स वाला खेल है।',
+  'This is a play-chips-only game.': 'यह केवल चिप्स वाला खेल है।',
   'Open the full Privacy Policy': 'पूरी गोपनीयता नीति खोलें',
-  'Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Royale 18 वर्ष या उससे अधिक उम्र के खिलाड़ियों के लिए मुफ़्त, केवल चिप्स वाला खेल है। चिप्स, कॉस्मेटिक आइटम और वॉल्ट आइटम का कोई नकद मूल्य नहीं है और उन्हें पैसे में नहीं बदला जा सकता। आप मेहमान के रूप में खेल सकते हैं या ईमेल, Google साइन-इन या Microsoft साइन-इन जोड़कर अपनी प्रगति सुरक्षित रख सकते हैं।',
+  'Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale एक मुफ़्त, केवल चिप्स वाला खेल है। चिप्स, कॉस्मेटिक आइटम और वॉल्ट आइटम का कोई नकद मूल्य नहीं है और उन्हें पैसे में नहीं बदला जा सकता। आप मेहमान के रूप में खेल सकते हैं या ईमेल, Google साइन-इन या Microsoft साइन-इन जोड़कर अपनी प्रगति सुरक्षित रख सकते हैं।',
   'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
     'निष्पक्ष खेलें। बॉट, स्क्रिप्ट, टेबल का फ़ायदा उठाने के लिए कई खाते, या गलत चैट का उपयोग न करें। नियम तोड़ने वाले खिलाड़ियों को हम हटा सकते हैं। समय खत्म होने और डिस्कनेक्ट पर खेल के नियम लागू होते हैं: बार-बार समय खत्म होने पर, या रीकनेक्ट समय खत्म होने पर, एक बॉट सीट पूरी करता है और एंट्री पॉट में रहती है।',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
@@ -249,6 +248,10 @@ const dict: Dict = {
   'Notifications are not available right now.': 'सूचनाएँ अभी उपलब्ध नहीं हैं।',
   'Notifications are not ready yet. Reload the app and try again.': 'सूचनाएँ अभी तैयार नहीं हैं। ऐप रीलोड करें और फिर कोशिश करें।',
   'Could not turn on notifications.': 'सूचनाएँ चालू नहीं हो सकीं।',
+  'Send test notification': 'टेस्ट सूचना भेजें',
+  'Test notification sent. Check your device.': 'टेस्ट सूचना भेज दी गई। अपने डिवाइस पर देखें।',
+  'Turn on notifications on this device first.': 'पहले इस डिवाइस पर सूचनाएँ चालू करें।',
+  'Could not send the test notification.': 'टेस्ट सूचना नहीं भेजी जा सकी।',
 };
 
 export default dict;

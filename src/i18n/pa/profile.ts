@@ -140,9 +140,9 @@ const dict: Dict = {
   'What we store, why we store it, and how to delete it.':
     'ਅਸੀਂ ਕੀ ਸਟੋਰ ਕਰਦੇ ਹਾਂ, ਕਿਉਂ ਕਰਦੇ ਹਾਂ, ਅਤੇ ਇਸਨੂੰ ਕਿਵੇਂ ਡਿਲੀਟ ਕਰਨਾ ਹੈ।',
   'Terms of Use': 'ਵਰਤੋਂ ਦੀਆਂ ਸ਼ਰਤਾਂ',
-  '18+ free-play rules, fair play and purchase terms.':
-    '18+ ਮੁਫ਼ਤ ਖੇਡ ਦੇ ਨਿਯਮ, ਨਿਰਪੱਖ ਖੇਡ ਅਤੇ ਖਰੀਦ ਦੀਆਂ ਸ਼ਰਤਾਂ।',
-  '18+ · Play chips only': '18+ · ਸਿਰਫ਼ ਖੇਡ ਚਿਪਸ',
+  'Free-play rules, fair play and purchase terms.':
+    'ਮੁਫ਼ਤ ਖੇਡ ਦੇ ਨਿਯਮ, ਨਿਰਪੱਖ ਖੇਡ ਅਤੇ ਖਰੀਦ ਦੀਆਂ ਸ਼ਰਤਾਂ।',
+  'Play chips only': 'ਸਿਰਫ਼ ਖੇਡ ਚਿਪਸ',
   'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
     'ਚਿਪਸ ਦੀ ਕੋਈ ਨਕਦ ਕੀਮਤ ਨਹੀਂ ਹੈ ਅਤੇ ਇਹਨਾਂ ਨੂੰ ਕੈਸ਼ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ। ਵਿਗਿਆਪਨ ਡੈਮੋ ਬੈਨਰ ਹਨ ਅਤੇ ਖੇਡ ਨੂੰ ਕਦੇ ਨਹੀਂ ਰੋਕਦੇ।',
   'Delete account': 'ਖਾਤਾ ਡਿਲੀਟ ਕਰੋ',
@@ -161,11 +161,11 @@ const dict: Dict = {
     'ਡਾਟਾ ਸਿਰਫ਼ ਖੇਡ ਚਲਾਉਣ, ਖੇਡ ਨੂੰ ਨਿਰਪੱਖ ਰੱਖਣ ਅਤੇ ਦੁਰਵਿਵਹਾਰ ਸੰਭਾਲਣ ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ। ਅਸੀਂ ਨਿੱਜੀ ਡਾਟਾ ਨਹੀਂ ਵੇਚਦੇ। ਤੁਸੀਂ ਕਿਸੇ ਵੀ ਸਮੇਂ ਆਪਣੀ ਦੋਸਤ ਸੂਚੀ ਵਿੱਚੋਂ ਲੋਕ ਹਟਾ ਸਕਦੇ ਹੋ, ਅਤੇ ਇਸ ਸਕ੍ਰੀਨ ਤੋਂ ਆਪਣਾ ਪੂਰਾ ਖਾਤਾ ਡਿਲੀਟ ਕਰ ਸਕਦੇ ਹੋ।',
   'Questions about your data can be sent to': 'ਆਪਣੇ ਡਾਟੇ ਬਾਰੇ ਸਵਾਲ ਇੱਥੇ ਭੇਜੇ ਜਾ ਸਕਦੇ ਹਨ:',
   'the support contact listed in the app': 'ਐਪ ਵਿੱਚ ਦਿੱਤਾ ਸਪੋਰਟ ਸੰਪਰਕ',
-  'This is a play-chips-only game for adults aged 18 and over.':
-    'ਇਹ 18 ਸਾਲ ਅਤੇ ਉਸ ਤੋਂ ਵੱਧ ਉਮਰ ਦੇ ਬਾਲਗਾਂ ਲਈ ਸਿਰਫ਼ ਖੇਡ ਚਿਪਸ ਵਾਲੀ ਖੇਡ ਹੈ।',
+  'This is a play-chips-only game.':
+    'ਇਹ ਸਿਰਫ਼ ਖੇਡ ਚਿਪਸ ਵਾਲੀ ਖੇਡ ਹੈ।',
   'Open the full Privacy Policy': 'ਪੂਰੀ ਪ੍ਰਾਈਵੇਸੀ ਨੀਤੀ ਖੋਲ੍ਹੋ',
-  'Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Royale 18 ਸਾਲ ਅਤੇ ਉਸ ਤੋਂ ਵੱਧ ਉਮਰ ਦੇ ਖਿਡਾਰੀਆਂ ਲਈ ਮੁਫ਼ਤ, ਸਿਰਫ਼ ਖੇਡ ਚਿਪਸ ਵਾਲੀ ਖੇਡ ਹੈ। ਚਿਪਸ, ਕੌਸਮੈਟਿਕਸ ਅਤੇ ਵੌਲਟ ਆਈਟਮਾਂ ਦੀ ਕੋਈ ਨਕਦ ਕੀਮਤ ਨਹੀਂ ਹੈ ਅਤੇ ਇਹਨਾਂ ਨੂੰ ਪੈਸੇ ਨਾਲ ਨਹੀਂ ਬਦਲਿਆ ਜਾ ਸਕਦਾ। ਤੁਸੀਂ ਮਹਿਮਾਨ ਵਜੋਂ ਖੇਡ ਸਕਦੇ ਹੋ ਜਾਂ ਆਪਣੀ ਤਰੱਕੀ ਰੱਖਣ ਲਈ ਈਮੇਲ, Google ਸਾਈਨ-ਇਨ ਜਾਂ Microsoft ਸਾਈਨ-ਇਨ ਜੋੜ ਸਕਦੇ ਹੋ।',
+  'Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale ਮੁਫ਼ਤ, ਸਿਰਫ਼ ਖੇਡ ਚਿਪਸ ਵਾਲੀ ਖੇਡ ਹੈ। ਚਿਪਸ, ਕੌਸਮੈਟਿਕਸ ਅਤੇ ਵੌਲਟ ਆਈਟਮਾਂ ਦੀ ਕੋਈ ਨਕਦ ਕੀਮਤ ਨਹੀਂ ਹੈ ਅਤੇ ਇਹਨਾਂ ਨੂੰ ਪੈਸੇ ਨਾਲ ਨਹੀਂ ਬਦਲਿਆ ਜਾ ਸਕਦਾ। ਤੁਸੀਂ ਮਹਿਮਾਨ ਵਜੋਂ ਖੇਡ ਸਕਦੇ ਹੋ ਜਾਂ ਆਪਣੀ ਤਰੱਕੀ ਰੱਖਣ ਲਈ ਈਮੇਲ, Google ਸਾਈਨ-ਇਨ ਜਾਂ Microsoft ਸਾਈਨ-ਇਨ ਜੋੜ ਸਕਦੇ ਹੋ।',
   'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
     'ਨਿਰਪੱਖ ਖੇਡੋ। ਬੋਟ, ਸਕ੍ਰਿਪਟ, ਟੇਬਲਾਂ ਦਾ ਫ਼ਾਇਦਾ ਲੈਣ ਲਈ ਕਈ ਖਾਤੇ ਜਾਂ ਅਸ਼ਲੀਲ ਚੈਟ ਨਾ ਵਰਤੋ। ਅਸੀਂ ਨਿਯਮ ਤੋੜਨ ਵਾਲੇ ਖਿਡਾਰੀਆਂ ਨੂੰ ਹਟਾ ਸਕਦੇ ਹਾਂ। ਟਾਈਮਆਊਟ ਅਤੇ ਡਿਸਕਨੈਕਸ਼ਨ ਖੇਡ ਦੇ ਨਿਯਮਾਂ ਅਧੀਨ ਹਨ: ਵਾਰ-ਵਾਰ ਟਾਈਮਆਊਟ ਤੋਂ ਬਾਅਦ, ਜਾਂ ਦੁਬਾਰਾ ਕਨੈਕਟ ਹੋਣ ਦਾ ਸਮਾਂ ਖ਼ਤਮ ਹੋਣ ’ਤੇ, ਬੋਟ ਸੀਟ ਪੂਰੀ ਕਰਦਾ ਹੈ ਅਤੇ ਐਂਟਰੀ ਪਾਟ ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ।',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
@@ -251,6 +251,10 @@ const dict: Dict = {
   'Notifications are not available right now.': 'ਨੋਟੀਫਿਕੇਸ਼ਨ ਹੁਣ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।',
   'Notifications are not ready yet. Reload the app and try again.': 'ਨੋਟੀਫਿਕੇਸ਼ਨ ਅਜੇ ਤਿਆਰ ਨਹੀਂ ਹਨ। ਐਪ ਦੁਬਾਰਾ ਲੋਡ ਕਰੋ ਅਤੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
   'Could not turn on notifications.': 'ਨੋਟੀਫਿਕੇਸ਼ਨ ਚਾਲੂ ਨਹੀਂ ਹੋ ਸਕੇ।',
+  'Send test notification': 'ਟੈਸਟ ਨੋਟੀਫਿਕੇਸ਼ਨ ਭੇਜੋ',
+  'Test notification sent. Check your device.': 'ਟੈਸਟ ਨੋਟੀਫਿਕੇਸ਼ਨ ਭੇਜ ਦਿੱਤੀ ਗਈ। ਆਪਣਾ ਡਿਵਾਈਸ ਵੇਖੋ।',
+  'Turn on notifications on this device first.': 'ਪਹਿਲਾਂ ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਨੋਟੀਫਿਕੇਸ਼ਨ ਚਾਲੂ ਕਰੋ।',
+  'Could not send the test notification.': 'ਟੈਸਟ ਨੋਟੀਫਿਕੇਸ਼ਨ ਭੇਜੀ ਨਹੀਂ ਜਾ ਸਕੀ।',
 };
 
 export default dict;

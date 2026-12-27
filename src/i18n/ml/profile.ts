@@ -140,9 +140,9 @@ const dict: Dict = {
   "What we store, why we store it, and how to delete it.":
     "ഞങ്ങൾ എന്താണ് സൂക്ഷിക്കുന്നത്, എന്തിന്, എങ്ങനെ ഇല്ലാതാക്കാം.",
   "Terms of Use": "ഉപയോഗ നിബന്ധനകൾ",
-  "18+ free-play rules, fair play and purchase terms.":
-    "18+ സൗജന്യ കളിയുടെ നിയമങ്ങൾ, ന്യായമായ കളി, വാങ്ങൽ നിബന്ധനകൾ.",
-  "18+ · Play chips only": "18+ · കളി ചിപ്സ് മാത്രം",
+  "Free-play rules, fair play and purchase terms.":
+    "സൗജന്യ കളിയുടെ നിയമങ്ങൾ, ന്യായമായ കളി, വാങ്ങൽ നിബന്ധനകൾ.",
+  "Play chips only": "കളി ചിപ്സ് മാത്രം",
   "Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.":
     "ചിപ്സിന് ക്യാഷ് മൂല്യമില്ല, പണമായി മാറ്റാനും കഴിയില്ല. പരസ്യങ്ങൾ ഡെമോ ബാനറുകളാണ്, കളിയെ ഒരിക്കലും തടയില്ല.",
   "Delete account": "അക്കൗണ്ട് ഇല്ലാതാക്കുക",
@@ -161,11 +161,11 @@ const dict: Dict = {
     "ഗെയിം നടത്താനും കളി ന്യായമായി നിലനിർത്താനും ദുരുപയോഗം കൈകാര്യം ചെയ്യാനും മാത്രമാണ് ഡാറ്റ ഉപയോഗിക്കുന്നത്. വ്യക്തിഗത ഡാറ്റ ഞങ്ങൾ വിൽക്കുന്നില്ല. സുഹൃത്ത് ലിസ്റ്റിലുള്ള ആളുകളെ എപ്പോൾ വേണമെങ്കിലും നീക്കാം, ഈ സ്ക്രീനിൽ നിന്ന് നിങ്ങളുടെ മുഴുവൻ അക്കൗണ്ടും ഇല്ലാതാക്കാം.",
   "Questions about your data can be sent to": "നിങ്ങളുടെ ഡാറ്റയെക്കുറിച്ചുള്ള ചോദ്യങ്ങൾ അയയ്ക്കാം:",
   "the support contact listed in the app": "ആപ്പിൽ നൽകിയിട്ടുള്ള സപ്പോർട്ട് കോൺടാക്റ്റ്",
-  "This is a play-chips-only game for adults aged 18 and over.":
-    "18 വയസ്സും അതിന് മുകളിലുമുള്ള മുതിർന്നവർക്കുള്ള കളി ചിപ്സ് മാത്രമുള്ള ഗെയിമാണിത്.",
+  "This is a play-chips-only game.":
+    "ഇത് കളി ചിപ്സ് മാത്രമുള്ള ഗെയിമാണ്.",
   "Open the full Privacy Policy": "പൂർണ്ണ സ്വകാര്യതാ നയം തുറക്കുക",
-  "Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.":
-    "18 വയസ്സും അതിന് മുകളിലുമുള്ള കളിക്കാർക്കുള്ള സൗജന്യ കളി ചിപ്സ് മാത്രമുള്ള ഗെയിമാണ് Ludo Royale. ചിപ്സ്, കോസ്മെറ്റിക്സ്, വോൾട്ട് ഇനങ്ങൾ എന്നിവയ്ക്ക് ക്യാഷ് മൂല്യമില്ല, പണത്തിന് മാറ്റാനും കഴിയില്ല. നിങ്ങൾക്ക് അതിഥിയായി കളിക്കാം, അല്ലെങ്കിൽ പുരോഗതി സൂക്ഷിക്കാൻ ഇമെയിലോ Google സൈൻ-ഇന്നോ Microsoft സൈൻ-ഇന്നോ ചേർക്കാം.",
+  "Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.":
+    "സൗജന്യ കളി ചിപ്സ് മാത്രമുള്ള ഗെയിമാണ് Ludo Royale. ചിപ്സ്, കോസ്മെറ്റിക്സ്, വോൾട്ട് ഇനങ്ങൾ എന്നിവയ്ക്ക് ക്യാഷ് മൂല്യമില്ല, പണത്തിന് മാറ്റാനും കഴിയില്ല. നിങ്ങൾക്ക് അതിഥിയായി കളിക്കാം, അല്ലെങ്കിൽ പുരോഗതി സൂക്ഷിക്കാൻ ഇമെയിലോ Google സൈൻ-ഇന്നോ Microsoft സൈൻ-ഇന്നോ ചേർക്കാം.",
   "Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.":
     "ന്യായമായി കളിക്കുക. ബോട്ടുകൾ, സ്ക്രിപ്റ്റുകൾ, ടേബിളുകൾ ചൂഷണം ചെയ്യാനുള്ള ഒന്നിലധികം അക്കൗണ്ടുകൾ, ദുരുപയോഗപരമായ ചാറ്റ് എന്നിവ ഉപയോഗിക്കരുത്. നിയമങ്ങൾ ലംഘിക്കുന്ന കളിക്കാരെ ഞങ്ങൾ നീക്കിയേക്കാം. ടൈംഔട്ടുകളും വിച്ഛേദനങ്ങളും ഗെയിം നിയമങ്ങൾ പ്രകാരമാണ്: ആവർത്തിച്ചുള്ള ടൈംഔട്ടുകൾക്ക് ശേഷമോ റീകണക്ട് സമയം കഴിഞ്ഞതിന് ശേഷമോ ഒരു ബോട്ട് സീറ്റ് പൂർത്തിയാക്കും, എൻട്രി പോട്ടിൽ തന്നെ നിൽക്കും.",
   "Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.":
@@ -251,6 +251,10 @@ const dict: Dict = {
   "Notifications are not available right now.": "അറിയിപ്പുകൾ ഇപ്പോൾ ലഭ്യമല്ല.",
   "Notifications are not ready yet. Reload the app and try again.": "അറിയിപ്പുകൾ ഇതുവരെ തയ്യാറായിട്ടില്ല. ആപ്പ് റീലോഡ് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.",
   "Could not turn on notifications.": "അറിയിപ്പുകൾ ഓണാക്കാനായില്ല.",
+  "Send test notification": "ടെസ്റ്റ് അറിയിപ്പ് അയയ്ക്കുക",
+  "Test notification sent. Check your device.": "ടെസ്റ്റ് അറിയിപ്പ് അയച്ചു. നിങ്ങളുടെ ഉപകരണം പരിശോധിക്കുക.",
+  "Turn on notifications on this device first.": "ആദ്യം ഈ ഉപകരണത്തിൽ അറിയിപ്പുകൾ ഓണാക്കുക.",
+  "Could not send the test notification.": "ടെസ്റ്റ് അറിയിപ്പ് അയയ്ക്കാനായില്ല.",
 };
 
 export default dict;

@@ -1,6 +1,6 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation, adverts and age gate (Tamil). */
+/** App shell, navigation and adverts (Tamil). */
 const dict: Dict = {
   'Daily ad rewards used. Come back tomorrow.': 'இன்றைய விளம்பர வெகுமதிகள் முடிந்தன. நாளை மீண்டும் வாருங்கள்.',
   'Free Chips: finish a paid game to earn a credit': 'இலவச சிப்ஸ்: கிரெடிட் பெற ஒரு கட்டண விளையாட்டை முடிக்கவும்',
@@ -16,7 +16,6 @@ const dict: Dict = {
   'Advert progress': 'விளம்பர முன்னேற்றம்',
   'Advert {n} of {total}': 'விளம்பரம் {n} / {total}',
   Advertisement: 'விளம்பரம்',
-  'BEFORE YOU PLAY': 'விளையாடுவதற்கு முன்',
   'Back online.': 'மீண்டும் இணைப்பில்.',
   'Back out of waiting room': 'காத்திருப்பு அறையிலிருந்து வெளியேறு',
   'Both ads watched.': 'இரண்டு விளம்பரங்களையும் பார்த்தீர்கள்.',
@@ -36,13 +35,10 @@ const dict: Dict = {
   'Free Chips: watch ads for {chips} chips': 'இலவச சிப்ஸ்: {chips} சிப்ஸுக்கு விளம்பரங்களைப் பாருங்கள்',
   Great: 'அருமை',
   'Hot food at your table, 24 hours a day.': 'உங்கள் டேபிளில் 24 மணி நேரமும் சூடான உணவு.',
-  'I am 18 or older': 'என் வயது 18 அல்லது அதற்கு மேல்',
-  'If you are under 18, close the app.': 'உங்கள் வயது 18க்குக் கீழ் இருந்தால், ஆப்பை மூடவும்.',
   'Keep this screen open until both ads finish. The reward is paid at the end.':
     'இரண்டு விளம்பரங்களும் முடியும் வரை இந்தத் திரையைத் திறந்தே வைக்கவும். வெகுமதி முடிவில் வழங்கப்படும்.',
   'LV {level}': 'நி {level}',
   'Late Night Bites': 'நள்ளிரவு சிற்றுண்டி',
-  'Ludo Royale is for players 18 and over.': 'Ludo Royale 18 வயது மற்றும் அதற்கு மேற்பட்ட வீரர்களுக்கானது.',
   'Main navigation': 'முதன்மை வழிசெலுத்தல்',
   'New in the Vault': 'வால்ட்டில் புதியது',
   'New tables and late-night games every night.': 'ஒவ்வொரு இரவும் புதிய டேபிள்களும் நள்ளிரவு ஆட்டங்களும்.',
@@ -70,8 +66,6 @@ const dict: Dict = {
   'The Diamond Empire board is here': 'Diamond Empire போர்டு வந்துவிட்டது',
   'The Diamond collection drops this weekend.': 'Diamond தொகுப்பு இந்த வார இறுதியில் வருகிறது.',
   'The big table is calling': 'பெரிய டேபிள் உங்களை அழைக்கிறது',
-  'This is a free-play game with play chips only. Chips have no cash value and cannot be cashed out. By continuing, you confirm that you are 18 or older and accept the Terms and Privacy Policy in your Profile.':
-    'இது விளையாட்டுச் சிப்ஸ் மட்டுமே உள்ள இலவச விளையாட்டு. சிப்ஸுக்கு பண மதிப்பு இல்லை, பணமாக மாற்ற முடியாது. தொடர்வதன் மூலம், உங்கள் வயது 18 அல்லது அதற்கு மேல் என்பதையும், உங்கள் சுயவிவரத்தில் உள்ள விதிமுறைகளையும் தனியுரிமைக் கொள்கையையும் ஏற்பதையும் உறுதிப்படுத்துகிறீர்கள்.',
   'Timeout {count} of {max}. {left} left before you are removed.':
     'நேரம் முடிந்தது {count} / {max}. நீங்கள் வெளியேற்றப்படுவதற்கு முன் {left} மீதம் உள்ளன.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':

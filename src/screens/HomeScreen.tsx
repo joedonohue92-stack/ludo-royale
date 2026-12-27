@@ -17,7 +17,6 @@ import {
 import {
   AD_DAILY_LIMIT,
   AD_REWARD_CHIPS,
-  BOT_DAILY_GAMES,
   BOT_WIN_REWARD,
   DAILY_LOGIN_REWARDS,
   MAX_PLAYER_LEVEL,
@@ -338,16 +337,11 @@ export function HomeScreen({
 
             <p className="inline-note bot-note">
               <Bot size={13} />{' '}
-              {daily.botGamesLeft > 0
-                ? t(
-                    'Vs bots is free: {left} of {total} prize games left today. First place wins {chips} chips.',
-                    {
-                      left: daily.botGamesLeft,
-                      total: BOT_DAILY_GAMES,
-                      chips: formatChips(BOT_WIN_REWARD)
-                    }
-                  )
-                : t('Vs bots is free: today’s prize games are used. Free play only until tomorrow.')}
+              {daily.botPrizeAvailable
+                ? t('Vs bots is free: your first win today pays {chips} chips.', {
+                    chips: formatChips(BOT_WIN_REWARD)
+                  })
+                : t('Vs bots is free: you won today’s prize. Free play until tomorrow.')}
             </p>
             <p className="inline-note">
               <Users size={13} /> {t('Private rooms are free. No entry fee and no XP or chip rewards.')}

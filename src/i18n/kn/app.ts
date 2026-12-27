@@ -1,6 +1,6 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation, adverts and age gate (Kannada). */
+/** App shell, navigation and adverts (Kannada). */
 const dict: Dict = {
   'Daily ad rewards used. Come back tomorrow.': 'ಇಂದಿನ ಜಾಹೀರಾತು ರಿವಾರ್ಡ್‌ಗಳು ಮುಗಿದಿವೆ. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.',
   'Free Chips: finish a paid game to earn a credit': 'ಉಚಿತ ಚಿಪ್ಸ್: ಕ್ರೆಡಿಟ್ ಪಡೆಯಲು ಒಂದು ಪೇಡ್ ಗೇಮ್ ಮುಗಿಸಿ',
@@ -16,7 +16,6 @@ const dict: Dict = {
   'Advert progress': 'ಜಾಹೀರಾತು ಪ್ರಗತಿ',
   'Advert {n} of {total}': 'ಜಾಹೀರಾತು {n} / {total}',
   Advertisement: 'ಜಾಹೀರಾತು',
-  'BEFORE YOU PLAY': 'ಆಡುವ ಮೊದಲು',
   'Back online.': 'ಮತ್ತೆ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ.',
   'Back out of waiting room': 'ಕಾಯುವ ಕೋಣೆಯಿಂದ ಹೊರಗೆ ಬನ್ನಿ',
   'Both ads watched.': 'ಎರಡೂ ಜಾಹೀರಾತುಗಳನ್ನು ನೋಡಿದ್ದೀರಿ.',
@@ -36,13 +35,10 @@ const dict: Dict = {
   'Free Chips: watch ads for {chips} chips': 'ಉಚಿತ ಚಿಪ್ಸ್: {chips} ಚಿಪ್ಸ್‌ಗಾಗಿ ಜಾಹೀರಾತು ನೋಡಿ',
   Great: 'ಅದ್ಭುತ',
   'Hot food at your table, 24 hours a day.': 'ನಿಮ್ಮ ಟೇಬಲ್‌ನಲ್ಲಿ ದಿನದ 24 ಗಂಟೆಯೂ ಬಿಸಿ ಆಹಾರ.',
-  'I am 18 or older': 'ನನಗೆ 18 ವರ್ಷ ಅಥವಾ ಹೆಚ್ಚು',
-  'If you are under 18, close the app.': 'ನಿಮಗೆ 18 ವರ್ಷಕ್ಕಿಂತ ಕಡಿಮೆ ಇದ್ದರೆ, ಆ್ಯಪ್ ಮುಚ್ಚಿ.',
   'Keep this screen open until both ads finish. The reward is paid at the end.':
     'ಎರಡೂ ಜಾಹೀರಾತುಗಳು ಮುಗಿಯುವವರೆಗೆ ಈ ಪರದೆಯನ್ನು ತೆರೆದಿಡಿ. ರಿವಾರ್ಡ್ ಕೊನೆಯಲ್ಲಿ ಸಿಗುತ್ತದೆ.',
   'LV {level}': 'ಮಟ್ಟ {level}',
   'Late Night Bites': 'ತಡರಾತ್ರಿ ತಿನಿಸುಗಳು',
-  'Ludo Royale is for players 18 and over.': 'Ludo Royale 18 ವರ್ಷ ಮತ್ತು ಮೇಲ್ಪಟ್ಟ ಆಟಗಾರರಿಗೆ ಮಾತ್ರ.',
   'Main navigation': 'ಮುಖ್ಯ ನ್ಯಾವಿಗೇಷನ್',
   'New in the Vault': 'ವಾಲ್ಟ್‌ನಲ್ಲಿ ಹೊಸದು',
   'New tables and late-night games every night.': 'ಪ್ರತಿ ರಾತ್ರಿ ಹೊಸ ಟೇಬಲ್‌ಗಳು ಮತ್ತು ತಡರಾತ್ರಿ ಆಟಗಳು.',
@@ -70,8 +66,6 @@ const dict: Dict = {
   'The Diamond Empire board is here': 'ಡೈಮಂಡ್ ಎಂಪೈರ್ ಬೋರ್ಡ್ ಇಲ್ಲಿದೆ',
   'The Diamond collection drops this weekend.': 'ಡೈಮಂಡ್ ಕಲೆಕ್ಷನ್ ಈ ವಾರಾಂತ್ಯ ಬಿಡುಗಡೆಯಾಗುತ್ತದೆ.',
   'The big table is calling': 'ದೊಡ್ಡ ಟೇಬಲ್ ನಿಮ್ಮನ್ನು ಕರೆಯುತ್ತಿದೆ',
-  'This is a free-play game with play chips only. Chips have no cash value and cannot be cashed out. By continuing, you confirm that you are 18 or older and accept the Terms and Privacy Policy in your Profile.':
-    'ಇದು ಆಟದ ಚಿಪ್ಸ್ ಮಾತ್ರ ಇರುವ ಉಚಿತ ಆಟ. ಚಿಪ್ಸ್‌ಗಳಿಗೆ ಯಾವುದೇ ನಗದು ಮೌಲ್ಯ ಇಲ್ಲ ಮತ್ತು ಅವನ್ನು ಹಣವಾಗಿ ಪಡೆಯಲಾಗದು. ಮುಂದುವರಿಯುವ ಮೂಲಕ, ನೀವು 18 ವರ್ಷ ಅಥವಾ ಹೆಚ್ಚು ವಯಸ್ಸಿನವರು ಎಂದು ದೃಢೀಕರಿಸುತ್ತೀರಿ ಮತ್ತು ನಿಮ್ಮ ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿರುವ ನಿಯಮಗಳು ಹಾಗೂ ಗೌಪ್ಯತಾ ನೀತಿಯನ್ನು ಒಪ್ಪುತ್ತೀರಿ.',
   'Timeout {count} of {max}. {left} left before you are removed.':
     'ಟೈಮ್‌ಔಟ್ {count}/{max}. ನೀವು ಹೊರಬರುವ ಮೊದಲು ಇನ್ನೂ {left} ಬಾಕಿ ಇದೆ.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':

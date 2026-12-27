@@ -1,6 +1,6 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation, adverts and age gate (Brazilian Portuguese). */
+/** App shell, navigation and adverts (Brazilian Portuguese). */
 const dict: Dict = {
   'Daily ad rewards used. Come back tomorrow.': 'Recompensas de anúncios de hoje esgotadas. Volte amanhã.',
   'Free Chips: finish a paid game to earn a credit': 'Fichas grátis: termine uma partida paga para ganhar um crédito',
@@ -16,7 +16,6 @@ const dict: Dict = {
   'Advert progress': 'Progresso do anúncio',
   'Advert {n} of {total}': 'Anúncio {n} de {total}',
   Advertisement: 'Publicidade',
-  'BEFORE YOU PLAY': 'ANTES DE JOGAR',
   'Back online.': 'Online de novo.',
   'Back out of waiting room': 'Sair da sala de espera',
   'Both ads watched.': 'Você assistiu aos dois anúncios.',
@@ -36,13 +35,10 @@ const dict: Dict = {
   'Free Chips: watch ads for {chips} chips': 'Fichas grátis: assista anúncios e ganhe {chips} fichas',
   Great: 'Ótimo',
   'Hot food at your table, 24 hours a day.': 'Comida quente na sua mesa, 24 horas por dia.',
-  'I am 18 or older': 'Tenho 18 anos ou mais',
-  'If you are under 18, close the app.': 'Se você tem menos de 18 anos, feche o app.',
   'Keep this screen open until both ads finish. The reward is paid at the end.':
     'Mantenha esta tela aberta até os dois anúncios terminarem. A recompensa é paga no final.',
   'LV {level}': 'NV {level}',
   'Late Night Bites': 'Petiscos da madrugada',
-  'Ludo Royale is for players 18 and over.': 'Ludo Royale é para jogadores com 18 anos ou mais.',
   'Main navigation': 'Navegação principal',
   'New in the Vault': 'Novo no Cofre',
   'New tables and late-night games every night.': 'Mesas novas e partidas de madrugada toda noite.',
@@ -70,8 +66,6 @@ const dict: Dict = {
   'The Diamond Empire board is here': 'O tabuleiro Império de Diamantes chegou',
   'The Diamond collection drops this weekend.': 'A coleção Diamante chega neste fim de semana.',
   'The big table is calling': 'A mesa grande está chamando',
-  'This is a free-play game with play chips only. Chips have no cash value and cannot be cashed out. By continuing, you confirm that you are 18 or older and accept the Terms and Privacy Policy in your Profile.':
-    'Este é um jogo de prática com fichas de jogo apenas. As fichas não têm valor em dinheiro e não podem ser trocadas por dinheiro. Ao continuar, você confirma que tem 18 anos ou mais e aceita os Termos e a Política de Privacidade no seu Perfil.',
   'Timeout {count} of {max}. {left} left before you are removed.':
     'Tempo esgotado {count} de {max}. Faltam {left} antes de você ser removido.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':

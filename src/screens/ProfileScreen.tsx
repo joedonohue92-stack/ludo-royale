@@ -22,6 +22,7 @@ import {
   LogOut,
   Mail,
   Pencil,
+  Send,
   ShieldCheck,
   Sparkles,
   Target,
@@ -45,7 +46,7 @@ import {
 import type { Profile, StoreItem } from '../../shared/types';
 import { validateDisplayName } from '../../shared/safety';
 import { api, clearSavedToken } from '../lib/api';
-import { disablePush, enablePush, getPushState, type PushUiState } from '../lib/push';
+import { disablePush, enablePush, getPushState, sendTestPush, syncPush, type PushUiState } from '../lib/push';
 import { localeFor, useI18n } from '../i18n';
 import { LanguagePicker } from '../components/LanguagePicker';
 import type { StoreTab, ToastTone } from '../types';
@@ -181,11 +182,12 @@ export function ProfileScreen({
     subscribed: false
   });
   const [pushBusy, setPushBusy] = useState(false);
+  const [pushTestBusy, setPushTestBusy] = useState(false);
   const pushOn = pushState.permission === 'granted' && pushState.subscribed;
 
   useEffect(() => {
     let cancelled = false;
-    void getPushState().then((next) => {
+    void syncPush().then((next) => {
       if (!cancelled) setPushState(next);
     });
     return () => {
@@ -466,6 +468,18 @@ export function ProfileScreen({
     } finally {
       setPushBusy(false);
       setPushState(await getPushState());
+    }
+  };
+
+  const sendTestNotification = async () => {
+    if (pushTestBusy || !pushOn) return;
+    setPushTestBusy(true);
+    try {
+      const res = await sendTestPush();
+      if (res.ok) onToast(t('Test notification sent. Check your device.'), 'success');
+      else onToast(t(res.error ?? 'Could not send the test notification.'), 'error');
+    } finally {
+      setPushTestBusy(false);
     }
   };
 
@@ -877,6 +891,16 @@ export function ProfileScreen({
               <span />
             </button>
           </div>
+          {pushOn ? (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm push-test-btn"
+              disabled={pushTestBusy || pushBusy}
+              onClick={() => void sendTestNotification()}
+            >
+              <Send size={14} /> {t('Send test notification')}
+            </button>
+          ) : null}
           <div className="setting-divider" />
           <button type="button" className="setting-row setting-row-button" onClick={openRecovery}>
             <span className="setting-icon">
@@ -948,7 +972,7 @@ export function ProfileScreen({
             </span>
             <div className="setting-copy">
               <strong>{t('Terms of Use')}</strong>
-              <small>{t('18+ free-play rules, fair play and purchase terms.')}</small>
+              <small>{t('Free-play rules, fair play and purchase terms.')}</small>
             </div>
             <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
           </button>
@@ -958,7 +982,7 @@ export function ProfileScreen({
               <Info size={18} />
             </span>
             <div className="setting-copy">
-              <strong>{t('18+ · Play chips only')}</strong>
+              <strong>{t('Play chips only')}</strong>
               <small>{t('Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.')}</small>
             </div>
           </div>
@@ -1027,7 +1051,7 @@ export function ProfileScreen({
                   ) : (
                     t('the support contact listed in the app')
                   )}
-                  . {t('This is a play-chips-only game for adults aged 18 and over.')}
+                  . {t('This is a play-chips-only game.')}
                 </p>
                 <p>
                   <a className="legal-page-link" href="/privacy" target="_blank" rel="noopener noreferrer">
@@ -1038,7 +1062,7 @@ export function ProfileScreen({
             ) : (
               <>
                 <p>
-                  {t('Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.')}
+                  {t('Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.')}
                 </p>
                 <p>
                   {t('Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.')}

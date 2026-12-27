@@ -17,6 +17,7 @@ import type {
   RoomState
 } from '../shared/types';
 import { api, clearSavedToken, saveToken, savedToken } from './lib/api';
+import { syncPush } from './lib/push';
 import { playSound, setSoundEnabled } from './lib/sound';
 import { serverNow, syncServerClock, useCountdown } from './lib/useCountdown';
 import type { StoreTab, ToastMessage, ToastTone } from './types';
@@ -29,7 +30,6 @@ import { ProfileScreen } from './screens/ProfileScreen';
 import { RoomScreen } from './screens/RoomScreen';
 import { GameScreen } from './screens/GameScreen';
 import { FairnessScreen } from './screens/FairnessScreen';
-import { LanguagePicker } from './components/LanguagePicker';
 import { t as translateText, useI18n } from './i18n';
 
 type Screen = 'home' | 'store' | 'profile' | 'fairness' | 'room' | 'game';
@@ -126,13 +126,6 @@ export function App() {
   const [supportEmail, setSupportEmail] = useState('');
   const [googleAuth, setGoogleAuth] = useState(false);
   const [microsoftAuth, setMicrosoftAuth] = useState(false);
-  const [ageConfirmed, setAgeConfirmed] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('ludo_royale_age_ok') === '1';
-    } catch {
-      return false;
-    }
-  });
   const dailyAutoChecked = useRef(false);
   const contributedGames = useRef<Set<string>>(new Set());
   const localConfigRef = useRef<{ tierId: string; humans: number; fillBots: boolean }>({
@@ -185,12 +178,12 @@ export function App() {
     }
   }, [soundOn]);
 
-  /* Open the daily bonus once, after the age check, if anything is still unclaimed. */
+  /* Open the daily bonus once, if anything is still unclaimed. */
   useEffect(() => {
-    if (!profile || !ageConfirmed || dailyAutoChecked.current) return;
+    if (!profile || dailyAutoChecked.current) return;
     dailyAutoChecked.current = true;
     if (profile.daily.claimAvailable || profile.daily.wheelAvailable) setDailyOpen(true);
-  }, [profile, ageConfirmed]);
+  }, [profile]);
 
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
@@ -273,6 +266,7 @@ export function App() {
         setToken(nextToken);
         setBooting(false);
         if (notice) showToast(notice, noticeTone);
+        void syncPush();
       } catch (error) {
         if (cancelled) return;
         setBootError(errorMessage(error));
@@ -1066,6 +1060,7 @@ export function App() {
               body: { code }
             });
             saveToken(data.token);
+            void syncPush();
             setProfile(data.profile);
             setToken(data.token);
             setGame(null);
@@ -1092,6 +1087,7 @@ export function App() {
       const switching =
         localProfileIdRef.current !== null && localProfileIdRef.current !== nextProfile.id;
       saveToken(nextToken);
+      void syncPush();
       setProfile(nextProfile);
       setToken((previous) => (previous === nextToken ? previous : nextToken));
       if (switching) {
@@ -1287,7 +1283,7 @@ export function App() {
         />
       ) : null}
 
-      {dailyOpen && ageConfirmed && !showingGame && !showingRoom && screen !== 'fairness' ? (
+      {dailyOpen && !showingGame && !showingRoom && screen !== 'fairness' ? (
         <DailyRewards
           profile={profile}
           onProfileChange={setProfile}
@@ -1314,34 +1310,6 @@ export function App() {
         <div className="offline-pill" role="status">
           {t('Reconnecting to the table…')}
         </div>
-      ) : null}
-
-      {!ageConfirmed && !booting ? (
-        <Modal dismissable={false} className="confirm-modal age-modal">
-          <LanguagePicker compact />
-          <span className="modal-kicker">{t('BEFORE YOU PLAY')}</span>
-          <h2>{t('Ludo Royale is for players 18 and over.')}</h2>
-          <p className="confirm-desc">
-            {t(
-              'This is a free-play game with play chips only. Chips have no cash value and cannot be cashed out. By continuing, you confirm that you are 18 or older and accept the Terms and Privacy Policy in your Profile.'
-            )}
-          </p>
-          <button
-            type="button"
-            className="btn btn-gold btn-block btn-lg"
-            onClick={() => {
-              try {
-                localStorage.setItem('ludo_royale_age_ok', '1');
-              } catch {
-                // Private mode can block storage. The choice still holds for this session.
-              }
-              setAgeConfirmed(true);
-            }}
-          >
-            {t('I am 18 or older')}
-          </button>
-          <p className="fine-print center-fineprint">{t('If you are under 18, close the app.')}</p>
-        </Modal>
       ) : null}
 
       {toast ? (

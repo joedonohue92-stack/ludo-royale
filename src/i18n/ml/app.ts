@@ -1,6 +1,6 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation, adverts and age gate (Malayalam). */
+/** App shell, navigation and adverts (Malayalam). */
 const dict: Dict = {
   'Daily ad rewards used. Come back tomorrow.': 'ഇന്നത്തെ പരസ്യ ഇനാമങ്ങൾ തീർന്നു. നാളെ വീണ്ടും വരിക.',
   'Free Chips: finish a paid game to earn a credit': 'സൗജന്യ ചിപ്സ്: ക്രെഡിറ്റ് നേടാൻ ഒരു പെയ്ഡ് ഗെയിം പൂർത്തിയാക്കുക',
@@ -16,7 +16,6 @@ const dict: Dict = {
   'Advert progress': 'പരസ്യ പുരോഗതി',
   'Advert {n} of {total}': 'പരസ്യം {n} / {total}',
   Advertisement: 'പരസ്യം',
-  'BEFORE YOU PLAY': 'കളിക്കുന്നതിന് മുമ്പ്',
   'Back online.': 'വീണ്ടും ഓൺലൈനിൽ.',
   'Back out of waiting room': 'വെയിറ്റിംഗ് റൂമിൽ നിന്ന് പുറത്തുകടക്കുക',
   'Both ads watched.': 'രണ്ട് പരസ്യങ്ങളും കണ്ടു.',
@@ -36,13 +35,10 @@ const dict: Dict = {
   'Free Chips: watch ads for {chips} chips': 'സൗജന്യ ചിപ്സ്: {chips} ചിപ്സിനായി പരസ്യങ്ങൾ കാണുക',
   Great: 'കൊള്ളാം',
   'Hot food at your table, 24 hours a day.': 'നിങ്ങളുടെ ടേബിളിൽ ചൂടുള്ള ഭക്ഷണം, ഇരുപത്തിനാലു മണിക്കൂറും.',
-  'I am 18 or older': 'എനിക്ക് 18 വയസ്സോ അതിൽ കൂടുതലോ ആണ്',
-  'If you are under 18, close the app.': 'നിങ്ങൾക്ക് 18 വയസ്സിൽ താഴെയാണെങ്കിൽ ആപ്പ് അടയ്ക്കുക.',
   'Keep this screen open until both ads finish. The reward is paid at the end.':
     'രണ്ട് പരസ്യങ്ങളും കഴിയുന്നതുവരെ ഈ സ്ക്രീൻ തുറന്നിടുക. ഇനാം അവസാനം ലഭിക്കും.',
   'LV {level}': 'ലെവൽ {level}',
   'Late Night Bites': 'ലേറ്റ് നൈറ്റ് ബൈറ്റ്സ്',
-  'Ludo Royale is for players 18 and over.': 'Ludo Royale 18 വയസ്സും അതിന് മുകളിലും പ്രായമുള്ള കളിക്കാർക്കുള്ളതാണ്.',
   'Main navigation': 'പ്രധാന നാവിഗേഷൻ',
   'New in the Vault': 'വോൾട്ടിൽ പുതിയത്',
   'New tables and late-night games every night.': 'എല്ലാ രാത്രിയും പുതിയ ടേബിളുകളും അർദ്ധരാത്രി ഗെയിമുകളും.',
@@ -70,8 +66,6 @@ const dict: Dict = {
   'The Diamond Empire board is here': 'ഡയമണ്ട് എംപയർ ബോർഡ് എത്തി',
   'The Diamond collection drops this weekend.': 'ഡയമണ്ട് കളക്ഷൻ ഈ വാരാന്ത്യത്തിൽ എത്തുന്നു.',
   'The big table is calling': 'വലിയ ടേബിൾ വിളിക്കുന്നു',
-  'This is a free-play game with play chips only. Chips have no cash value and cannot be cashed out. By continuing, you confirm that you are 18 or older and accept the Terms and Privacy Policy in your Profile.':
-    'ഇത് കളിക്കാനുള്ള ചിപ്സ് മാത്രമുള്ള ഫ്രീ-പ്ലേ ഗെയിമാണ്. ചിപ്സിന് യാതൊരു പണമൂല്യവുമില്ല, പണമായി മാറ്റാനും കഴിയില്ല. തുടരുന്നതിലൂടെ, നിങ്ങൾക്ക് 18 വയസ്സോ അതിൽ കൂടുതലോ ഉണ്ടെന്ന് സ്ഥിരീകരിക്കുകയും പ്രൊഫൈലിലെ നിബന്ധനകളും സ്വകാര്യതാ നയവും അംഗീകരിക്കുകയും ചെയ്യുന്നു.',
   'Timeout {count} of {max}. {left} left before you are removed.':
     'ടൈംഔട്ട് {count} / {max}. നിങ്ങളെ പുറത്താക്കുന്നതിന് മുമ്പ് {left} കൂടി ബാക്കി.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':

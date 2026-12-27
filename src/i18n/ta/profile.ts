@@ -140,9 +140,9 @@ const dict: Dict = {
   'What we store, why we store it, and how to delete it.':
     'நாங்கள் எதைச் சேமிக்கிறோம், ஏன் சேமிக்கிறோம், எப்படி நீக்குவது.',
   'Terms of Use': 'பயன்பாட்டு விதிமுறைகள்',
-  '18+ free-play rules, fair play and purchase terms.':
-    '18+ இலவச விளையாட்டு விதிகள், நேர்மையான விளையாட்டு மற்றும் கொள்முதல் விதிமுறைகள்.',
-  '18+ · Play chips only': '18+ · விளையாட்டு சிப்ஸ் மட்டும்',
+  'Free-play rules, fair play and purchase terms.':
+    'இலவச விளையாட்டு விதிகள், நேர்மையான விளையாட்டு மற்றும் கொள்முதல் விதிமுறைகள்.',
+  'Play chips only': 'விளையாட்டு சிப்ஸ் மட்டும்',
   'Chips have no cash value and cannot be cashed out. Adverts are demo banners and never block play.':
     'சிப்ஸுக்கு பண மதிப்பு இல்லை, பணமாக மாற்ற முடியாது. விளம்பரங்கள் மாதிரி பேனர்கள் மட்டுமே; அவை விளையாட்டைத் தடுக்காது.',
   'Delete account': 'கணக்கை நீக்கு',
@@ -161,11 +161,10 @@ const dict: Dict = {
     'தரவு ஆட்டத்தை நடத்த, விளையாட்டை நேர்மையாக வைக்க மற்றும் துஷ்பிரயோகத்தைக் கையாள மட்டுமே பயன்படுத்தப்படுகிறது. தனிப்பட்ட தரவை நாங்கள் விற்கவில்லை. உங்கள் நண்பர் பட்டியலில் உள்ளவர்களை எப்போது வேண்டுமானாலும் நீக்கலாம், இந்தத் திரையிலிருந்து உங்கள் முழுக் கணக்கையும் நீக்கலாம்.',
   'Questions about your data can be sent to': 'உங்கள் தரவு பற்றிய கேள்விகளை இவர்களுக்கு அனுப்பலாம்:',
   'the support contact listed in the app': 'ஆப்பில் உள்ள ஆதரவுத் தொடர்பு',
-  'This is a play-chips-only game for adults aged 18 and over.':
-    'இது 18 வயது மற்றும் அதற்கு மேற்பட்டவர்களுக்கான விளையாட்டு சிப்ஸ் மட்டும் கொண்ட ஆட்டம்.',
+  'This is a play-chips-only game.': 'இது விளையாட்டு சிப்ஸ் மட்டும் கொண்ட ஆட்டம்.',
   'Open the full Privacy Policy': 'முழு தனியுரிமைக் கொள்கையைத் திற',
-  'Ludo Royale is a free-play, play-chips-only game for players aged 18 and over. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Royale என்பது 18 வயது மற்றும் அதற்கு மேற்பட்ட வீரர்களுக்கான இலவச, விளையாட்டு சிப்ஸ் மட்டும் கொண்ட ஆட்டம். சிப்ஸ், அலங்காரப் பொருட்கள் மற்றும் வால்ட் பொருட்களுக்கு பண மதிப்பு இல்லை, பணத்துக்கு மாற்ற முடியாது. விருந்தினராக விளையாடலாம் அல்லது உங்கள் முன்னேற்றத்தைப் பாதுகாக்க மின்னஞ்சல், Google உள்நுழைவு அல்லது Microsoft உள்நுழைவைச் சேர்க்கலாம்.',
+  'Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale என்பது இலவச, விளையாட்டு சிப்ஸ் மட்டும் கொண்ட ஆட்டம். சிப்ஸ், அலங்காரப் பொருட்கள் மற்றும் வால்ட் பொருட்களுக்கு பண மதிப்பு இல்லை, பணத்துக்கு மாற்ற முடியாது. விருந்தினராக விளையாடலாம் அல்லது உங்கள் முன்னேற்றத்தைப் பாதுகாக்க மின்னஞ்சல், Google உள்நுழைவு அல்லது Microsoft உள்நுழைவைச் சேர்க்கலாம்.',
   'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
     'நேர்மையாக விளையாடுங்கள். பாட்கள், ஸ்கிரிப்ட்கள், டேபிள்களைச் சுரண்ட பல கணக்குகள் அல்லது துஷ்பிரயோக அரட்டையைப் பயன்படுத்த வேண்டாம். விதிகளை உடைக்கும் வீரர்களை விலக்கலாம். நேரம் முடிவதும் இணைப்பு துண்டிப்பதும் ஆட்ட விதிகளின்படி: தொடர்ச்சியாக பல முறை நேரம் முடிந்த பிறகு அல்லது மீண்டும் இணையும் காலம் முடிந்த பிறகு, ஒரு பாட் இடத்தை முடிக்கும், நுழைவுக் கட்டணம் பரிசுத் தொகையில் இருக்கும்.',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
@@ -253,7 +252,11 @@ const dict: Dict = {
   'Notifications are not available right now.': 'அறிவிப்புகள் இப்போது கிடைக்கவில்லை.',
   'Notifications are not ready yet. Reload the app and try again.':
     'அறிவிப்புகள் இன்னும் தயாராக இல்லை. ஆப்பை மீண்டும் ஏற்றி மீண்டும் முயற்சிக்கவும்.',
-  'Could not turn on notifications.': 'அறிவிப்புகளை இயக்க முடியவில்லை.'
+  'Could not turn on notifications.': 'அறிவிப்புகளை இயக்க முடியவில்லை.',
+  'Send test notification': 'சோதனை அறிவிப்பை அனுப்பு',
+  'Test notification sent. Check your device.': 'சோதனை அறிவிப்பு அனுப்பப்பட்டது. உங்கள் சாதனத்தில் பார்க்கவும்.',
+  'Turn on notifications on this device first.': 'முதலில் இந்தச் சாதனத்தில் அறிவிப்புகளை இயக்கவும்.',
+  'Could not send the test notification.': 'சோதனை அறிவிப்பை அனுப்ப முடியவில்லை.'
 };
 
 export default dict;

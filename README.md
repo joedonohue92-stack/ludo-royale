@@ -61,13 +61,13 @@ npm run typecheck
 ## Game modes
 
 - **Quick Match** is the only competitive mode. It needs 4 real players: the table starts as soon as the fourth player joins, and bots never fill a Quick Match seat. Each player pays the table entry (4 × entry makes the pot). First place takes the pot minus second place's entry, and second place gets their entry back. A finished Quick Match pays one ad credit for chip adverts (up to 3 a day).
-- **Play bots** is free solo play against 3 bots: no entry fee and no level or chip gate. The first 3 games started each UTC day are prize games: first place wins 100 chips. Later games that day are free play with no prize. Solo games give XP and stats but no ad credit.
+- **Play bots** is free solo play against 3 bots: no entry fee and no level or chip gate. The first win each UTC day pays 100 chips. A loss does not use up the prize, and later games that day are free play with no prize. Solo games give XP and stats but no ad credit.
 - **Private room** is free for 2, 3 or 4 friends and has no rewards or stats. The host's **Fill empty seats with bots** switch adds a bot to every open seat when the game starts; the host can also add bots by hand.
 - **Pass and play** runs 2–4 people on one phone, with optional bots for open seats. There is no turn clock and no entry fee. The screen asks for the phone to be passed before each player's turn. No chips, XP or stats change hands. Local games close on leave or disconnect and are not restored after a restart.
 
 ## Push notifications
 
-The app sends Web Push notifications through its own sender (`server/push.ts`, RFC 8291 aes128gcm + VAPID), with no third-party push account. Players turn notifications on with the switch in Profile. The server stores each device subscription (up to 10 per profile) and sends a notice for: your turn while you are offline at the table (once, 4 s after the turn starts), a friend coming online (at most once per pair every 12 hours), a new friend request, and an accepted friend request. Notification text is English only. On iPhone and iPad, Web Push works only after the app is added to the Home Screen (iOS 16.4+).
+The app sends Web Push notifications through its own sender (`server/push.ts`, RFC 8291 aes128gcm + VAPID), with no third-party push account. Players turn notifications on with the switch in Profile. The server stores each device subscription (up to 10 per profile) and sends a notice for: your turn while you are offline at the table (once, 4 s after the turn starts), a friend coming online (at most once per pair every 12 hours), a new friend request, and an accepted friend request. Notification text is English only. On iPhone and iPad, Web Push works only after the app is added to the Home Screen (iOS 16.4+). When notifications are on, **Send test notification** under the switch sends one test alert to every subscribed device for that account (up to 5 tests per 10 minutes).
 
 ## Reconnect policy
 
