@@ -3,6 +3,8 @@ import type { DailyReward, DailyStatus } from './types';
 
 export const DAILY_CYCLE_DAYS = 14;
 export const DAY_MS = 24 * 60 * 60 * 1000;
+/** Local hour (0–23) from which the daily bonus reminder may go out. */
+export const DAILY_REMINDER_HOUR = 20;
 
 /** Internal saved progress for the daily wheel and login streak. */
 export interface DailyRecord {
@@ -33,6 +35,8 @@ export interface DailyRecord {
   adCredits?: number;
   /** UTC day key of the last solo bot prize win. The first win of each day pays chips. */
   botWinDay?: string | null;
+  /** Local day key (player's time zone) when the daily bonus reminder was sent. */
+  reminderDay?: string | null;
 }
 
 export function freshDailyRecord(): DailyRecord {
@@ -51,7 +55,8 @@ export function freshDailyRecord(): DailyRecord {
     adCount: 0,
     adCreditDay: null,
     adCredits: 0,
-    botWinDay: null
+    botWinDay: null,
+    reminderDay: null
   };
 }
 
@@ -111,6 +116,82 @@ export function shiftDayKey(dayKey: string, deltaDays: number): string {
 export function nextUtcResetAt(now: number = Date.now()): number {
   const date = new Date(now);
   return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + 1, 0, 0, 0, 0);
+}
+
+const timeFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function timeFormatter(timeZone: string): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    hourCycle: 'h23'
+  });
+}
+
+/** True when value is a time zone name this runtime knows (for example "Europe/London"). */
+export function isValidTimeZone(value: unknown): value is string {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 64) return false;
+  try {
+    timeFormatter(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Calendar day key and hour (0–23) at ts in a time zone. Missing or unknown zones use UTC. */
+export function localTimeParts(
+  ts: number,
+  timeZone?: string | null
+): { dayKey: string; hour: number } {
+  const zone = isValidTimeZone(timeZone) ? timeZone : 'UTC';
+  let formatter = timeFormatters.get(zone);
+  if (!formatter) {
+    formatter = timeFormatter(zone);
+    timeFormatters.set(zone, formatter);
+  }
+  let year = 0;
+  let month = 0;
+  let day = 0;
+  let hour = 0;
+  for (const part of formatter.formatToParts(new Date(ts))) {
+    if (part.type === 'year') year = Number(part.value);
+    else if (part.type === 'month') month = Number(part.value);
+    else if (part.type === 'day') day = Number(part.value);
+    else if (part.type === 'hour') hour = Number(part.value) % 24;
+  }
+  return {
+    dayKey: `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+    hour
+  };
+}
+
+/**
+ * True when the daily bonus reminder should go out now: the player claimed on
+ * an earlier UTC day, today's bonus is still unclaimed, it is 20:00 or later
+ * in the player's time zone, and this local day has no reminder yet.
+ */
+export function dailyBonusReminderDue(
+  record: DailyRecord,
+  timeZone?: string | null,
+  now: number = Date.now()
+): boolean {
+  if (!record.lastClaimDate || record.lastClaimDate >= utcDayKey(now)) return false;
+  const local = localTimeParts(now, timeZone);
+  if (local.hour < DAILY_REMINDER_HOUR) return false;
+  return record.reminderDay !== local.dayKey;
+}
+
+/** Saves that this local day's reminder is done, so it is not sent again. */
+export function markDailyReminderSent(
+  record: DailyRecord,
+  timeZone?: string | null,
+  now: number = Date.now()
+): void {
+  record.reminderDay = localTimeParts(now, timeZone).dayKey;
 }
 
 export function computeDailyStatus(record: DailyRecord, now: number = Date.now()): DailyStatus {

@@ -53,6 +53,7 @@ npm run typecheck
 | `PUSH_ENABLED` | on | Set `0` to turn Web Push notifications off |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | generated once | Web Push signing keys (base64url P-256). Leave empty and the server makes a pair on first start and keeps it in the `meta` table. Changing them cancels all saved subscriptions |
 | `VAPID_SUBJECT` | `mailto:` + `SUPPORT_EMAIL` | Contact address sent in Web Push tokens |
+| `CRON_SECRET` | – | Optional shared secret for `POST /api/cron/daily-reminder`; the GitHub reminder workflow sends it as `x-cron-secret` when the `CRON_SECRET` Actions secret is set |
 | `TURN_PUSH_DELAY_MS` | `4000` | Wait before a turn reminder goes to an offline player on their phone |
 | `BOT_PACE`, `TURN_WAIT_MS`, `NO_MOVES_WAIT_MS`, `TURN_PASS_MS`, `TURN_PUSH_DELAY_MS` | normal | Test overrides for timing |
 
@@ -67,7 +68,11 @@ npm run typecheck
 
 ## Push notifications
 
-The app sends Web Push notifications through its own sender (`server/push.ts`, RFC 8291 aes128gcm + VAPID), with no third-party push account. Players turn notifications on with the switch in Profile. The server stores each device subscription (up to 10 per profile) and sends a notice for: your turn while you are offline at the table (once, 4 s after the turn starts), a friend coming online (at most once per pair every 12 hours), a new friend request, and an accepted friend request. Notification text is English only. On iPhone and iPad, Web Push works only after the app is added to the Home Screen (iOS 16.4+). When notifications are on, **Send test notification** under the switch sends one test alert to every subscribed device for that account (up to 5 tests per 10 minutes).
+The app sends Web Push notifications through its own sender (`server/push.ts`, RFC 8291 aes128gcm + VAPID), with no third-party push account. Players turn notifications on with the switch in Profile. The server stores each device subscription (up to 10 per profile) and sends a notice for: your turn while you are offline at the table (once, 4 s after the turn starts), a friend coming online (at most once per pair every 12 hours), a new friend request, an accepted friend request, and the daily bonus reminder. Notification text is English only. On iPhone and iPad, Web Push works only after the app is added to the Home Screen (iOS 16.4+). When notifications are on, **Send test notification** under the switch sends one test alert to every subscribed device for that account (up to 5 tests per 10 minutes).
+
+The daily bonus reminder goes out at or after 20:00 in the player's own time zone, at most once per local day. It is skipped when the player never claimed the bonus before, already claimed today's bonus, or is suspended. The app sends the device's time zone name with the push subscription and the server keeps it on the profile; a missing or unknown time zone uses UTC. The reminder never goes out twice for the same local day, even if the sweep runs again in the evening.
+
+`POST /api/cron/daily-reminder` runs the reminder sweep. Render's free plan has no cron jobs and sleeps after 15 minutes without traffic, so the GitHub Actions workflow `.github/workflows/daily-reminder.yml` calls the endpoint every hour at :17 UTC and can also be started by hand from the Actions tab. GitHub can delay a scheduled run by a few minutes under load; the server still sends the reminder later the same evening. Hourly calls keep the free Render service awake, so its SQLite data and push subscriptions survive between calls (about 744 of Render's 750 free instance hours in a 31-day month). A deploy still resets the data. GitHub turns off scheduled workflows after 60 days with no repository activity; it sends an email and the workflow can be re-enabled in the Actions tab. To lock the endpoint, set `CRON_SECRET` in Render and add the same value as an Actions secret named `CRON_SECRET`; set a repository variable `APP_URL` to change the target address.
 
 ## Reconnect policy
 
@@ -143,6 +148,7 @@ Free plan limits:
 
 - **No disk.** The SQLite file is on the temporary filesystem. Every deploy, restart or spin-down erases all profiles, chips and live games. A returning player gets a new guest profile.
 - **Sleep.** The service stops after 15 minutes with no traffic. The next visit takes about one minute while it starts again.
+- **Reminder workflow.** `.github/workflows/daily-reminder.yml` calls the service every hour, so the service stays awake and keeps its data between calls. This uses about 744 of Render's 750 free instance hours in a 31-day month. Disable the workflow in the Actions tab if you need those hours for other services; without it, the service sleeps and daily bonus reminders are not sent.
 - **Test checkout is off** in production (`TEST_PURCHASES_ENABLED`), so chip packs cannot be bought.
 - **Sign-in.** Email sign-up works with no keys. Google and Microsoft sign-in stay off until their keys are added.
 - To keep data later, use a paid instance with a disk mounted at `/data` and set `DATA_DIR=/data`.

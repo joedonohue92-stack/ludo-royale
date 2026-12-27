@@ -41,8 +41,11 @@ import {
   botPrizeAvailable,
   claimableLoginReward,
   consumeAdCredit,
+  dailyBonusReminderDue,
   grantAdCredit,
   grantBotPrize,
+  isValidTimeZone,
+  markDailyReminderSent,
   pickWheelSegment,
   utcDayKey
 } from '../shared/daily';
@@ -110,6 +113,7 @@ import {
   linkAuthIdentity,
   listModerators,
   listPurchases,
+  listPushProfileIds,
   listPushSubscriptions,
   listReports,
   listSuspendedProfiles,
@@ -183,6 +187,8 @@ const SUPPORT_EMAIL = (() => {
 })();
 /** Shared root admin password. Named moderators can still sign in while it is unset. */
 const ADMIN_TOKEN = (process.env.ADMIN_TOKEN ?? '').trim();
+/** Optional shared secret for the daily-reminder cron endpoint. When set, the scheduler must send it. */
+const CRON_SECRET = (process.env.CRON_SECRET ?? '').trim();
 /** Optional Google and Microsoft sign-in. Each button stays off until its keys are set. */
 const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID ?? '').trim();
 const GOOGLE_CLIENT_SECRET = (process.env.GOOGLE_CLIENT_SECRET ?? '').trim();
@@ -560,6 +566,15 @@ app.post('/api/push/subscribe', requireAuth, (req, res) => {
     return;
   }
   savePushSubscription(id, parsed);
+  // The device's time zone decides when the local-evening bonus reminder goes out.
+  const timeZone = req.body?.timezone;
+  if (isValidTimeZone(timeZone)) {
+    const record = getRecord(id);
+    if (record && record.timeZone !== timeZone) {
+      record.timeZone = timeZone;
+      saveRecord(record);
+    }
+  }
   res.json({ ok: true });
 });
 
@@ -600,6 +615,47 @@ app.post('/api/push/test', requireAuth, async (req, res) => {
     res.json({ ok: true, sent });
   } catch {
     res.status(502).json({ error: 'Could not send the test notification.' });
+  }
+});
+
+/** True when a cron request may run: either no secret is set, or the request carries it. */
+function cronAuthorized(req: express.Request): boolean {
+  if (!CRON_SECRET) return true;
+  const given = String(req.header('x-cron-secret') || req.header('authorization') || '')
+    .replace(/^Bearer\s+/i, '')
+    .trim();
+  const expected = Buffer.from(CRON_SECRET);
+  const actual = Buffer.from(given);
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+
+/**
+ * Daily bonus reminder sweep. An outside scheduler (see
+ * .github/workflows/daily-reminder.yml) calls this every hour, because the
+ * free Render plan has no cron jobs and sleeps between requests. Each player
+ * gets at most one reminder per local day, at or after 20:00 in their own time
+ * zone, only while today's bonus is unclaimed and they claimed on an earlier day.
+ */
+app.post('/api/cron/daily-reminder', async (req, res) => {
+  if (!VAPID) {
+    res.status(503).json({ error: 'Notifications are not available right now.' });
+    return;
+  }
+  if (!cronAuthorized(req)) {
+    res.status(401).json({ error: 'Cron secret is not valid.' });
+    return;
+  }
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!takeRate(`cron:daily-reminder:${ip}`, 10, 10 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many requests. Please wait a moment.' });
+    return;
+  }
+  try {
+    const result = await sendDailyBonusReminders();
+    res.json({ ok: true, ...result });
+  } catch (error) {
+    console.error('Daily reminder sweep failed.', error instanceof Error ? error.message : error);
+    res.status(500).json({ error: 'Could not send the daily reminder.' });
   }
 });
 
@@ -2176,6 +2232,41 @@ async function sendPushToProfile(profileId: string, payload: WebPushPayload): Pr
   }
   if (sent > 0) logEvent('push.sent', { profileId, tag: payload.tag ?? '', count: sent });
   return sent;
+}
+
+interface DailyReminderResult {
+  /** Profiles with at least one subscribed device. */
+  checked: number;
+  /** Profiles that got a reminder in this sweep. */
+  reminded: number;
+  /** Devices the reminder reached. */
+  sent: number;
+}
+
+/** Sends the daily bonus reminder to every player it is due for now. */
+async function sendDailyBonusReminders(now: number = Date.now()): Promise<DailyReminderResult> {
+  const profileIds = listPushProfileIds();
+  let reminded = 0;
+  let sent = 0;
+  if (!VAPID) return { checked: profileIds.length, reminded, sent };
+  for (const profileId of profileIds) {
+    const record = getRecord(profileId);
+    if (!record || isSuspendedRecord(record, now)) continue;
+    if (!dailyBonusReminderDue(record.daily, record.timeZone, now)) continue;
+    // Save the local day before sending, so two overlapping sweeps cannot send twice.
+    markDailyReminderSent(record.daily, record.timeZone, now);
+    saveRecord(record);
+    reminded += 1;
+    const reached = await sendPushToProfile(profileId, {
+      title: 'Ludo Royale',
+      body: 'Your daily bonus is still waiting. Claim it before the day resets.',
+      url: '/',
+      tag: 'daily-bonus'
+    });
+    sent += reached;
+  }
+  logEvent('push.daily-reminder', { checked: profileIds.length, reminded, sent });
+  return { checked: profileIds.length, reminded, sent };
 }
 
 /** Fire-and-forget push. Does nothing when there is no key or no subscribed device. */

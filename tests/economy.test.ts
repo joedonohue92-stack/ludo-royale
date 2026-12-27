@@ -17,12 +17,17 @@ import {
   megaSpinPrize
 } from '../shared/catalog';
 import {
+  DAILY_REMINDER_HOUR,
   botPrizeAvailable,
   computeDailyStatus,
   consumeAdCredit,
+  dailyBonusReminderDue,
   freshDailyRecord,
   grantAdCredit,
   grantBotPrize,
+  isValidTimeZone,
+  localTimeParts,
+  markDailyReminderSent,
   utcDayKey
 } from '../shared/daily';
 
@@ -124,4 +129,49 @@ test('solo bot prize: the first win each UTC day pays 100 chips, later wins are 
   assert.equal(botPrizeAvailable(record, nextDay), true);
   assert.equal(computeDailyStatus(record, nextDay).botPrizeAvailable, true);
   assert.equal(grantBotPrize(record, nextDay), true);
+});
+
+test('daily bonus reminder: only at 20:00 or later local time, unclaimed, claimed on an earlier day, once per local day', () => {
+  assert.equal(DAILY_REMINDER_HOUR, 20);
+  const record = freshDailyRecord();
+  const eveningUtc = Date.UTC(2026, 11, 27, 20, 0, 0);
+
+  // Never claimed: no reminder, even in the evening.
+  assert.equal(dailyBonusReminderDue(record, 'UTC', eveningUtc), false);
+
+  // Claimed on an earlier UTC day and still unclaimed today: due from 20:00 local.
+  record.lastClaimDate = '2026-12-26';
+  assert.equal(dailyBonusReminderDue(record, 'UTC', Date.UTC(2026, 11, 27, 19, 59, 0)), false);
+  assert.equal(dailyBonusReminderDue(record, 'UTC', eveningUtc), true);
+  assert.equal(dailyBonusReminderDue(record, 'UTC', Date.UTC(2026, 11, 27, 23, 59, 0)), true);
+
+  // The zone decides the hour: 20:00 in India (UTC+5:30) is 14:30 UTC.
+  assert.equal(dailyBonusReminderDue(record, 'Asia/Kolkata', Date.UTC(2026, 11, 27, 14, 29, 0)), false);
+  assert.equal(dailyBonusReminderDue(record, 'Asia/Kolkata', Date.UTC(2026, 11, 27, 14, 30, 0)), true);
+
+  // Missing or unknown zones fall back to UTC.
+  assert.equal(isValidTimeZone('Asia/Kolkata'), true);
+  assert.equal(isValidTimeZone('Europe/London'), true);
+  assert.equal(isValidTimeZone('Mars/Olympus'), false);
+  assert.equal(isValidTimeZone(''), false);
+  assert.equal(isValidTimeZone(null), false);
+  assert.equal(dailyBonusReminderDue(record, 'Mars/Olympus', eveningUtc), true);
+  assert.equal(dailyBonusReminderDue(record, null, eveningUtc), true);
+  assert.equal(dailyBonusReminderDue(record, undefined, eveningUtc), true);
+
+  // One reminder per local day.
+  markDailyReminderSent(record, 'UTC', eveningUtc);
+  assert.equal(record.reminderDay, '2026-12-27');
+  assert.equal(dailyBonusReminderDue(record, 'UTC', Date.UTC(2026, 11, 27, 22, 0, 0)), false);
+  assert.equal(dailyBonusReminderDue(record, 'UTC', Date.UTC(2026, 11, 28, 20, 0, 0)), true);
+
+  // A bonus already claimed today never gets a reminder.
+  record.lastClaimDate = '2026-12-27';
+  record.reminderDay = null;
+  assert.equal(dailyBonusReminderDue(record, 'UTC', Date.UTC(2026, 11, 27, 21, 0, 0)), false);
+
+  // Local day and hour in another zone.
+  assert.deepEqual(localTimeParts(eveningUtc, 'Asia/Kolkata'), { dayKey: '2026-12-28', hour: 1 });
+  assert.deepEqual(localTimeParts(eveningUtc, 'UTC'), { dayKey: '2026-12-27', hour: 20 });
+  assert.deepEqual(localTimeParts(eveningUtc, 'Bad/Zone'), { dayKey: '2026-12-27', hour: 20 });
 });

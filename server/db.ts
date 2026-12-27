@@ -28,6 +28,8 @@ export interface ProfileRecord
   /** Sliding session expiry. A valid session is extended on use. */
   sessionExpiresAt: number;
   daily: DailyRecord;
+  /** Time zone name of the device that turned push on, for the local-time daily reminder. */
+  timeZone?: string | null;
   fairGames: FairGameRecord[];
   friendIds: string[];
   /** Player ids who asked to be friends with this profile. */
@@ -346,6 +348,7 @@ const stmtListPush = sqlite.prepare(
 const stmtCountPush = sqlite.prepare(
   'SELECT COUNT(*) AS count FROM push_subscriptions WHERE profile_id = ?'
 );
+const stmtListPushProfileIds = sqlite.prepare('SELECT DISTINCT profile_id FROM push_subscriptions');
 
 function refreshSession(record: ProfileRecord): void {
   record.sessionExpiresAt = Date.now() + SESSION_TTL_MS;
@@ -507,6 +510,11 @@ export function deleteAllPushSubscriptions(profileId: string): void {
   stmtDeleteAllPush.run(profileId);
 }
 
+/** Profile ids with at least one subscribed device, for the daily reminder sweep. */
+export function listPushProfileIds(): string[] {
+  return (stmtListPushProfileIds.all() as { profile_id: string }[]).map((row) => row.profile_id);
+}
+
 export function transaction<T>(fn: () => T): T {
   sqlite.exec('BEGIN IMMEDIATE');
   try {
@@ -581,6 +589,7 @@ export function createProfile(): { record: ProfileRecord; token: string } {
       captured: 0
     },
     daily: freshDailyRecord(),
+    timeZone: null,
     fairGames: [],
     friendIds: [],
     friendRequestIn: [],
@@ -621,6 +630,7 @@ export function publicProfile(record: ProfileRecord): Profile {
     tokenHash: _tokenHash,
     sessionExpiresAt: _sessionExpiresAt,
     daily,
+    timeZone: _timeZone,
     fairGames: _fairGames,
     friendIds,
     friendRequestIn,

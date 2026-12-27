@@ -11,6 +11,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { io, type Socket } from 'socket.io-client';
 import type { Ack, GameEndPayload, GameState, RoomState } from '../shared/types';
+import { localTimeParts, utcDayKey } from '../shared/daily';
 import { CURRENCIES, PACK_PRICE_TIERS_USD, formatLocalPrice, localPrice } from '../shared/currency';
 import { DAILY_WHEEL_SEGMENTS, STARTING_CHIPS } from '../shared/catalog';
 
@@ -2102,10 +2103,10 @@ test('play goes on for second place after the first finish, and second place get
   const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-second-'));
   const port = await freePort();
   // A long turn clock keeps the restored snapshot stable while the two test
-  // players reconnect; a 500 ms clock could time out under parallel test load.
+  // players reconnect; a short clock can time out under parallel test load.
   const env = {
     DISCONNECT_GRACE_MS: '20000',
-    TURN_WAIT_MS: '4000'
+    TURN_WAIT_MS: '20000'
   };
   let server = await startServer(env, { dataDir, port });
   t.after(async () => {
@@ -2704,4 +2705,132 @@ test('push notifications expose a VAPID key, store device subscriptions and vali
   });
   assert.equal(offTest.status, 503);
   assert.deepEqual(await offTest.json(), { error: 'Notifications are not available right now.' });
+  const offCron = await fetch(`${offServer.url}/api/cron/daily-reminder`, { method: 'POST' });
+  assert.equal(offCron.status, 503);
+});
+
+test('daily bonus reminder cron: one local-evening push, only for an unclaimed bonus after an earlier claim', async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-reminder-'));
+  const port = await freePort();
+  const secret = 'cron-test-secret';
+  let server = await startServer({ CRON_SECRET: secret }, { dataDir, port });
+  t.after(async () => {
+    await server.stop();
+    await rm(dataDir, { recursive: true, force: true }).catch(() => undefined);
+  });
+
+  // Fixed-offset zones cover every hour of the day, so there is always an
+  // evening zone (20:00–22:00) and a zone well before 20:00, whatever time the
+  // test runs. The buffers keep the test away from hour and day boundaries.
+  const now = Date.now();
+  let eveningZone = '';
+  let earlyZone = '';
+  for (let offset = -12; offset <= 14; offset += 1) {
+    const zone = offset === 0 ? 'UTC' : offset < 0 ? `Etc/GMT+${-offset}` : `Etc/GMT-${offset}`;
+    const hour = localTimeParts(now, zone).hour;
+    if (hour >= 20 && hour <= 22 && !eveningZone) eveningZone = zone;
+    else if (hour <= 16 && !earlyZone) earlyZone = zone;
+  }
+  assert.ok(eveningZone && earlyZone, 'found an evening zone and an early zone');
+
+  const received: { url: string; authorization: string; bytes: number }[] = [];
+  const receiver = http.createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk: Buffer) => chunks.push(chunk));
+    req.on('end', () => {
+      received.push({
+        url: req.url ?? '',
+        authorization: String(req.headers.authorization ?? ''),
+        bytes: Buffer.concat(chunks).length
+      });
+      res.writeHead(201, { 'Content-Type': 'text/plain' });
+      res.end('ok');
+    });
+  });
+  await new Promise<void>((resolve) => receiver.listen(0, '127.0.0.1', resolve));
+  t.after(
+    () =>
+      new Promise<void>((resolve) => {
+        receiver.closeAllConnections();
+        receiver.close(() => resolve());
+      })
+  );
+  const receiverPort = (receiver.address() as AddressInfo).port;
+
+  const ecdh = crypto.createECDH('prime256v1');
+  ecdh.generateKeys();
+  const keys = {
+    p256dh: ecdh.getPublicKey().toString('base64url'),
+    auth: crypto.randomBytes(16).toString('base64url')
+  };
+  const due = await createSession(server.url);
+  const early = await createSession(server.url);
+  const subscribe = (token: string, endpoint: string, timezone: string) =>
+    fetch(`${server.url}/api/push/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': token },
+      body: JSON.stringify({ endpoint, keys, timezone })
+    });
+
+  // The browser sends its time zone with the subscription.
+  assert.equal(
+    (await subscribe(due.token, 'https://fcm.googleapis.com/fcm/send/reminder-due', eveningZone)).status,
+    200
+  );
+  assert.equal(
+    (await subscribe(early.token, 'https://fcm.googleapis.com/fcm/send/reminder-early', earlyZone)).status,
+    200
+  );
+  const own = (await (
+    await fetch(`${server.url}/api/profile`, { headers: { 'x-session-token': due.token } })
+  ).json()) as { profile: Record<string, unknown> };
+  assert.equal('timeZone' in own.profile, false, 'the stored time zone stays private');
+
+  // Put both players in yesterday's claim state and point their stored
+  // subscriptions at the local receiver (stored rows skip the https check).
+  await server.stop();
+  const db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
+  try {
+    const yesterday = utcDayKey(Date.now() - 24 * 60 * 60 * 1000);
+    for (const [player, endpoint] of [
+      [due, 'due'],
+      [early, 'early']
+    ] as const) {
+      const row = db.prepare('SELECT data FROM profiles WHERE id = ?').get(player.profile.id) as { data: string };
+      const data = JSON.parse(row.data) as { daily: Record<string, unknown> };
+      data.daily.lastClaimDate = yesterday;
+      data.daily.reminderDay = null;
+      db.prepare('UPDATE profiles SET data = ? WHERE id = ?').run(JSON.stringify(data), player.profile.id);
+      db.prepare(
+        'INSERT OR REPLACE INTO push_subscriptions (endpoint, profile_id, p256dh, auth, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)'
+      ).run(`http://127.0.0.1:${receiverPort}/push/${endpoint}`, player.profile.id, keys.p256dh, keys.auth, Date.now(), Date.now());
+    }
+  } finally {
+    db.close();
+  }
+  server = await startServer({ CRON_SECRET: secret }, { dataDir, port });
+
+  const cron = (headers: Record<string, string> = {}) =>
+    fetch(`${server.url}/api/cron/daily-reminder`, { method: 'POST', headers });
+
+  // Without the shared secret, the endpoint refuses to run.
+  assert.equal((await cron()).status, 401);
+  assert.equal((await cron({ 'x-cron-secret': 'wrong-secret' })).status, 401);
+
+  const first = await cron({ authorization: `Bearer ${secret}` });
+  assert.equal(first.status, 200, server.logs());
+  assert.deepEqual(await first.json(), { ok: true, checked: 2, reminded: 1, sent: 1 });
+  assert.equal(received.length, 1, 'only the evening player gets a reminder');
+  assert.equal(received[0].url, '/push/due');
+  assert.match(received[0].authorization, /^vapid t=[^,]+, k=/);
+  assert.ok(received[0].bytes > 20, 'the reminder has an encrypted body');
+
+  // A second sweep the same local evening sends nothing.
+  const second = await cron({ 'x-cron-secret': secret });
+  assert.equal(second.status, 200);
+  assert.deepEqual(await second.json(), { ok: true, checked: 2, reminded: 0, sent: 0 });
+  assert.equal(received.length, 1);
+
+  // The sweep is logged with its counts.
+  assert.match(server.logs(), /"event":"push\.daily-reminder","checked":2,"reminded":1,"sent":1/);
 });

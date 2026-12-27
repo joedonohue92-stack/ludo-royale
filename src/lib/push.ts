@@ -57,6 +57,15 @@ function sameServerKey(current: ArrayBuffer | null | undefined, publicKey: strin
   return true;
 }
 
+/** This device's time zone name, used for the local-time daily bonus reminder. */
+function browserTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    return '';
+  }
+}
+
 /** Makes sure this browser has a subscription for publicKey and the server knows it. */
 async function saveSubscription(
   registration: ServiceWorkerRegistration,
@@ -76,7 +85,7 @@ async function saveSubscription(
   const json = subscription.toJSON();
   await api('/api/push/subscribe', {
     method: 'POST',
-    body: { endpoint: subscription.endpoint, keys: json.keys }
+    body: { endpoint: subscription.endpoint, keys: json.keys, timezone: browserTimeZone() }
   });
 }
 
