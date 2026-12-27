@@ -159,11 +159,113 @@ function interpolate(template: string, vars?: Vars): string {
   );
 }
 
+/** One dynamic message the server builds, matched back to a dictionary template. */
+type ServerRule = {
+  pattern: RegExp;
+  key: string;
+  /** Capture group names, in order. */
+  vars: string[];
+  /** Placeholders whose value is English text (a table or item name, or another server message). */
+  translate?: string[];
+};
+
+/**
+ * The server fills in some error text itself (for example
+ * "Reach level 2 to play at the Flamingo."). Match those English sentences
+ * and show the dictionary template in the chosen language.
+ */
+const SERVER_RULES: ServerRule[] = [
+  {
+    pattern: /^(.+) Your entry stayed in the pot\.$/,
+    key: '{message} Your entry stayed in the pot.',
+    vars: ['message'],
+    translate: ['message']
+  },
+  {
+    pattern: /^You timed out (\d+) times and a bot took over your seat\.$/,
+    key: 'You timed out {count} times and a bot took over your seat.',
+    vars: ['count']
+  },
+  {
+    pattern: /^Reach level (\d+) to play at the (.+)\.$/,
+    key: 'Reach level {level} to play at the {tier}.',
+    vars: ['level', 'tier'],
+    translate: ['tier']
+  },
+  {
+    pattern: /^Reach level (\d+) to unlock (.+)\.$/,
+    key: 'Reach level {level} to unlock {item}.',
+    vars: ['level', 'item'],
+    translate: ['item']
+  },
+  {
+    pattern: /^Not enough chips\. This emoji costs (\d+) chips\.$/,
+    key: 'Not enough chips. This emoji costs {cost} chips.',
+    vars: ['cost']
+  },
+  {
+    pattern: /^This email uses (Google|Microsoft) sign-in\. Continue with \1 instead\.$/,
+    key: 'This email uses {provider} sign-in. Continue with {provider} instead.',
+    vars: ['provider']
+  },
+  {
+    pattern: /^Your account is suspended until (.+) UTC\. Reason: (.+)$/,
+    key: 'Your account is suspended until {until} UTC. Reason: {reason}',
+    vars: ['until', 'reason']
+  },
+  {
+    pattern: /^Your account is suspended until (.+) UTC\.$/,
+    key: 'Your account is suspended until {until} UTC.',
+    vars: ['until']
+  },
+  {
+    pattern: /^(.+): (Your account is suspended until .+)$/,
+    key: '{name}: {message}',
+    vars: ['name', 'message'],
+    translate: ['message']
+  },
+  {
+    pattern: /^(.+) is no longer available\.$/,
+    key: '{name} is no longer available.',
+    vars: ['name']
+  },
+  {
+    pattern: /^(.+) is reconnecting\. Wait for them or try again shortly\.$/,
+    key: '{name} is reconnecting. Wait for them or try again shortly.',
+    vars: ['name']
+  },
+  {
+    pattern: /^(.+) is already in another game\.$/,
+    key: '{name} is already in another game.',
+    vars: ['name']
+  }
+];
+
+/** Translate a server-built English message with the chosen language template, or return null. */
+function translateServerText(lang: Exclude<Lang, 'en'>, text: string): string | null {
+  for (const rule of SERVER_RULES) {
+    const match = rule.pattern.exec(text);
+    if (!match) continue;
+    const vars: Vars = {};
+    rule.vars.forEach((name, index) => {
+      const value = match[index + 1] ?? '';
+      vars[name] = rule.translate?.includes(name) ? translate(lang, value) : value;
+    });
+    return interpolate(DICTS[lang][rule.key] || rule.key, vars);
+  }
+  return null;
+}
+
 /** Translate one English key into the chosen language. Unknown keys stay in English. */
 export function translate(lang: Lang, key: string, vars?: Vars): string {
   const dict = lang === 'en' ? undefined : DICTS[lang];
   const found = dict && Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : '';
-  return interpolate(found || key, vars);
+  if (found) return interpolate(found, vars);
+  if (lang !== 'en' && !vars) {
+    const serverText = translateServerText(lang, key);
+    if (serverText !== null) return serverText;
+  }
+  return interpolate(key, vars);
 }
 
 /** Translate into the current language. Works in helpers too, outside components. */
