@@ -1,0 +1,268 @@
+# Go-live checklist
+
+Last updated: 2026-12-27. Code at commit `fe2f3eb` on `main`.
+
+This file is the one list of everything asked about getting Ludo Royale live, and what is
+still open. It lives in the repo so it stays with the project. Tick an item with `[x]` only
+when it is done in the real world.
+
+- **(you)** = needs your account, money or decision.
+- **(me)** = code or docs I can do.
+- **(both)** = needs both.
+- **[later]** = not a launch blocker; needed only at a larger scale (thousands of users).
+
+## 1. Hosting, data storage and backups
+
+Queries: "change the storage to something permanent so players keep info though the server
+restarts every 15 mins" and "I want the best set up for go live" (27 Dec); "publish to a
+public link" (26 Dec); "next steps to launch" (25 Dec); technical audit (24 Dec).
+
+Done:
+
+- [x] One Node server with SQLite (WAL) holds everything: profiles, email accounts,
+      sessions, reset tokens, purchases, push subscriptions, moderation, live games.
+      `DATA_DIR` sets the folder. No code change is needed to move to another host.
+- [x] Runs on the Render free plan at https://ludo-royale-fjti.onrender.com.
+- [x] Health checks: `GET /api/health` and `GET /api/ready`. Server logs are JSON lines on
+      stdout. Graceful stop saves live games and rooms; restore brings them back.
+- [x] Decision: keep SQLite for launch. Data loss now comes only from the free plan's
+      temporary disk, not from the database choice.
+
+Open:
+
+- [ ] **Paid always-on host with a persistent disk.** Upgrade the Render service (or use
+      another host), mount the disk at `/data`, set `DATA_DIR=/data`. Until then every
+      deploy or restart wipes all players and accounts. **(you)**
+- [ ] **Domain and HTTPS**, then set `APP_URL` (and `ALLOWED_ORIGINS` if the app is opened
+      from another web origin). **(you + me)**
+- [ ] **Backups:** run `npm run backup` on a timer, copy backup files off the server, set
+      `BACKUP_KEEP`. **(you)**
+- [ ] **Test a restore once** before launch: `npm run restore -- data/backups/<file>`. **(you + me)**
+- [ ] **Uptime alerts, log shipping and error tracking.** **(you)**
+- [ ] **Set your own push keys:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`,
+      so saved push subscriptions survive a host move. **(you)**
+- [ ] **Optional reminder lock:** set `CRON_SECRET` in Render and as a GitHub Actions
+      secret. Set the repository variable `APP_URL` if the site address changes. **(you)**
+- [ ] **[later] Postgres + shared Socket.IO adapter (Redis)** before running more than one
+      server instance. One server with a disk does not need this.
+
+## 2. Accounts, emails and password safety
+
+Queries: "is the email and password data stored securely? do I need to do anything more
+to ensure accounts aren't hacked?" and "forgot password process + email template" (27 Dec);
+"does email registration work? do I need Google Play / App Store sign-in?" (27 Dec);
+"remove all mention of test environment / test payments" (26 Dec); "security around
+payments and card information" (26 Dec).
+
+Done:
+
+- [x] Passwords are stored only as scrypt hashes with a random salt. Session tokens are
+      stored only as SHA-256 hashes. Sign-in errors do not say which field was wrong.
+- [x] Rate limits on sign-in, recovery and password reset. Forgot-password gives the same
+      answer for every address, so it does not reveal which emails have accounts.
+- [x] 16-character recovery code (hashed), data export, account deletion in the app,
+      sign out of other devices.
+- [x] Google and Microsoft sign-in never merge into an email + password account, because
+      emails are not verified yet. This closes the account-takeover route. Test added.
+- [x] Email + password sign-up and sign-in work on the live site (tested end to end).
+- [x] **Forgot password is built:** one-time link, 30 minutes, only the token hash is
+      stored, rate-limited, translated in all 13 languages. Email template is ready with
+      logo, hero image and footer slots. It stays off until an email provider is set.
+- [x] Answer: Google Play Games / Google sign-in is not required for Android. Apple does
+      not require Sign in with Apple when only email + password is offered.
+
+Open:
+
+- [ ] **Connect email delivery (Resend).** Create a Resend account, add and verify the
+      sending domain (DNS records), set `RESEND_API_KEY`, `EMAIL_FROM` and `APP_URL`.
+      Check `/api/config` shows `"passwordResetEnabled": true`, then send one real reset
+      email to yourself. Until then no reset email can go out. **(you)**
+- [ ] **Email verification is not built.** Anyone can register an email they do not own
+      (it cannot take over an existing account; password reset lets the real owner take
+      it back). Add a verification email before trusting emails for receipts or notices. **(me)**
+- [ ] **Email images:** add `EMAIL_LOGO_URL`, `EMAIL_HERO_IMAGE_URL` and
+      `EMAIL_FOOTER_LINE` when the logo and images exist. Empty slots stay hidden. **(you + me)**
+- [ ] **Google / Microsoft sign-in keys** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+      `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`) are not set; both buttons are off
+      on live. Optional: email + password is enough to launch. If kept on iOS, add
+      Sign in with Apple (App Store rule 4.8). **(you — decision + keys; me — Apple sign-in)**
+- [ ] **Public web page for account deletion without the app.** Google Play asks for a
+      public link for deletion requests. In-app deletion works; the web page does not
+      exist yet. **(me)**
+- [ ] **Protect the accounts around the app:** two-step login for GitHub, Render and
+      Resend. Long random `ADMIN_TOKEN`. Keep keys out of files and chat. **(you)**
+- [ ] **Before launch:** run `npm audit`, stay on Node 24 LTS, keep the lockfile pinned. **(me)**
+- [ ] **[later] Player two-factor login**, shared rate-limit store for more than one
+      server. Note: the session token is in browser `localStorage`, so review the CSP
+      before adding any third-party script.
+
+## 3. Payments and card safety
+
+Queries: coin shop and offers (25 Dec); "any changes needed from a security perspective,
+particularly around payments and card information?" (26 Dec); "remove test payments
+mentions" (26 Dec); "hide the Coin Shop chip packs and Vault promise for a v1 launch
+without payments, and tell me what still needs my decision" (27 Dec); audits (24 and 27 Dec).
+
+Done:
+
+- [x] **v1 without payments:** the Coin Shop tab, chip packs, Vault header, ribbons,
+      locked Vault items and links, and paid Mega Wheel offers are hidden in the client.
+      Earned Mega spins still work. The chip balance is display-only. The shop shows only
+      Boards, Dice and Avatars.
+- [x] Test checkout is off in production (`testCheckout: false`). No "test checkout" text
+      is left in the app. Test-checkout and Vault code stay on the server for tests only.
+- [x] The app never collects, sends or stores card numbers, CVC or bank details. It is
+      play chips only; chips have no cash value and cannot be cashed out.
+
+Open:
+
+- [ ] **Decide v1 payments:** launch without paid chips (current state) or build real
+      payments. **(you — decision)**
+- [ ] **Real payments, if chosen:**
+  - [ ] iOS: Apple In-App Purchase (StoreKit) and App Store Server API receipt check. **(me + you)**
+  - [ ] Android: Google Play Billing and Google Play Developer API receipt check. **(me + you)**
+  - [ ] Web: hosted checkout (for example Stripe Checkout). Card numbers go straight to
+        the provider and never touch this server. Grant chips only from a
+        signature-verified webhook, once per transaction id. Store only provider ids and
+        amounts. Refunds and chargebacks revoke chips. **(me + you)**
+  - [ ] Restore the payment screens (Coin Shop packs, Vault, paid Mega Wheel) and add
+        Mega spin odds where needed. Keep `TEST_PURCHASES_ENABLED` unset. **(me)**
+- [ ] **Check the provider and stores** accept play-chip sales in each market. Paid
+      random Mega spins count as loot boxes. **(you)**
+- [ ] **Open decisions from 27 Dec:**
+  - [ ] Broke players: a player under 100 chips waits for the daily bonus, the wheel, the
+        first daily Play bots win or ad credits. Keep this, or add a free refill? **(you)**
+  - [ ] Vault and Mega Wheel: retire for v1, make earnable later, or bring back with
+        payments? **(you)**
+  - [ ] Keep or remove the leftover backend Vault / test-checkout code? **(you)**
+
+## 4. Adverts and earning money
+
+Queries: watch adverts for chips (25 Dec); advert for an extra daily spin (26 Dec);
+economy and advert review (26 Dec); "how do I connect a real ad network so it can start
+earning money?" (26 Dec); banner size in the game (27 Dec); "resize the ad banner in the
+lobby, make it suitable and ready for a go-live proper ad" (27 Dec); in-game banner (27 Dec).
+
+Done:
+
+- [x] One labelled 320×50 mobile banner slot in the lobby and one at the top of the game
+      table. Both show the same advert. Without a sponsor they show rotating house promos.
+- [x] Direct-sold sponsor is ready: put a 640×100 (or 1280×200) image in `public/ads/`,
+      set `LOBBY_AD_IMAGE`, `LOBBY_AD_URL` and `LOBBY_AD_ALT`. It opens in a new tab with
+      `rel="sponsored"`. If the image fails, the house promos return.
+- [x] "Free Chips" reward: watch 2 adverts (about 20–30 seconds each) for 100 chips. One
+      claim needs an ad credit from a finished paid game. Three claims a day at most. The
+      spin advert gives one extra daily spin.
+- [x] Economy: 500 starting chips, login calendar, daily wheel, level-up chips, low-chip
+      advert button.
+
+Open:
+
+- [ ] **No real advert is connected.** The watched "ads" are fictional house cards
+      (Table Spotlight, Royal Rewards, Late Night Bites) and the banner is a house promo.
+      Pick one path: **(you — decision)**
+  - [ ] Direct-sold sponsor: send the image and link, set the three env vars. **(you)**
+  - [ ] Real ad network (for example AdSense, or AdMob for a native app): account, ad
+        unit IDs, script, policy check for a gambling-style app, CSP update, privacy page
+        update. **(you + me)**
+  - [ ] Launch with no network: relabel the fictional cards as bonus breaks. **(me)**
+- [ ] **If a network is added:** allow its domains in the Content-Security-Policy in
+      `server/index.ts`, update the privacy page, and test on phones. **(me + you)**
+
+## 5. App Store and Google Play launch
+
+Queries: "long term aim is Google Play and Apple store" (26 Dec); competitor analysis
+(26 Dec); commercial launch audit for 10,000+ daily users (24 Dec); "next steps towards
+getting this live on the App Store" (27 Dec); push notifications and WhatsApp share
+(26–27 Dec).
+
+Done:
+
+- [x] Installable, offline-capable PWA with app icons and a 1024×1024 App Store icon with
+      no transparency (`design/app-store-icon-1024.png`).
+- [x] Web Push notices: your turn while offline, friend online, friend request, accepted
+      request, daily bonus reminder at 20:00 local time, and a "Send test notification"
+      button. All in the app's languages. Hourly reminder sweep by GitHub Actions.
+- [x] WhatsApp share link, friend requests, player reports, blocks, moderator console,
+      suspensions.
+- [x] Provably fair dice with in-app verification; 13 languages (English plus 12);
+      translated server errors.
+- [x] In-app account deletion, data export, Privacy Policy and Terms pages
+      (`/privacy`, `/terms`).
+- [x] Killer mode on every table type, Classic, Play bots daily prize, private rooms,
+      pass-and-play, reconnect grace and bot takeover.
+- [x] Server-side game state, rate limits, HTTPS with HSTS and CSP; no Freebuff hosting
+      dependency (plain Node + Docker + `render.yaml`).
+- [x] Answered: app is a PWA today; a store release needs a native wrapper.
+
+Open:
+
+- [ ] **App name:** the App Store already has apps called "Ludo Royale". Pick a distinct
+      name and do a trademark check. **(you — decision)**
+- [ ] **Native shell** (for example Capacitor): bundled assets, API URL on a configurable
+      HTTPS address, deep/invite links, native push (APNs/FCM) or push hidden in v1.
+      Needs a Mac with Xcode, an Apple Developer account ($99/year), a Google Play
+      account, a bundle ID and signing keys. **(you — accounts; me — code)**
+- [ ] **Store sign-in rule:** email + password only is fine on iOS. If Google or
+      Microsoft sign-in is kept on iOS, add Sign in with Apple. **(you — decision; me — code)**
+- [ ] **Age rating and gambling rules:** play-chip stakes and prize wheels count as
+      simulated gambling (13+ or 18+ depending on frequency). Paid random Mega spins
+      need odds shown. Decide whether to keep the 18+ gate and casino wording. **(you)**
+- [ ] **Rewarded adverts on store builds:** replace the fictional adverts or relabel
+      them (same item as section 4). **(both)**
+- [ ] **Release assets:** iPhone screenshots, store text, keywords, a demo account for
+      reviewers, TestFlight build, App Review submission, App Privacy answers, privacy
+      policy URL, support URL. **(you + me)**
+- [ ] **Real-phone testing:** iOS Safari and Android Chrome. Install, background timers,
+      network drops, reconnect, audio, layout, chat, push. **(you + me)**
+- [ ] **Store policy check** for casino-style apps and random paid items in each market. **(you)**
+
+## 6. Legal, support and moderation
+
+Queries: "next steps towards getting this ready for launch" (25 Dec); launch audit (27 Dec).
+
+Done:
+
+- [x] Public Privacy Policy and Terms templates at `/privacy` and `/terms`. They cover
+      accounts, adverts and the no-timer rule.
+- [x] 18+ age gate and legal modals. The support contact line appears when
+      `SUPPORT_EMAIL` is set.
+- [x] Moderation: report queue, named moderator accounts with their own logins,
+      suspend and unsuspend, console at `/admin`.
+
+Open:
+
+- [ ] **Set `SUPPORT_EMAIL`** so the app and legal pages show a real contact address. **(you)**
+- [ ] **Lawyer review** of the Terms and Privacy Policy for each launch market
+      (play-chip rules, refunds, age limits, data retention). **(you)**
+- [ ] **Moderator rota** and any extra languages or terms in `shared/safety.ts`. **(you)**
+- [ ] **[later] More safety languages** as the player base grows. **(me)**
+
+## 7. Suggested order
+
+1. Pick the name (trademark check).
+2. Decide v1 payments (recommended: no paid chips) and real adverts (network, sponsor or relabel).
+3. Paid host with disk, domain, environment variables, support email, backups.
+4. Email provider (Resend), email verification, account deletion web page.
+5. Native shell, push / in-app purchase scope, TestFlight.
+6. Real-phone tests, legal review, store listing, submit.
+
+## 8. Needs your decision
+
+- [ ] App name and trademark check.
+- [ ] v1 payments: stay without paid chips, or build Apple / Google / web payments.
+- [ ] Broke players under 100 chips: keep the wait, or add a free refill.
+- [ ] Vault and Mega Wheel for v1: retire, make earnable, or bring back with payments.
+- [ ] Leftover backend Vault / test-checkout code: keep or remove.
+- [ ] Adverts: real ad network, direct sponsor, or relabel the fictional ads.
+- [ ] Google / Microsoft sign-in: keep off, or turn on (needs keys; iOS then needs Apple sign-in).
+- [ ] Age gate and casino wording: keep 18+, or change for a younger audience.
+- [ ] Render plan, custom domain, Resend account, support email address.
+- [ ] Google Play and Apple Developer accounts, Mac with Xcode.
+
+## 9. Already answered (no action)
+
+- [x] Google Play Games / App Store sign-in is not required (27 Dec).
+- [x] FreeBuff has no rights over the game (26 Dec).
+- [x] Data is safe to move hosts with SQLite; Postgres is only needed for several servers (27 Dec).
+- [x] Infrastructure cost and revenue estimates at various daily-user counts (24–26 Dec).
