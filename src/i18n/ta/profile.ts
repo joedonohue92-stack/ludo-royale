@@ -14,8 +14,8 @@ const dict: Dict = {
     'தொடக்கக் கட்டங்களும் நட்சத்திரக் கட்டங்களும் பாதுகாப்பானவை. அங்கே எந்தக் காயையும் கேப்சர் செய்ய முடியாது.',
   'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.':
     '6, ஒரு கேப்சர் அல்லது ஒரு காய் வீட்டை அடைவது ஆகியவை மேலும் ஒரு உருட்டலைத் தரும். தொடர்ச்சியாக மூன்று 6கள் வந்தால் முறை மாறும்.',
-  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over.':
-    'உருட்ட 10 விநாடிகளும் நகர்வைத் தேர்ந்தெடுக்க 10 விநாடிகளும் உண்டு. நேரம் முடிந்தால் ஆட்டம் உங்களுக்காகச் செயல்படும். {max} முறை நேரம் முடிந்த பிறகு, அடுத்த முறை நீங்கள் ஆட்டத்திலிருந்து வெளியேற்றப்பட்டு ஒரு பாட் பொறுப்பேற்கும்.',
+  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
+    'உருட்ட 10 விநாடிகளும் நகர்வைத் தேர்ந்தெடுக்க 10 விநாடிகளும் உண்டு. நேரம் முடிந்தால் ஆட்டம் உங்களுக்காகச் செயல்படும். {max} முறை நேரம் முடிந்த பிறகு, அடுத்த முறை நீங்கள் ஆட்டத்திலிருந்து வெளியேற்றப்பட்டு ஒரு பாட் பொறுப்பேற்கும். பாஸ் அண்ட் பிளே மற்றும் ஒரே ஒரு மனிதர் மட்டுமே உள்ள பாட் மேசைகளில் முறை நேரக் கணக்கு இல்லை.',
   'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
     'இணைப்பு துண்டிக்கப்பட்டால், ஆட்டோ-பிளே உங்கள் முறைகளை நடத்தும், மீண்டும் இணைய சுமார் 90 விநாடிகள் உங்கள் இடம் காத்திருக்கும். நேரத்திற்கு திரும்பவில்லை என்றால் ஒரு பாட் உங்கள் இடத்தைப் பொறுப்பேற்கும், உங்கள் நுழைவுக் கட்டணம் பரிசுத் தொகையில் இருக்கும்.',
   'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':

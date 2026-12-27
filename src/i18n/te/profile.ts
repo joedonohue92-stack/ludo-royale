@@ -14,8 +14,8 @@ const dict: Dict = {
     'స్టార్ట్ స్క్వేర్‌లు మరియు స్టార్ స్క్వేర్‌లు సురక్షితం. అక్కడ ఏ గుట్టను క్యాప్చర్ చేయలేరు.',
   'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.':
     '6, క్యాప్చర్ లేదా గుట్ట ఇంటికి చేరితే మరో రోల్ వస్తుంది. వరుసగా మూడు 6లు వస్తే వంతు తదుపరి ఆటగాడికి వెళ్తుంది.',
-  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over.':
-    'పాచికలు వేయడానికి 10 సెకన్లు, కదలికను ఎంచుకోవడానికి 10 సెకన్లు ఉంటాయి. టైమ్ అయిపోతే ఆట మీ తరఫున ఆడుతుంది. {max} టైమౌట్‌ల తర్వాత, తర్వాతి టైమౌట్ మిమ్మల్ని ఆట నుండి తొలగిస్తుంది మరియు బాట్ స్థానంలోకి వస్తుంది.',
+  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
+    'పాచికలు వేయడానికి 10 సెకన్లు, కదలికను ఎంచుకోవడానికి 10 సెకన్లు ఉంటాయి. టైమ్ అయిపోతే ఆట మీ తరఫున ఆడుతుంది. {max} టైమౌట్‌ల తర్వాత, తర్వాతి టైమౌట్ మిమ్మల్ని ఆట నుండి తొలగిస్తుంది మరియు బాట్ స్థానంలోకి వస్తుంది. పాస్ అండ్ ప్లేలో, ఒకే మనిషి ఉన్న బాట్ టేబుల్‌లలో వంతు టైమర్ ఉండదు.',
   'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
     'మీరు డిస్‌కనెక్ట్ అయితే, ఆటో-ప్లే మీ వంతులు ఆడుతుంది మరియు మీరు తిరిగి చేరడానికి సుమారు 90 సెకన్లు మీ సీటు ఉంచబడుతుంది. సమయానికి తిరిగి రాకపోతే, బాట్ మీ సీటును తీసుకుంటుంది మరియు మీ ఎంట్రీ పాట్‌లో ఉండిపోతుంది.',
   'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':

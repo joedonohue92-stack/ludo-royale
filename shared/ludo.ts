@@ -1,4 +1,4 @@
-import type { GameMode, GamePlayer, LegalMove, PlayerColor } from './types';
+import type { GameMode, GamePlayer, GameState, LegalMove, PlayerColor } from './types';
 
 export interface Cell {
   x: number;
@@ -161,6 +161,11 @@ export function finishedCount(player: GamePlayer): number {
 
 export function removedCount(player: GamePlayer): number {
   return player.tokens.filter((t) => t === REMOVED).length;
+}
+
+/** Pass and play and a lone human seated only with bots have no turn clock. */
+export function noTurnClock(state: Pick<GameState, 'local' | 'players'>): boolean {
+  return Boolean(state.local) || state.players.filter((player) => !player.isBot).length <= 1;
 }
 
 /** Killer badge state: OUT when at least one counter was removed, done when all four are home. */

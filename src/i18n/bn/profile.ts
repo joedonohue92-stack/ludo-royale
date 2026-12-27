@@ -14,8 +14,8 @@ const dict: Dict = {
     'শুরুর ঘর ও তারকা চিহ্নিত ঘর নিরাপদ। সেখানে কোনো গুটি ক্যাপচার হয় না।',
   'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.':
     '৬ উঠলে, ক্যাপচার করলে বা গুটি ঘরে পৌঁছালে আরেকবার পাশা গড়ানো যায়। পরপর তিনবার ৬ উঠলে পালা চলে যায়।',
-  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over.':
-    'পাশা গড়াতে ১০ সেকেন্ড ও চাল বাছতে ১০ সেকেন্ড পান। সময় শেষ হলে খেলা নিজেই চাল দেয়। {max} বার সময় শেষ হলে পরের বার আপনাকে খেলা থেকে বাদ দেওয়া হবে এবং একটি বট দায়িত্ব নেবে।',
+  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
+    'পাশা গড়াতে ১০ সেকেন্ড ও চাল বাছতে ১০ সেকেন্ড পান। সময় শেষ হলে খেলা নিজেই চাল দেয়। {max} বার সময় শেষ হলে পরের বার আপনাকে খেলা থেকে বাদ দেওয়া হবে এবং একটি বট দায়িত্ব নেবে। পাস অ্যান্ড প্লে এবং যেখানে একজন মানুষ ও বট থাকে সেখানে পালার কোনো টাইমার নেই।',
   'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
     'কানেকশন চলে গেলে অটো-প্লে আপনার পালা চালায় এবং ফিরে আসার জন্য আপনার সিট প্রায় ৯০ সেকেন্ড রাখা হয়। সময়ের মধ্যে ফিরে না এলে একটি বট আপনার সিট নেয় এবং আপনার এন্ট্রি পটেই থেকে যায়।',
   'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':

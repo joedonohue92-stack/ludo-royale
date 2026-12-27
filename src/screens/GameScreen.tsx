@@ -38,7 +38,7 @@ import {
   xpProgress
 } from '../../shared/catalog';
 import { validateChatText } from '../../shared/safety';
-import { FINISH, allResolved, nextColor } from '../../shared/ludo';
+import { FINISH, allResolved, nextColor, noTurnClock } from '../../shared/ludo';
 import type {
   ChatMessage,
   GameEndPayload,
@@ -168,8 +168,8 @@ export function GameScreen({
   const turnEnding = game.phase === 'move' && game.legalMoves.length === 0 && !diceRolling;
   // A countdown exists only when the current player can act. During the
   // hand-over (or the seed ceremony) the ring waits for the next player.
-  // Pass and play has no turn clock at all.
-  const noClock = isLocal;
+  // Pass and play and a table with one human and only bots have no turn clock.
+  const noClock = noTurnClock(game);
   const passingTurn =
     turnEnding || game.phase === 'no-moves' || (!noClock && game.phase !== 'finished' && !game.turnDeadline);
   const totalMs = game.phase === 'no-moves' ? NO_MOVES_MS : 10000;
@@ -754,7 +754,12 @@ export function GameScreen({
           }
         : null)
     : null;
-  const showTimeoutMeter = Boolean(localPlayer && !localPlayer.isBot && game.phase !== 'finished');
+  const showTimeoutMeter = Boolean(
+    localPlayer && !localPlayer.isBot && !noClock && game.phase !== 'finished'
+  );
+  // The header shows the mode and what is at stake: a pot, the solo prize, or free play.
+  const paidTable = !game.local && !game.solo && !game.private;
+  const soloPrize = Boolean(game.solo && game.soloPrize && game.soloPrize > 0);
   const timeoutsUsed = Math.min(MAX_TIMEOUTS, Math.max(0, localPlayer?.timeouts ?? 0));
   const xp = xpProgress(profile.xp);
   const levelUnlocks = reward && reward.levelAfter > reward.levelBefore ? unlocksAtLevel(reward.levelAfter) : [];
@@ -774,7 +779,15 @@ export function GameScreen({
           {t('Reconnecting… Your seat is held until a bot takes over.')}
         </div>
       ) : null}
-      <header className="game-topbar">
+      <header
+        className="game-topbar"
+        style={
+          {
+            '--tier-color': tier?.color ?? '#f3c15e',
+            '--tier-glow': tier?.glow ?? '#ffe7b1'
+          } as CSSProperties
+        }
+      >
         <button
           type="button"
           className="icon-btn"
@@ -785,29 +798,54 @@ export function GameScreen({
           <ArrowLeft size={20} />
         </button>
         <div className="game-title">
-          <strong>{t(tier?.name ?? 'Ludo Table')}</strong>
-          <small>
-            {isKiller ? `${t('Killer')} · ` : ''}
-            {game.local ? (
-              t('Pass and play · Free · No rewards')
-            ) : game.solo ? (
-              game.soloPrize && game.soloPrize > 0 ? (
-                t('Vs bots · Win {chips} chips', { chips: formatChips(game.soloPrize) })
+          <strong>
+            <Sparkles className="game-title-spark" size={13} aria-hidden="true" />
+            <span className="game-title-name">{t(tier?.name ?? 'Ludo Table')}</span>
+            <Sparkles className="game-title-spark" size={13} aria-hidden="true" />
+          </strong>
+          <div className="game-title-tags">
+            <span
+              className={`game-tag game-tag-mode ${
+                isKiller ? 'game-tag-killer' : 'game-tag-classic'
+              }`}
+            >
+              {isKiller ? (
+                <Crosshair size={11} strokeWidth={2.6} aria-hidden="true" />
               ) : (
-                t('Vs bots · Free play')
-              )
-            ) : game.private ? (
-              t('Private game · Free · No rewards')
-            ) : (
-              <>
-                <ChipIcon size={12} />{' '}
-                {t('Pot {pot} · Entry {entry}', {
-                  pot: formatChips(game.pot),
-                  entry: formatChips(game.entry)
-                })}
-              </>
-            )}
-          </small>
+                <Dices size={11} strokeWidth={2.6} aria-hidden="true" />
+              )}
+              {t(isKiller ? 'Killer' : 'Classic')}
+            </span>
+            <span
+              className={`game-tag game-tag-prize ${
+                paidTable || soloPrize ? 'game-tag-prize-live' : 'game-tag-prize-free'
+              }`}
+            >
+              {paidTable ? (
+                <ChipIcon size={11} aria-hidden="true" />
+              ) : soloPrize ? (
+                <Trophy size={11} aria-hidden="true" />
+              ) : null}
+              <span className="game-tag-text">
+                {game.local ? (
+                  t('Pass and play · Free · No rewards')
+                ) : game.solo ? (
+                  soloPrize ? (
+                    t('Vs bots · Win {chips} chips', { chips: formatChips(game.soloPrize ?? 0) })
+                  ) : (
+                    t('Vs bots · Free play')
+                  )
+                ) : game.private ? (
+                  t('Private game · Free · No rewards')
+                ) : (
+                  t('Pot {pot} · Entry {entry}', {
+                    pot: formatChips(game.pot),
+                    entry: formatChips(game.entry)
+                  })
+                )}
+              </span>
+            </span>
+          </div>
         </div>
         <div className="game-topbar-actions">
           <button

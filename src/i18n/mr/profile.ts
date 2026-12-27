@@ -14,8 +14,8 @@ const dict: Dict = {
     'सुरुवातीचे चौकोन आणि तारे असलेले चौकोन सुरक्षित असतात. तिथे कोणतीही गोटी कॅप्चर होत नाही.',
   'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.':
     '6, कॅप्चर किंवा गोटी घरी पोहोचल्यास आणखी एक फेक मिळते. सलग तीन 6 आले तर वारी पुढे जाते.',
-  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over.':
-    'तुम्हाला फासा टाकण्यासाठी 10 सेकंद आणि चाल निवडण्यासाठी 10 सेकंद मिळतात. वेळ संपल्यास खेळ तुमच्यावतीने चाल करतो. {max} टाइमआउटनंतर, पुढच्या टाइमआउटने तुम्ही खेळाबाहेर होता आणि बॉट तुमची जागा घेतो.',
+  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
+    'तुम्हाला फासा टाकण्यासाठी 10 सेकंद आणि चाल निवडण्यासाठी 10 सेकंद मिळतात. वेळ संपल्यास खेळ तुमच्यावतीने चाल करतो. {max} टाइमआउटनंतर, पुढच्या टाइमआउटने तुम्ही खेळाबाहेर होता आणि बॉट तुमची जागा घेतो. पास अँड प्ले आणि जिथे एकच माणूस व बॉट असतात तिथे पाळीचा टाइमर नसतो.',
   'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
     'तुमचे कनेक्शन तुटल्यास, ऑटो-प्ले तुमच्या वाऱ्या खेळतो आणि तुम्ही परत सामील होण्यासाठी सुमारे 90 सेकंद तुमची जागा राखून ठेवली जाते. वेळेत परत न आल्यास, बॉट तुमची जागा घेतो आणि तुमची एंट्री पॉटमध्येच राहते.',
   'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':

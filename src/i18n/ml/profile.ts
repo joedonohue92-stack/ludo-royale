@@ -14,8 +14,8 @@ const dict: Dict = {
     "സ്റ്റാർട്ട് ചതുരങ്ങളും നക്ഷത്ര ചതുരങ്ങളും സുരക്ഷിതമാണ്. അവിടെ ഒരു കരുവിനെയും പിടിക്കാൻ കഴിയില്ല.",
   "A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.":
     "6, ഒരു ക്യാപ്ചർ, അല്ലെങ്കിൽ ഒരു കരു വീട്ടിലെത്തുന്നത് എന്നിവ അധിക ഉരുട്ടൽ നൽകും. തുടർച്ചയായി മൂന്ന് 6 വന്നാൽ ഊഴം കൈമാറും.",
-  "You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over.":
-    "ഉരുട്ടാൻ 10 സെക്കൻഡും ചാൽ തിരഞ്ഞെടുക്കാൻ 10 സെക്കൻഡും ലഭിക്കും. സമയം കഴിഞ്ഞാൽ ഗെയിം നിങ്ങൾക്കുവേണ്ടി നീക്കം ചെയ്യും. {max} ടൈംഔട്ടുകൾക്ക് ശേഷം അടുത്തത് നിങ്ങളെ ഗെയിമിൽ നിന്ന് നീക്കും, ഒരു ബോട്ട് ഏറ്റെടുക്കും.",
+  "You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.":
+    "ഉരുട്ടാൻ 10 സെക്കൻഡും ചാൽ തിരഞ്ഞെടുക്കാൻ 10 സെക്കൻഡും ലഭിക്കും. സമയം കഴിഞ്ഞാൽ ഗെയിം നിങ്ങൾക്കുവേണ്ടി നീക്കം ചെയ്യും. {max} ടൈംഔട്ടുകൾക്ക് ശേഷം അടുത്തത് നിങ്ങളെ ഗെയിമിൽ നിന്ന് നീക്കും, ഒരു ബോട്ട് ഏറ്റെടുക്കും. പാസ് ആൻഡ് പ്ലേയിലും ഒരു മനുഷ്യൻ മാത്രവും ബോട്ടുകളും ഉള്ള മേശകളിലും ഊഴ ടൈമർ ഇല്ല.",
   "If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.":
     "നിങ്ങൾ വിച്ഛേദിക്കപ്പെട്ടാൽ, ഓട്ടോ-പ്ലേ നിങ്ങളുടെ ഊഴങ്ങൾ കളിക്കും, വീണ്ടും ചേരാൻ നിങ്ങളുടെ സീറ്റ് ഏകദേശം 90 സെക്കൻഡ് കരുതിവയ്ക്കും. സമയത്തിന് തിരികെ എത്തിയില്ലെങ്കിൽ, ഒരു ബോട്ട് സീറ്റ് ഏറ്റെടുക്കും, നിങ്ങളുടെ എൻട്രി പോട്ടിൽ തന്നെ നിൽക്കും.",
   "The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.":

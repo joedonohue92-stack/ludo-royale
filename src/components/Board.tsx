@@ -8,7 +8,7 @@ import {
   type MouseEvent,
   type ReactNode
 } from 'react';
-import { Clock, Crown, Star } from 'lucide-react';
+import { Clock, Crown, Star, X } from 'lucide-react';
 import { MAX_TIMEOUTS } from '../../shared/catalog';
 import {
   ALL_COLORS,
@@ -299,6 +299,7 @@ const MOVE_STEP_MS = 170;
 
 interface CapturedToken {
   key: string;
+  color: PlayerColor;
   x: number;
   y: number;
   scale: number;
@@ -365,7 +366,16 @@ function buildMovePlan(
         const view = previousViews.find(
           (candidate) => tokenKey(candidate.player.id, candidate.tokenIndex) === key
         );
-        if (view) captured.push({ key, x: view.x, y: view.y, scale: view.scale, z: view.z });
+        if (view) {
+          captured.push({
+            key,
+            color: view.player.color,
+            x: view.x,
+            y: view.y,
+            scale: view.scale,
+            z: view.z
+          });
+        }
       } else {
         unexpected = true;
       }
@@ -633,6 +643,10 @@ export function Board({
 
   const [animation, setAnimation] = useState<MoveAnimation | null>(null);
   const [returnedKeys, setReturnedKeys] = useState<Set<string>>(() => new Set());
+  // Killer counters leave the board for good. They stay on their square as a
+  // ghost until the mover lands, then pop and vanish like a Classic counter
+  // sent back to its yard.
+  const [vanishing, setVanishing] = useState<CapturedToken[]>([]);
   const boardRef = useRef<HTMLDivElement | null>(null);
   const previousGameRef = useRef(game);
   const stepTimerRef = useRef<number | null>(null);
@@ -661,6 +675,7 @@ export function Board({
       clearStepTimer();
       setAnimation(null);
       setReturnedKeys(new Set());
+      setVanishing([]);
       onMovingChangeRef.current?.(false);
       return;
     }
@@ -675,6 +690,7 @@ export function Board({
       returnTimerRef.current = null;
     }
     setReturnedKeys(new Set());
+    setVanishing([]);
 
     const id = animIdRef.current;
     const total = plan.steps.length;
@@ -691,9 +707,11 @@ export function Board({
       if (plan.captured.length) {
         onCaptureRef.current?.();
         setReturnedKeys(new Set(plan.captured.map((token) => token.key)));
+        setVanishing(plan.captured);
         returnTimerRef.current = window.setTimeout(() => {
           returnTimerRef.current = null;
           setReturnedKeys(new Set());
+          setVanishing([]);
         }, 450);
       }
     };
@@ -750,6 +768,14 @@ export function Board({
     const tokenIndex = pickMovableToken(event.clientX, event.clientY);
     if (tokenIndex !== null) onMove(tokenIndex);
   };
+
+  /* Killer: removed counters are missing from the next state, so the views have
+     no piece to hold on the captured square. Show a ghost there while the mover
+     walks, then pop it away when the mover lands. */
+  const viewKeys = new Set(views.map((view) => tokenKey(view.player.id, view.tokenIndex)));
+  const ghostCaptures = (animation ? animation.captured : vanishing).filter(
+    (token) => !viewKeys.has(token.key)
+  );
 
   return (
     <div ref={boardRef} className={`board theme-${theme}`} onClick={handleBoardClick}>
@@ -895,6 +921,32 @@ export function Board({
           );
         })}
 
+        {!preview && game.mode === 'killer'
+          ? game.players.flatMap((player) =>
+              player.tokens.map((steps, tokenIndex) => {
+                const key = tokenKey(player.id, tokenIndex);
+                // Wait for the mover to land before the X marks the empty home spot.
+                if (steps !== REMOVED || animation?.captured.some((token) => token.key === key)) {
+                  return null;
+                }
+                const spot = rotateGridPoint(YARD_SPOTS[player.color][tokenIndex], rotation);
+                return (
+                  <span
+                    key={`out-${player.id}-${tokenIndex}`}
+                    className="token-out"
+                    style={{
+                      left: `${(spot.x / 15) * 100}%`,
+                      top: `${(spot.y / 15) * 100}%`
+                    }}
+                    aria-hidden="true"
+                  >
+                    <X strokeWidth={3.4} />
+                  </span>
+                );
+              })
+            )
+          : null}
+
         {views.map((view) => {
           const key = `${view.player.id}-${view.tokenIndex}`;
           const pieceKey = tokenKey(view.player.id, view.tokenIndex);
@@ -961,6 +1013,26 @@ export function Board({
             </button>
           );
         })}
+
+        {ghostCaptures.map((token) => (
+          <span
+            key={`ghost-${token.key}`}
+            className={`token token-${token.color} token-ghost ${
+              animation ? '' : 'token-ghost-out'
+            }`}
+            style={
+              {
+                left: `${(token.x / 15) * 100}%`,
+                top: `${(token.y / 15) * 100}%`,
+                zIndex: 54,
+                '--token-scale': token.scale
+              } as CSSProperties
+            }
+            aria-hidden="true"
+          >
+            <Piece color={token.color} theme={theme} />
+          </span>
+        ))}
       </div>
     </div>
   );

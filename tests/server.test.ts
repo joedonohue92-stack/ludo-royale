@@ -1378,36 +1378,125 @@ test('a private room holds a disconnected seat until the reserve window ends', a
   assert.equal(gone.players[0].id, a.profile.id);
 });
 
-test('timeouts remove the player from a free solo game, settle one loss and send a notice', async (t) => {
-  const server = await startServer({ TURN_WAIT_MS: '260', NO_MOVES_WAIT_MS: '20', SEED_WAIT_MS: '20' });
+test('timeouts remove the player from a timed game, settle one loss and send a notice', async (t) => {
+  const server = await startServer({
+    TURN_WAIT_MS: '240',
+    NO_MOVES_WAIT_MS: '20',
+    TURN_PASS_MS: '10',
+    SEED_WAIT_MS: '20',
+    DISCONNECT_GRACE_MS: '20000'
+  });
   t.after(() => server.stop());
-  const player = await createSession(server.url);
-  const socket = await connectSocket(server.url, player.token);
-  t.after(() => socket.disconnect());
+  const seats = await Promise.all([0, 1, 2, 3].map(() => createSession(server.url)));
+  const sockets = await Promise.all(seats.map((seat) => connectSocket(server.url, seat.token)));
+  t.after(() => {
+    for (const socket of sockets) socket.disconnect();
+  });
 
-  const startPromise = waitForEvent<{ state: GameState }>(socket, 'game:start');
-  const removedPromise = waitForEvent<{ reason: string; message: string }>(socket, 'game:removed', undefined, 12_000);
-  const started = await emitAck(socket, 'bots:start', { tierId: 'fremont' });
-  assert.equal(started.ok, true, JSON.stringify(started));
-  const { state } = await startPromise;
+  const starts = sockets.map((socket) =>
+    waitForEvent<{ state: GameState }>(socket, 'game:start', undefined, 6000)
+  );
+  for (const socket of sockets) {
+    const joined = await emitAck(socket, 'queue:join', { tierId: 'fremont' });
+    assert.equal(joined.ok, true, JSON.stringify(joined));
+  }
+  const [{ state }] = await Promise.all(starts);
+  assert.equal(state.players.filter((p) => !p.isBot).length, 4, 'a timed table needs real players');
 
   // A move is rejected while the dice have not been rolled.
-  const badMove = await emitAck(socket, 'game:move', { tokenIndex: 0 });
+  const badMove = await emitAck(sockets[0], 'game:move', { tokenIndex: 0 });
   assert.equal(badMove.ok, false);
   assert.match(badMove.error ?? '', /No move is open/i);
 
-  const removed = await removedPromise;
+  // Seats 2–4 play at once, so only the first seat lets its turn clock run out.
+  for (let index = 1; index < sockets.length; index += 1) {
+    const seatId = seats[index].profile.id;
+    sockets[index].on('game:state', (next: GameState) => {
+      if (next.phase === 'finished') return;
+      const mine = next.players.find((player) => player.id === seatId);
+      if (!mine || mine.color !== next.turnColor) return;
+      if (next.phase === 'roll') {
+        sockets[index].emit('game:roll', {}, () => undefined);
+      } else if (next.phase === 'move' && next.legalMoves[0]) {
+        sockets[index].emit(
+          'game:move',
+          { tokenIndex: next.legalMoves[0].tokenIndex },
+          () => undefined
+        );
+      }
+    });
+  }
+
+  const removed = await waitForEvent<{ reason: string; message: string }>(
+    sockets[0],
+    'game:removed',
+    undefined,
+    30_000
+  );
   assert.equal(removed.reason, 'timeouts');
   assert.match(removed.message, /timed out/i);
+  assert.match(removed.message, /entry stayed in the pot/i);
 
-  const profile = await getProfile(server.url, player.token);
-  assert.equal(profile.body.profile.chips, STARTING_CHIPS, 'solo games cost no chips');
-  assert.equal(profile.body.profile.daily.adCredits, 0);
+  const profile = await getProfile(server.url, seats[0].token);
+  assert.equal(profile.body.profile.chips, STARTING_CHIPS - 100, 'the entry stayed in the pot');
   assert.ok(profile.body.profile.stats.games >= 1);
   const fairness = (await (
-    await fetch(`${server.url}/api/fairness`, { headers: { 'x-session-token': player.token } })
+    await fetch(`${server.url}/api/fairness`, { headers: { 'x-session-token': seats[0].token } })
   ).json()) as { games: { id: string; won: boolean }[] };
   assert.ok(fairness.games.some((game) => game.id === state.id && game.won === false));
+});
+
+test('a table with one human and only bots has no turn clock', async (t) => {
+  const server = await startServer({
+    TURN_WAIT_MS: '160',
+    NO_MOVES_WAIT_MS: '20',
+    SEED_WAIT_MS: '20'
+  });
+  t.after(() => server.stop());
+
+  // Play bots: one human and three bots never time the human out.
+  const solo = await createSession(server.url);
+  const soloSocket = await connectSocket(server.url, solo.token);
+  t.after(() => soloSocket.disconnect());
+  const soloStates: GameState[] = [];
+  soloSocket.on('game:start', (payload: { state: GameState }) => soloStates.push(payload.state));
+  soloSocket.on('game:state', (next: GameState) => soloStates.push(next));
+  assert.equal((await emitAck(soloSocket, 'bots:start', { tierId: 'fremont' })).ok, true);
+  await sleep(120);
+  const soloSeeded = soloStates[soloStates.length - 1];
+  assert.equal(soloSeeded.solo, true);
+  assert.equal(soloSeeded.players.filter((p) => !p.isBot).length, 1);
+  assert.equal(soloSeeded.phase, 'roll');
+  assert.equal(soloSeeded.turnDeadline, 0, 'the human turn has no clock');
+  const soloSeen = soloStates.length;
+  await sleep(600);
+  assert.equal(soloStates.length, soloSeen, 'no clock auto-plays or passes the human turn');
+  const rolled = await emitAck(soloSocket, 'game:roll');
+  assert.equal(rolled.ok, true, JSON.stringify(rolled));
+  const profile = await getProfile(server.url, solo.token);
+  assert.equal(profile.body.profile.stats.games, 0, 'the human seat is still in the game');
+  assert.equal((await emitAck(soloSocket, 'game:forfeit')).ok, true);
+
+  // A private room with the host and one bot also has no clock.
+  const host = await createSession(server.url);
+  const hostSocket = await connectSocket(server.url, host.token);
+  t.after(() => hostSocket.disconnect());
+  const roomStates: GameState[] = [];
+  hostSocket.on('game:start', (payload: { state: GameState }) => roomStates.push(payload.state));
+  hostSocket.on('game:state', (next: GameState) => roomStates.push(next));
+  const created = await emitAck<Ack & { room?: RoomState }>(hostSocket, 'room:create', { tierId: 'fremont' });
+  assert.equal(created.ok, true, JSON.stringify(created));
+  assert.equal((await emitAck(hostSocket, 'room:addBot')).ok, true);
+  assert.equal((await emitAck(hostSocket, 'room:start')).ok, true);
+  await sleep(120);
+  const roomSeeded = roomStates[roomStates.length - 1];
+  assert.equal(roomSeeded.private, true);
+  assert.equal(roomSeeded.players.filter((p) => !p.isBot).length, 1);
+  assert.equal(roomSeeded.turnDeadline, 0, 'a one-human bot table has no clock');
+  const roomSeen = roomStates.length;
+  await sleep(500);
+  assert.equal(roomStates.length, roomSeen, 'the bot waits for the human, not a clock');
+  assert.equal((await emitAck(hostSocket, 'game:forfeit')).ok, true);
 });
 
 test('offensive names and chat contact sharing are rejected by the server', async (t) => {

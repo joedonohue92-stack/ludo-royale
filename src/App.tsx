@@ -680,8 +680,10 @@ export function App() {
       if (screenRef.current !== 'game' || current.phase === 'finished') return;
       const now = serverNow();
       const turn = current.players.find((player) => player.color === current.turnColor);
+      // Tables without a turn clock wait on the human for as long as they need.
       const waitingOnMe =
-        Boolean(turn && turn.id === localProfileIdRef.current) && current.turnDeadline > now;
+        Boolean(turn && turn.id === localProfileIdRef.current) &&
+        (current.turnDeadline === 0 || current.turnDeadline > now);
       const quiet = Date.now() - lastServerAt;
       const overdue = current.turnDeadline > 0 && now - current.turnDeadline > 1500;
       if (overdue ? quiet > 2500 : quiet > (waitingOnMe ? 12000 : 6000)) probe();

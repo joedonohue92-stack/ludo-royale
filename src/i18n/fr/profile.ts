@@ -14,8 +14,8 @@ const dict: Dict = {
     'Les cases de départ et les cases étoilées sont sûres. Aucun pion ne peut y être capturé.',
   'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.':
     'Un 6, une capture ou un pion qui arrive à la maison donne un lancer supplémentaire. Trois 6 d’affilée passent le tour.',
-  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over.':
-    'Vous avez 10 secondes pour lancer le dé et 10 secondes pour choisir un mouvement. En cas de dépassement, le jeu joue à votre place. Après {max} dépassements, le suivant vous retire de la partie et un bot prend votre place.',
+  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
+    'Vous avez 10 secondes pour lancer le dé et 10 secondes pour choisir un mouvement. En cas de dépassement, le jeu joue à votre place. Après {max} dépassements, le suivant vous retire de la partie et un bot prend votre place. À tour de rôle et aux tables avec un seul humain et des bots, il n’y a pas de minuteur.',
   'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
     'Si vous vous déconnectez, le jeu automatique joue vos tours et votre place est réservée environ 90 secondes pour que vous puissiez revenir. Si vous ne revenez pas à temps, un bot prend votre place et votre mise reste dans la cagnotte.',
   'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':

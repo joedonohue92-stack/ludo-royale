@@ -14,8 +14,8 @@ const dict: Dict = {
     'Las casillas de salida y las de estrella son seguras. Ahí no se puede capturar ninguna ficha.',
   'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.':
     'Un 6, una captura o una ficha que llega a casa dan otra tirada. Tres 6 seguidos pasan el turno.',
-  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over.':
-    'Tienes 10 segundos para tirar y 10 segundos para elegir un movimiento. Si se acaba el tiempo, el juego actúa por ti. Tras {max} tiempos agotados, el siguiente te saca de la partida y un bot ocupa tu lugar.',
+  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
+    'Tienes 10 segundos para tirar y 10 segundos para elegir un movimiento. Si se acaba el tiempo, el juego actúa por ti. Tras {max} tiempos agotados, el siguiente te saca de la partida y un bot ocupa tu lugar. En por turnos y en mesas con un solo humano y bots no hay límite de tiempo.',
   'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
     'Si te desconectas, el juego automático cubre tus turnos y tu asiento se guarda unos 90 segundos para que vuelvas. Si no regresas a tiempo, un bot ocupa tu asiento y tu entrada se queda en el bote.',
   'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':

@@ -14,8 +14,8 @@ const dict: Dict = {
     'ਸ਼ੁਰੂਆਤੀ ਖਾਨੇ ਅਤੇ ਤਾਰੇ ਵਾਲੇ ਖਾਨੇ ਸੁਰੱਖਿਅਤ ਹਨ। ਉੱਥੇ ਕੋਈ ਗੋਟੀ ਕੈਪਚਰ ਨਹੀਂ ਹੋ ਸਕਦੀ।',
   'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.':
     '6, ਕੈਪਚਰ ਜਾਂ ਗੋਟੀ ਦੇ ਘਰ ਪਹੁੰਚਣ ’ਤੇ ਇੱਕ ਹੋਰ ਪਾਸਾ ਮਿਲਦਾ ਹੈ। ਲਗਾਤਾਰ ਤਿੰਨ 6 ਆਉਣ ’ਤੇ ਵਾਰੀ ਅੱਗੇ ਚਲੀ ਜਾਂਦੀ ਹੈ।',
-  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over.':
-    'ਤੁਹਾਨੂੰ ਪਾਸਾ ਸੁੱਟਣ ਲਈ 10 ਸਕਿੰਟ ਅਤੇ ਚਾਲ ਚੁਣਨ ਲਈ 10 ਸਕਿੰਟ ਮਿਲਦੇ ਹਨ। ਸਮਾਂ ਖ਼ਤਮ ਹੋਣ ’ਤੇ ਖੇਡ ਤੁਹਾਡੀ ਥਾਂ ਚਾਲ ਚਲਾਉਂਦੀ ਹੈ। {max} ਟਾਈਮਆਊਟ ਤੋਂ ਬਾਅਦ, ਅਗਲੇ ਟਾਈਮਆਊਟ ’ਤੇ ਤੁਸੀਂ ਖੇਡ ਵਿੱਚੋਂ ਬਾਹਰ ਹੋ ਜਾਂਦੇ ਹੋ ਅਤੇ ਬੋਟ ਥਾਂ ਸੰਭਾਲ ਲੈਂਦਾ ਹੈ।',
+  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
+    'ਤੁਹਾਨੂੰ ਪਾਸਾ ਸੁੱਟਣ ਲਈ 10 ਸਕਿੰਟ ਅਤੇ ਚਾਲ ਚੁਣਨ ਲਈ 10 ਸਕਿੰਟ ਮਿਲਦੇ ਹਨ। ਸਮਾਂ ਖ਼ਤਮ ਹੋਣ ’ਤੇ ਖੇਡ ਤੁਹਾਡੀ ਥਾਂ ਚਾਲ ਚਲਾਉਂਦੀ ਹੈ। {max} ਟਾਈਮਆਊਟ ਤੋਂ ਬਾਅਦ, ਅਗਲੇ ਟਾਈਮਆਊਟ ’ਤੇ ਤੁਸੀਂ ਖੇਡ ਵਿੱਚੋਂ ਬਾਹਰ ਹੋ ਜਾਂਦੇ ਹੋ ਅਤੇ ਬੋਟ ਥਾਂ ਸੰਭਾਲ ਲੈਂਦਾ ਹੈ। ਪਾਸ ਐਂਡ ਪਲੇ ਅਤੇ ਜਿਨ੍ਹਾਂ ਮੇਜ਼ਾਂ ’ਤੇ ਸਿਰਫ਼ ਇੱਕ ਇਨਸਾਨ ਤੇ ਬੌਟ ਹੋਣ, ਉੱਥੇ ਕੋਈ ਵਾਰੀ ਟਾਈਮਰ ਨਹੀਂ ਹੁੰਦਾ।',
   'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
     'ਜੇ ਤੁਸੀਂ ਡਿਸਕਨੈਕਟ ਹੁੰਦੇ ਹੋ, ਆਟੋ-ਪਲੇ ਤੁਹਾਡੀਆਂ ਵਾਰੀਆਂ ਚਲਾਉਂਦਾ ਹੈ ਅਤੇ ਤੁਹਾਡੀ ਸੀਟ ਲਗਭਗ 90 ਸਕਿੰਟ ਲਈ ਰਾਖਵੀਂ ਰਹਿੰਦੀ ਹੈ ਤਾਂ ਜੋ ਤੁਸੀਂ ਵਾਪਸ ਆ ਸਕੋ। ਜੇ ਤੁਸੀਂ ਸਮੇਂ ’ਤੇ ਵਾਪਸ ਨਹੀਂ ਆਉਂਦੇ, ਬੋਟ ਤੁਹਾਡੀ ਸੀਟ ਸੰਭਾਲ ਲੈਂਦਾ ਹੈ ਅਤੇ ਤੁਹਾਡੀ ਐਂਟਰੀ ਪਾਟ ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ।',
   'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':

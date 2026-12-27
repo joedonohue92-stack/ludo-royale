@@ -14,8 +14,8 @@ const dict: Dict = {
     'ಆರಂಭದ ಚೌಕಗಳು ಮತ್ತು ನಕ್ಷತ್ರದ ಚೌಕಗಳು ಸುರಕ್ಷಿತ. ಅಲ್ಲಿ ಯಾವ ಗೊಟ್ಟಿಯನ್ನೂ ಕ್ಯಾಪ್ಚರ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ.',
   'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.':
     '6, ಒಂದು ಕ್ಯಾಪ್ಚರ್ ಅಥವಾ ಗೊಟ್ಟಿ ಮನೆ ತಲುಪಿದರೆ ಇನ್ನೊಂದು ದಾಳ ಸಿಗುತ್ತದೆ. ಸತತ ಮೂರು 6 ಬಂದರೆ ಬಾರಿ ಮುಂದಿನವರಿಗೆ ಹೋಗುತ್ತದೆ.',
-  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over.':
-    'ದಾಳ ಉರುಳಿಸಲು 10 ಸೆಕೆಂಡ್ ಮತ್ತು ಚಾಲ್ ಆಯ್ಕೆಗೆ 10 ಸೆಕೆಂಡ್ ಸಿಗುತ್ತದೆ. ಸಮಯ ಮುಗಿದರೆ ಆಟವೇ ನಿಮ್ಮ ಪರವಾಗಿ ಆಡುತ್ತದೆ. {max} ಟೈಮ್‌ಔಟ್‌ಗಳ ನಂತರ, ಮುಂದಿನದು ನಿಮ್ಮನ್ನು ಆಟದಿಂದ ತೆಗೆದು ಬಾಟ್ ವಹಿಸುತ್ತದೆ.',
+  'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
+    'ದಾಳ ಉರುಳಿಸಲು 10 ಸೆಕೆಂಡ್ ಮತ್ತು ಚಾಲ್ ಆಯ್ಕೆಗೆ 10 ಸೆಕೆಂಡ್ ಸಿಗುತ್ತದೆ. ಸಮಯ ಮುಗಿದರೆ ಆಟವೇ ನಿಮ್ಮ ಪರವಾಗಿ ಆಡುತ್ತದೆ. {max} ಟೈಮ್‌ಔಟ್‌ಗಳ ನಂತರ, ಮುಂದಿನದು ನಿಮ್ಮನ್ನು ಆಟದಿಂದ ತೆಗೆದು ಬಾಟ್ ವಹಿಸುತ್ತದೆ. ಪಾಸ್ ಮತ್ತು ಪ್ಲೇ ಮತ್ತು ಒಬ್ಬ ಮನುಷ್ಯ ಮಾತ್ರ ಬಾಟ್‌ಗಳ ಜೊತೆ ಇರುವ ಮೇಜುಗಳಲ್ಲಿ ಸರದಿಯ ಟೈಮರ್ ಇಲ್ಲ.',
   'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
     'ನೀವು ಡಿಸ್‌ಕನೆಕ್ಟ್ ಆದರೆ, ಆಟೋ-ಪ್ಲೇ ನಿಮ್ಮ ಬಾರಿಗಳನ್ನು ಆಡುತ್ತದೆ ಮತ್ತು ಮತ್ತೆ ಸೇರಲು ನಿಮ್ಮ ಸೀಟು ಸುಮಾರು 90 ಸೆಕೆಂಡ್ ಕಾದಿರುತ್ತದೆ. ಸಮಯಕ್ಕೆ ವಾಪಸ್ ಬರದಿದ್ದರೆ, ಬಾಟ್ ನಿಮ್ಮ ಸೀಟು ವಹಿಸುತ್ತದೆ ಮತ್ತು ನಿಮ್ಮ ಎಂಟ್ರಿ ಪಾಟ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.',
   'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':

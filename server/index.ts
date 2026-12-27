@@ -64,6 +64,7 @@ import {
   killerRanking,
   legalMovesFor,
   nextColor,
+  noTurnClock,
   pickBestMove,
   progressScore,
   removedCount
@@ -2873,9 +2874,9 @@ const PASS_DELAY_MS = Math.max(0, Number(process.env.TURN_PASS_MS ?? 1000));
 // Wait this long before a phone reminder for an offline player whose turn it is.
 const TURN_PUSH_DELAY_MS = Math.max(0, Number(process.env.TURN_PUSH_DELAY_MS ?? 4000));
 
-/** Pass and play has no turn clock; every other game uses the deadline. */
+/** Pass and play and solo games with one human have no turn clock; every other game uses the deadline. */
 function turnDeadlineIn(game: GameRuntime, ms: number): number {
-  return game.state.local ? 0 : Date.now() + ms;
+  return noTurnClock(game.state) ? 0 : Date.now() + ms;
 }
 
 /** Reminds an offline player on their phone that the table is waiting on their turn. */
@@ -2913,11 +2914,12 @@ function scheduleTurn(game: GameRuntime): void {
   game.pushFor = null;
   const epoch = (game.epoch += 1);
   const local = Boolean(game.state.local);
+  const untimed = noTurnClock(game.state);
   const player = currentPlayer(game);
 
-  // Pass and play waits for the person holding the phone: no turn clock.
-  // A roll with no legal move still passes the phone on by itself.
-  if (local) {
+  // Pass and play and a table with one human and only bots wait for the human:
+  // no turn clock. A roll with no legal move still passes on by itself.
+  if (untimed) {
     if (game.state.phase === 'no-moves') {
       game.botTimer = setTimeout(() => {
         if (game.epoch === epoch) passTurn(game);
@@ -2957,8 +2959,8 @@ setInterval(() => {
   for (const game of games.values()) {
     const state = game.state;
     if (!games.has(state.id) || state.phase === 'finished' || !game.seedReady) continue;
-    // Pass and play games have no clock to re-arm.
-    if (state.local) continue;
+    // Pass and play and solo games with one human have no clock to re-arm.
+    if (noTurnClock(state)) continue;
     const stuck =
       !game.turnTimer && !game.passTimer && !game.seedTimer
         ? 'no timer'
@@ -2998,6 +3000,8 @@ function onTurnTimeout(game: GameRuntime): void {
   if (!games.has(state.id) || state.phase === 'finished') return;
   const player = currentPlayer(game);
   if (!player) return;
+  // A table without a turn clock never times a human out.
+  if (noTurnClock(state)) return;
 
   // One turn clock covers the whole turn: roll if needed, then play the best move.
   const autoPlay = () => {
@@ -5127,8 +5131,10 @@ function restoreRuntime(): void {
       state.consecutiveSixes = 0;
       state.message = null;
     }
-    state.turnDeadline =
-      Date.now() + (state.phase === 'no-moves' ? NO_MOVES_WAIT_MS : TURN_WAIT_MS);
+    state.turnDeadline = turnDeadlineIn(
+      game,
+      state.phase === 'no-moves' ? NO_MOVES_WAIT_MS : TURN_WAIT_MS
+    );
 
     for (const pid of [...humanIds]) {
       const seat = state.players.find((p) => p.id === pid && !p.isBot);
