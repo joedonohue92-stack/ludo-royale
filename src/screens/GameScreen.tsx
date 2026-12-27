@@ -788,15 +788,34 @@ export function GameScreen({
           } as CSSProperties
         }
       >
-        <button
-          type="button"
-          className="icon-btn"
-          onClick={() => setConfirmLeave(true)}
-          disabled={game.phase === 'finished'}
-          aria-label={t('Leave game')}
-        >
-          <ArrowLeft size={20} />
-        </button>
+        <div className="game-topbar-controls">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setConfirmLeave(true)}
+            disabled={game.phase === 'finished'}
+            aria-label={t('Leave game')}
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setFairOpen(true)}
+            aria-label={t('Dice fairness')}
+            title={t('Dice fairness')}
+          >
+            <ShieldCheck size={17} />
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onToggleSound}
+            aria-label={t(soundOn ? 'Turn sound off' : 'Turn sound on')}
+          >
+            {soundOn ? <Volume2 size={17} /> : <VolumeX size={17} />}
+          </button>
+        </div>
         <div className="game-title">
           <strong>
             <Sparkles className="game-title-spark" size={13} aria-hidden="true" />
@@ -846,25 +865,6 @@ export function GameScreen({
               </span>
             </span>
           </div>
-        </div>
-        <div className="game-topbar-actions">
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setFairOpen(true)}
-            aria-label={t('Dice fairness')}
-            title={t('Dice fairness')}
-          >
-            <ShieldCheck size={19} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={onToggleSound}
-            aria-label={t(soundOn ? 'Turn sound off' : 'Turn sound on')}
-          >
-            {soundOn ? <Volume2 size={19} /> : <VolumeX size={19} />}
-          </button>
         </div>
       </header>
 

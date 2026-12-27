@@ -4384,13 +4384,26 @@ img {
 }
 
 .game-topbar {
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
   flex: none;
-  min-height: 58px;
-  padding: calc(6px + var(--safe-top)) 2px 0;
+  padding: calc(4px + var(--safe-top)) 2px 0;
+}
+
+/* Leave, fairness and sound sit in a row above the top-left home yard, so the
+   table plaque can stretch across the full width and stay centred. */
+.game-topbar-controls {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 5px;
+}
+
+.game-topbar-controls .icon-btn {
+  width: 34px;
+  height: 34px;
 }
 
 /* The table plaque: tier name, mode pill and prize pill. */
@@ -6380,13 +6393,6 @@ img {
    Provably fair dice
    ========================================================================== */
 
-.game-topbar-actions {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 4px;
-}
-
 .fair-game-modal {
   padding: 20px 18px 18px;
 }
@@ -6911,13 +6917,27 @@ img {
   }
 
   .game-topbar {
-    min-height: 46px;
+    gap: 1px;
     padding-top: calc(2px + var(--safe-top));
+  }
+
+  .game-topbar-controls {
+    gap: 4px;
+  }
+
+  .game-topbar-controls .icon-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .game-topbar-controls .icon-btn svg {
+    width: 16px;
+    height: 16px;
   }
 
   .game-title {
     gap: 2px;
-    padding: 2px 8px 3px;
+    padding: 1px 8px 2px;
     border-radius: 12px;
   }
 
@@ -6931,7 +6951,7 @@ img {
   }
 
   .lobby-ad-game {
-    gap: 2px;
+    gap: 1px;
   }
 
   .turn-banner {
@@ -6944,7 +6964,7 @@ img {
   }
 
   .turn-panel {
-    padding: 4px 8px;
+    padding: 3px 8px;
   }
 
   .timeout-strip {
@@ -6952,7 +6972,7 @@ img {
   }
 
   .emoji-bar {
-    padding: 2px 5px 2px 8px;
+    padding: 1px 5px 1px 8px;
   }
 
   .emoji-btn {
