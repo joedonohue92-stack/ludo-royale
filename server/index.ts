@@ -50,6 +50,7 @@ import {
   utcDayKey
 } from '../shared/daily';
 import { FAIR_ALGORITHM, FAIR_REJECTION_LIMIT } from '../shared/fair';
+import { isPushLanguage, pushLanguage, pushMessage, type PushLanguage } from '../shared/pushText';
 import { maskProfanity, validateChatText, validateDisplayName } from '../shared/safety';
 import { normalizeCurrency } from '../shared/currency';
 import {
@@ -566,14 +567,22 @@ app.post('/api/push/subscribe', requireAuth, (req, res) => {
     return;
   }
   savePushSubscription(id, parsed);
-  // The device's time zone decides when the local-evening bonus reminder goes out.
-  const timeZone = req.body?.timezone;
-  if (isValidTimeZone(timeZone)) {
-    const record = getRecord(id);
-    if (record && record.timeZone !== timeZone) {
+  // The device's time zone decides when the local-evening bonus reminder goes
+  // out; its language decides the text of every push notification.
+  const record = getRecord(id);
+  if (record) {
+    let changed = false;
+    const timeZone = req.body?.timezone;
+    if (isValidTimeZone(timeZone) && record.timeZone !== timeZone) {
       record.timeZone = timeZone;
-      saveRecord(record);
+      changed = true;
     }
+    const language = req.body?.language;
+    if (isPushLanguage(language) && record.language !== language) {
+      record.language = language;
+      changed = true;
+    }
+    if (changed) saveRecord(record);
   }
   res.json({ ok: true });
 });
@@ -604,7 +613,7 @@ app.post('/api/push/test', requireAuth, async (req, res) => {
   try {
     const sent = await sendPushToProfile(id, {
       title: 'Ludo Royale',
-      body: 'Test notification. Push is on for this device.',
+      body: pushMessage(profilePushLanguage(id), 'test'),
       url: '/',
       tag: `test-${Date.now()}`
     });
@@ -2215,6 +2224,11 @@ function emitToProfile(profileId: string, event: string, payload: unknown): void
   }
 }
 
+/** Language saved by the device that turned push on for this profile. */
+function profilePushLanguage(profileId: string): PushLanguage {
+  return pushLanguage(getRecord(profileId)?.language);
+}
+
 /** Sends a notification to every device that turned push on for this profile. */
 async function sendPushToProfile(profileId: string, payload: WebPushPayload): Promise<number> {
   if (!VAPID) return 0;
@@ -2259,7 +2273,7 @@ async function sendDailyBonusReminders(now: number = Date.now()): Promise<DailyR
     reminded += 1;
     const reached = await sendPushToProfile(profileId, {
       title: 'Ludo Royale',
-      body: 'Your daily bonus is still waiting. Claim it before the day resets.',
+      body: pushMessage(pushLanguage(record.language), 'daily-bonus'),
       url: '/',
       tag: 'daily-bonus'
     });
@@ -2293,7 +2307,7 @@ function notifyFriendsOnline(profileId: string): void {
     friendOnlinePushAt.set(key, now);
     sendPushToProfileSafe(friendId, {
       title: 'Ludo Royale',
-      body: `${record.name} is online. Tap to play a game.`,
+      body: pushMessage(pushLanguage(friend.language), 'friend-online', { name: record.name }),
       url: '/',
       tag: `friend-${profileId}`
     });
@@ -2716,7 +2730,7 @@ function scheduleTurnPush(game: GameRuntime, profileId: string): void {
     if (sockets && sockets.size > 0) return;
     sendPushToProfileSafe(profileId, {
       title: 'Ludo Royale',
-      body: 'It is your turn at the Ludo table. Come back within 90 seconds before a bot takes your seat.',
+      body: pushMessage(profilePushLanguage(profileId), 'turn'),
       url: '/',
       tag: `turn-${game.state.id}`
     });
@@ -4276,7 +4290,7 @@ io.on('connection', (socket) => {
     if (!profileSockets.has(targetId)) {
       sendPushToProfileSafe(targetId, {
         title: 'Ludo Royale',
-        body: `${record.name} sent you a friend request.`,
+        body: pushMessage(pushLanguage(target.language), 'friend-request', { name: record.name }),
         url: '/',
         tag: 'friend-request'
       });
@@ -4324,7 +4338,7 @@ io.on('connection', (socket) => {
       if (!profileSockets.has(fromId)) {
         sendPushToProfileSafe(fromId, {
           title: 'Ludo Royale',
-          body: `${record.name} accepted your friend request.`,
+          body: pushMessage(pushLanguage(other.language), 'friend-accepted', { name: record.name }),
           url: '/',
           tag: 'friend-accepted'
         });

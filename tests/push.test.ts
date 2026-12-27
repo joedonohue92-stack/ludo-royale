@@ -13,6 +13,7 @@ import {
   vapidAuthorizationHeader,
   type VapidConfig
 } from '../server/push';
+import { PUSH_LANGUAGES, isPushLanguage, pushLanguage, pushMessage } from '../shared/pushText';
 
 /** A fake browser subscription: the browser keeps the private key and auth secret. */
 function fakeBrowser(endpoint: string) {
@@ -166,4 +167,37 @@ test('sendWebPush encrypts the payload (RFC 8291) and posts it to the push endpo
     }
   });
   assert.deepEqual(failed, { ok: false, status: 0, expired: false });
+});
+
+test('push text is translated into every app language and keeps the player name', () => {
+  const kinds = ['turn', 'friend-online', 'friend-request', 'friend-accepted', 'test', 'daily-bonus'] as const;
+  const named = new Set(['friend-online', 'friend-request', 'friend-accepted']);
+  assert.deepEqual(
+    [...PUSH_LANGUAGES],
+    ['en', 'es', 'fr', 'pt', 'hi', 'bn', 'mr', 'te', 'ta', 'gu', 'kn', 'ml', 'pa']
+  );
+  for (const kind of kinds) {
+    const english = pushMessage('en', kind, { name: 'Maya' });
+    assert.ok(english.length > 0);
+    for (const lang of PUSH_LANGUAGES) {
+      const text = pushMessage(lang, kind, { name: 'Maya' });
+      assert.ok(text.length > 0, `${lang} ${kind} is set`);
+      if (named.has(kind)) {
+        assert.ok(text.includes('Maya'), `${lang} ${kind} keeps the player name`);
+        assert.equal(text.includes('{name}'), false, `${lang} ${kind} fills the name`);
+      }
+      if (lang !== 'en') assert.notEqual(text, english, `${lang} ${kind} is translated`);
+    }
+  }
+  assert.equal(
+    pushMessage('fr', 'daily-bonus'),
+    'Votre bonus quotidien vous attend encore. Récupérez-le avant la remise à zéro du jour.'
+  );
+  assert.equal(pushMessage('en', 'friend-online', { name: 'Maya' }), 'Maya is online. Tap to play a game.');
+  // A missing or unknown language uses English.
+  assert.equal(pushLanguage(null), 'en');
+  assert.equal(pushLanguage('de'), 'en');
+  assert.equal(pushLanguage('pa'), 'pa');
+  assert.equal(isPushLanguage('ml'), true);
+  assert.equal(isPushLanguage(42), false);
 });

@@ -98,7 +98,7 @@ function MatchmakingOverlay({
 }
 
 export function App() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [booting, setBooting] = useState(true);
   const [bootError, setBootError] = useState('');
   const [token, setToken] = useState('');
@@ -281,6 +281,11 @@ export function App() {
   useEffect(() => {
     localProfileIdRef.current = profile?.id ?? null;
   }, [profile?.id]);
+
+  // A language choice on any screen must reach the server so pushes use it too.
+  useEffect(() => {
+    if (token) void syncPush();
+  }, [lang, token]);
 
   useEffect(() => {
     screenRef.current = screen;

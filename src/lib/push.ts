@@ -1,4 +1,5 @@
 import { api } from './api';
+import { getLang } from '../i18n';
 
 /** What the Profile screen needs to show the notification switch. */
 export interface PushUiState {
@@ -85,7 +86,12 @@ async function saveSubscription(
   const json = subscription.toJSON();
   await api('/api/push/subscribe', {
     method: 'POST',
-    body: { endpoint: subscription.endpoint, keys: json.keys, timezone: browserTimeZone() }
+    body: {
+      endpoint: subscription.endpoint,
+      keys: json.keys,
+      timezone: browserTimeZone(),
+      language: getLang()
+    }
   });
 }
 

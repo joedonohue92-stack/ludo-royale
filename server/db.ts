@@ -30,6 +30,8 @@ export interface ProfileRecord
   daily: DailyRecord;
   /** Time zone name of the device that turned push on, for the local-time daily reminder. */
   timeZone?: string | null;
+  /** App language chosen on the device that turned push on. Push text uses it. */
+  language?: string | null;
   fairGames: FairGameRecord[];
   friendIds: string[];
   /** Player ids who asked to be friends with this profile. */
@@ -590,6 +592,7 @@ export function createProfile(): { record: ProfileRecord; token: string } {
     },
     daily: freshDailyRecord(),
     timeZone: null,
+    language: null,
     fairGames: [],
     friendIds: [],
     friendRequestIn: [],
@@ -631,6 +634,7 @@ export function publicProfile(record: ProfileRecord): Profile {
     sessionExpiresAt: _sessionExpiresAt,
     daily,
     timeZone: _timeZone,
+    language: _language,
     fairGames: _fairGames,
     friendIds,
     friendRequestIn,

@@ -12,6 +12,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { io, type Socket } from 'socket.io-client';
 import type { Ack, GameEndPayload, GameState, RoomState } from '../shared/types';
 import { localTimeParts, utcDayKey } from '../shared/daily';
+import { pushMessage } from '../shared/pushText';
 import { CURRENCIES, PACK_PRICE_TIERS_USD, formatLocalPrice, localPrice } from '../shared/currency';
 import { DAILY_WHEEL_SEGMENTS, STARTING_CHIPS } from '../shared/catalog';
 
@@ -227,6 +228,31 @@ async function waitUntil(check: () => Promise<boolean> | boolean, timeoutMs = 60
     await sleep(80);
   }
   throw new Error('Condition was not met in time.');
+}
+
+/** Decrypts an aes128gcm Web Push body the way the subscribed browser would. */
+function decryptPushBody(body: Buffer, keys: { p256dh: string; auth: string }, ecdh: crypto.ECDH): string {
+  const toBuffer = (value: string) => Buffer.from(value.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+  const salt = body.subarray(0, 16);
+  const keyIdLength = body.readUInt8(20);
+  const asPublic = body.subarray(21, 21 + keyIdLength);
+  const ciphertext = body.subarray(21 + keyIdLength);
+  const uaPublic = toBuffer(keys.p256dh);
+  const sharedSecret = ecdh.computeSecret(asPublic);
+  const keyInfo = Buffer.concat([Buffer.from('WebPush: info\0', 'ascii'), uaPublic, asPublic]);
+  const ikm = Buffer.from(crypto.hkdfSync('sha256', sharedSecret, toBuffer(keys.auth), keyInfo, 32));
+  const cek = Buffer.from(
+    crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: aes128gcm\0', 'ascii'), 16)
+  );
+  const nonce = Buffer.from(
+    crypto.hkdfSync('sha256', ikm, salt, Buffer.from('Content-Encoding: nonce\0', 'ascii'), 12)
+  );
+  const tag = ciphertext.subarray(ciphertext.length - 16);
+  const data = ciphertext.subarray(0, ciphertext.length - 16);
+  const decipher = crypto.createDecipheriv('aes-128-gcm', cek, nonce);
+  decipher.setAuthTag(tag);
+  const plaintext = Buffer.concat([decipher.update(data), decipher.final()]);
+  return plaintext.subarray(0, plaintext.length - 1).toString('utf8');
 }
 
 test('one seat per profile, human-only pot, reconnect before bot takeover', async (t) => {
@@ -2197,41 +2223,52 @@ test('play goes on for second place after the first finish, and second place get
   assert.equal(resumeB.ok, true, server.logs());
   latest = resumeB.state ?? null;
   await sleep(40);
-
-  // A finishes: first place is set, but the game must not end while B can still take second place.
-  const moveA = await emitAck(sa, 'game:move', { tokenIndex: 3 });
-  assert.equal(moveA.ok, true, JSON.stringify(moveA));
-  await sleep(500);
-  assert.equal(box.ended, null, 'the game must play on for second place');
-  const afterFirst = latest as GameState | null;
-  assert.ok(afterFirst, 'the table should send state after the first finish');
-  assert.equal(afterFirst!.winnerId, a.profile.id);
-  assert.notEqual(afterFirst!.phase, 'finished');
-
-  // B rolls and moves until the last tokens are home (second place).
+  const seatA = resumeA.state!.players.find((p) => p.id === a.profile.id)!;
   const seatB = resumeB.state!.players.find((p) => p.id === b.profile.id)!;
+
+  // Drive A and B as their turns arrive. Under load the restored turn for A
+  // can be auto-played before A reconnects, so the loop must not assume who
+  // made A's last move. A finishes first; the game must not end until B takes
+  // second place.
   let actedKey = '';
+  let firstPlaceChecked = false;
   const started = Date.now();
-  while (!box.ended && Date.now() - started < 20000) {
+  while (!box.ended && Date.now() - started < 45000) {
     const now = latest;
-    if (now && now.turnColor === seatB.color && now.phase !== 'finished') {
-      if (now.phase === 'roll') {
-        const key = `roll:${now.rollSeq}`;
-        if (actedKey !== key) {
-          actedKey = key;
-          await emitAck(sb, 'game:roll').catch(() => undefined);
-        }
-      } else if (now.phase === 'move' && now.dice !== null) {
-        const key = `move:${now.rollSeq}`;
-        if (actedKey !== key) {
-          actedKey = key;
-          const pick = now.legalMoves.find((m) => m.finishes) ?? now.legalMoves[0];
-          if (pick) await emitAck(sb, 'game:move', { tokenIndex: pick.tokenIndex }).catch(() => undefined);
+    if (now && now.winnerId === a.profile.id && !firstPlaceChecked) {
+      firstPlaceChecked = true;
+      await sleep(500);
+      assert.equal(box.ended, null, 'the game must play on for second place');
+      const afterFirst = latest as GameState | null;
+      assert.ok(afterFirst, 'the table should send state after the first finish');
+      assert.equal(afterFirst!.winnerId, a.profile.id);
+      assert.notEqual(afterFirst!.phase, 'finished');
+      continue;
+    }
+    if (now && now.phase !== 'finished') {
+      const isA = now.winnerId !== a.profile.id && now.turnColor === seatA.color;
+      const isB = now.turnColor === seatB.color;
+      if (isA || isB) {
+        const socket = isA ? sa : sb;
+        if (now.phase === 'roll') {
+          const key = `roll:${now.rollSeq}`;
+          if (actedKey !== key) {
+            actedKey = key;
+            await emitAck(socket, 'game:roll').catch(() => undefined);
+          }
+        } else if (now.phase === 'move' && now.dice !== null) {
+          const key = `move:${now.rollSeq}`;
+          if (actedKey !== key) {
+            actedKey = key;
+            const pick = now.legalMoves.find((m) => m.finishes) ?? now.legalMoves[0];
+            if (pick) await emitAck(socket, 'game:move', { tokenIndex: pick.tokenIndex }).catch(() => undefined);
+          }
         }
       }
     }
     await sleep(25);
   }
+  assert.equal(firstPlaceChecked, true, 'first place is decided before second place');
   assert.ok(box.ended, `the game should end when second place is decided\n${server.logs()}`);
   const payload = box.ended!;
   assert.equal(payload.state.phase, 'finished');
@@ -2616,9 +2653,23 @@ test('push notifications expose a VAPID key, store device subscriptions and vali
   assert.equal((await subscribe({ endpoint: 'http://insecure.example/push', keys: validKeys })).status, 400);
   assert.equal((await subscribe({ endpoint, keys: { ...validKeys, auth: 'short' } })).status, 400);
   assert.equal((await subscribe({ endpoint })).status, 400);
-  assert.equal((await subscribe({ endpoint, keys: validKeys })).status, 200);
+  // The device sends its time zone and chosen language with the subscription.
+  assert.equal(
+    (await subscribe({ endpoint, keys: validKeys, timezone: 'Europe/London', language: 'fr' })).status,
+    200
+  );
+  // Invalid values are ignored and leave the saved ones in place.
+  assert.equal(
+    (await subscribe({ endpoint, keys: validKeys, timezone: 'Mars/Olympus', language: 'xx' })).status,
+    200
+  );
+  const own = (await (
+    await fetch(`${server.url}/api/profile`, { headers: { 'x-session-token': player.token } })
+  ).json()) as { profile: Record<string, unknown> };
+  assert.equal('timeZone' in own.profile, false, 'the stored time zone stays private');
+  assert.equal('language' in own.profile, false, 'the stored language stays private');
 
-  // One row is stored for this device.
+  // One row and the push settings are stored for this device.
   await server.stop();
   let db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
   try {
@@ -2626,6 +2677,11 @@ test('push notifications expose a VAPID key, store device subscriptions and vali
       .prepare('SELECT COUNT(*) AS n FROM push_subscriptions WHERE profile_id = ?')
       .get(player.profile.id) as { n: number };
     assert.equal(count.n, 1);
+    const saved = JSON.parse(
+      (db.prepare('SELECT data FROM profiles WHERE id = ?').get(player.profile.id) as { data: string }).data
+    ) as { timeZone?: string; language?: string };
+    assert.equal(saved.timeZone, 'Europe/London');
+    assert.equal(saved.language, 'fr');
   } finally {
     db.close();
   }
@@ -2652,9 +2708,11 @@ test('push notifications expose a VAPID key, store device subscriptions and vali
   // HTTP server; the stored row skips the https check that subscribe applies.
   let receivedHeaders: http.IncomingHttpHeaders = {};
   let receivedBytes = 0;
+  let receivedBody: Buffer = Buffer.alloc(0);
   const receiver = http.createServer((req, res) => {
     req.on('data', (chunk: Buffer) => {
       receivedBytes += chunk.length;
+      receivedBody = Buffer.concat([receivedBody, chunk]);
     });
     req.on('end', () => {
       receivedHeaders = req.headers;
@@ -2687,6 +2745,17 @@ test('push notifications expose a VAPID key, store device subscriptions and vali
   assert.match(String(receivedHeaders.authorization), /^vapid t=[^,]+, k=/);
   assert.equal(receivedHeaders['content-encoding'], 'aes128gcm');
   assert.ok(receivedBytes > 20, 'the test notification has an encrypted body');
+  // The test notification uses the language saved with the subscription.
+  const testPayload = JSON.parse(decryptPushBody(receivedBody, validKeys, ecdh)) as {
+    title: string;
+    body: string;
+    url: string;
+    tag: string;
+  };
+  assert.equal(testPayload.title, 'Ludo Royale');
+  assert.equal(testPayload.body, pushMessage('fr', 'test'));
+  assert.equal(testPayload.url, '/');
+  assert.match(testPayload.tag, /^test-\d+$/);
 
   // PUSH_ENABLED=0 turns push off in the client config and refuses test sends.
   const offServer = await startServer({ PUSH_ENABLED: '0' });
@@ -2733,15 +2802,17 @@ test('daily bonus reminder cron: one local-evening push, only for an unclaimed b
   }
   assert.ok(eveningZone && earlyZone, 'found an evening zone and an early zone');
 
-  const received: { url: string; authorization: string; bytes: number }[] = [];
+  const received: { url: string; authorization: string; bytes: number; body: Buffer }[] = [];
   const receiver = http.createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on('data', (chunk: Buffer) => chunks.push(chunk));
     req.on('end', () => {
+      const body = Buffer.concat(chunks);
       received.push({
         url: req.url ?? '',
         authorization: String(req.headers.authorization ?? ''),
-        bytes: Buffer.concat(chunks).length
+        bytes: body.length,
+        body
       });
       res.writeHead(201, { 'Content-Type': 'text/plain' });
       res.end('ok');
@@ -2765,26 +2836,27 @@ test('daily bonus reminder cron: one local-evening push, only for an unclaimed b
   };
   const due = await createSession(server.url);
   const early = await createSession(server.url);
-  const subscribe = (token: string, endpoint: string, timezone: string) =>
+  const subscribe = (token: string, endpoint: string, timezone: string, language: string) =>
     fetch(`${server.url}/api/push/subscribe`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-session-token': token },
-      body: JSON.stringify({ endpoint, keys, timezone })
+      body: JSON.stringify({ endpoint, keys, timezone, language })
     });
 
-  // The browser sends its time zone with the subscription.
+  // The browser sends its time zone and chosen language with the subscription.
   assert.equal(
-    (await subscribe(due.token, 'https://fcm.googleapis.com/fcm/send/reminder-due', eveningZone)).status,
+    (await subscribe(due.token, 'https://fcm.googleapis.com/fcm/send/reminder-due', eveningZone, 'fr')).status,
     200
   );
   assert.equal(
-    (await subscribe(early.token, 'https://fcm.googleapis.com/fcm/send/reminder-early', earlyZone)).status,
+    (await subscribe(early.token, 'https://fcm.googleapis.com/fcm/send/reminder-early', earlyZone, 'es')).status,
     200
   );
   const own = (await (
     await fetch(`${server.url}/api/profile`, { headers: { 'x-session-token': due.token } })
   ).json()) as { profile: Record<string, unknown> };
   assert.equal('timeZone' in own.profile, false, 'the stored time zone stays private');
+  assert.equal('language' in own.profile, false, 'the stored language stays private');
 
   // Put both players in yesterday's claim state and point their stored
   // subscriptions at the local receiver (stored rows skip the https check).
@@ -2824,6 +2896,14 @@ test('daily bonus reminder cron: one local-evening push, only for an unclaimed b
   assert.equal(received[0].url, '/push/due');
   assert.match(received[0].authorization, /^vapid t=[^,]+, k=/);
   assert.ok(received[0].bytes > 20, 'the reminder has an encrypted body');
+  const reminderPayload = JSON.parse(decryptPushBody(received[0].body, keys, ecdh)) as {
+    body: string;
+    tag: string;
+    url: string;
+  };
+  assert.equal(reminderPayload.body, pushMessage('fr', 'daily-bonus'));
+  assert.equal(reminderPayload.tag, 'daily-bonus');
+  assert.equal(reminderPayload.url, '/');
 
   // A second sweep the same local evening sends nothing.
   const second = await cron({ 'x-cron-secret': secret });
@@ -2833,4 +2913,266 @@ test('daily bonus reminder cron: one local-evening push, only for an unclaimed b
 
   // The sweep is logged with its counts.
   assert.match(server.logs(), /"event":"push\.daily-reminder","checked":2,"reminded":1,"sent":1/);
+});
+
+test('turn reminders use the language saved with the device subscription', async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-turn-push-'));
+  const port = await freePort();
+  const env = {
+    BOT_PACE: '1',
+    DISCONNECT_GRACE_MS: '30000',
+    TURN_WAIT_MS: '30000',
+    TURN_PUSH_DELAY_MS: '100'
+  };
+  let server = await startServer(env, { dataDir, port });
+  t.after(async () => {
+    await server.stop();
+    await rm(dataDir, { recursive: true, force: true }).catch(() => undefined);
+  });
+
+  const player = await createSession(server.url);
+  let socket = await connectSocket(server.url, player.token);
+  const startPromise = waitForEvent<{ state: GameState }>(socket, 'game:start');
+  assert.equal((await emitAck(socket, 'bots:start', { tierId: 'fremont' })).ok, true);
+  const { state } = await startPromise;
+
+  // This device wants notifications in Hindi.
+  const ecdh = crypto.createECDH('prime256v1');
+  ecdh.generateKeys();
+  const keys = { p256dh: ecdh.getPublicKey().toString('base64url'), auth: crypto.randomBytes(16).toString('base64url') };
+  const subscribed = await fetch(`${server.url}/api/push/subscribe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-session-token': player.token },
+    body: JSON.stringify({
+      endpoint: 'https://fcm.googleapis.com/fcm/send/turn-hi',
+      keys,
+      timezone: 'Asia/Kolkata',
+      language: 'hi'
+    })
+  });
+  assert.equal(subscribed.status, 200);
+  socket.disconnect();
+  await server.stop();
+
+  // Point the device at the local receiver and make it the human player's turn to roll.
+  const received: { url: string; body: Buffer }[] = [];
+  const receiver = http.createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk: Buffer) => chunks.push(chunk));
+    req.on('end', () => {
+      received.push({ url: req.url ?? '', body: Buffer.concat(chunks) });
+      res.writeHead(201, { 'Content-Type': 'text/plain' });
+      res.end('ok');
+    });
+  });
+  await new Promise<void>((resolve) => receiver.listen(0, '127.0.0.1', resolve));
+  t.after(
+    () =>
+      new Promise<void>((resolve) => {
+        receiver.closeAllConnections();
+        receiver.close(() => resolve());
+      })
+  );
+  const receiverPort = (receiver.address() as AddressInfo).port;
+  const db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
+  try {
+    db.prepare('UPDATE push_subscriptions SET endpoint = ? WHERE profile_id = ?').run(
+      `http://127.0.0.1:${receiverPort}/push/turn`,
+      player.profile.id
+    );
+    const row = db.prepare('SELECT data FROM live_games WHERE id = ?').get(state.id) as { data: string };
+    const snap = JSON.parse(row.data);
+    const human = snap.state.players.find((p: { id: string }) => p.id === player.profile.id);
+    assert.ok(human, 'the human seat is in the restored game');
+    for (const seat of snap.state.players) seat.tokens = [-1, -1, -1, -1];
+    snap.state.turnColor = human.color;
+    snap.state.phase = 'roll';
+    snap.state.dice = null;
+    snap.state.legalMoves = [];
+    snap.state.consecutiveSixes = 0;
+    snap.state.message = null;
+    snap.state.winnerId = null;
+    snap.seedReady = true;
+    snap.offlineSince = [];
+    db.prepare('UPDATE live_games SET data = ?, updated_at = ? WHERE id = ?').run(
+      JSON.stringify(snap),
+      Date.now(),
+      state.id
+    );
+  } finally {
+    db.close();
+  }
+  server = await startServer(env, { dataDir, port });
+
+  await waitUntil(() => received.length >= 1, 6000);
+  assert.equal(received.length, 1, 'one turn reminder');
+  assert.equal(received[0].url, '/push/turn');
+  const payload = JSON.parse(decryptPushBody(received[0].body, keys, ecdh)) as {
+    title: string;
+    body: string;
+    tag: string;
+  };
+  assert.equal(payload.title, 'Ludo Royale');
+  assert.equal(payload.body, pushMessage('hi', 'turn'));
+  assert.equal(payload.tag, `turn-${state.id}`);
+});
+
+test('friend request, accepted and online pushes use the language of the recipient', async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-friend-push-'));
+  const port = await freePort();
+  const env = {
+    BOT_PACE: '1',
+    DISCONNECT_GRACE_MS: '30000',
+    TURN_WAIT_MS: '30000'
+  };
+  let server = await startServer(env, { dataDir, port });
+  t.after(async () => {
+    await server.stop();
+    await rm(dataDir, { recursive: true, force: true }).catch(() => undefined);
+  });
+
+  // Four players share one paid table, as friends can only be added from a table.
+  const a = await createSession(server.url);
+  const b = await createSession(server.url);
+  const c = await createSession(server.url);
+  const d = await createSession(server.url);
+  const sockets = [
+    await connectSocket(server.url, a.token),
+    await connectSocket(server.url, b.token),
+    await connectSocket(server.url, c.token),
+    await connectSocket(server.url, d.token)
+  ];
+  const starts = sockets.map((socket) =>
+    waitForEvent<{ state: GameState }>(socket, 'game:start', undefined, 5000)
+  );
+  for (const socket of sockets) {
+    const joined = await emitAck(socket, 'queue:join', { tierId: 'fremont' });
+    assert.equal(joined.ok, true, JSON.stringify(joined));
+  }
+  const [{ state }] = await Promise.all(starts);
+
+  // A wants Spanish pushes; B wants French pushes.
+  const ecdh = crypto.createECDH('prime256v1');
+  ecdh.generateKeys();
+  const keys = { p256dh: ecdh.getPublicKey().toString('base64url'), auth: crypto.randomBytes(16).toString('base64url') };
+  const subscribe = (token: string, endpoint: string, language: string, timezone: string) =>
+    fetch(`${server.url}/api/push/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-session-token': token },
+      body: JSON.stringify({ endpoint, keys, language, timezone })
+    });
+  assert.equal(
+    (await subscribe(a.token, 'https://fcm.googleapis.com/fcm/send/friend-a', 'es', 'Europe/Madrid')).status,
+    200
+  );
+  assert.equal(
+    (await subscribe(b.token, 'https://fcm.googleapis.com/fcm/send/friend-b', 'fr', 'Europe/Paris')).status,
+    200
+  );
+  const profiles = await Promise.all([getProfile(server.url, a.token), getProfile(server.url, b.token)]);
+  const nameA = profiles[0].body.profile.name;
+  const nameB = profiles[1].body.profile.name;
+
+  for (const socket of sockets) socket.disconnect();
+  await server.stop();
+
+  // Point both devices at the local receiver. The restored table is private so
+  // turn reminders stay out of this test while players go on and offline.
+  const received: { url: string; body: Buffer }[] = [];
+  const receiver = http.createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk: Buffer) => chunks.push(chunk));
+    req.on('end', () => {
+      received.push({ url: req.url ?? '', body: Buffer.concat(chunks) });
+      res.writeHead(201, { 'Content-Type': 'text/plain' });
+      res.end('ok');
+    });
+  });
+  await new Promise<void>((resolve) => receiver.listen(0, '127.0.0.1', resolve));
+  t.after(
+    () =>
+      new Promise<void>((resolve) => {
+        receiver.closeAllConnections();
+        receiver.close(() => resolve());
+      })
+  );
+  const receiverPort = (receiver.address() as AddressInfo).port;
+  const db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
+  try {
+    db.prepare('UPDATE push_subscriptions SET endpoint = ? WHERE profile_id = ?').run(
+      `http://127.0.0.1:${receiverPort}/push/a`,
+      a.profile.id
+    );
+    db.prepare('UPDATE push_subscriptions SET endpoint = ? WHERE profile_id = ?').run(
+      `http://127.0.0.1:${receiverPort}/push/b`,
+      b.profile.id
+    );
+    const row = db.prepare('SELECT data FROM live_games WHERE id = ?').get(state.id) as { data: string };
+    const snap = JSON.parse(row.data);
+    for (const seat of snap.state.players) seat.tokens = [-1, -1, -1, -1];
+    snap.state.private = true;
+    snap.state.local = false;
+    snap.state.phase = 'roll';
+    snap.state.dice = null;
+    snap.state.legalMoves = [];
+    snap.state.consecutiveSixes = 0;
+    snap.state.message = null;
+    snap.state.winnerId = null;
+    snap.seedReady = true;
+    snap.offlineSince = [];
+    db.prepare('UPDATE live_games SET data = ?, updated_at = ? WHERE id = ?').run(
+      JSON.stringify(snap),
+      Date.now(),
+      state.id
+    );
+  } finally {
+    db.close();
+  }
+  server = await startServer(env, { dataDir, port });
+
+  const waitForPush = async (count: number) => {
+    await waitUntil(() => received.length >= count, 6000);
+    const item = received[count - 1];
+    return {
+      url: item.url,
+      payload: JSON.parse(decryptPushBody(item.body, keys, ecdh)) as { title: string; body: string; tag: string }
+    };
+  };
+
+  // A comes back and asks B, who is offline, to be friends: French request to B.
+  const sa = await connectSocket(server.url, a.token);
+  t.after(() => sa.disconnect());
+  assert.equal((await emitAck(sa, 'game:resume')).ok, true, server.logs());
+  const added = await emitAck<Ack & { status?: string }>(sa, 'friend:add', { playerId: b.profile.id });
+  assert.equal(added.ok, true, JSON.stringify(added));
+  const request = await waitForPush(1);
+  assert.equal(request.url, '/push/b');
+  assert.equal(request.payload.title, 'Ludo Royale');
+  assert.equal(request.payload.body, pushMessage('fr', 'friend-request', { name: nameA }));
+  assert.equal(request.payload.tag, 'friend-request');
+
+  // A goes offline again. B accepts: the accepted notice arrives in Spanish.
+  sa.disconnect();
+  await sleep(60);
+  const sb = await connectSocket(server.url, b.token);
+  t.after(() => sb.disconnect());
+  const accepted = await emitAck<Ack & { friends?: { playerId: string }[] }>(sb, 'friend:respond', {
+    playerId: a.profile.id,
+    action: 'accept'
+  });
+  assert.equal(accepted.ok, true, JSON.stringify(accepted));
+  const acceptedPush = await waitForPush(2);
+  assert.equal(acceptedPush.url, '/push/a');
+  assert.equal(acceptedPush.payload.body, pushMessage('es', 'friend-accepted', { name: nameB }));
+  assert.equal(acceptedPush.payload.tag, 'friend-accepted');
+
+  // B comes online while A is offline: A gets the friend-online notice in Spanish.
+  sb.disconnect();
+  await sleep(60);
+  const sbAgain = await connectSocket(server.url, b.token);
+  t.after(() => sbAgain.disconnect());
+  const onlinePush = await waitForPush(3);
+  assert.equal(onlinePush.url, '/push/a');
+  assert.equal(onlinePush.payload.body, pushMessage('es', 'friend-online', { name: nameB }));
+  assert.equal(onlinePush.payload.tag, `friend-${b.profile.id}`);
 });
