@@ -774,12 +774,12 @@ export function App() {
     setSearch(null);
   };
 
-  const handleBots = (tierId: string) => {
+  const handleBots = (tierId: string, mode: GameMode = 'classic') => {
     if (!socket) {
       showToast(t('Still connecting. Try again in a moment.'), 'info');
       return;
     }
-    socket.emit('bots:start', { tierId }, (res: Ack) => {
+    socket.emit('bots:start', { tierId, mode }, (res: Ack) => {
       if (!res?.ok) showToast(t(res?.error ?? 'Could not start the game.'), 'error');
     });
   };
@@ -1196,7 +1196,7 @@ export function App() {
       }
       if (game?.solo) {
         // Solo vs bots again: free, and the daily prize applies while games are left.
-        socket?.emit('bots:start', { tierId }, (res: Ack) => {
+        socket?.emit('bots:start', { tierId, mode: game.mode === 'killer' ? 'killer' : 'classic' }, (res: Ack) => {
           if (res && !res.ok) showToast(t(res.error ?? 'Could not start the game.'), 'error');
         });
         return;

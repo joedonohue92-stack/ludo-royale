@@ -30,7 +30,7 @@ const NEW_KEYS = [
   '{name}: {message}',
   'Your account is suspended until {until} UTC.',
   'Your account is suspended until {until} UTC. Reason: {reason}',
-  'Killer is for human tables only.',
+  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps.',
   'Invite at least one friend to start.',
   'Not enough chips for this table.',
   'Not enough chips.'

@@ -136,10 +136,8 @@ const dict: Dict = {
   'Game mode': 'गेम मोड',
   'Standard Ludo rules': 'लूडोचे नेहमीचे नियम',
   'Jumped counters are out': 'कापलेल्या गोट्या खेळातून बाहेर होतात',
-  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps. Human players only.':
-    'किलर: कापलेल्या गोट्या खेळातून बाहेर होतात. ज्याच्या सर्वाधिक गोट्या घरात असतील तो जिंकतो; बरोबरी झाल्यास सर्वाधिक कॅप्चर असलेला जिंकतो. फक्त खरे खेळाडू.',
-  'Killer is for human tables only.': 'किलर फक्त खऱ्या खेळाडूंच्या टेबलसाठी आहे.',
-  'Invite a friend to join this Killer table.': 'या किलर टेबलवर मित्राला आमंत्रित करा.',
+  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps.':
+    'किलर: कापलेल्या गोट्या खेळातून बाहेर होतात. ज्याच्या सर्वाधिक गोट्या घरात असतील तो जिंकतो; बरोबरी झाल्यास सर्वाधिक कॅप्चर असलेला जिंकतो.',
   'Invite at least one friend to start.': 'सुरू करण्यासाठी किमान एका मित्राला आमंत्रित करा.',
   'Most counters home wins. Ties go to the most jumps.': 'ज्याच्या सर्वाधिक गोट्या घरात असतील तो जिंकतो. बरोबरी झाल्यास सर्वाधिक कॅप्चर असलेला जिंकतो.',
   '{home}/4 tokens home · {jumps} jump': '{home}/4 गोट्या घरात · {jumps} कॅप्चर',

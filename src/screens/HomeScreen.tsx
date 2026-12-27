@@ -40,7 +40,7 @@ interface HomeScreenProps {
   onOpenDaily: () => void;
   onOpenWheel: (mode: WheelShowMode) => void;
   onQuick: (tierId: string, mode: GameMode) => void;
-  onBots: (tierId: string) => void;
+  onBots: (tierId: string, mode: GameMode) => void;
   onLocal: (tierId: string, humans: number, fillBots: boolean, mode: GameMode) => void;
   onCreateRoom: (tierId: string, mode: GameMode) => void;
   onJoinRoom: (code: string) => void;
@@ -298,7 +298,7 @@ export function HomeScreen({
               <Crosshair size={13} aria-hidden="true" />
               <span>
                 {t(
-                  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps. Human players only.'
+                  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps.'
                 )}
               </span>
             </p>
@@ -341,9 +341,7 @@ export function HomeScreen({
               <button
                 type="button"
                 className="btn btn-secondary"
-                disabled={isKiller}
-                title={isKiller ? t('Killer is for human tables only.') : undefined}
-                onClick={() => onBots(selected.id)}
+                onClick={() => onBots(selected.id, mode)}
               >
                 <Bot size={18} />
                 <span>{t('Play bots')}</span>
@@ -367,20 +365,14 @@ export function HomeScreen({
               <span>{t('Pass and play on this phone')}</span>
             </button>
 
-            {isKiller ? (
-              <p className="inline-note bot-note">
-                <Crosshair size={13} /> {t('Killer is for human tables only.')}
-              </p>
-            ) : (
-              <p className="inline-note bot-note">
-                <Bot size={13} />{' '}
-                {daily.botPrizeAvailable
-                  ? t('Vs bots is free: your first win today pays {chips} chips.', {
-                      chips: formatChips(BOT_WIN_REWARD)
-                    })
-                  : t('Vs bots is free: you won today’s prize. Free play until tomorrow.')}
-              </p>
-            )}
+            <p className="inline-note bot-note">
+              <Bot size={13} />{' '}
+              {daily.botPrizeAvailable
+                ? t('Vs bots is free: your first win today pays {chips} chips.', {
+                    chips: formatChips(BOT_WIN_REWARD)
+                  })
+                : t('Vs bots is free: you won today’s prize. Free play until tomorrow.')}
+            </p>
             <p className="inline-note">
               <Users size={13} /> {t('Private rooms are free. No entry fee and no XP or chip rewards.')}
             </p>
@@ -454,11 +446,7 @@ export function HomeScreen({
           <span className="modal-kicker">{t('PASS AND PLAY')}</span>
           <h2>{t('Play together on one phone')}</h2>
           <p className="confirm-desc">
-            {isKiller
-              ? t(
-                  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps. Human players only.'
-                )
-              : t('Players take turns on this device. Free to play: no chips or XP change hands.')}
+            {t('Players take turns on this device. Free to play: no chips or XP change hands.')}
           </p>
           <div className="local-players-label">{t('Players on this phone')}</div>
           <div className="local-players-options" role="group" aria-label={t('Players on this phone')}>
@@ -474,7 +462,7 @@ export function HomeScreen({
               </button>
             ))}
           </div>
-          {!isKiller && localHumans < 4 ? (
+          {localHumans < 4 ? (
             <div className="setting-row local-fill-row">
               <span className="setting-icon">
                 <Bot size={18} />
@@ -504,7 +492,7 @@ export function HomeScreen({
                 onLocal(
                   selected.id,
                   localHumans,
-                  isKiller ? false : localHumans < 4 ? localFillBots : false,
+                  localHumans < 4 ? localFillBots : false,
                   mode
                 );
               }}

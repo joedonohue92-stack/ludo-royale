@@ -367,7 +367,7 @@ export interface RoomState {
   maxPlayers: number;
   /** Host choice: fill every open seat with a bot when the game starts. */
   fillBots?: boolean;
-  /** Rules set chosen when the room opens. Killer rooms are human-only. */
+  /** Rules set chosen when the room opens. Bots can fill seats in any mode. */
   mode?: GameMode;
   createdAt: number;
 }

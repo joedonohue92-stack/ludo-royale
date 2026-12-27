@@ -136,10 +136,8 @@ const dict: Dict = {
   'Game mode': 'গেম মোড',
   'Standard Ludo rules': 'লুডোর সাধারণ নিয়ম',
   'Jumped counters are out': 'কাটা গুটি খেলা থেকে বাদ যায়',
-  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps. Human players only.':
-    'কিলার: কাটা গুটি খেলা থেকে বাদ যায়। যার সবচেয়ে বেশি গুটি ঘরে থাকবে সে জিতবে; সমান হলে সবচেয়ে বেশি ক্যাপচার যার থাকবে সে জিতবে। শুধু আসল খেলোয়াড়।',
-  'Killer is for human tables only.': 'কিলার শুধু আসল খেলোয়াড়দের টেবিলের জন্য।',
-  'Invite a friend to join this Killer table.': 'এই কিলার টেবিলে বন্ধুকে আমন্ত্রণ জানান।',
+  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps.':
+    'কিলার: কাটা গুটি খেলা থেকে বাদ যায়। যার সবচেয়ে বেশি গুটি ঘরে থাকবে সে জিতবে; সমান হলে সবচেয়ে বেশি ক্যাপচার যার থাকবে সে জিতবে।',
   'Invite at least one friend to start.': 'শুরু করতে অন্তত একজন বন্ধুকে আমন্ত্রণ জানান।',
   'Most counters home wins. Ties go to the most jumps.': 'যার সবচেয়ে বেশি গুটি ঘরে থাকবে সে জিতবে। সমান হলে সবচেয়ে বেশি ক্যাপচার যার থাকবে সে জিতবে।',
   '{home}/4 tokens home · {jumps} jump': '{home}/4 গুটি ঘরে · {jumps} ক্যাপচার',

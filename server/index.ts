@@ -3933,7 +3933,7 @@ function startQuickMatch(tierId: string, mode: GameMode): void {
   launchGame(game);
 }
 
-function startBotMatch(socket: Socket, tier: TableTier): { ok: boolean; error?: string } {
+function startBotMatch(socket: Socket, tier: TableTier, mode: GameMode = 'classic'): { ok: boolean; error?: string } {
   const record = getRecord(socket.data.profileId as string);
   if (!record) return { ok: false, error: 'Your session has expired.' };
   const blocked = suspensionError(record);
@@ -3943,7 +3943,8 @@ function startBotMatch(socket: Socket, tier: TableTier): { ok: boolean; error?: 
   leaveRoomsForProfile(record.id);
   removeFromQueues(record.id);
   // Solo games against bots are free. Each UTC day the first win pays the
-  // 100-chip prize; losses and later wins are free play with no prize.
+  // 100-chip prize in Classic and Killer alike; losses and later wins are
+  // free play with no prize.
   const prizeEligible = botPrizeAvailable(record.daily);
 
   const usedNames = new Set<string>();
@@ -3959,7 +3960,8 @@ function startBotMatch(socket: Socket, tier: TableTier): { ok: boolean; error?: 
     humanIds: [record.id],
     solo: true,
     soloPrize: prizeEligible ? BOT_WIN_REWARD : 0,
-    prizeEligible
+    prizeEligible,
+    mode
   });
   sendProfile(record.id);
   socket.data.roomCode = undefined;
@@ -4048,13 +4050,14 @@ io.on('connection', (socket) => {
     respond(ack, { ok: true });
   });
 
-  socket.on('bots:start', (payload: { tierId?: string }, ack?: (res: Ack) => void) => {
+  socket.on('bots:start', (payload: { tierId?: string; mode?: string }, ack?: (res: Ack) => void) => {
     if (!allowSocket(profileId, 'bots:start', 20, 10_000)) {
       return respond(ack, { ok: false, error: 'Too many requests. Please wait a moment.' });
     }
     const tier = getTier(String(payload?.tierId ?? ''));
     if (!tier) return respond(ack, { ok: false, error: 'That table does not exist.' });
-    const result = startBotMatch(socket, tier);
+    const mode = normalizeMode(payload?.mode);
+    const result = startBotMatch(socket, tier, mode);
     respond(ack, result);
   });
 
@@ -4076,9 +4079,6 @@ io.on('connection', (socket) => {
       const humans = Math.min(4, Math.max(2, Math.round(Number(payload?.humans) || 2)));
       const fillBots = Boolean(payload?.fillBots);
       const mode = normalizeMode(payload?.mode);
-      if (mode === 'killer' && fillBots) {
-        return respond(ack, { ok: false, error: 'Killer is for human tables only.' });
-      }
       const tier = getTier(String(payload?.tierId ?? '')) ?? getTier('fremont');
       if (!tier) return respond(ack, { ok: false, error: 'That table does not exist.' });
 
@@ -4204,9 +4204,6 @@ io.on('connection', (socket) => {
     const room = code ? rooms.get(code) : undefined;
     if (!room) return respond(ack, { ok: false, error: 'You are not in a room.' });
     if (room.state.hostId !== profileId) return respond(ack, { ok: false, error: 'Only the host can add bots.' });
-    if (room.state.mode === 'killer') {
-      return respond(ack, { ok: false, error: 'Killer is for human tables only.' });
-    }
     if (room.state.players.length >= room.state.maxPlayers) {
       return respond(ack, { ok: false, error: 'The room is already full.' });
     }
@@ -4229,14 +4226,6 @@ io.on('connection', (socket) => {
     if (room.state.hostId !== profileId) {
       return respond(ack, { ok: false, error: 'Only the host can change bot seats.' });
     }
-    if (room.state.mode === 'killer') {
-      if (payload?.enabled) {
-        return respond(ack, { ok: false, error: 'Killer is for human tables only.' });
-      }
-      room.state.fillBots = false;
-      respond(ack, { ok: true, room: room.state });
-      return;
-    }
     room.state.fillBots = Boolean(payload?.enabled);
     broadcastRoom(room);
     respond(ack, { ok: true, room: room.state });
@@ -4254,21 +4243,15 @@ io.on('connection', (socket) => {
     if (room.state.hostId !== profileId) return respond(ack, { ok: false, error: 'Only the host can start the game.' });
     const roomMode = normalizeMode(room.state.mode);
     if (room.state.players.length < 2) {
-      return respond(ack, {
-        ok: false,
-        error: roomMode === 'killer' ? 'Invite at least one friend to start.' : 'Add a friend or a bot before you start.'
-      });
+      return respond(ack, { ok: false, error: 'Add a friend or a bot before you start.' });
     }
 
     const tier = getTier(room.state.tierId);
     if (!tier) return respond(ack, { ok: false, error: 'This room has an unknown table.' });
-    if (roomMode === 'killer' && (room.state.fillBots || room.state.players.some((p) => p.isBot))) {
-      return respond(ack, { ok: false, error: 'Killer is for human tables only.' });
-    }
 
     // Host choice: fill every open seat with a bot so a private table can start
     // with 2, 3 or 4 people. Bots make no stake and win nothing.
-    if (roomMode !== 'killer' && room.state.fillBots) {
+    if (room.state.fillBots) {
       const usedNames = new Set(room.state.players.map((p) => p.name));
       for (const color of ROOM_SEAT_COLORS) {
         if (room.state.players.length >= room.state.maxPlayers) break;
@@ -4878,8 +4861,7 @@ io.on('connection', (socket) => {
     const socketFor = new Map<string, string>();
     for (const player of oldGame.state.players) {
       if (player.isBot) {
-        // Killer tables are human-only, even if a bot covered a seat in the old game.
-        if (roomMode !== 'killer') seats.push(botRoomSeat(player));
+        seats.push(botRoomSeat(player));
         continue;
       }
       if (player.id === profileId) {
@@ -5078,10 +5060,6 @@ function restoreRuntime(): void {
     }
     snap.state.entry = 0;
     snap.state.mode = normalizeMode(snap.state.mode);
-    if (snap.state.mode === 'killer') {
-      snap.state.fillBots = false;
-      snap.state.players = snap.state.players.filter((seat) => !seat.isBot);
-    }
     const room: RoomRuntime = {
       state: snap.state,
       sockets: new Map(),

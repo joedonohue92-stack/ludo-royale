@@ -132,10 +132,8 @@ const dict: Dict = {
   'Game mode': 'Modo de jogo',
   'Standard Ludo rules': 'Regras clássicas do Ludo',
   'Jumped counters are out': 'Peças capturadas saem do jogo',
-  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps. Human players only.':
-    'Killer: peças capturadas saem do jogo. Ganha quem tiver mais peças em casa; em caso de empate, quem tiver mais capturas. Apenas jogadores humanos.',
-  'Killer is for human tables only.': 'Killer é apenas para mesas de jogadores humanos.',
-  'Invite a friend to join this Killer table.': 'Convide um amigo para entrar nesta mesa Killer.',
+  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps.':
+    'Killer: peças capturadas saem do jogo. Ganha quem tiver mais peças em casa; em caso de empate, quem tiver mais capturas.',
   'Invite at least one friend to start.': 'Convide pelo menos um amigo para começar.',
   'Most counters home wins. Ties go to the most jumps.': 'Ganha quem tiver mais peças em casa. Em caso de empate, quem tiver mais capturas.',
   '{home}/4 tokens home · {jumps} jump': '{home}/4 peças em casa · {jumps} captura',

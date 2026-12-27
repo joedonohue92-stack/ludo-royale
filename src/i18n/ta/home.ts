@@ -136,10 +136,8 @@ const dict: Dict = {
   'Game mode': 'விளையாட்டு முறை',
   'Standard Ludo rules': 'லூடோ வழக்கமான விதிகள்',
   'Jumped counters are out': 'கேப்சர் ஆன காய்கள் விளையாட்டில் இருந்து வெளியேறும்',
-  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps. Human players only.':
-    'கில்லர்: கேப்சர் ஆன காய்கள் விளையாட்டில் இருந்து வெளியேறும். வீட்டில் அதிக காய்கள் உள்ளவர் வெற்றி பெறுவார்; சமநிலை என்றால் அதிக கேப்சர்கள் உள்ளவர் வெற்றி பெறுவார். மனித வீரர்கள் மட்டும்.',
-  'Killer is for human tables only.': 'கில்லர் மனித வீரர்களின் மேசைகளுக்கு மட்டும்.',
-  'Invite a friend to join this Killer table.': 'இந்த கில்லர் மேசைக்கு நண்பரை அழைக்கவும்.',
+  'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps.':
+    'கில்லர்: கேப்சர் ஆன காய்கள் விளையாட்டில் இருந்து வெளியேறும். வீட்டில் அதிக காய்கள் உள்ளவர் வெற்றி பெறுவார்; சமநிலை என்றால் அதிக கேப்சர்கள் உள்ளவர் வெற்றி பெறுவார்.',
   'Invite at least one friend to start.': 'தொடங்க குறைந்தது ஒரு நண்பரை அழைக்கவும்.',
   'Most counters home wins. Ties go to the most jumps.': 'வீட்டில் அதிக காய்கள் உள்ளவர் வெற்றி பெறுவார். சமநிலை என்றால் அதிக கேப்சர்கள் உள்ளவர் வெற்றி பெறுவார்.',
   '{home}/4 tokens home · {jumps} jump': '{home}/4 காய்கள் வீட்டில் · {jumps} கேப்சர்',
