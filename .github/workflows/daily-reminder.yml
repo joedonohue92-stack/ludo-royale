@@ -1,0 +1,46 @@
+name: Daily bonus reminder
+
+# GitHub's scheduler is the outside clock for the daily bonus push reminder.
+# The Render free plan has no cron jobs and sleeps without traffic, so this
+# calls the app every hour. The server decides who gets a reminder: it is at
+# least 20:00 in the player's own time zone, the player claimed on an earlier
+# day, today's bonus is still unclaimed, and no reminder went out today (local
+# day). Each player gets at most one reminder per local day.
+#
+# Optional: set the same CRON_SECRET value in Render (Environment) and in this
+# repository (Settings > Secrets and variables > Actions). Without it the
+# endpoint still works, but anyone who knows the address can start a sweep.
+# Set a repository variable APP_URL to change the target address.
+
+on:
+  schedule:
+    # Every hour at :17 UTC. GitHub can delay a run a few minutes under load;
+    # the server still sends the reminder later the same evening.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the daily bonus reminder endpoint
+        env:
+          APP_URL: ${{ vars.APP_URL || 'https://ludo-royale-fjti.onrender.com' }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          url="${APP_URL%/}/api/cron/daily-reminder"
+          for attempt in 1 2 3; do
+            echo "Attempt ${attempt}: POST ${url}"
+            if curl --fail-with-body --silent --show-error --max-time 150 \
+              -X POST "${url}" -H "x-cron-secret: ${CRON_SECRET}"; then
+              echo
+              exit 0
+            fi
+            echo
+            sleep 10
+          done
+          echo "The daily bonus reminder sweep did not run." >&2
+          exit 1
