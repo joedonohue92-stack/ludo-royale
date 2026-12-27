@@ -48,6 +48,30 @@ function errorMessage(error: unknown): string {
     : translateText('Something went wrong.');
 }
 
+const DAILY_AUTO_KEY = 'ludo_royale_daily_auto';
+
+/* The daily bonus opens by itself at most once per tab per UTC day, and not
+   right after a page reload (for example when a new app version takes over). */
+function dailyAutoPromptAllowed(): boolean {
+  const nav = performance.getEntriesByType?.('navigation')?.[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+  if (nav?.type === 'reload') return false;
+  try {
+    return sessionStorage.getItem(DAILY_AUTO_KEY) !== new Date().toISOString().slice(0, 10);
+  } catch {
+    return true;
+  }
+}
+
+function markDailyAutoPrompt(): void {
+  try {
+    sessionStorage.setItem(DAILY_AUTO_KEY, new Date().toISOString().slice(0, 10));
+  } catch {
+    // Private mode can block storage; the reload check still stops a second offer.
+  }
+}
+
 function MatchmakingOverlay({
   search,
   onCancel
@@ -197,11 +221,14 @@ export function App() {
     }
   }, [soundOn]);
 
-  /* Open the daily bonus once, if anything is still unclaimed. */
+  /* Open the daily bonus once per visit, if anything is still unclaimed. */
   useEffect(() => {
     if (!profile || dailyAutoChecked.current) return;
     dailyAutoChecked.current = true;
-    if (profile.daily.claimAvailable || profile.daily.wheelAvailable) setDailyOpen(true);
+    if (!profile.daily.claimAvailable && !profile.daily.wheelAvailable) return;
+    if (!dailyAutoPromptAllowed()) return;
+    markDailyAutoPrompt();
+    setDailyOpen(true);
   }, [profile]);
 
   useEffect(() => {
