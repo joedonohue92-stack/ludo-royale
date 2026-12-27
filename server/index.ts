@@ -53,6 +53,7 @@ import { FAIR_ALGORITHM, FAIR_REJECTION_LIMIT } from '../shared/fair';
 import { isPushLanguage, pushLanguage, pushMessage, type PushLanguage } from '../shared/pushText';
 import { maskProfanity, validateChatText, validateDisplayName } from '../shared/safety';
 import { normalizeCurrency } from '../shared/currency';
+import { verifiedEmailLinkDecision } from '../shared/authLinking';
 import {
   CLOCKWISE,
   ROOM_SEAT_COLORS,
@@ -1423,6 +1424,12 @@ app.get('/api/auth/google/callback', async (req, res) => {
     if (!target) {
       const byEmail = findProfileByEmail(emailCheck.email);
       if (byEmail) {
+        const linkDecision = verifiedEmailLinkDecision(byEmail, 'google', sub);
+        if (linkDecision !== 'link') {
+          logEvent('auth.google.link_blocked', { reason: linkDecision });
+          fail(linkDecision === 'password_conflict' ? 'google_password' : 'google_failed');
+          return;
+        }
         if (!linkAuthIdentity(byEmail, 'google', sub)) {
           fail('google_failed');
           return;
@@ -1595,6 +1602,12 @@ app.get('/api/auth/microsoft/callback', async (req, res) => {
     if (!target) {
       const byEmail = findProfileByEmail(emailCheck.email);
       if (byEmail) {
+        const linkDecision = verifiedEmailLinkDecision(byEmail, 'microsoft', sub);
+        if (linkDecision !== 'link') {
+          logEvent('auth.microsoft.link_blocked', { reason: linkDecision });
+          fail(linkDecision === 'password_conflict' ? 'microsoft_password' : 'microsoft_failed');
+          return;
+        }
         if (!linkAuthIdentity(byEmail, 'microsoft', sub)) {
           fail('microsoft_failed');
           return;

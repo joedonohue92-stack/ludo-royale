@@ -270,7 +270,9 @@ export function App() {
                   })
                 : authError === `${prefix}_expired`
                   ? t('{provider} sign-in expired. Please try again.', { provider: errorProvider })
-                  : t('{provider} sign-in did not work. Please try again.', { provider: errorProvider });
+                  : authError === `${prefix}_password`
+                    ? t('An account already exists for this email. Sign in instead.')
+                    : t('{provider} sign-in did not work. Please try again.', { provider: errorProvider });
           noticeTone = 'error';
         }
         if (cancelled) return;

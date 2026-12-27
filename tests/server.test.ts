@@ -15,6 +15,7 @@ import { localTimeParts, utcDayKey } from '../shared/daily';
 import { pushMessage } from '../shared/pushText';
 import { CURRENCIES, PACK_PRICE_TIERS_USD, formatLocalPrice, localPrice } from '../shared/currency';
 import { DAILY_WHEEL_SEGMENTS, STARTING_CHIPS } from '../shared/catalog';
+import { verifiedEmailLinkDecision } from '../shared/authLinking';
 
 test('local prices use familiar price points instead of raw exchange rates', () => {
   assert.equal(localPrice(0.99, 'USD'), 0.99);
@@ -1505,6 +1506,24 @@ test('table emojis cost chips, broadcast to the table and reject bad ids', async
   const costly = await emitAck(socket, 'game:emoji', { emojiId: 'jackpot', targetId: opponent.id });
   assert.equal(costly.ok, true, JSON.stringify(costly));
   assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 15);
+});
+
+test('verified provider sign-in never merges into an email and password account', () => {
+  const passwordHash = 'scrypt$salt$hash';
+  // An unverified email + password account must not be taken over by a provider login.
+  assert.equal(verifiedEmailLinkDecision({ passwordHash }, 'google', 'google-1'), 'password_conflict');
+  assert.equal(verifiedEmailLinkDecision({ passwordHash }, 'microsoft', 'ms-1'), 'password_conflict');
+  assert.equal(
+    verifiedEmailLinkDecision({ passwordHash, googleSub: 'google-1' }, 'google', 'google-1'),
+    'password_conflict'
+  );
+  // A different subject for the same provider must not replace an existing link.
+  assert.equal(verifiedEmailLinkDecision({ googleSub: 'google-1' }, 'google', 'google-2'), 'provider_conflict');
+  assert.equal(verifiedEmailLinkDecision({ microsoftSub: 'ms-1' }, 'microsoft', 'ms-2'), 'provider_conflict');
+  // Verified provider accounts can still link across Google and Microsoft by email.
+  assert.equal(verifiedEmailLinkDecision({ googleSub: 'google-1' }, 'google', 'google-1'), 'link');
+  assert.equal(verifiedEmailLinkDecision({ googleSub: 'google-1' }, 'microsoft', 'ms-1'), 'link');
+  assert.equal(verifiedEmailLinkDecision({}, 'google', 'google-9'), 'link');
 });
 
 test('email sign-up, sign-in, guest progress and sign-out', async (t) => {
