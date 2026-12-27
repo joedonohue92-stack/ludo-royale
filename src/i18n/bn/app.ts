@@ -50,7 +50,6 @@ const dict: Dict = {
   'QUICK MATCH': 'কুইক ম্যাচ',
   'Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more before bots fill spare seats. Entry is taken when the game starts.':
     'কুইক ম্যাচের জন্য কমপক্ষে ২ জন আসল খেলোয়াড় দরকার। ২ জন মিললে আরও খেলোয়াড়ের জন্য ২০–৩০ সেকেন্ড অপেক্ষা করা হয়, তারপর বট খালি সিট ভরে দেয়। খেলা শুরু হলে এন্ট্রি কাটা হয়।',
-  'Reconnecting to the table…': 'টেবিলে আবার সংযোগ হচ্ছে…',
   'Royal Rewards': 'রয়্যাল রিওয়ার্ডস',
   SPONSORED: 'স্পনসরড',
   'Seats filled. Dealing you in…': 'সিট পূর্ণ। আপনাকে বসানো হচ্ছে…',

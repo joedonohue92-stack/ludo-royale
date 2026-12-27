@@ -50,7 +50,6 @@ const dict: Dict = {
   'QUICK MATCH': 'PARTIDA RÁPIDA',
   'Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more before bots fill spare seats. Entry is taken when the game starts.':
     'A Partida rápida precisa de pelo menos 2 jogadores reais. Quando há 2, esperamos 20–30 segundos por mais jogadores antes de os bots preencherem as vagas. A entrada é cobrada quando a partida começa.',
-  'Reconnecting to the table…': 'Reconectando à mesa…',
   'Royal Rewards': 'Recompensas Reais',
   SPONSORED: 'PATROCINADO',
   'Seats filled. Dealing you in…': 'Vagas preenchidas. Colocando você na mesa…',

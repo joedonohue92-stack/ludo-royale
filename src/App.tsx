@@ -1313,7 +1313,7 @@ export function App() {
 
       {!connected && !showingGame && screen !== 'room' ? (
         <div className="offline-pill" role="status">
-          {t('Reconnecting to the table…')}
+          {t('Reconnecting…')}
         </div>
       ) : null}
 
