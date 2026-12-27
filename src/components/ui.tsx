@@ -223,15 +223,16 @@ export function LobbyAd({ ad = null }: { ad?: LobbyAdConfig | null }) {
     setImageFailed(false);
   }, [ad?.image]);
 
+  const showSponsor = Boolean(ad && !imageFailed);
+
   useEffect(() => {
-    if (ad) return;
+    if (showSponsor) return;
     const id = window.setInterval(() => setIndex((i) => (i + 1) % ADS.length), 6500);
     return () => window.clearInterval(id);
-  }, [ad]);
+  }, [showSponsor]);
 
   const house = ADS[index];
   const Icon = house.icon;
-  const showSponsor = Boolean(ad && !imageFailed);
 
   return (
     <aside className="lobby-ad" aria-label={t('Advertisement')}>
