@@ -70,6 +70,11 @@ Done:
       logo, hero image and footer slots. It stays off until an email provider is set.
 - [x] Answer: Google Play Games / Google sign-in is not required for Android. Apple does
       not require Sign in with Apple when only email + password is offered.
+- [x] **Public web page for account deletion is built:** `/delete-account` deletes an
+      email + password account without opening the app (email, password, then confirm) and
+      lists what is deleted and kept. Guest accounts and Google/Microsoft accounts delete
+      in the app; the page shows the support contact for requests made without the app.
+      **(me)**
 
 Open:
 
@@ -88,9 +93,6 @@ Open:
       `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`) are not set; both buttons are off
       on live. Optional: email + password is enough to launch. If kept on iOS, add
       Sign in with Apple (App Store rule 4.8). **(you — decision + keys; me — Apple sign-in)**
-- [ ] **Public web page for account deletion without the app.** Google Play asks for a
-      public link for deletion requests. In-app deletion works; the web page does not
-      exist yet. **(me)**
 - [ ] **Protect the accounts around the app:** two-step login for GitHub, Render and
       Resend. Long random `ADMIN_TOKEN`. Keep keys out of files and chat. **(you)**
 - [ ] **Before launch:** run `npm audit`, stay on Node 24 LTS, keep the lockfile pinned. **(me)**

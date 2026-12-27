@@ -1785,7 +1785,8 @@ test('password reset emails a one-time link and changes the password', async (t)
     body: JSON.stringify({ email: 'reset@example.com', password: 'old-password-1' })
   });
   assert.equal(register.status, 200, await register.clone().text());
-  // Registration sent the verification email; reset emails follow it.
+  // Registration sends the verification email in the background; reset emails follow it.
+  for (let i = 0; i < 200 && mails.length < 1; i += 1) await sleep(20);
   assert.equal(mails.length, 1);
   assert.equal(mails[0]!.body.subject, 'Verify your Ludo Royale email address');
 
@@ -1949,12 +1950,18 @@ test('email verification sends a one-time link and marks the email verified', as
     assert.ok(match, mails[index]!.body.text);
     return match![1]!;
   };
+  // Sign-up sends the verification email in the background, so wait for it to arrive.
+  const waitForMails = async (count: number) => {
+    for (let i = 0; i < 200 && mails.length < count; i += 1) await sleep(20);
+    assert.equal(mails.length >= count, true, `expected ${count} emails, got ${mails.length}`);
+  };
 
   // Signing up with an email sends one verification link and leaves the email unverified.
   const first = await createSession(server.url);
   const firstAccount = await register(first.token, 'first@example.com');
   assert.equal(firstAccount.profile.email, 'first@example.com');
   assert.equal(firstAccount.profile.emailVerified, false);
+  await waitForMails(1);
   assert.equal(mails.length, 1);
   assert.deepEqual(mails[0]!.body.to, ['first@example.com']);
   assert.equal(mails[0]!.body.subject, 'Verify your Ludo Royale email address');
@@ -2006,6 +2013,7 @@ test('email verification sends a one-time link and marks the email verified', as
   // Same-device links return the updated profile. A new link replaces the older one.
   const second = await createSession(server.url);
   const secondAccount = await register(second.token, 'second@example.com');
+  await waitForMails(2);
   assert.equal(mails.length, 2);
   const oldToken = linkToken(1);
   assert.equal((await resend(second.token)).status, 200);
@@ -2032,6 +2040,135 @@ test('email verification sends a one-time link and marks the email verified', as
   const noEmail = await resend(guest.token);
   assert.equal(noEmail.status, 400);
   assert.match(((await noEmail.json()) as { error: string }).error, /Add an email address first/i);
+});
+
+test('email sign-up returns at once and sends the verification email in the background', async (t) => {
+  const mails: Array<{ body: { to: string[]; subject: string } }> = [];
+  let mode: 'slow' | 'fail' = 'slow';
+  let responded = 0;
+  const mailServer = http.createServer((req, res) => {
+    let raw = '';
+    req.on('data', (chunk) => (raw += chunk));
+    req.on('end', () => {
+      mails.push({ body: JSON.parse(raw) });
+      if (mode === 'fail') {
+        responded += 1;
+        res.writeHead(503, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'provider down' }));
+        return;
+      }
+      // Hold the provider reply so a sign-up that waited for it would be late.
+      setTimeout(() => {
+        responded += 1;
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ id: 'test-email' }));
+      }, 1200);
+    });
+  });
+  await new Promise<void>((resolve) => mailServer.listen(0, '127.0.0.1', () => resolve()));
+  t.after(() => new Promise<void>((resolve) => mailServer.close(() => resolve())));
+  const mailPort = (mailServer.address() as AddressInfo).port;
+
+  const server = await startServer({
+    RESEND_API_KEY: 're_test_key',
+    EMAIL_FROM: 'Ludo Royale <no-reply@example.com>',
+    APP_URL: 'https://play.example.com',
+    EMAIL_API_URL: `http://127.0.0.1:${mailPort}/emails`
+  });
+  t.after(() => server.stop());
+
+  const jsonHeaders = { 'Content-Type': 'application/json' };
+  const register = async (email: string) => {
+    const device = await createSession(server.url);
+    const started = Date.now();
+    const res = await fetch(`${server.url}/api/auth/email/register`, {
+      method: 'POST',
+      headers: { ...jsonHeaders, 'x-session-token': device.token },
+      body: JSON.stringify({ email, password: 'a-good-password' })
+    });
+    const elapsed = Date.now() - started;
+    assert.equal(res.status, 200, await res.clone().text());
+    return { device, elapsed, body: (await res.json()) as { profile: { email: string | null } } };
+  };
+
+  // Sign-up answers while the email provider has not replied yet.
+  const first = await register('slow@example.com');
+  assert.equal(first.body.profile.email, 'slow@example.com');
+  assert.equal(responded, 0, 'sign-up must not wait for the email provider');
+  assert.ok(first.elapsed < 900, `sign-up took ${first.elapsed} ms`);
+  for (let i = 0; i < 200 && responded < 1; i += 1) await sleep(20);
+  assert.equal(responded, 1);
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0]!.body.subject, 'Verify your Ludo Royale email address');
+
+  // A failing email provider does not break sign-up either; the failure is logged.
+  mode = 'fail';
+  const second = await register('failed-mail@example.com');
+  assert.equal(second.body.profile.email, 'failed-mail@example.com');
+  assert.ok(second.elapsed < 900, `sign-up took ${second.elapsed} ms`);
+  assert.equal((await getProfile(server.url, second.device.token)).status, 200);
+  for (let i = 0; i < 200 && !server.logs().includes('account.email.verify.send_failed'); i += 1) {
+    await sleep(20);
+  }
+  assert.ok(server.logs().includes('account.email.verify.send_failed'), server.logs());
+});
+
+test('public account deletion page deletes an email account without the app', async (t) => {
+  const server = await startServer({ SUPPORT_EMAIL: 'help@example.com' });
+  t.after(() => server.stop());
+
+  // The page and its script are public and show the support contact.
+  const page = await fetch(`${server.url}/delete-account`);
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /Delete your account/);
+  assert.match(html, /help@example\.com/);
+  assert.match(html, /\/legal\/delete-account\.js/);
+  assert.ok(!html.includes('{{SUPPORT_EMAIL}}'));
+  const script = await fetch(`${server.url}/legal/delete-account.js`);
+  assert.equal(script.status, 200);
+  assert.match(await script.text(), /\/api\/account\/delete/);
+
+  const jsonHeaders = { 'Content-Type': 'application/json' };
+  const device = await createSession(server.url);
+  const register = await fetch(`${server.url}/api/auth/email/register`, {
+    method: 'POST',
+    headers: { ...jsonHeaders, 'x-session-token': device.token },
+    body: JSON.stringify({ email: 'webdelete@example.com', password: 'a-good-password' })
+  });
+  assert.equal(register.status, 200, await register.clone().text());
+
+  const erase = (email: string, password: string) =>
+    fetch(`${server.url}/api/account/delete`, {
+      method: 'POST',
+      headers: jsonHeaders,
+      body: JSON.stringify({ email, password })
+    });
+
+  // Same answer for a wrong password and an unknown address; nothing is deleted.
+  const wrong = await erase('webdelete@example.com', 'wrong-password-1');
+  assert.equal(wrong.status, 401);
+  const wrongBody = (await wrong.json()) as { error: string };
+  assert.match(wrongBody.error, /not correct/i);
+  const unknown = await erase('nobody@example.com', 'a-good-password');
+  assert.equal(unknown.status, 401);
+  assert.deepEqual(await unknown.json(), wrongBody);
+  assert.equal((await erase('not-an-email', 'a-good-password')).status, 400);
+  assert.equal((await getProfile(server.url, device.token)).status, 200);
+
+  // The correct password deletes the account, ends its session and frees the email.
+  const erased = await erase('WEBDELETE@example.com', 'a-good-password');
+  assert.equal(erased.status, 200, await erased.clone().text());
+  assert.deepEqual(await erased.json(), { ok: true });
+  assert.equal((await getProfile(server.url, device.token)).status, 401);
+  assert.equal((await erase('webdelete@example.com', 'a-good-password')).status, 401);
+  const again = await createSession(server.url);
+  const reuse = await fetch(`${server.url}/api/auth/email/register`, {
+    method: 'POST',
+    headers: { ...jsonHeaders, 'x-session-token': again.token },
+    body: JSON.stringify({ email: 'webdelete@example.com', password: 'another-good-password' })
+  });
+  assert.equal(reuse.status, 200, await reuse.clone().text());
 });
 
 test('lobby online count follows the number of connected players', async (t) => {

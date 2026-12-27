@@ -33,7 +33,7 @@ export default defineConfig({
         importScripts: ['push-sw.js'],
         globPatterns: ['**/*.{js,css,html,png,jpg,jpeg,svg,woff2}'],
         globIgnores: ['admin.html', 'admin.js', 'admin.css', 'legal/**'],
-        navigateFallbackDenylist: [/^\/api/, /^\/socket\.io/, /^\/admin/, /^\/privacy/, /^\/terms/],
+        navigateFallbackDenylist: [/^\/api/, /^\/socket\.io/, /^\/admin/, /^\/privacy/, /^\/terms/, /^\/delete-account/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true

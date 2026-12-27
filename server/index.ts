@@ -871,8 +871,8 @@ app.post('/api/wallet/test-purchase', requireAuth, (req, res) => {
   res.json({ profile: publicProfile(record), purchase });
 });
 
-app.delete('/api/profile', requireAuth, (req, res) => {
-  const id = (req as AuthedRequest).profileId!;
+/** Remove a profile from live games, rooms, sockets and storage. */
+function eraseAccount(id: string): void {
   const active = activeGameFor(id);
   if (active) removeHumanFromGame(active, id, 'forfeit');
   removeFromQueues(id);
@@ -891,6 +891,38 @@ app.delete('/api/profile', requireAuth, (req, res) => {
   profileSockets.delete(id);
   deleteProfile(id);
   logEvent('account.delete', { profileId: id });
+}
+
+app.delete('/api/profile', requireAuth, (req, res) => {
+  eraseAccount((req as AuthedRequest).profileId!);
+  res.json({ ok: true });
+});
+
+/** Delete an email + password account from the public /delete-account page, without the app. */
+app.post('/api/account/delete', (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!takeRate(`web-delete-ip:${ip}`, 10, 15 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many deletion requests. Please wait a few minutes and try again.' });
+    return;
+  }
+  const emailCheck = validateEmail(req.body?.email);
+  if (!emailCheck.ok) {
+    res.status(400).json({ error: emailCheck.error });
+    return;
+  }
+  if (!takeRate(`web-delete-email:${emailCheck.email}`, 5, 15 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many deletion requests. Please wait a few minutes and try again.' });
+    return;
+  }
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const target = findProfileByEmail(emailCheck.email);
+  const valid = Boolean(target?.passwordHash && password.length <= 128 && verifyPassword(password, target.passwordHash));
+  if (!target || !valid) {
+    // Same answer for an unknown email and a wrong password, like sign-in.
+    res.status(401).json({ error: 'Email or password is not correct.' });
+    return;
+  }
+  eraseAccount(target.id);
   res.json({ ok: true });
 });
 
@@ -1294,7 +1326,8 @@ app.post('/api/auth/email/register', requireAuth, async (req, res) => {
   saveRecord(record);
   logEvent('account.email.create', { profileId: record.id });
   // Confirm the address with a one-time link when email delivery is set up.
-  if (EMAIL_ENABLED) await sendVerificationEmail(req, record);
+  // Send it in the background so a slow or down email provider never delays sign-up.
+  if (EMAIL_ENABLED) queueVerificationEmail(record, publicBaseUrl(req));
   res.json({ profile: publicProfile(record), token });
 });
 
@@ -1805,14 +1838,14 @@ app.post('/api/auth/password/reset', (req, res) => {
 
 /** Email a one-time verification link to the address on this profile. */
 async function sendVerificationEmail(
-  req: express.Request,
-  record: ProfileRecord
+  record: ProfileRecord,
+  baseUrl: string
 ): Promise<{ ok: boolean; status?: number; error?: string }> {
   const email = record.email ?? '';
   if (!EMAIL_ENABLED || !email) return { ok: false, error: 'not_configured' };
   const token = crypto.randomBytes(32).toString('hex');
   createEmailVerification(record.id, email, hashToken(token), EMAIL_VERIFY_TTL_MS);
-  const verifyUrl = `${publicBaseUrl(req)}/?verify_email=${encodeURIComponent(token)}`;
+  const verifyUrl = `${baseUrl}/?verify_email=${encodeURIComponent(token)}`;
   const mail = renderVerifyEmail({
     verifyUrl,
     expiresHours: EMAIL_VERIFY_TTL_HOURS,
@@ -1832,6 +1865,20 @@ async function sendVerificationEmail(
     });
   }
   return sent;
+}
+
+/**
+ * Send a verification email without making the caller wait for the provider.
+ * Sign-up uses this, so slow or failed email delivery never delays account creation.
+ */
+function queueVerificationEmail(record: ProfileRecord, baseUrl: string): void {
+  void sendVerificationEmail(record, baseUrl).catch((error) => {
+    logEvent('account.email.verify.send_failed', {
+      profileId: record.id,
+      status: 0,
+      reason: error instanceof Error ? error.message.slice(0, 80) : 'unknown'
+    });
+  });
 }
 
 /** Send a new verification link to the signed-in account's email address. */
@@ -1856,7 +1903,7 @@ app.post('/api/auth/email/verify/resend', requireAuth, async (req, res) => {
       .json({ error: 'Too many email verification requests. Please wait a few minutes and try again.' });
     return;
   }
-  await sendVerificationEmail(req, record);
+  await sendVerificationEmail(record, publicBaseUrl(req));
   res.json({ ok: true });
 });
 
@@ -2266,6 +2313,8 @@ const staticHeaders = (res: express.Response, filePath: string) => {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (filePath.includes(`${path.sep}legal${path.sep}`)) {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   } else {
     res.setHeader('Cache-Control', 'public, max-age=86400');
   }
@@ -2293,7 +2342,7 @@ function escapeHtml(value: string): string {
   });
 }
 
-function sendLegalPage(res: express.Response, name: 'privacy' | 'terms'): boolean {
+function sendLegalPage(res: express.Response, name: 'privacy' | 'terms' | 'delete-account'): boolean {
   const file = resolveAssetFile('legal', `${name}.html`);
   if (!file) return false;
   const contact = SUPPORT_EMAIL ? escapeHtml(SUPPORT_EMAIL) : 'the support contact shown in the app';
@@ -2309,6 +2358,10 @@ app.get('/privacy', (_req, res, next) => {
 
 app.get('/terms', (_req, res, next) => {
   if (!sendLegalPage(res, 'terms')) next();
+});
+
+app.get('/delete-account', (_req, res, next) => {
+  if (!sendLegalPage(res, 'delete-account')) next();
 });
 
 app.get(['/admin', '/admin/'], (_req, res, next) => {

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2a0b55" />
+    <meta name="description" content="Delete your Ludo Royale account and its data without opening the app." />
+    <title>Delete your account · Ludo Royale</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body {
+        margin: 0;
+        padding: 24px 16px 48px;
+        background: #15042c;
+        color: #f2e9ff;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        line-height: 1.6;
+      }
+      main { max-width: 760px; margin: 0 auto; }
+      .kicker { color: #f5c869; letter-spacing: 0.16em; font-size: 0.72rem; font-weight: 700; }
+      h1 { margin: 6px 0 4px; font-size: 1.75rem; color: #fff4d8; }
+      h2 { margin: 26px 0 6px; font-size: 1.05rem; color: #ffe08f; }
+      p, li { color: #dccbf7; font-size: 0.94rem; }
+      ul { padding-left: 20px; }
+      a { color: #ffe08f; }
+      .meta { color: #b094dc; font-size: 0.82rem; }
+      .links { display: flex; flex-wrap: wrap; gap: 14px; margin: 18px 0 8px; font-weight: 600; }
+      .card {
+        margin-top: 18px;
+        padding: 18px;
+        border: 1px solid rgba(255, 214, 130, 0.22);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .card h2 { margin-top: 0; }
+      .delete-form { display: grid; gap: 12px; margin-top: 14px; }
+      label { display: grid; gap: 6px; font-weight: 600; color: #ffe08f; font-size: 0.92rem; }
+      input {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 214, 130, 0.32);
+        background: #1d0838;
+        color: #fff4d8;
+        font: inherit;
+        font-size: 1rem;
+      }
+      input:focus { outline: 2px solid #f5c869; outline-offset: 2px; }
+      button {
+        padding: 12px 18px;
+        border-radius: 999px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.6; cursor: default; }
+      .primary { border: 0; background: linear-gradient(180deg, #f5c869, #d99a2b); color: #2a0b55; }
+      .danger { border: 0; background: #c93a4a; color: #fff4f4; }
+      .secondary { border: 1px solid rgba(255, 214, 130, 0.4); background: transparent; color: #ffe08f; }
+      .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+      .confirm {
+        margin-top: 16px;
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 120, 130, 0.5);
+        background: rgba(160, 30, 50, 0.2);
+      }
+      .confirm p { margin: 0 0 6px; }
+      .error { min-height: 1.2em; margin: 10px 0 0; color: #ffb4b4; font-weight: 600; }
+      .done {
+        margin: 14px 0 0;
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(120, 220, 150, 0.5);
+        background: rgba(30, 120, 60, 0.2);
+        color: #d9ffe4;
+        font-weight: 600;
+      }
+      footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255, 214, 130, 0.22); color: #b094dc; font-size: 0.82rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="kicker">LUDO ROYALE</span>
+      <h1>Delete your account</h1>
+      <p class="meta">Last updated: 27 December 2026</p>
+      <nav class="links" aria-label="Site pages">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+        <a href="/">Open the game</a>
+      </nav>
+
+      <p>
+        This page deletes a Ludo Royale account and its data without opening the app. You need the
+        email address and password for the account.
+      </p>
+
+      <section class="card" aria-labelledby="delete-email-heading">
+        <h2 id="delete-email-heading">Account with an email and password</h2>
+        <p>Enter your email address and password. You will be asked to confirm before anything is deleted.</p>
+        <form id="delete-form" class="delete-form">
+          <label for="delete-email">
+            Email address
+            <input id="delete-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+          </label>
+          <label for="delete-password">
+            Password
+            <input id="delete-password" name="password" type="password" autocomplete="current-password" maxlength="128" required />
+          </label>
+          <div><button type="submit" class="primary">Continue</button></div>
+        </form>
+        <div id="delete-confirm" class="confirm" hidden>
+          <p><strong>Delete the account for <span id="confirm-email"></span>?</strong></p>
+          <p>
+            This cannot be undone. Your profile, stats, chips, cosmetics, friends, blocked list, email
+            and sign-in details are erased. Any game you are in hands your seat to a bot, and every
+            device is signed out.
+          </p>
+          <div class="row">
+            <button type="button" id="delete-confirm-btn" class="danger">Yes, delete my account</button>
+            <button type="button" id="delete-cancel-btn" class="secondary">Cancel</button>
+          </div>
+        </div>
+        <p id="delete-error" class="error" role="alert"></p>
+        <p id="delete-done" class="done" role="status" tabindex="-1" hidden>Your account and its data have been deleted. You can close this page.</p>
+      </section>
+
+      <h2>What is deleted</h2>
+      <ul>
+        <li>Your profile, display name, level, XP, play chips, cosmetics and game stats.</li>
+        <li>Your email address, password hash and sign-in links.</li>
+        <li>Your friends list, blocked list, moderation reports that involve your account, and game fairness history.</li>
+        <li>Push notification subscriptions, recovery code, password reset links and email verification links.</li>
+      </ul>
+      <p>
+        After deletion, the email address can be used for a new account. Server logs keep technical data
+        such as IP addresses for a short period to run the service and stop abuse, as described in the
+        <a href="/privacy">Privacy Policy</a>.
+      </p>
+
+      <h2>Guest accounts</h2>
+      <p>
+        A guest account is stored on your device and is not linked to an email address, so this form
+        cannot find it. Open the game and go to <strong>Profile → Delete account</strong>. That erases the
+        guest profile and its data.
+      </p>
+
+      <h2>Google and Microsoft sign-in</h2>
+      <p>
+        Accounts that use Google or Microsoft sign-in have no password. Open the game and go to
+        <strong>Profile → Delete account</strong> to delete one. If you cannot open the app, contact us at
+        {{SUPPORT_EMAIL}} and ask us to delete your account.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about account deletion or your data: {{SUPPORT_EMAIL}}.
+      </p>
+
+      <footer>Ludo Royale · Play chips only. Chips have no cash value and cannot be cashed out.</footer>
+    </main>
+    <script src="/legal/delete-account.js" defer></script>
+  </body>
+</html>
