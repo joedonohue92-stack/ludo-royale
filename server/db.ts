@@ -19,6 +19,7 @@ export interface ProfileRecord
     | 'suspendedUntil'
     | 'suspensionReason'
     | 'email'
+    | 'emailVerified'
     | 'hasPassword'
     | 'hasGoogle'
     | 'hasMicrosoft'
@@ -48,6 +49,8 @@ export interface ProfileRecord
   googleSub?: string | null;
   /** Microsoft account subject ID. Never sent to any client. */
   microsoftSub?: string | null;
+  /** True once the email address was confirmed, or came from Google or Microsoft sign-in. */
+  emailVerified?: boolean | null;
 }
 
 export interface PurchaseRecord {
@@ -173,6 +176,15 @@ sqlite.exec(`
     expires_at INTEGER NOT NULL
   );
   CREATE INDEX IF NOT EXISTS password_resets_profile_idx ON password_resets(profile_id);
+
+  CREATE TABLE IF NOT EXISTS email_verifications (
+    token_hash TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL,
+    email TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS email_verifications_profile_idx ON email_verifications(profile_id);
 
   CREATE TABLE IF NOT EXISTS auth_identities (
     provider TEXT NOT NULL,
@@ -317,6 +329,19 @@ const stmtGetPasswordReset = sqlite.prepare(
 const stmtDeletePasswordReset = sqlite.prepare('DELETE FROM password_resets WHERE token_hash = ?');
 const stmtInsertPasswordReset = sqlite.prepare(
   'INSERT INTO password_resets (token_hash, profile_id, created_at, expires_at) VALUES (?, ?, ?, ?)'
+);
+const stmtDeleteExpiredEmailVerifications = sqlite.prepare(
+  'DELETE FROM email_verifications WHERE expires_at <= ?'
+);
+const stmtDeleteEmailVerificationsByProfile = sqlite.prepare(
+  'DELETE FROM email_verifications WHERE profile_id = ?'
+);
+const stmtGetEmailVerification = sqlite.prepare(
+  'SELECT profile_id, email, expires_at FROM email_verifications WHERE token_hash = ?'
+);
+const stmtDeleteEmailVerification = sqlite.prepare('DELETE FROM email_verifications WHERE token_hash = ?');
+const stmtInsertEmailVerification = sqlite.prepare(
+  'INSERT INTO email_verifications (token_hash, profile_id, email, created_at, expires_at) VALUES (?, ?, ?, ?, ?)'
 );
 const stmtGetIdentityProfile = sqlite.prepare(
   'SELECT profile_id FROM auth_identities WHERE provider = ? AND identifier = ?'
@@ -618,6 +643,7 @@ export function createProfile(): { record: ProfileRecord; token: string } {
     suspendedUntil: null,
     suspensionReason: null,
     email: null,
+    emailVerified: false,
     passwordHash: null,
     googleSub: null,
     microsoftSub: null,
@@ -668,6 +694,7 @@ export function publicProfile(record: ProfileRecord): Profile {
     hasPassword: Boolean(record.passwordHash),
     hasGoogle: Boolean(record.googleSub),
     hasMicrosoft: Boolean(record.microsoftSub),
+    emailVerified: Boolean(record.emailVerified || record.googleSub || record.microsoftSub),
     suspendedUntil: record.suspendedUntil ?? null,
     suspensionReason: record.suspensionReason ?? null,
     hasRecoveryCode: Boolean(stmtGetRecoveryByProfile.get(record.id)),
@@ -866,6 +893,44 @@ export function consumePasswordReset(tokenHash: string): string | undefined {
 /** Drop every reset token for a profile, for example after a password change. */
 export function clearPasswordResets(profileId: string): void {
   stmtDeletePasswordResetsByProfile.run(profileId);
+}
+
+/* --------------------------- Email verification -------------------------- */
+
+/** Store one new verification token hash for a profile and its email. Older links stop working. */
+export function createEmailVerification(
+  profileId: string,
+  email: string,
+  tokenHash: string,
+  ttlMs: number
+): void {
+  const now = Date.now();
+  const expiresAt = now + Math.max(1000, ttlMs);
+  transaction(() => {
+    stmtDeleteExpiredEmailVerifications.run(now);
+    stmtDeleteEmailVerificationsByProfile.run(profileId);
+    stmtInsertEmailVerification.run(tokenHash, profileId, email, now, expiresAt);
+  });
+}
+
+/** Use a verification token once. Returns the profile id and email while it is valid. */
+export function consumeEmailVerification(
+  tokenHash: string
+): { profileId: string; email: string } | undefined {
+  return transaction(() => {
+    const row = stmtGetEmailVerification.get(tokenHash) as
+      | { profile_id: string; email: string; expires_at: number }
+      | undefined;
+    if (!row) return undefined;
+    stmtDeleteEmailVerification.run(tokenHash);
+    if (row.expires_at <= Date.now()) return undefined;
+    return { profileId: row.profile_id, email: row.email };
+  });
+}
+
+/** Drop every verification link for a profile, for example when the email changes. */
+export function clearEmailVerifications(profileId: string): void {
+  stmtDeleteEmailVerificationsByProfile.run(profileId);
 }
 
 /** Issue a new session token and invalidate the old one. */
@@ -1197,6 +1262,7 @@ export function deleteProfile(id: string): boolean {
     stmtDeletePurchases.run(id);
     stmtDeleteRecoveryByProfile.run(id);
     stmtDeletePasswordResetsByProfile.run(id);
+    stmtDeleteEmailVerificationsByProfile.run(id);
     stmtDeleteProfileIdentities.run(id);
     stmtDeleteAllPush.run(id);
     stmtDeleteProfile.run(id);

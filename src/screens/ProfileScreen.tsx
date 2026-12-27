@@ -21,6 +21,7 @@ import {
   LogIn,
   LogOut,
   Mail,
+  MailCheck,
   Pencil,
   Send,
   ShieldCheck,
@@ -59,6 +60,7 @@ interface ProfileScreenProps {
   googleAuth: boolean;
   microsoftAuth: boolean;
   passwordResetEnabled: boolean;
+  emailEnabled: boolean;
   onToggleSound: () => void;
   onProfileChange: (profile: Profile) => void;
   onAccountSession: (profile: Profile, token: string, notice?: string) => void;
@@ -130,6 +132,7 @@ export function ProfileScreen({
   googleAuth,
   microsoftAuth,
   passwordResetEnabled,
+  emailEnabled,
   onToggleSound,
   onProfileChange,
   onAccountSession,
@@ -179,6 +182,8 @@ export function ProfileScreen({
   const [authError, setAuthError] = useState('');
   const [authSent, setAuthSent] = useState(false);
   const [signOutBusy, setSignOutBusy] = useState(false);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifySent, setVerifySent] = useState(false);
   const [pushState, setPushState] = useState<PushUiState>({
     supported: false,
     permission: 'unsupported',
@@ -423,6 +428,20 @@ export function ProfileScreen({
     }
   };
 
+  const sendVerificationEmail = async () => {
+    if (verifyBusy) return;
+    setVerifyBusy(true);
+    setVerifySent(false);
+    try {
+      await api('/api/auth/email/verify/resend', { method: 'POST' });
+      setVerifyBusy(false);
+      setVerifySent(true);
+    } catch (error) {
+      onToast(t(error instanceof Error ? error.message : 'Something went wrong. Please try again.'), 'error');
+      setVerifyBusy(false);
+    }
+  };
+
   const handleDeleteAccount = async () => {
     if (deleteBusy) return;
     setDeleteBusy(true);
@@ -601,6 +620,9 @@ export function ProfileScreen({
                     {profile.hasPassword ? (
                       <span className="account-badge">{t('Email + password')}</span>
                     ) : null}
+                    <span className={`account-badge ${profile.emailVerified ? 'account-badge-ok' : 'account-badge-warn'}`}>
+                      {profile.emailVerified ? t('Email verified') : t('Email not verified')}
+                    </span>
                   </div>
                 </>
               ) : (
@@ -610,6 +632,28 @@ export function ProfileScreen({
               )}
             </div>
           </div>
+          {profile.email && !profile.emailVerified ? (
+            <div className="account-verify">
+              <p className="account-verify-note">
+                {t('Verify your email address so we can send you receipts and account notices.')}
+              </p>
+              {!emailEnabled ? (
+                <p className="fine-print">{t('Email verification is not available on this server yet.')}</p>
+              ) : verifySent ? (
+                <p className="auth-sent" role="status">
+                  {t('Verification email sent. Check your inbox and spam folder. The link works for 24 hours.')}
+                </p>
+              ) : null}
+              <button
+                type="button"
+                className="btn btn-secondary btn-block"
+                onClick={() => void sendVerificationEmail()}
+                disabled={verifyBusy || !emailEnabled}
+              >
+                <MailCheck size={16} /> {verifyBusy ? t('Please wait…') : t('Send verification email')}
+              </button>
+            </div>
+          ) : null}
           {profile.email ? (
             <button
               type="button"

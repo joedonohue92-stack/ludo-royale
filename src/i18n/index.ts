@@ -13,6 +13,8 @@ import kn from './kn';
 import ml from './ml';
 import pa from './pa';
 import { PASSWORD_RESET_DICTS } from './passwordReset';
+import { EMAIL_VERIFICATION_DICTS } from './emailVerification';
+import { ONLINE_DICTS } from './online';
 
 export type { Dict, Vars };
 
@@ -50,18 +52,18 @@ export const LANGUAGES: { code: Lang; label: string; htmlLang: string }[] = [
 
 /** One merged dictionary per language. English is the key itself. */
 export const DICTS: Record<Exclude<Lang, 'en'>, Dict> = {
-  es: { ...es, ...PASSWORD_RESET_DICTS.es },
-  fr: { ...fr, ...PASSWORD_RESET_DICTS.fr },
-  pt: { ...pt, ...PASSWORD_RESET_DICTS.pt },
-  hi: { ...hi, ...PASSWORD_RESET_DICTS.hi },
-  bn: { ...bn, ...PASSWORD_RESET_DICTS.bn },
-  mr: { ...mr, ...PASSWORD_RESET_DICTS.mr },
-  te: { ...te, ...PASSWORD_RESET_DICTS.te },
-  ta: { ...ta, ...PASSWORD_RESET_DICTS.ta },
-  gu: { ...gu, ...PASSWORD_RESET_DICTS.gu },
-  kn: { ...kn, ...PASSWORD_RESET_DICTS.kn },
-  ml: { ...ml, ...PASSWORD_RESET_DICTS.ml },
-  pa: { ...pa, ...PASSWORD_RESET_DICTS.pa }
+  es: { ...es, ...PASSWORD_RESET_DICTS.es, ...EMAIL_VERIFICATION_DICTS.es, ...ONLINE_DICTS.es },
+  fr: { ...fr, ...PASSWORD_RESET_DICTS.fr, ...EMAIL_VERIFICATION_DICTS.fr, ...ONLINE_DICTS.fr },
+  pt: { ...pt, ...PASSWORD_RESET_DICTS.pt, ...EMAIL_VERIFICATION_DICTS.pt, ...ONLINE_DICTS.pt },
+  hi: { ...hi, ...PASSWORD_RESET_DICTS.hi, ...EMAIL_VERIFICATION_DICTS.hi, ...ONLINE_DICTS.hi },
+  bn: { ...bn, ...PASSWORD_RESET_DICTS.bn, ...EMAIL_VERIFICATION_DICTS.bn, ...ONLINE_DICTS.bn },
+  mr: { ...mr, ...PASSWORD_RESET_DICTS.mr, ...EMAIL_VERIFICATION_DICTS.mr, ...ONLINE_DICTS.mr },
+  te: { ...te, ...PASSWORD_RESET_DICTS.te, ...EMAIL_VERIFICATION_DICTS.te, ...ONLINE_DICTS.te },
+  ta: { ...ta, ...PASSWORD_RESET_DICTS.ta, ...EMAIL_VERIFICATION_DICTS.ta, ...ONLINE_DICTS.ta },
+  gu: { ...gu, ...PASSWORD_RESET_DICTS.gu, ...EMAIL_VERIFICATION_DICTS.gu, ...ONLINE_DICTS.gu },
+  kn: { ...kn, ...PASSWORD_RESET_DICTS.kn, ...EMAIL_VERIFICATION_DICTS.kn, ...ONLINE_DICTS.kn },
+  ml: { ...ml, ...PASSWORD_RESET_DICTS.ml, ...EMAIL_VERIFICATION_DICTS.ml, ...ONLINE_DICTS.ml },
+  pa: { ...pa, ...PASSWORD_RESET_DICTS.pa, ...EMAIL_VERIFICATION_DICTS.pa, ...ONLINE_DICTS.pa }
 };
 
 const STORAGE_KEY = 'ludo_royale_lang';

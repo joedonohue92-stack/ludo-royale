@@ -169,6 +169,8 @@ export interface Profile {
   hasGoogle: boolean;
   /** True when a Microsoft account is linked for sign-in. */
   hasMicrosoft: boolean;
+  /** True when the email address is confirmed, or came from Google or Microsoft sign-in. */
+  emailVerified: boolean;
   daily: DailyStatus;
   /** True when a one-time recovery code has been created for this profile. */
   hasRecoveryCode: boolean;

@@ -27,7 +27,7 @@ import {
   xpProgress
 } from '../../shared/catalog';
 import type { GameMode, LobbyAdConfig, Profile, TableTier } from '../../shared/types';
-import { useI18n } from '../i18n';
+import { localeFor, useI18n } from '../i18n';
 import type { ToastTone } from '../types';
 import type { WheelShowMode } from '../components/WheelShow';
 import { AdRewardCard, useChipAdReward } from '../components/AdReward';
@@ -36,6 +36,8 @@ import { AdSlot, ChipIcon, Dice, Modal, TopBar } from '../components/ui';
 interface HomeScreenProps {
   profile: Profile;
   lobbyAd?: LobbyAdConfig | null;
+  /** Players with the app open right now, or null while offline. */
+  onlineCount?: number | null;
   onProfileChange: (profile: Profile) => void;
   onOpenDaily: () => void;
   onOpenWheel: (mode: WheelShowMode) => void;
@@ -51,6 +53,7 @@ interface HomeScreenProps {
 export function HomeScreen({
   profile,
   lobbyAd,
+  onlineCount = null,
   onProfileChange,
   onOpenDaily,
   onOpenWheel,
@@ -62,7 +65,7 @@ export function HomeScreen({
   onOpenProfile,
   onToast
 }: HomeScreenProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const chipAds = useChipAdReward({ onProfileChange, onToast });
   const [tierId, setTierId] = useState('fremont');
   const [mode, setMode] = useState<GameMode>('classic');
@@ -138,6 +141,16 @@ export function HomeScreen({
                 <em>{t('the house.')}</em>
               </h1>
               <p>{t('Pick a table, set your stakes and take the pot.')}</p>
+              {onlineCount !== null ? (
+                <span className="online-pill" role="status">
+                  <span className="online-pill-dot" aria-hidden="true" />
+                  {onlineCount === 1
+                    ? t('1 player online')
+                    : t('{count} players online', {
+                        count: new Intl.NumberFormat(localeFor(lang)).format(onlineCount)
+                      })}
+                </span>
+              ) : null}
             </div>
             <div className="hero-art" aria-hidden="true">
               <Dice value={6} styleId="dice_gold" size="lg" className="hero-die hero-die-a" />

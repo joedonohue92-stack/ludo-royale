@@ -166,6 +166,7 @@ async function getProfile(url: string, token: string) {
         suspendedUntil: number | null;
         suspensionReason: string | null;
         hasRecoveryCode: boolean;
+        emailVerified: boolean;
       };
     }
   };
@@ -1709,13 +1710,21 @@ test('email sign-up, sign-in, guest progress and sign-out', async (t) => {
   });
   assert.equal(guestSignOut.status, 400);
 
-  // Google sign-in and email password reset are off without keys.
+  // Google sign-in, email password reset and email verification are off without keys.
   const config = (await (await fetch(`${server.url}/api/config`)).json()) as {
     googleAuth: boolean;
     passwordResetEnabled: boolean;
+    emailEnabled: boolean;
   };
   assert.equal(config.googleAuth, false);
   assert.equal(config.passwordResetEnabled, false);
+  assert.equal(config.emailEnabled, false);
+  const verifyOff = await fetch(`${server.url}/api/auth/email/verify/resend`, {
+    method: 'POST',
+    headers: { 'x-session-token': guest.token }
+  });
+  assert.equal(verifyOff.status, 503);
+  assert.match(((await verifyOff.json()) as { error: string }).error, /not available on this server yet/i);
   const forgotOff = await fetch(`${server.url}/api/auth/password/forgot`, {
     method: 'POST',
     headers: jsonHeaders,
@@ -1776,20 +1785,23 @@ test('password reset emails a one-time link and changes the password', async (t)
     body: JSON.stringify({ email: 'reset@example.com', password: 'old-password-1' })
   });
   assert.equal(register.status, 200, await register.clone().text());
+  // Registration sent the verification email; reset emails follow it.
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0]!.body.subject, 'Verify your Ludo Royale email address');
 
-  // Unknown address: same answer as a known address, and no email.
+  // Unknown address: same answer as a known address, and no new email.
   const unknown = await post('/api/auth/password/forgot', { email: 'nobody@example.com' });
   assert.equal(unknown.status, 200);
   assert.deepEqual(await unknown.json(), { ok: true });
-  assert.equal(mails.length, 0);
+  assert.equal(mails.length, 1);
   assert.equal((await post('/api/auth/password/forgot', { email: 'not-an-email' })).status, 400);
 
   // Known address: same answer, one email with the reset link and all template slots.
   const known = await post('/api/auth/password/forgot', { email: 'RESET@example.com' });
   assert.equal(known.status, 200);
   assert.deepEqual(await known.json(), { ok: true });
-  assert.equal(mails.length, 1);
-  const mail = mails[0]!;
+  assert.equal(mails.length, 2);
+  const mail = mails[1]!;
   assert.equal(mail.headers.authorization, 'Bearer re_test_key');
   assert.equal(mail.headers['user-agent'], 'LudoRoyale/1.0');
   assert.equal(mail.body.from, 'Ludo Royale <no-reply@example.com>');
@@ -1865,9 +1877,9 @@ test('password reset emails a one-time link and changes the password', async (t)
   // A new request replaces the older link.
   assert.equal((await post('/api/auth/password/forgot', { email: 'reset@example.com' })).status, 200);
   assert.equal((await post('/api/auth/password/forgot', { email: 'reset@example.com' })).status, 200);
-  assert.equal(mails.length, 3);
-  const firstToken = mails[1]!.body.text.match(/\?reset_password=([0-9a-f]{64})/)![1]!;
-  const secondToken = mails[2]!.body.text.match(/\?reset_password=([0-9a-f]{64})/)![1]!;
+  assert.equal(mails.length, 4);
+  const firstToken = mails[2]!.body.text.match(/\?reset_password=([0-9a-f]{64})/)![1]!;
+  const secondToken = mails[3]!.body.text.match(/\?reset_password=([0-9a-f]{64})/)![1]!;
   assert.equal((await post('/api/auth/password/reset', { token: firstToken, password: 'new-password-3' })).status, 400);
   const secondUse = await post('/api/auth/password/reset', { token: secondToken, password: 'new-password-3' });
   assert.equal(secondUse.status, 200, await secondUse.clone().text());
@@ -1876,6 +1888,183 @@ test('password reset emails a one-time link and changes the password', async (t)
 
   // The other account was not touched.
   assert.equal((await getProfile(server.url, other.token)).status, 200);
+});
+
+test('email verification sends a one-time link and marks the email verified', async (t) => {
+  const mails: Array<{ body: { to: string[]; subject: string; html: string; text: string } }> = [];
+  const mailServer = http.createServer((req, res) => {
+    let raw = '';
+    req.on('data', (chunk) => (raw += chunk));
+    req.on('end', () => {
+      mails.push({ body: JSON.parse(raw) });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ id: 'test-email' }));
+    });
+  });
+  await new Promise<void>((resolve) => mailServer.listen(0, '127.0.0.1', () => resolve()));
+  t.after(() => new Promise<void>((resolve) => mailServer.close(() => resolve())));
+  const mailPort = (mailServer.address() as AddressInfo).port;
+
+  const server = await startServer({
+    RESEND_API_KEY: 're_test_key',
+    EMAIL_FROM: 'Ludo Royale <no-reply@example.com>',
+    APP_URL: 'https://play.example.com',
+    EMAIL_API_URL: `http://127.0.0.1:${mailPort}/emails`
+  });
+  t.after(() => server.stop());
+
+  const jsonHeaders = { 'Content-Type': 'application/json' };
+  const config = (await (await fetch(`${server.url}/api/config`)).json()) as {
+    emailEnabled: boolean;
+    passwordResetEnabled: boolean;
+  };
+  assert.equal(config.emailEnabled, true);
+  assert.equal(config.passwordResetEnabled, true);
+
+  const register = async (sessionToken: string, email: string) => {
+    const res = await fetch(`${server.url}/api/auth/email/register`, {
+      method: 'POST',
+      headers: { ...jsonHeaders, 'x-session-token': sessionToken },
+      body: JSON.stringify({ email, password: 'a-good-password' })
+    });
+    assert.equal(res.status, 200, await res.clone().text());
+    return (await res.json()) as {
+      profile: { id: string; email: string | null; emailVerified: boolean };
+      token: string;
+    };
+  };
+  const resend = (sessionToken: string) =>
+    fetch(`${server.url}/api/auth/email/verify/resend`, {
+      method: 'POST',
+      headers: { 'x-session-token': sessionToken }
+    });
+  const verify = (sessionToken: string, token: string) =>
+    fetch(`${server.url}/api/auth/email/verify`, {
+      method: 'POST',
+      headers: { ...jsonHeaders, 'x-session-token': sessionToken },
+      body: JSON.stringify({ token })
+    });
+  const linkToken = (index: number) => {
+    const match = mails[index]!.body.text.match(/https:\/\/play\.example\.com\/\?verify_email=([0-9a-f]{64})/);
+    assert.ok(match, mails[index]!.body.text);
+    return match![1]!;
+  };
+
+  // Signing up with an email sends one verification link and leaves the email unverified.
+  const first = await createSession(server.url);
+  const firstAccount = await register(first.token, 'first@example.com');
+  assert.equal(firstAccount.profile.email, 'first@example.com');
+  assert.equal(firstAccount.profile.emailVerified, false);
+  assert.equal(mails.length, 1);
+  assert.deepEqual(mails[0]!.body.to, ['first@example.com']);
+  assert.equal(mails[0]!.body.subject, 'Verify your Ludo Royale email address');
+  const firstToken = linkToken(0);
+  assert.ok(mails[0]!.body.html.includes(`https://play.example.com/?verify_email=${firstToken}`));
+
+  // Only the token hash is stored. Expired links and links for another address fail.
+  const sha256 = (value: string) => crypto.createHash('sha256').update(value).digest('hex');
+  const expired = crypto.randomBytes(32).toString('hex');
+  const wrongEmail = crypto.randomBytes(32).toString('hex');
+  const db = new DatabaseSync(path.join(server.dataDir, 'ludo.sqlite'));
+  try {
+    const rows = db.prepare('SELECT token_hash, profile_id, email FROM email_verifications').all() as Array<{
+      token_hash: string;
+      profile_id: string;
+      email: string;
+    }>;
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]!.token_hash, sha256(firstToken));
+    assert.notEqual(rows[0]!.token_hash, firstToken);
+    assert.equal(rows[0]!.profile_id, firstAccount.profile.id);
+    assert.equal(rows[0]!.email, 'first@example.com');
+    const insert = db.prepare(
+      'INSERT INTO email_verifications (token_hash, profile_id, email, created_at, expires_at) VALUES (?, ?, ?, ?, ?)'
+    );
+    insert.run(sha256(expired), firstAccount.profile.id, 'first@example.com', Date.now() - 60_000, Date.now() - 1000);
+    insert.run(sha256(wrongEmail), firstAccount.profile.id, 'other@example.com', Date.now(), Date.now() + 60_000);
+  } finally {
+    db.close();
+  }
+  const expiredRes = await verify(first.token, expired);
+  assert.equal(expiredRes.status, 400);
+  assert.match(((await expiredRes.json()) as { error: string }).error, /not valid or has expired/i);
+  assert.equal((await verify(first.token, 'ab')).status, 400);
+  assert.equal((await verify(first.token, wrongEmail)).status, 400);
+
+  // Opening the link on another device marks the account verified without switching that device into it.
+  const otherDevice = await createSession(server.url);
+  const crossDevice = await verify(otherDevice.token, firstToken);
+  assert.equal(crossDevice.status, 200, await crossDevice.clone().text());
+  const crossBody = (await crossDevice.json()) as { ok: boolean; profile?: { id: string } };
+  assert.equal(crossBody.ok, true);
+  assert.equal(crossBody.profile, undefined);
+  assert.equal((await getProfile(server.url, otherDevice.token)).body.profile.email, null);
+  assert.equal((await getProfile(server.url, first.token)).body.profile.emailVerified, true);
+  // The link works only once.
+  assert.equal((await verify(first.token, firstToken)).status, 400);
+
+  // Same-device links return the updated profile. A new link replaces the older one.
+  const second = await createSession(server.url);
+  const secondAccount = await register(second.token, 'second@example.com');
+  assert.equal(mails.length, 2);
+  const oldToken = linkToken(1);
+  assert.equal((await resend(second.token)).status, 200);
+  assert.equal((await resend(second.token)).status, 200);
+  assert.equal((await resend(second.token)).status, 200);
+  assert.equal(mails.length, 5);
+  const limited = await resend(second.token);
+  assert.equal(limited.status, 429);
+  assert.match(((await limited.json()) as { error: string }).error, /Too many email verification requests/i);
+  assert.equal(mails.length, 5);
+  const latestToken = linkToken(4);
+  assert.equal((await verify(second.token, oldToken)).status, 400, 'a newer link replaces older links');
+  const own = await verify(second.token, latestToken);
+  assert.equal(own.status, 200, await own.clone().text());
+  const ownBody = (await own.json()) as { ok: boolean; profile?: { id: string; emailVerified: boolean } };
+  assert.equal(ownBody.profile?.id, secondAccount.profile.id);
+  assert.equal(ownBody.profile?.emailVerified, true);
+  // Verified accounts do not get more emails, and the badge does not need a sign-out.
+  assert.equal((await resend(second.token)).status, 200);
+  assert.equal(mails.length, 5);
+
+  // A guest has no email address to verify.
+  const guest = await createSession(server.url);
+  const noEmail = await resend(guest.token);
+  assert.equal(noEmail.status, 400);
+  assert.match(((await noEmail.json()) as { error: string }).error, /Add an email address first/i);
+});
+
+test('lobby online count follows the number of connected players', async (t) => {
+  const server = await startServer();
+  t.after(() => server.stop());
+  const a = await createSession(server.url);
+  const b = await createSession(server.url);
+  const sa = await connectSocket(server.url, a.token);
+  t.after(() => sa.disconnect());
+  const first = await emitAck<Ack & { count?: number }>(sa, 'online:get');
+  assert.equal(first.ok, true);
+  assert.equal(first.count, 1);
+
+  // Another player joining sends the new count to the lobby sockets still open.
+  const secondCount = waitForEvent<number>(sa, 'online:count', (count) => count === 2);
+  const sb = await connectSocket(server.url, b.token);
+  assert.equal(await secondCount, 2);
+  const fromNew = await emitAck<Ack & { count?: number }>(sb, 'online:get');
+  assert.equal(fromNew.count, 2);
+
+  // A second tab or device for the same player does not count as a new player.
+  const sa2 = await connectSocket(server.url, a.token);
+  const samePlayer = await emitAck<Ack & { count?: number }>(sa2, 'online:get');
+  assert.equal(samePlayer.count, 2);
+
+  // Leaving lowers the count; the player's other tab still counts as online.
+  const afterBLeaves = waitForEvent<number>(sa, 'online:count', (count) => count === 1);
+  sb.disconnect();
+  assert.equal(await afterBLeaves, 1);
+  sa2.disconnect();
+  await sleep(120);
+  const stillOne = await emitAck<Ack & { count?: number }>(sa, 'online:get');
+  assert.equal(stillOne.count, 1);
 });
 
 test('Google sign-in start builds the OAuth URL when keys are set', async (t) => {

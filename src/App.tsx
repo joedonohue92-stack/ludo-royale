@@ -136,6 +136,7 @@ export function App() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [socket, setSocket] = useState<Socket | null>(null);
   const [connected, setConnected] = useState(false);
+  const [onlineCount, setOnlineCount] = useState<number | null>(null);
   const [screen, setScreen] = useState<Screen>('home');
   const [storeTab, setStoreTab] = useState<StoreTab>('boards');
   const [game, setGame] = useState<GameState | null>(null);
@@ -159,7 +160,9 @@ export function App() {
   const [googleAuth, setGoogleAuth] = useState(false);
   const [microsoftAuth, setMicrosoftAuth] = useState(false);
   const [passwordResetEnabled, setPasswordResetEnabled] = useState(false);
+  const [emailEnabled, setEmailEnabled] = useState(false);
   const [resetToken, setResetToken] = useState('');
+  const [verifyToken, setVerifyToken] = useState('');
   const dailyAutoChecked = useRef(false);
   const contributedGames = useRef<Set<string>>(new Set());
   const localConfigRef = useRef<{ tierId: string; humans: number; fillBots: boolean; mode: GameMode }>({
@@ -196,6 +199,7 @@ export function App() {
       googleAuth?: boolean;
       microsoftAuth?: boolean;
       passwordResetEnabled?: boolean;
+      emailEnabled?: boolean;
     }>('/api/config')
       .then((res) => {
         if (cancelled) return;
@@ -209,6 +213,7 @@ export function App() {
         setGoogleAuth(res.googleAuth === true);
         setMicrosoftAuth(res.microsoftAuth === true);
         setPasswordResetEnabled(res.passwordResetEnabled === true);
+        setEmailEnabled(res.emailEnabled === true);
       })
       .catch(() => undefined);
     return () => {
@@ -267,12 +272,15 @@ export function App() {
         const microsoftCode = params.get('microsoft_login');
         const authError = params.get('auth_error');
         const resetCode = params.get('reset_password');
-        if (googleCode || microsoftCode || authError || resetCode) {
+        const verifyCode = params.get('verify_email');
+        if (googleCode || microsoftCode || authError || resetCode || verifyCode) {
           params.delete('google_login');
           params.delete('microsoft_login');
           params.delete('auth_error');
           params.delete('reset_password');
+          params.delete('verify_email');
           if (resetCode && /^[0-9a-f]{64}$/i.test(resetCode)) setResetToken(resetCode);
+          if (verifyCode && /^[0-9a-f]{64}$/i.test(verifyCode)) setVerifyToken(verifyCode);
           const query = params.toString();
           window.history.replaceState(
             {},
@@ -333,6 +341,31 @@ export function App() {
       cancelled = true;
     };
   }, [showToast]);
+
+  /* A verification link (?verify_email=...) confirms the email on its account. */
+  useEffect(() => {
+    if (!verifyToken || !token) return;
+    let cancelled = false;
+    api<{ ok: boolean; profile?: Profile }>('/api/auth/email/verify', {
+      method: 'POST',
+      body: { token: verifyToken }
+    })
+      .then((res) => {
+        if (cancelled) return;
+        if (res.profile) setProfile(res.profile);
+        showToast(t('Email verified. Thank you.'), 'success');
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        showToast(errorMessage(error), 'error');
+      })
+      .finally(() => {
+        if (!cancelled) setVerifyToken('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [verifyToken, token, showToast]);
 
   useEffect(() => {
     localProfileIdRef.current = profile?.id ?? null;
@@ -516,16 +549,25 @@ export function App() {
       );
     };
 
+    const handleOnlineCount = (count: number) => {
+      if (typeof count !== 'number' || !Number.isFinite(count)) return;
+      setOnlineCount(Math.max(0, Math.floor(count)));
+    };
+
     const handleConnect = () => {
       setConnected(true);
       if (everConnected) showToast(t('Back online.'), 'success');
       everConnected = true;
       lastServerAt = Date.now();
       s.emit('game:resume', {}, applyResume);
+      s.emit('online:get', {}, (res: Ack & { count?: number }) => {
+        if (typeof res?.count === 'number') handleOnlineCount(res.count);
+      });
     };
 
     const handleDisconnect = () => {
       setConnected(false);
+      setOnlineCount(null);
       contributedGames.current.clear();
       setSearch(null);
       // The room seat and game seat are held on the server, so keep the game
@@ -670,6 +712,7 @@ export function App() {
     s.on('room:closed', handleRoomClosed);
     s.on('queue:error', handleQueueError);
     s.on('queue:update', handleQueueUpdate);
+    s.on('online:count', handleOnlineCount);
 
     /* Keep the table live. On a bot turn the server speaks at least every few
        seconds, and a turn clock always ends in action. Silence past that means
@@ -724,6 +767,7 @@ export function App() {
       s.off('room:closed', handleRoomClosed);
       s.off('queue:error', handleQueueError);
       s.off('queue:update', handleQueueUpdate);
+      s.off('online:count', handleOnlineCount);
       s.disconnect();
       setSocket(null);
     };
@@ -1326,6 +1370,7 @@ export function App() {
           googleAuth={googleAuth}
           microsoftAuth={microsoftAuth}
           passwordResetEnabled={passwordResetEnabled}
+          emailEnabled={emailEnabled}
           onToggleSound={() => setSoundOn((value) => !value)}
           onProfileChange={setProfile}
           onAccountSession={applyAccountSession}
@@ -1342,6 +1387,7 @@ export function App() {
         <HomeScreen
           profile={profile}
           lobbyAd={lobbyAd}
+          onlineCount={connected ? onlineCount : null}
           onProfileChange={setProfile}
           onOpenDaily={() => setDailyOpen(true)}
           onOpenWheel={openWheel}

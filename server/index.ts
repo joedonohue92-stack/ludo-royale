@@ -93,7 +93,9 @@ import type {
 import {
   clearPasswordResets,
   closeDb,
+  consumeEmailVerification,
   consumePasswordReset,
+  createEmailVerification,
   createModerator,
   createModeratorSession,
   createPasswordReset,
@@ -157,6 +159,7 @@ import {
 import type { ProfileRecord, ReportStatus, StoredReport } from './db';
 import { EMAIL_BRANDING, EMAIL_ENABLED, sendEmail } from './email';
 import { renderPasswordResetEmail } from './emailTemplates/passwordReset';
+import { renderVerifyEmail } from './emailTemplates/verifyEmail';
 import {
   generateVapidKeys,
   isValidVapidPair,
@@ -220,6 +223,9 @@ const MICROSOFT_AUTH_ENABLED = Boolean(MICROSOFT_CLIENT_ID && MICROSOFT_CLIENT_S
 /** Password reset links work once and expire after 30 minutes. */
 const PASSWORD_RESET_TTL_MINUTES = 30;
 const PASSWORD_RESET_TTL_MS = PASSWORD_RESET_TTL_MINUTES * 60 * 1000;
+/** Email verification links work once and expire after 24 hours. */
+const EMAIL_VERIFY_TTL_HOURS = 24;
+const EMAIL_VERIFY_TTL_MS = EMAIL_VERIFY_TTL_HOURS * 60 * 60 * 1000;
 
 function logEvent(event: string, data: Record<string, unknown> = {}): void {
   console.log(JSON.stringify({ ts: new Date().toISOString(), event, ...data }));
@@ -555,6 +561,7 @@ app.get('/api/config', (_req, res) => {
     googleAuth: GOOGLE_AUTH_ENABLED,
     microsoftAuth: MICROSOFT_AUTH_ENABLED,
     passwordResetEnabled: EMAIL_ENABLED,
+    emailEnabled: EMAIL_ENABLED,
     pushEnabled: Boolean(VAPID),
     vapidPublicKey: VAPID?.publicKey ?? '',
     lobbyAd: LOBBY_AD
@@ -1240,7 +1247,7 @@ function authSessionForDevice(
 }
 
 /** Create an email + password login on the current guest profile. */
-app.post('/api/auth/email/register', requireAuth, (req, res) => {
+app.post('/api/auth/email/register', requireAuth, async (req, res) => {
   const record = getRecord((req as AuthedRequest).profileId!)!;
   const token = req.header('x-session-token')!;
   const ip = req.ip || req.socket.remoteAddress || 'unknown';
@@ -1286,6 +1293,8 @@ app.post('/api/auth/email/register', requireAuth, (req, res) => {
   }
   saveRecord(record);
   logEvent('account.email.create', { profileId: record.id });
+  // Confirm the address with a one-time link when email delivery is set up.
+  if (EMAIL_ENABLED) await sendVerificationEmail(req, record);
   res.json({ profile: publicProfile(record), token });
 });
 
@@ -1450,6 +1459,7 @@ app.get('/api/auth/google/callback', async (req, res) => {
         }
         byEmail.googleSub = sub;
         if (!byEmail.email) byEmail.email = emailCheck.email;
+        byEmail.emailVerified = true;
         saveRecord(byEmail);
         target = byEmail;
       } else {
@@ -1470,6 +1480,7 @@ app.get('/api/auth/google/callback', async (req, res) => {
         }
         target.googleSub = sub;
         target.email = emailCheck.email;
+        target.emailVerified = true;
         if (createdFresh) {
           const rawName =
             typeof info.given_name === 'string'
@@ -1484,6 +1495,7 @@ app.get('/api/auth/google/callback', async (req, res) => {
       }
     } else if (!target.email) {
       target.email = emailCheck.email;
+      target.emailVerified = true;
       saveRecord(target);
     }
 
@@ -1628,6 +1640,7 @@ app.get('/api/auth/microsoft/callback', async (req, res) => {
         }
         byEmail.microsoftSub = sub;
         if (!byEmail.email) byEmail.email = emailCheck.email;
+        byEmail.emailVerified = true;
         saveRecord(byEmail);
         target = byEmail;
       } else {
@@ -1648,6 +1661,7 @@ app.get('/api/auth/microsoft/callback', async (req, res) => {
         }
         target.microsoftSub = sub;
         target.email = emailCheck.email;
+        target.emailVerified = true;
         if (createdFresh) {
           const rawName =
             typeof info.givenName === 'string'
@@ -1662,6 +1676,7 @@ app.get('/api/auth/microsoft/callback', async (req, res) => {
       }
     } else if (!target.email) {
       target.email = emailCheck.email;
+      target.emailVerified = true;
       saveRecord(target);
     }
 
@@ -1784,6 +1799,99 @@ app.post('/api/auth/password/reset', (req, res) => {
   notifyAccountMoved(record.id);
   logEvent('account.password.reset', { profileId: record.id });
   res.json({ profile: publicProfile(record), token: newToken });
+});
+
+/* -------------------------- Email verification --------------------------- */
+
+/** Email a one-time verification link to the address on this profile. */
+async function sendVerificationEmail(
+  req: express.Request,
+  record: ProfileRecord
+): Promise<{ ok: boolean; status?: number; error?: string }> {
+  const email = record.email ?? '';
+  if (!EMAIL_ENABLED || !email) return { ok: false, error: 'not_configured' };
+  const token = crypto.randomBytes(32).toString('hex');
+  createEmailVerification(record.id, email, hashToken(token), EMAIL_VERIFY_TTL_MS);
+  const verifyUrl = `${publicBaseUrl(req)}/?verify_email=${encodeURIComponent(token)}`;
+  const mail = renderVerifyEmail({
+    verifyUrl,
+    expiresHours: EMAIL_VERIFY_TTL_HOURS,
+    logoUrl: EMAIL_BRANDING.logoUrl,
+    heroImageUrl: EMAIL_BRANDING.heroImageUrl,
+    footerLine: EMAIL_BRANDING.footerLine,
+    supportEmail: SUPPORT_EMAIL
+  });
+  const sent = await sendEmail({ to: email, ...mail });
+  if (sent.ok) {
+    logEvent('account.email.verify.sent', { profileId: record.id });
+  } else {
+    logEvent('account.email.verify.send_failed', {
+      profileId: record.id,
+      status: sent.status ?? 0,
+      reason: sent.error ?? 'unknown'
+    });
+  }
+  return sent;
+}
+
+/** Send a new verification link to the signed-in account's email address. */
+app.post('/api/auth/email/verify/resend', requireAuth, async (req, res) => {
+  if (!EMAIL_ENABLED) {
+    res.status(503).json({ error: 'Email verification is not available on this server yet.' });
+    return;
+  }
+  const id = (req as AuthedRequest).profileId!;
+  const record = getRecord(id)!;
+  if (!record.email) {
+    res.status(400).json({ error: 'Add an email address first.' });
+    return;
+  }
+  if (record.emailVerified || record.googleSub || record.microsoftSub) {
+    res.json({ ok: true, profile: publicProfile(record) });
+    return;
+  }
+  if (!takeRate(`verify-email-send:${id}`, 3, 15 * 60 * 1000)) {
+    res
+      .status(429)
+      .json({ error: 'Too many email verification requests. Please wait a few minutes and try again.' });
+    return;
+  }
+  await sendVerificationEmail(req, record);
+  res.json({ ok: true });
+});
+
+/** Confirm an email address from the one-time link. Works from any device. */
+app.post('/api/auth/email/verify', requireAuth, (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!takeRate(`verify-email:${ip}`, 20, 15 * 60 * 1000)) {
+    res
+      .status(429)
+      .json({ error: 'Too many email verification requests. Please wait a few minutes and try again.' });
+    return;
+  }
+  const token = typeof req.body?.token === 'string' ? req.body.token.trim().toLowerCase() : '';
+  if (!/^[0-9a-f]{64}$/.test(token)) {
+    res.status(400).json({ error: 'That verification link is not valid or has expired. Request a new one.' });
+    return;
+  }
+  const entry = consumeEmailVerification(hashToken(token));
+  const record = entry ? getRecord(entry.profileId) : undefined;
+  if (!entry || !record || !record.email || record.email !== entry.email) {
+    res.status(400).json({ error: 'That verification link is not valid or has expired. Request a new one.' });
+    return;
+  }
+  if (!record.emailVerified) {
+    record.emailVerified = true;
+    saveRecord(record);
+    logEvent('account.email.verified', { profileId: record.id });
+    // Other open tabs or devices of this account update at once.
+    sendProfile(record.id);
+  }
+  const currentId = (req as AuthedRequest).profileId!;
+  res.json({
+    ok: true,
+    profile: record.id === currentId ? publicProfile(record) : undefined
+  });
 });
 
 /* --------------------------- Account recovery ---------------------------- */
@@ -2341,6 +2449,16 @@ const pendingNotices = new Map<string, GameRemovedPayload>();
 /** Last time a friend-online push went out for each sender:recipient pair. */
 const friendOnlinePushAt = new Map<string, number>();
 const FRIEND_ONLINE_PUSH_GAP_MS = 12 * 60 * 60 * 1000;
+/** Last online count sent to clients, so a new socket joining the same total does not rebroadcast. */
+let lastOnlineBroadcast = -1;
+
+/** Send the number of connected players to every open socket when it changes. */
+function broadcastOnlineCount(): void {
+  const count = profileSockets.size;
+  if (count === lastOnlineBroadcast) return;
+  lastOnlineBroadcast = count;
+  io.emit('online:count', count);
+}
 
 /** Tell every open socket for a profile that another device took over its session. */
 function notifyAccountMoved(profileId: string): void {
@@ -4096,12 +4214,18 @@ io.on('connection', (socket) => {
     profileSockets.set(profileId, sockets);
   }
   sockets.add(socket.id);
+  broadcastOnlineCount();
   // First live socket for this profile: let friends with push on know they are online.
   if (sockets.size === 1) notifyFriendsOnline(profileId);
 
   const respond = (ack: ((res: Ack) => void) | undefined, res: Ack) => {
     if (typeof ack === 'function') ack(res);
   };
+
+  /* Lobby presence: how many players have the app open right now. */
+  socket.on('online:get', (_payload: unknown, ack?: (res: Ack & { count?: number }) => void) => {
+    respond(ack, { ok: true, count: profileSockets.size });
+  });
 
   /* ----------------------------- Matchmaking ----------------------------- */
 
@@ -5019,6 +5143,7 @@ io.on('connection', (socket) => {
       set.delete(socket.id);
       if (set.size === 0) profileSockets.delete(profileId);
     }
+    broadcastOnlineCount();
     const lastSocket = !profileSockets.has(profileId);
 
     if (!lastSocket) {

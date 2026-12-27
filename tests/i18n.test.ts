@@ -37,7 +37,11 @@ const NEW_KEYS = [
   'Password reset by email is not available on this server yet.',
   'Too many password reset requests. Please wait a few minutes and try again.',
   'Too many password reset attempts. Please wait a few minutes and try again.',
-  'That password reset link is not valid or has expired. Request a new one.'
+  'That password reset link is not valid or has expired. Request a new one.',
+  'Email verification is not available on this server yet.',
+  'That verification link is not valid or has expired. Request a new one.',
+  'Too many email verification requests. Please wait a few minutes and try again.',
+  'Add an email address first.'
 ];
 
 test('every language has the same keys and no empty value', () => {

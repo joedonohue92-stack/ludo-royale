@@ -1,6 +1,6 @@
 # Go-live checklist
 
-Last updated: 2026-12-27. Code at commit `fe2f3eb` on `main`.
+Last updated: 2026-12-27. Code on `main`.
 
 This file is the one list of everything asked about getting Ludo Royale live, and what is
 still open. It lives in the repo so it stays with the project. Tick an item with `[x]` only
@@ -73,13 +73,15 @@ Done:
 
 Open:
 
+- [x] **Email verification is built:** creating an email + password account sends a
+      one-time verification link (24 hours, single use) once email delivery is set.
+      Profile shows **Email verified** or **Email not verified** and a **Send verification
+      email** button; Google and Microsoft emails count as verified. Sign-in does not
+      wait for verification. Send one real verification email after Resend is connected. **(me)**
 - [ ] **Connect email delivery (Resend).** Create a Resend account, add and verify the
       sending domain (DNS records), set `RESEND_API_KEY`, `EMAIL_FROM` and `APP_URL`.
       Check `/api/config` shows `"passwordResetEnabled": true`, then send one real reset
       email to yourself. Until then no reset email can go out. **(you)**
-- [ ] **Email verification is not built.** Anyone can register an email they do not own
-      (it cannot take over an existing account; password reset lets the real owner take
-      it back). Add a verification email before trusting emails for receipts or notices. **(me)**
 - [ ] **Email images:** add `EMAIL_LOGO_URL`, `EMAIL_HERO_IMAGE_URL` and
       `EMAIL_FOOTER_LINE` when the logo and images exist. Empty slots stay hidden. **(you + me)**
 - [ ] **Google / Microsoft sign-in keys** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
