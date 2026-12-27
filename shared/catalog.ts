@@ -245,6 +245,96 @@ export const STORE_ITEMS: StoreItem[] = [
     swatch: ['#0e5c45', '#e9bd6d']
   },
   {
+    id: 'avatar_rose',
+    type: 'avatar',
+    name: 'Roulette Rose',
+    description: 'A lucky rose from Paris.',
+    rarity: 'Starter',
+    priceChips: 0,
+    default: true,
+    swatch: ['#7a1f3d', '#f6c6d8']
+  },
+  {
+    id: 'avatar_rani',
+    type: 'avatar',
+    name: 'Rani of Hearts',
+    description: 'A queen of hearts in silk and gold.',
+    rarity: 'Starter',
+    priceChips: 0,
+    default: true,
+    swatch: ['#8a1c2b', '#f2c14e']
+  },
+  {
+    id: 'avatar_maharaja',
+    type: 'avatar',
+    name: 'Maharaja Gold',
+    description: 'A royal host in saffron and gold.',
+    rarity: 'Starter',
+    priceChips: 0,
+    default: true,
+    swatch: ['#b34a12', '#f6d36b']
+  },
+  {
+    id: 'avatar_jade',
+    type: 'avatar',
+    name: 'Jade Empress',
+    description: 'Calm, clever and dressed in jade.',
+    rarity: 'Starter',
+    priceChips: 0,
+    default: true,
+    swatch: ['#0f5a4a', '#9ed9c0']
+  },
+  {
+    id: 'avatar_dragon',
+    type: 'avatar',
+    name: 'Golden Dragon',
+    description: 'Brings dragon luck to the table.',
+    rarity: 'Starter',
+    priceChips: 0,
+    default: true,
+    swatch: ['#8c1d1d', '#f2c14e']
+  },
+  {
+    id: 'avatar_amara',
+    type: 'avatar',
+    name: 'Queen Amara',
+    description: 'A radiant queen in gold and colour.',
+    rarity: 'Starter',
+    priceChips: 0,
+    default: true,
+    swatch: ['#7a3b12', '#ffd36e']
+  },
+  {
+    id: 'avatar_kwame',
+    type: 'avatar',
+    name: 'Prince Kwame',
+    description: 'A crown prince with a golden smile.',
+    rarity: 'Starter',
+    priceChips: 0,
+    default: true,
+    swatch: ['#0d5c3a', '#e8b84a']
+  },
+  {
+    id: 'avatar_rosa',
+    type: 'avatar',
+    name: 'Fiesta Rosa',
+    description: 'A dancer in red and gold.',
+    rarity: 'Starter',
+    priceChips: 0,
+    default: true,
+    swatch: ['#a3192f', '#ffd166']
+  },
+  {
+    id: 'avatar_fuego',
+    type: 'avatar',
+    name: 'Don Fuego',
+    description: 'A smiling charro in gold and red.',
+    rarity: 'Starter',
+    priceChips: 0,
+    default: true,
+    swatch: ['#5c1b12', '#f4b63f']
+  },
+  {
     id: 'avatar_tycoon',
     type: 'avatar',
     name: 'Golden Tycoon',
@@ -390,7 +480,20 @@ export const STORE_ITEMS: StoreItem[] = [
   }
 ];
 
-export const DEFAULT_OWNED = ['avatar_ace', 'dice_ivory', 'board_emerald'];
+export const DEFAULT_OWNED = [
+  'avatar_ace',
+  'avatar_rose',
+  'avatar_rani',
+  'avatar_maharaja',
+  'avatar_jade',
+  'avatar_dragon',
+  'avatar_amara',
+  'avatar_kwame',
+  'avatar_rosa',
+  'avatar_fuego',
+  'dice_ivory',
+  'board_emerald'
+];
 export const DEFAULT_EQUIPPED = {
   avatar: 'avatar_ace',
   dice: 'dice_ivory',
