@@ -25,6 +25,7 @@ import { serverNow, syncServerClock, useCountdown } from './lib/useCountdown';
 import type { StoreTab, ToastMessage, ToastTone } from './types';
 import { BottomNav, BrandMark, ChipIcon, Modal, type TabId } from './components/ui';
 import { DailyRewards } from './components/DailyRewards';
+import { PasswordResetModal } from './components/PasswordResetModal';
 import { WheelShow, type WheelShowMode } from './components/WheelShow';
 import { HomeScreen } from './screens/HomeScreen';
 import { StoreScreen } from './screens/StoreScreen';
@@ -157,6 +158,8 @@ export function App() {
   const [lobbyAd, setLobbyAd] = useState<LobbyAdConfig | null>(null);
   const [googleAuth, setGoogleAuth] = useState(false);
   const [microsoftAuth, setMicrosoftAuth] = useState(false);
+  const [passwordResetEnabled, setPasswordResetEnabled] = useState(false);
+  const [resetToken, setResetToken] = useState('');
   const dailyAutoChecked = useRef(false);
   const contributedGames = useRef<Set<string>>(new Set());
   const localConfigRef = useRef<{ tierId: string; humans: number; fillBots: boolean; mode: GameMode }>({
@@ -192,6 +195,7 @@ export function App() {
       lobbyAd?: LobbyAdConfig | null;
       googleAuth?: boolean;
       microsoftAuth?: boolean;
+      passwordResetEnabled?: boolean;
     }>('/api/config')
       .then((res) => {
         if (cancelled) return;
@@ -204,6 +208,7 @@ export function App() {
         );
         setGoogleAuth(res.googleAuth === true);
         setMicrosoftAuth(res.microsoftAuth === true);
+        setPasswordResetEnabled(res.passwordResetEnabled === true);
       })
       .catch(() => undefined);
     return () => {
@@ -261,10 +266,13 @@ export function App() {
         const googleCode = params.get('google_login');
         const microsoftCode = params.get('microsoft_login');
         const authError = params.get('auth_error');
-        if (googleCode || microsoftCode || authError) {
+        const resetCode = params.get('reset_password');
+        if (googleCode || microsoftCode || authError || resetCode) {
           params.delete('google_login');
           params.delete('microsoft_login');
           params.delete('auth_error');
+          params.delete('reset_password');
+          if (resetCode && /^[0-9a-f]{64}$/i.test(resetCode)) setResetToken(resetCode);
           const query = params.toString();
           window.history.replaceState(
             {},
@@ -1315,6 +1323,7 @@ export function App() {
           supportEmail={supportEmail}
           googleAuth={googleAuth}
           microsoftAuth={microsoftAuth}
+          passwordResetEnabled={passwordResetEnabled}
           onToggleSound={() => setSoundOn((value) => !value)}
           onProfileChange={setProfile}
           onAccountSession={applyAccountSession}
@@ -1373,6 +1382,17 @@ export function App() {
 
       {search && !showingGame ? (
         <MatchmakingOverlay search={search} onCancel={cancelSearch} />
+      ) : null}
+
+      {resetToken ? (
+        <PasswordResetModal
+          token={resetToken}
+          onClose={() => setResetToken('')}
+          onSession={(nextProfile, nextToken) => {
+            setResetToken('');
+            applyAccountSession(nextProfile, nextToken, t('Password updated. You are signed in.'));
+          }}
+        />
       ) : null}
 
       {!connected && !showingGame && screen !== 'room' ? (

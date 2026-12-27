@@ -21,7 +21,8 @@ npm run typecheck
 
 - Profiles, friends, blocked players, purchases, moderation reports and live game/room snapshots live in SQLite (`data/ludo.sqlite`, WAL mode) through Node's built-in `node:sqlite` module (Node 24+).
 - On first start, an existing `data/db.json` is migrated once and its bearer tokens are replaced with SHA-256 hashes. The old file is kept as `data/db.json.migrated`.
-- Back up `data/ludo.sqlite*` together. For multi-instance production, replace `server/db.ts` with a shared database (Postgres) and share live game/room snapshots across instances.
+- **Go-live storage:** keep SQLite for launch. Run one paid, always-on instance with a persistent disk and set `DATA_DIR` to the mount path (on Render, mount the disk at `/data` and set `DATA_DIR=/data`). Do not put real player data on the free plan's temporary filesystem: it is wiped on every deploy, restart and spin-down. Schedule `npm run backup` and copy the backup files off the server; test `npm run restore` once before launch. Moving to another host then means copying the database folder and the same environment variables, with no code change.
+- For multi-instance production, replace `server/db.ts` with a shared database (Postgres) and share live game/room snapshots across instances. A single instance with a disk does not need this.
 
 ## Environment variables
 
@@ -45,7 +46,14 @@ npm run typecheck
 | `MICROSOFT_CLIENT_SECRET` | – | Microsoft OAuth client secret |
 | `MICROSOFT_TENANT_ID` | `common` | Microsoft tenant: `common` accepts work, school and personal accounts |
 | `MICROSOFT_REDIRECT_URI` | derived | Microsoft OAuth callback URL (`https://your-domain/api/auth/microsoft/callback`) |
-| `APP_URL` | request host | Public base URL used for OAuth callbacks when no redirect URI is set |
+| `APP_URL` | request host | Public base URL used for OAuth callbacks and password reset links |
+| `RESEND_API_KEY` | – | Resend API key; email password reset turns on when this and `EMAIL_FROM` are set |
+| `EMAIL_FROM` | – | Sender for password reset emails, for example `Ludo Royale <no-reply@your-domain>` (domain must be verified in Resend) |
+| `EMAIL_REPLY_TO` | – | Optional reply-to address on password reset emails |
+| `EMAIL_LOGO_URL` | – | Public `https://` logo for the email header slot; empty shows an initials tile |
+| `EMAIL_HERO_IMAGE_URL` | – | Public `https://` wide image for the email hero slot; empty skips the slot |
+| `EMAIL_FOOTER_LINE` | – | Company name and address line in the email footer; empty skips the line |
+| `EMAIL_API_URL` | Resend API URL | Override for the email send endpoint (tests use a local capture server) |
 | `ADMIN_TOKEN` | – | Password for the `/admin` moderation console and for managing moderator accounts; admin routes stay off while it is empty and no moderators exist |
 | `SUPPORT_EMAIL` | – | Public support address shown in the app and on the legal pages |
 | `LOBBY_AD_IMAGE` | – | Lobby and in-game 320×50 advert image path under `/ads/` (for example `/ads/lobby.jpg`; use 640×100 px or larger at 6.4:1) |
@@ -92,11 +100,30 @@ Guest sessions live on one device. In Profile, **Back up account** creates a 16-
 
 ### Email, Google and Microsoft sign-in
 
-The **Account** card in Profile lets a guest create an account with **any email address** and a password (8–128 characters, stored as a scrypt hash) without losing chips, level or friends. Gmail, Outlook, Yahoo, iCloud, company email and other providers all work. **Sign in** moves the device to an existing email account and signs out other devices. **Sign out** starts a fresh guest profile on the device. Privacy text, data export and account deletion include the email and sign-in links. Email + password does not send verification or password-reset emails yet; use the recovery code flow for backup.
+The **Account** card in Profile lets a guest create an account with **any email address** and a password (8–128 characters, stored as a scrypt hash) without losing chips, level or friends. Gmail, Outlook, Yahoo, iCloud, company email and other providers all work. **Sign in** moves the device to an existing email account and signs out other devices. **Sign out** starts a fresh guest profile on the device. Privacy text, data export and account deletion include the email and sign-in links. Email + password does not send verification emails yet; use the recovery code flow for extra backup. **Forgot password?** in the sign-in form sends a one-time reset link by email when email delivery is set up (see below). The link works for 30 minutes, works once, and a new request cancels older links. A successful reset signs in the device that opened the link and signs out every other device. The endpoint gives the same answer for every address, so it does not reveal which emails have accounts, and requests are rate-limited.
 
 Google sign-in is optional and the button stays disabled until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. In Google Cloud Console, create an OAuth client of type **Web application**, add the authorized redirect URI `https://your-domain.example/api/auth/google/callback` (use `http://localhost:3000/api/auth/google/callback` for local tests), then set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and either `GOOGLE_REDIRECT_URI` or `APP_URL`. Google returns a verified email address. The server links it to an existing Google or Microsoft sign-in with the same address, or to the current guest profile. It never merges into an email + password account, because those email addresses are not verified yet; that player signs in with email and password instead. OAuth state and one-time login codes are single-use and short-lived.
 
 Microsoft sign-in is optional too. Set `MICROSOFT_CLIENT_ID` and `MICROSOFT_CLIENT_SECRET` to turn on **Continue with Microsoft** for Outlook, Hotmail, Live and Microsoft 365 accounts. In the Microsoft Entra admin center, open **App registrations → New registration → Web**, add the redirect URI `https://your-domain.example/api/auth/microsoft/callback` (use `http://localhost:3000/api/auth/microsoft/callback` for local tests), then set the keys and either `MICROSOFT_REDIRECT_URI` or `APP_URL`. `MICROSOFT_TENANT_ID` defaults to `common`; set your tenant ID to limit sign-in to one organisation. The server reads the account email from Microsoft Graph and links it to an existing Google or Microsoft sign-in with that address, or to the current guest profile. It never merges into an email + password account.
+
+### Password reset email
+
+Password reset by email is built in and stays off until an email provider is connected. It uses Resend's HTTPS API, so no extra package is needed:
+
+1. Create a Resend account and add your sending domain under **Domains**. Add the DNS records Resend shows and wait until the domain is verified.
+2. Create an API key under **API Keys**, then set `RESEND_API_KEY` and `EMAIL_FROM` (an address on the verified domain, for example `Ludo Royale <no-reply@your-domain.example>`).
+3. Set `APP_URL` to the public site address (Render sets `RENDER_EXTERNAL_URL` automatically) so reset links point at your domain. Optionally set `EMAIL_REPLY_TO`.
+4. Deploy and check that `GET /api/config` shows `"passwordResetEnabled": true`. The **Forgot password?** link in Profile → Account → Sign in then becomes active.
+
+The template lives in `server/emailTemplates/passwordReset.ts`. It has three optional slots that stay hidden while their variable is empty, so no broken images can appear:
+
+| Slot | Variable | Notes |
+| --- | --- | --- |
+| Header logo | `EMAIL_LOGO_URL` | Public `https://` image (square works best, shown at 56×56). Without it, a purple tile with the brand initials fills the slot. |
+| Hero image | `EMAIL_HERO_IMAGE_URL` | Public `https://` wide image (about 600×240) shown above the heading. |
+| Footer line | `EMAIL_FOOTER_LINE` | Company name and postal address (up to 200 characters). |
+
+`SUPPORT_EMAIL`, when set, adds a help contact line to the footer. The email copy uses the brand name `Ludo Royale`; change `brandName` in the template to rename it. For local checks, point `EMAIL_API_URL` at a capture server.
 
 ## Moderation console and suspensions
 
@@ -166,17 +193,17 @@ Free plan limits:
 - **Sleep.** The service stops after 15 minutes with no traffic. The next visit takes about one minute while it starts again.
 - **Reminder workflow.** `.github/workflows/daily-reminder.yml` calls the service every hour, so the service stays awake and keeps its data between calls. This uses about 744 of Render's 750 free instance hours in a 31-day month. Disable the workflow in the Actions tab if you need those hours for other services; without it, the service sleeps and daily bonus reminders are not sent.
 - **No payments in v1.** The client hides the Coin Shop chip packs, the Vault and paid Mega Wheel offers. Test checkout is off in production (`TEST_PURCHASES_ENABLED`), so chip packs cannot be bought.
-- **Sign-in.** Email sign-up works with no keys. Google and Microsoft sign-in stay off until their keys are added.
-- To keep data later, use a paid instance with a disk mounted at `/data` and set `DATA_DIR=/data`.
+- **Sign-in.** Email sign-up works with no keys. Google and Microsoft sign-in stay off until their keys are added. Password reset by email stays off until `RESEND_API_KEY` and `EMAIL_FROM` are set.
+- To keep data, move to a paid instance with a disk mounted at `/data` and set `DATA_DIR=/data` (see Storage).
 
 ## Before a paid launch
 
 Still open after the code changes in this repo:
 
 - **Real payments:** the v1 client has no payment UI: the Coin Shop chip packs, Vault promotions and paid Mega Wheel offers are hidden, while the test-checkout and Vault code stay on the server for tests and later work. The app does not collect or store card data, and it must stay that way. Before you sell chips or spins, restore a payment UI and follow these rules: on iOS and Android, sell digital chips and spins through Apple In-App Purchase and Google Play Billing, and verify each store receipt on the server (App Store Server API, Google Play Developer API) before you grant chips. On the web, use a provider's hosted checkout page (for example Stripe Checkout), so card numbers go straight to the provider and never touch this server. Grant chips only from a signature-verified webhook, once per provider transaction id (a unique index, as `idempotencyKey` does for the test checkout). Take prices and chip amounts only from the server catalog. Store only provider ids and amounts, never card numbers or CVC. Handle refunds and chargebacks by revoking chips. Add the provider's domains to the CSP only if embedded card fields need it. Keep `TEST_PURCHASES_ENABLED` unset; production ignores it. Test checkout shows fixed local price points for 23 currencies (for example $0.99, £0.99, €0.99, ₹99, ¥150) with a currency picker, in the style of app-store price tiers. Choose a provider that accepts play-chip sales in each market.
-- **Email verification and password reset:** email + password and Google sign-in now work. Sending verification or password-reset emails needs an email provider and credentials; add templates and rate limits when you connect one.
+- **Email verification:** password reset emails are ready (set `RESEND_API_KEY`, `EMAIL_FROM` and `APP_URL`; see Password reset email). Login emails are still not verified, so a player can register an address they do not own. Add a verification email before offering features that depend on a trusted address. Accounts with a password are never merged with Google or Microsoft sign-in by email, so an unverified address cannot be used to take over an existing password account.
 - **Push notifications:** Web Push now works for the installed PWA. Notification text and UI strings are translated into every app language. A native store build needs APNs/FCM instead of Web Push. Set your own `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` so subscriptions survive a move between hosts.
-- **Hosting setup:** domain, HTTPS, `TRUST_PROXY=1`, `ALLOWED_ORIGINS`, `APP_URL` (or `GOOGLE_REDIRECT_URI`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_TOKEN`, `SUPPORT_EMAIL`, backup timer, uptime alerts and log shipping are deployment steps.
+- **Hosting setup:** paid always-on instance with a persistent disk mounted at `/data` and `DATA_DIR=/data`, domain, HTTPS, `TRUST_PROXY=1`, `ALLOWED_ORIGINS`, `APP_URL` (or `GOOGLE_REDIRECT_URI`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` (plus optional `EMAIL_LOGO_URL`, `EMAIL_HERO_IMAGE_URL`, `EMAIL_FOOTER_LINE`), `ADMIN_TOKEN`, `SUPPORT_EMAIL`, backup timer with off-server copies, uptime alerts and log shipping are deployment steps.
 - **Multiple app instances:** move from single-node SQLite and in-memory live state to Postgres and a shared Socket.IO adapter (Redis) before running more than one server.
 - **Store packaging:** native wrapper/TWA, in-app purchase for digital chips, and store policy checks for casino-style and random paid items.
 - **Legal review and real-device testing:** have a lawyer review the legal templates and check iOS Safari and Android Chrome (install, background timers, network drops, reconnect).

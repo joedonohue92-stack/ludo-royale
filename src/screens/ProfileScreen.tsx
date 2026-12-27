@@ -58,6 +58,7 @@ interface ProfileScreenProps {
   supportEmail: string;
   googleAuth: boolean;
   microsoftAuth: boolean;
+  passwordResetEnabled: boolean;
   onToggleSound: () => void;
   onProfileChange: (profile: Profile) => void;
   onAccountSession: (profile: Profile, token: string, notice?: string) => void;
@@ -128,6 +129,7 @@ export function ProfileScreen({
   supportEmail,
   googleAuth,
   microsoftAuth,
+  passwordResetEnabled,
   onToggleSound,
   onProfileChange,
   onAccountSession,
@@ -169,12 +171,13 @@ export function ProfileScreen({
   const [restoreError, setRestoreError] = useState('');
   const [exportBusy, setExportBusy] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<'create' | 'signin'>('create');
+  const [authMode, setAuthMode] = useState<'create' | 'signin' | 'forgot'>('create');
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authShowPassword, setAuthShowPassword] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [authSent, setAuthSent] = useState(false);
   const [signOutBusy, setSignOutBusy] = useState(false);
   const [pushState, setPushState] = useState<PushUiState>({
     supported: false,
@@ -318,6 +321,7 @@ export function ProfileScreen({
     setAuthPassword('');
     setAuthShowPassword(false);
     setAuthError('');
+    setAuthSent(false);
     setAuthOpen(true);
   };
 
@@ -326,12 +330,14 @@ export function ProfileScreen({
     setAuthOpen(false);
     setAuthError('');
     setAuthPassword('');
+    setAuthSent(false);
   };
 
-  const switchAuthMode = (mode: 'create' | 'signin') => {
+  const switchAuthMode = (mode: 'create' | 'signin' | 'forgot') => {
     if (authBusy) return;
     setAuthMode(mode);
     setAuthError('');
+    setAuthSent(false);
   };
 
   const submitAuth = async (event: FormEvent) => {
@@ -340,6 +346,20 @@ export function ProfileScreen({
     const email = authEmail.trim();
     if (!email) {
       setAuthError(t('Enter your email address.'));
+      return;
+    }
+    if (authMode === 'forgot') {
+      if (authSent) return;
+      setAuthBusy(true);
+      setAuthError('');
+      try {
+        await api('/api/auth/password/forgot', { method: 'POST', body: { email } });
+        setAuthBusy(false);
+        setAuthSent(true);
+      } catch (error) {
+        setAuthError(t(error instanceof Error ? error.message : 'Could not continue.'));
+        setAuthBusy(false);
+      }
       return;
     }
     if (authPassword.length < 8) {
@@ -1265,64 +1285,76 @@ export function ProfileScreen({
           className="confirm-modal auth-modal"
         >
           <span className="modal-kicker">{t('YOUR ACCOUNT')}</span>
-          <h2>{authMode === 'create' ? t('Create your account') : t('Welcome back')}</h2>
+          <h2>
+            {authMode === 'create'
+              ? t('Create your account')
+              : authMode === 'signin'
+                ? t('Welcome back')
+                : t('Forgot password?')}
+          </h2>
           <p className="confirm-desc">
             {authMode === 'create'
               ? t('Use any email address and a password to keep your chips, level and friends on any device. Your guest progress moves with you.')
-              : t('Sign in with your email and password to open your account on this device.')}
+              : authMode === 'signin'
+                ? t('Sign in with your email and password to open your account on this device.')
+                : t('Enter your email address. We will send you a link to reset your password.')}
           </p>
 
-          <div className="auth-tabs" role="tablist" aria-label={t('Account option')}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={authMode === 'create'}
-              className={`auth-tab ${authMode === 'create' ? 'auth-tab-active' : ''}`}
-              onClick={() => switchAuthMode('create')}
-              disabled={authBusy}
-            >
-              {t('Create account')}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={authMode === 'signin'}
-              className={`auth-tab ${authMode === 'signin' ? 'auth-tab-active' : ''}`}
-              onClick={() => switchAuthMode('signin')}
-              disabled={authBusy}
-            >
-              {t('Sign in')}
-            </button>
-          </div>
+          {authMode !== 'forgot' ? (
+            <>
+              <div className="auth-tabs" role="tablist" aria-label={t('Account option')}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authMode === 'create'}
+                  className={`auth-tab ${authMode === 'create' ? 'auth-tab-active' : ''}`}
+                  onClick={() => switchAuthMode('create')}
+                  disabled={authBusy}
+                >
+                  {t('Create account')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authMode === 'signin'}
+                  className={`auth-tab ${authMode === 'signin' ? 'auth-tab-active' : ''}`}
+                  onClick={() => switchAuthMode('signin')}
+                  disabled={authBusy}
+                >
+                  {t('Sign in')}
+                </button>
+              </div>
 
-          <button
-            type="button"
-            className="btn google-btn btn-block"
-            onClick={() => void startProvider('google')}
-            disabled={authBusy || !googleAuth}
-          >
-            <GoogleGlyph /> {t('Continue with Google')}
-          </button>
-          {!googleAuth ? (
-            <p className="fine-print auth-google-note">{t('Google sign-in is not available on this server yet.')}</p>
-          ) : null}
-          <button
-            type="button"
-            className="btn microsoft-btn btn-block"
-            onClick={() => void startProvider('microsoft')}
-            disabled={authBusy || !microsoftAuth}
-          >
-            <MicrosoftGlyph /> {t('Continue with Microsoft')}
-          </button>
-          {!microsoftAuth ? (
-            <p className="fine-print auth-google-note">
-              {t('Microsoft sign-in is not available on this server yet. Email works with every provider.')}
-            </p>
-          ) : null}
+              <button
+                type="button"
+                className="btn google-btn btn-block"
+                onClick={() => void startProvider('google')}
+                disabled={authBusy || !googleAuth}
+              >
+                <GoogleGlyph /> {t('Continue with Google')}
+              </button>
+              {!googleAuth ? (
+                <p className="fine-print auth-google-note">{t('Google sign-in is not available on this server yet.')}</p>
+              ) : null}
+              <button
+                type="button"
+                className="btn microsoft-btn btn-block"
+                onClick={() => void startProvider('microsoft')}
+                disabled={authBusy || !microsoftAuth}
+              >
+                <MicrosoftGlyph /> {t('Continue with Microsoft')}
+              </button>
+              {!microsoftAuth ? (
+                <p className="fine-print auth-google-note">
+                  {t('Microsoft sign-in is not available on this server yet. Email works with every provider.')}
+                </p>
+              ) : null}
 
-          <div className="auth-or" aria-hidden="true">
-            <span>{t('or use any email address')}</span>
-          </div>
+              <div className="auth-or" aria-hidden="true">
+                <span>{t('or use any email address')}</span>
+              </div>
+            </>
+          ) : null}
 
           <form className="auth-form" onSubmit={submitAuth}>
             <label className="auth-label" htmlFor="auth-email">
@@ -1342,53 +1374,97 @@ export function ProfileScreen({
               maxLength={254}
               autoFocus
             />
-            <label className="auth-label" htmlFor="auth-password">
-              {t('Password')}
-            </label>
-            <div className="auth-password-wrap">
-              <input
-                id="auth-password"
-                type={authShowPassword ? 'text' : 'password'}
-                className="text-input"
-                value={authPassword}
-                onChange={(event) => setAuthPassword(event.target.value)}
-                placeholder={authMode === 'create' ? t('At least 8 characters') : t('Your password')}
-                autoComplete={authMode === 'create' ? 'new-password' : 'current-password'}
-                minLength={8}
-                maxLength={128}
-              />
-              <button
-                type="button"
-                className="auth-eye"
-                onClick={() => setAuthShowPassword((value) => !value)}
-                aria-label={authShowPassword ? t('Hide password') : t('Show password')}
-              >
-                {authShowPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-            {authMode === 'create' ? (
-              <p className="auth-hint">
-                {t('Works with any email provider. Use at least 8 characters and a password you do not use elsewhere.')}
-              </p>
+            {authMode !== 'forgot' ? (
+              <>
+                <label className="auth-label" htmlFor="auth-password">
+                  {t('Password')}
+                </label>
+                <div className="auth-password-wrap">
+                  <input
+                    id="auth-password"
+                    type={authShowPassword ? 'text' : 'password'}
+                    className="text-input"
+                    value={authPassword}
+                    onChange={(event) => setAuthPassword(event.target.value)}
+                    placeholder={authMode === 'create' ? t('At least 8 characters') : t('Your password')}
+                    autoComplete={authMode === 'create' ? 'new-password' : 'current-password'}
+                    minLength={8}
+                    maxLength={128}
+                  />
+                  <button
+                    type="button"
+                    className="auth-eye"
+                    onClick={() => setAuthShowPassword((value) => !value)}
+                    aria-label={authShowPassword ? t('Hide password') : t('Show password')}
+                  >
+                    {authShowPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                {authMode === 'create' ? (
+                  <p className="auth-hint">
+                    {t('Works with any email provider. Use at least 8 characters and a password you do not use elsewhere.')}
+                  </p>
+                ) : null}
+                {authMode === 'signin' ? (
+                  <div className="auth-forgot-row">
+                    <button
+                      type="button"
+                      className="auth-forgot-btn"
+                      onClick={() => switchAuthMode('forgot')}
+                      disabled={authBusy || !passwordResetEnabled}
+                    >
+                      {t('Forgot password?')}
+                    </button>
+                  </div>
+                ) : null}
+                {authMode === 'signin' && !passwordResetEnabled ? (
+                  <p className="fine-print auth-forgot-note">
+                    {t('Password reset by email is not available on this server yet.')}
+                  </p>
+                ) : null}
+              </>
             ) : null}
             {authError ? (
               <p className="form-error" role="alert">
                 {authError}
               </p>
             ) : null}
-            <button type="submit" className="btn btn-gold btn-block btn-lg" disabled={authBusy}>
-              {authBusy ? t('Please wait…') : authMode === 'create' ? t('Create account') : t('Sign in')}
-            </button>
+            {authMode === 'forgot' && authSent ? (
+              <p className="auth-sent" role="status">
+                {t('If an account exists for that email, we sent a reset link. Check your inbox and spam folder. The link works for 30 minutes.')}
+              </p>
+            ) : (
+              <button type="submit" className="btn btn-gold btn-block btn-lg" disabled={authBusy}>
+                {authBusy
+                  ? t('Please wait…')
+                  : authMode === 'create'
+                    ? t('Create account')
+                    : authMode === 'signin'
+                      ? t('Sign in')
+                      : t('Send reset link')}
+              </button>
+            )}
           </form>
 
-          <button
-            type="button"
-            className="btn btn-ghost btn-block auth-later"
-            onClick={closeAuth}
-            disabled={authBusy}
-          >
-            {t('Not now')}
-          </button>
+          {authMode === 'forgot' ? (
+            <button
+              type="button"
+              className="btn btn-ghost btn-block auth-later"
+              onClick={() => switchAuthMode('signin')}
+              disabled={authBusy}
+            >
+              {t('Back to sign in')}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-ghost btn-block auth-later"
+              onClick={closeAuth}
+              disabled={authBusy}
+            >
+              {t('Not now')}
+            </button>
+          )}
           <p className="fine-print center-fineprint">
             {t('By continuing you agree to the Terms of Use and Privacy Policy in Profile. We use your email only for sign-in and account support.')}
           </p>

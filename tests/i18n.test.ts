@@ -33,7 +33,11 @@ const NEW_KEYS = [
   'Killer: jumped counters leave the game. Most counters home wins; ties go to the most jumps.',
   'Invite at least one friend to start.',
   'Not enough chips for this table.',
-  'Not enough chips.'
+  'Not enough chips.',
+  'Password reset by email is not available on this server yet.',
+  'Too many password reset requests. Please wait a few minutes and try again.',
+  'Too many password reset attempts. Please wait a few minutes and try again.',
+  'That password reset link is not valid or has expired. Request a new one.'
 ];
 
 test('every language has the same keys and no empty value', () => {

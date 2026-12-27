@@ -90,9 +90,12 @@ import type {
   TableTier
 } from '../shared/types';
 import {
+  clearPasswordResets,
   closeDb,
+  consumePasswordReset,
   createModerator,
   createModeratorSession,
+  createPasswordReset,
   createProfile,
   dbHealthy,
   deleteModerator,
@@ -151,6 +154,8 @@ import {
   transaction
 } from './db';
 import type { ProfileRecord, ReportStatus, StoredReport } from './db';
+import { EMAIL_BRANDING, EMAIL_ENABLED, sendEmail } from './email';
+import { renderPasswordResetEmail } from './emailTemplates/passwordReset';
 import {
   generateVapidKeys,
   isValidVapidPair,
@@ -211,6 +216,9 @@ const MICROSOFT_TENANT_ID = /^[A-Za-z0-9.-]{1,64}$/.test(MICROSOFT_TENANT_RAW)
 const APP_URL = (process.env.APP_URL ?? process.env.RENDER_EXTERNAL_URL ?? '').trim().replace(/\/+$/, '');
 const GOOGLE_AUTH_ENABLED = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 const MICROSOFT_AUTH_ENABLED = Boolean(MICROSOFT_CLIENT_ID && MICROSOFT_CLIENT_SECRET);
+/** Password reset links work once and expire after 30 minutes. */
+const PASSWORD_RESET_TTL_MINUTES = 30;
+const PASSWORD_RESET_TTL_MS = PASSWORD_RESET_TTL_MINUTES * 60 * 1000;
 
 function logEvent(event: string, data: Record<string, unknown> = {}): void {
   console.log(JSON.stringify({ ts: new Date().toISOString(), event, ...data }));
@@ -545,6 +553,7 @@ app.get('/api/config', (_req, res) => {
     supportEmail: SUPPORT_EMAIL,
     googleAuth: GOOGLE_AUTH_ENABLED,
     microsoftAuth: MICROSOFT_AUTH_ENABLED,
+    passwordResetEnabled: EMAIL_ENABLED,
     pushEnabled: Boolean(VAPID),
     vapidPublicKey: VAPID?.publicKey ?? '',
     lobbyAd: LOBBY_AD
@@ -1684,6 +1693,96 @@ app.post('/api/auth/microsoft/exchange', requireAuth, (req, res) => {
   const session = authSessionForDevice(currentRecord, currentToken, target);
   if (target.id !== currentRecord.id) logEvent('account.microsoft.signin', { profileId: target.id });
   res.json(session);
+});
+
+/* ---------------------------- Password reset ----------------------------- */
+
+/** Public base URL for links in emails. */
+function publicBaseUrl(req: express.Request): string {
+  if (APP_URL) return APP_URL;
+  return `${req.protocol}://${req.get('host')}`;
+}
+
+/** Email a one-time password reset link. The answer is the same for every address. */
+app.post('/api/auth/password/forgot', async (req, res) => {
+  if (!EMAIL_ENABLED) {
+    res.status(503).json({ error: 'Password reset by email is not available on this server yet.' });
+    return;
+  }
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!takeRate(`forgot-ip:${ip}`, 10, 15 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many password reset requests. Please wait a few minutes and try again.' });
+    return;
+  }
+  const emailCheck = validateEmail(req.body?.email);
+  if (!emailCheck.ok) {
+    res.status(400).json({ error: emailCheck.error });
+    return;
+  }
+  if (!takeRate(`forgot-email:${emailCheck.email}`, 5, 15 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many password reset requests. Please wait a few minutes and try again.' });
+    return;
+  }
+  const record = findProfileByEmail(emailCheck.email);
+  if (record) {
+    const token = crypto.randomBytes(32).toString('hex');
+    createPasswordReset(record.id, hashToken(token), PASSWORD_RESET_TTL_MS);
+    const resetUrl = `${publicBaseUrl(req)}/?reset_password=${encodeURIComponent(token)}`;
+    const mail = renderPasswordResetEmail({
+      resetUrl,
+      expiresMinutes: PASSWORD_RESET_TTL_MINUTES,
+      logoUrl: EMAIL_BRANDING.logoUrl,
+      heroImageUrl: EMAIL_BRANDING.heroImageUrl,
+      footerLine: EMAIL_BRANDING.footerLine,
+      supportEmail: SUPPORT_EMAIL
+    });
+    const sent = await sendEmail({ to: emailCheck.email, ...mail });
+    if (sent.ok) {
+      logEvent('account.password.reset.sent', { profileId: record.id });
+    } else {
+      logEvent('account.password.reset.send_failed', {
+        profileId: record.id,
+        status: sent.status ?? 0,
+        reason: sent.error ?? 'unknown'
+      });
+    }
+  } else {
+    logEvent('account.password.reset.requested', { found: false });
+  }
+  // Same answer for known and unknown addresses, so the route cannot test which emails have accounts.
+  res.json({ ok: true });
+});
+
+/** Set a new password from a one-time reset link. Signs out every other device. */
+app.post('/api/auth/password/reset', (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!takeRate(`reset-ip:${ip}`, 20, 15 * 60 * 1000)) {
+    res.status(429).json({ error: 'Too many password reset attempts. Please wait a few minutes and try again.' });
+    return;
+  }
+  const token = typeof req.body?.token === 'string' ? req.body.token.trim() : '';
+  if (!/^[0-9a-f]{64}$/i.test(token)) {
+    res.status(400).json({ error: 'That password reset link is not valid or has expired. Request a new one.' });
+    return;
+  }
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  const passwordError = validateNewPassword(password);
+  if (passwordError) {
+    res.status(400).json({ error: passwordError });
+    return;
+  }
+  const profileId = consumePasswordReset(hashToken(token));
+  const record = profileId ? getRecord(profileId) : undefined;
+  if (!record) {
+    res.status(400).json({ error: 'That password reset link is not valid or has expired. Request a new one.' });
+    return;
+  }
+  record.passwordHash = hashPassword(password);
+  const newToken = rotateSessionToken(record);
+  clearPasswordResets(record.id);
+  notifyAccountMoved(record.id);
+  logEvent('account.password.reset', { profileId: record.id });
+  res.json({ profile: publicProfile(record), token: newToken });
 });
 
 /* --------------------------- Account recovery ---------------------------- */

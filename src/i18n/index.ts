@@ -12,6 +12,7 @@ import gu from './gu';
 import kn from './kn';
 import ml from './ml';
 import pa from './pa';
+import { PASSWORD_RESET_DICTS } from './passwordReset';
 
 export type { Dict, Vars };
 
@@ -49,18 +50,18 @@ export const LANGUAGES: { code: Lang; label: string; htmlLang: string }[] = [
 
 /** One merged dictionary per language. English is the key itself. */
 export const DICTS: Record<Exclude<Lang, 'en'>, Dict> = {
-  es,
-  fr,
-  pt,
-  hi,
-  bn,
-  mr,
-  te,
-  ta,
-  gu,
-  kn,
-  ml,
-  pa
+  es: { ...es, ...PASSWORD_RESET_DICTS.es },
+  fr: { ...fr, ...PASSWORD_RESET_DICTS.fr },
+  pt: { ...pt, ...PASSWORD_RESET_DICTS.pt },
+  hi: { ...hi, ...PASSWORD_RESET_DICTS.hi },
+  bn: { ...bn, ...PASSWORD_RESET_DICTS.bn },
+  mr: { ...mr, ...PASSWORD_RESET_DICTS.mr },
+  te: { ...te, ...PASSWORD_RESET_DICTS.te },
+  ta: { ...ta, ...PASSWORD_RESET_DICTS.ta },
+  gu: { ...gu, ...PASSWORD_RESET_DICTS.gu },
+  kn: { ...kn, ...PASSWORD_RESET_DICTS.kn },
+  ml: { ...ml, ...PASSWORD_RESET_DICTS.ml },
+  pa: { ...pa, ...PASSWORD_RESET_DICTS.pa }
 };
 
 const STORAGE_KEY = 'ludo_royale_lang';

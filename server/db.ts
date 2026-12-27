@@ -166,6 +166,14 @@ sqlite.exec(`
     created_at INTEGER NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS password_resets (
+    token_hash TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS password_resets_profile_idx ON password_resets(profile_id);
+
   CREATE TABLE IF NOT EXISTS auth_identities (
     provider TEXT NOT NULL,
     identifier TEXT NOT NULL,
@@ -301,6 +309,15 @@ const stmtInsertRecovery = sqlite.prepare(
 const stmtDeleteRecoveryByProfile = sqlite.prepare('DELETE FROM recovery_codes WHERE profile_id = ?');
 const stmtGetRecovery = sqlite.prepare('SELECT profile_id FROM recovery_codes WHERE code_hash = ?');
 const stmtGetRecoveryByProfile = sqlite.prepare('SELECT profile_id FROM recovery_codes WHERE profile_id = ?');
+const stmtDeleteExpiredPasswordResets = sqlite.prepare('DELETE FROM password_resets WHERE expires_at <= ?');
+const stmtDeletePasswordResetsByProfile = sqlite.prepare('DELETE FROM password_resets WHERE profile_id = ?');
+const stmtGetPasswordReset = sqlite.prepare(
+  'SELECT profile_id, expires_at FROM password_resets WHERE token_hash = ?'
+);
+const stmtDeletePasswordReset = sqlite.prepare('DELETE FROM password_resets WHERE token_hash = ?');
+const stmtInsertPasswordReset = sqlite.prepare(
+  'INSERT INTO password_resets (token_hash, profile_id, created_at, expires_at) VALUES (?, ?, ?, ?)'
+);
 const stmtGetIdentityProfile = sqlite.prepare(
   'SELECT profile_id FROM auth_identities WHERE provider = ? AND identifier = ?'
 );
@@ -820,6 +837,37 @@ export function recoveryCodeLength(): number {
   return RECOVERY_LENGTH;
 }
 
+/* ---------------------------- Password reset ----------------------------- */
+
+/** Store one new reset token hash for a profile. Older tokens for that profile stop working. */
+export function createPasswordReset(profileId: string, tokenHash: string, ttlMs: number): void {
+  const now = Date.now();
+  const expiresAt = now + Math.max(1000, ttlMs);
+  transaction(() => {
+    stmtDeleteExpiredPasswordResets.run(now);
+    stmtDeletePasswordResetsByProfile.run(profileId);
+    stmtInsertPasswordReset.run(tokenHash, profileId, now, expiresAt);
+  });
+}
+
+/** Use a reset token once. Returns the profile id while the token is valid and not expired. */
+export function consumePasswordReset(tokenHash: string): string | undefined {
+  return transaction(() => {
+    const row = stmtGetPasswordReset.get(tokenHash) as
+      | { profile_id: string; expires_at: number }
+      | undefined;
+    if (!row) return undefined;
+    stmtDeletePasswordReset.run(tokenHash);
+    if (row.expires_at <= Date.now()) return undefined;
+    return row.profile_id;
+  });
+}
+
+/** Drop every reset token for a profile, for example after a password change. */
+export function clearPasswordResets(profileId: string): void {
+  stmtDeletePasswordResetsByProfile.run(profileId);
+}
+
 /** Issue a new session token and invalidate the old one. */
 export function rotateSessionToken(record: ProfileRecord): string {
   const token = crypto.randomBytes(32).toString('hex');
@@ -1148,6 +1196,7 @@ export function deleteProfile(id: string): boolean {
     stmtDeleteReports.run(id, id);
     stmtDeletePurchases.run(id);
     stmtDeleteRecoveryByProfile.run(id);
+    stmtDeletePasswordResetsByProfile.run(id);
     stmtDeleteProfileIdentities.run(id);
     stmtDeleteAllPush.run(id);
     stmtDeleteProfile.run(id);

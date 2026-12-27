@@ -1620,14 +1620,173 @@ test('email sign-up, sign-in, guest progress and sign-out', async (t) => {
   });
   assert.equal(guestSignOut.status, 400);
 
-  // Google sign-in is off without keys.
-  const config = (await (await fetch(`${server.url}/api/config`)).json()) as { googleAuth: boolean };
+  // Google sign-in and email password reset are off without keys.
+  const config = (await (await fetch(`${server.url}/api/config`)).json()) as {
+    googleAuth: boolean;
+    passwordResetEnabled: boolean;
+  };
   assert.equal(config.googleAuth, false);
+  assert.equal(config.passwordResetEnabled, false);
+  const forgotOff = await fetch(`${server.url}/api/auth/password/forgot`, {
+    method: 'POST',
+    headers: jsonHeaders,
+    body: JSON.stringify({ email: 'player@example.com' })
+  });
+  assert.equal(forgotOff.status, 503);
+  assert.match(((await forgotOff.json()) as { error: string }).error, /not available on this server yet/i);
   const googleStart = await fetch(`${server.url}/api/auth/google/start`, {
     method: 'POST',
     headers: { 'x-session-token': guest.token }
   });
   assert.equal(googleStart.status, 503);
+});
+
+test('password reset emails a one-time link and changes the password', async (t) => {
+  const mails: Array<{
+    headers: http.IncomingHttpHeaders;
+    body: { from: string; to: string[]; subject: string; html: string; text: string; reply_to?: string };
+  }> = [];
+  const mailServer = http.createServer((req, res) => {
+    let raw = '';
+    req.on('data', (chunk) => (raw += chunk));
+    req.on('end', () => {
+      mails.push({ headers: req.headers, body: JSON.parse(raw) });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ id: 'test-email' }));
+    });
+  });
+  await new Promise<void>((resolve) => mailServer.listen(0, '127.0.0.1', () => resolve()));
+  t.after(() => new Promise<void>((resolve) => mailServer.close(() => resolve())));
+  const mailPort = (mailServer.address() as AddressInfo).port;
+
+  const server = await startServer({
+    RESEND_API_KEY: 're_test_key',
+    EMAIL_FROM: 'Ludo Royale <no-reply@example.com>',
+    EMAIL_REPLY_TO: 'support@example.com',
+    EMAIL_LOGO_URL: 'https://cdn.example.com/logo.png',
+    EMAIL_HERO_IMAGE_URL: 'https://cdn.example.com/hero.png',
+    EMAIL_FOOTER_LINE: 'Ludo Royale Ltd, 1 Example Street',
+    SUPPORT_EMAIL: 'help@example.com',
+    APP_URL: 'https://play.example.com',
+    EMAIL_API_URL: `http://127.0.0.1:${mailPort}/emails`
+  });
+  t.after(() => server.stop());
+
+  const jsonHeaders = { 'Content-Type': 'application/json' };
+  const post = (pathname: string, body: unknown) =>
+    fetch(`${server.url}${pathname}`, { method: 'POST', headers: jsonHeaders, body: JSON.stringify(body) });
+
+  const config = (await (await fetch(`${server.url}/api/config`)).json()) as { passwordResetEnabled: boolean };
+  assert.equal(config.passwordResetEnabled, true);
+
+  const owner = await createSession(server.url);
+  const other = await createSession(server.url);
+  const register = await fetch(`${server.url}/api/auth/email/register`, {
+    method: 'POST',
+    headers: { ...jsonHeaders, 'x-session-token': owner.token },
+    body: JSON.stringify({ email: 'reset@example.com', password: 'old-password-1' })
+  });
+  assert.equal(register.status, 200, await register.clone().text());
+
+  // Unknown address: same answer as a known address, and no email.
+  const unknown = await post('/api/auth/password/forgot', { email: 'nobody@example.com' });
+  assert.equal(unknown.status, 200);
+  assert.deepEqual(await unknown.json(), { ok: true });
+  assert.equal(mails.length, 0);
+  assert.equal((await post('/api/auth/password/forgot', { email: 'not-an-email' })).status, 400);
+
+  // Known address: same answer, one email with the reset link and all template slots.
+  const known = await post('/api/auth/password/forgot', { email: 'RESET@example.com' });
+  assert.equal(known.status, 200);
+  assert.deepEqual(await known.json(), { ok: true });
+  assert.equal(mails.length, 1);
+  const mail = mails[0]!;
+  assert.equal(mail.headers.authorization, 'Bearer re_test_key');
+  assert.equal(mail.headers['user-agent'], 'LudoRoyale/1.0');
+  assert.equal(mail.body.from, 'Ludo Royale <no-reply@example.com>');
+  assert.deepEqual(mail.body.to, ['reset@example.com']);
+  assert.equal(mail.body.subject, 'Reset your Ludo Royale password');
+  assert.equal(mail.body.reply_to, 'support@example.com');
+  assert.ok(mail.body.html.includes('https://cdn.example.com/logo.png'));
+  assert.ok(mail.body.html.includes('https://cdn.example.com/hero.png'));
+  assert.ok(mail.body.html.includes('Ludo Royale Ltd, 1 Example Street'));
+  assert.ok(mail.body.html.includes('help@example.com'));
+  const linkMatch = mail.body.text.match(/https:\/\/play\.example\.com\/\?reset_password=([0-9a-f]{64})/);
+  assert.ok(linkMatch, mail.body.text);
+  const token = linkMatch![1]!;
+  assert.ok(mail.body.html.includes(`https://play.example.com/?reset_password=${token}`));
+
+  // Only the hash is stored. Add an expired token to check that old links fail.
+  const expired = crypto.randomBytes(32).toString('hex');
+  const sha256 = (value: string) => crypto.createHash('sha256').update(value).digest('hex');
+  const db = new DatabaseSync(path.join(server.dataDir, 'ludo.sqlite'));
+  try {
+    const rows = db.prepare('SELECT token_hash FROM password_resets').all() as Array<{ token_hash: string }>;
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]!.token_hash, sha256(token));
+    assert.notEqual(rows[0]!.token_hash, token);
+    db.prepare(
+      'INSERT INTO password_resets (token_hash, profile_id, created_at, expires_at) VALUES (?, ?, ?, ?)'
+    ).run(sha256(expired), owner.profile.id, Date.now() - 60_000, Date.now() - 1000);
+  } finally {
+    db.close();
+  }
+  const expiredRes = await post('/api/auth/password/reset', { token: expired, password: 'new-password-1' });
+  assert.equal(expiredRes.status, 400);
+  assert.match(((await expiredRes.json()) as { error: string }).error, /not valid or has expired/i);
+
+  // Bad links and weak passwords are rejected, and the valid link still works afterwards.
+  assert.equal((await post('/api/auth/password/reset', { token: 'ab', password: 'new-password-1' })).status, 400);
+  assert.equal((await post('/api/auth/password/reset', { token, password: 'short' })).status, 400);
+  assert.equal((await getProfile(server.url, owner.token)).status, 200);
+
+  // Valid reset: new session, old session and old password stop working.
+  const reset = await post('/api/auth/password/reset', { token, password: 'new-password-1' });
+  assert.equal(reset.status, 200, await reset.clone().text());
+  const after = (await reset.json()) as {
+    profile: { id: string; email: string | null; hasPassword: boolean };
+    token: string;
+  };
+  assert.equal(after.profile.id, owner.profile.id);
+  assert.equal(after.profile.email, 'reset@example.com');
+  assert.equal(after.profile.hasPassword, true);
+  assert.notEqual(after.token, owner.token);
+  assert.equal((await getProfile(server.url, owner.token)).status, 401);
+  assert.equal((await getProfile(server.url, after.token)).status, 200);
+
+  // Email sign-in always starts from a guest device session.
+  const login = async (email: string, password: string) => {
+    const device = await createSession(server.url);
+    const res = await fetch(`${server.url}/api/auth/email/login`, {
+      method: 'POST',
+      headers: { ...jsonHeaders, 'x-session-token': device.token },
+      body: JSON.stringify({ email, password })
+    });
+    return res;
+  };
+
+  // The link is single use.
+  assert.equal((await post('/api/auth/password/reset', { token, password: 'new-password-2' })).status, 400);
+  assert.equal((await login('reset@example.com', 'old-password-1')).status, 401);
+  const newLogin = await login('reset@example.com', 'new-password-1');
+  assert.equal(newLogin.status, 200, await newLogin.clone().text());
+  assert.equal(((await newLogin.json()) as { profile: { id: string } }).profile.id, owner.profile.id);
+  assert.equal((await getProfile(server.url, after.token)).status, 401, 'another device signing in signs out the old session');
+
+  // A new request replaces the older link.
+  assert.equal((await post('/api/auth/password/forgot', { email: 'reset@example.com' })).status, 200);
+  assert.equal((await post('/api/auth/password/forgot', { email: 'reset@example.com' })).status, 200);
+  assert.equal(mails.length, 3);
+  const firstToken = mails[1]!.body.text.match(/\?reset_password=([0-9a-f]{64})/)![1]!;
+  const secondToken = mails[2]!.body.text.match(/\?reset_password=([0-9a-f]{64})/)![1]!;
+  assert.equal((await post('/api/auth/password/reset', { token: firstToken, password: 'new-password-3' })).status, 400);
+  const secondUse = await post('/api/auth/password/reset', { token: secondToken, password: 'new-password-3' });
+  assert.equal(secondUse.status, 200, await secondUse.clone().text());
+  assert.equal((await login('reset@example.com', 'new-password-1')).status, 401);
+  assert.equal((await login('reset@example.com', 'new-password-3')).status, 200);
+
+  // The other account was not touched.
+  assert.equal((await getProfile(server.url, other.token)).status, 200);
 });
 
 test('Google sign-in start builds the OAuth URL when keys are set', async (t) => {
