@@ -3300,7 +3300,8 @@ test('Killer private rooms and pass-and-play are human-only and start in Killer 
 test('a Killer game ends when every counter is home or removed and ranks by jumps after home counters', async (t) => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-killer-end-'));
   const port = await freePort();
-  const env = { DISCONNECT_GRACE_MS: '20000' };
+  // Slow auto-play so the two players can reconnect before the offline seat moves.
+  const env = { DISCONNECT_GRACE_MS: '20000', BOT_PACE: '10' };
   let server = await startServer(env, { dataDir, port });
   t.after(async () => {
     await server.stop();
@@ -3386,7 +3387,7 @@ test('a Killer game ends when every counter is home or removed and ranks by jump
   const resumedB = await emitAck<Ack & { state?: GameState }>(sb, 'game:resume');
   assert.equal(resumedA.ok, true, server.logs());
   assert.equal(resumedB.ok, true, server.logs());
-  assert.equal(resumedA.state?.id, state.id);
+  assert.equal(resumedA.state?.id, state.id, `${JSON.stringify({ resumedA, resumedB })}\n${server.logs()}`);
   await sleep(60);
 
   const endA = waitForEvent<GameEndPayload>(sa, 'game:end', undefined, 4000);

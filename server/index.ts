@@ -778,7 +778,7 @@ app.post('/api/store/buy', requireAuth, (req, res) => {
     return;
   }
   if (record.chips < item.priceChips) {
-    res.status(400).json({ error: 'Not enough chips. Visit the Coin Shop to top up.' });
+    res.status(400).json({ error: 'Not enough chips.' });
     return;
   }
   transaction(() => {
@@ -3886,7 +3886,7 @@ function startQuickMatch(tierId: string, mode: GameMode): void {
     else if (isSuspendedRecord(record)) error = suspensionError(record);
     else if (hasActiveGame(record.id)) error = 'You are already in a game.';
     else if (record.level < tier.minLevel) error = `Reach level ${tier.minLevel} to play at the ${tier.name}.`;
-    else if (record.chips < tier.entry) error = 'Not enough chips for this table. Top up in the Coin Shop.';
+    else if (record.chips < tier.entry) error = 'Not enough chips for this table.';
 
     if (!sock) continue;
     if (error || !record) {
@@ -4016,7 +4016,7 @@ io.on('connection', (socket) => {
       return respond(ack, { ok: false, error: `Reach level ${tier.minLevel} to play at the ${tier.name}.` });
     }
     if (record.chips < tier.entry) {
-      return respond(ack, { ok: false, error: 'Not enough chips for this table. Top up in the Coin Shop.' });
+      return respond(ack, { ok: false, error: 'Not enough chips for this table.' });
     }
 
     leaveRoomsForProfile(profileId);

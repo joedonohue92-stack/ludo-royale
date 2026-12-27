@@ -14,8 +14,10 @@ const server: Dict = {
   'That table is filling. Try again in a moment.': 'ਉਹ ਟੇਬਲ ਭਰ ਰਿਹਾ ਹੈ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
   'You are not seated at this table.': 'ਤੁਸੀਂ ਇਸ ਟੇਬਲ ਤੇ ਨਹੀਂ ਬੈਠੇ ਹੋ।',
   'It is not your turn.': 'ਹੁਣ ਤੁਹਾਡੀ ਵਾਰੀ ਨਹੀਂ ਹੈ।',
+  'Not enough chips for this table.': 'ਇਸ ਟੇਬਲ ਲਈ ਲੋੜੀਂਦੇ ਚਿਪਸ ਨਹੀਂ ਹਨ।',
   'Not enough chips for this table. Top up in the Coin Shop.':
     'ਇਸ ਟੇਬਲ ਲਈ ਲੋੜੀਂਦੇ ਚਿਪਸ ਨਹੀਂ ਹਨ। ਕੋਇਨ ਸ਼ੌਪ ਤੋਂ ਚਿਪਸ ਜੋੜੋ।',
+  'Not enough chips.': 'ਲੋੜੀਂਦੇ ਚਿਪਸ ਨਹੀਂ ਹਨ।',
   'Not enough chips. Visit the Coin Shop to top up.': 'ਲੋੜੀਂਦੇ ਚਿਪਸ ਨਹੀਂ ਹਨ। ਚਿਪਸ ਜੋੜਨ ਲਈ ਕੋਇਨ ਸ਼ੌਪ ਤੇ ਜਾਓ।',
   'One message at a time.': 'ਇੱਕ ਵਾਰ ਵਿੱਚ ਇੱਕ ਹੀ ਸੁਨੇਹਾ।',
   'Profile not found.': 'ਪ੍ਰੋਫ਼ਾਈਲ ਨਹੀਂ ਮਿਲੀ।',

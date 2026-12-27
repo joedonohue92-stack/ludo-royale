@@ -44,6 +44,7 @@ const dict: Dict = {
   'Private rooms are free. No entry fee and no XP or chip rewards.':
     'தனிப்பட்ட அறைகள் இலவசம். நுழைவுக் கட்டணம் இல்லை, XP அல்லது சிப் வெகுமதிகள் இல்லை.',
   'Reach level {level} to open this table.': 'இந்த டேபிளைத் திறக்க நிலை {level} ஐ எட்டவும்.',
+  'Not enough chips for this table.': 'இந்த டேபிளுக்கு போதுமான சிப்ஸ் இல்லை.',
   'Not enough chips for this table. Tap your balance to top up.':
     'இந்த டேபிளுக்கு போதுமான சிப்ஸ் இல்லை. மேலும் சேர்க்க உங்கள் இருப்பைத் தட்டவும்.',
   'Have a room code?': 'அறை குறியீடு உள்ளதா?',
@@ -77,6 +78,7 @@ const dict: Dict = {
   'Buy any chip pack to open the Vault collection.':
     'வால்ட் தொகுப்பைத் திறக்க ஏதேனும் சிப் பேக்கை வாங்கவும்.',
   'Reach level {level} to unlock {item}.': '{item} ஐத் திறக்க நிலை {level} ஐ எட்டவும்.',
+  'Not enough chips.': 'போதுமான சிப்ஸ் இல்லை.',
   'Not enough chips. Pick a chip pack to top up your stack.':
     'போதுமான சிப்ஸ் இல்லை. உங்கள் இருப்பை நிரப்ப ஒரு சிப் பேக்கைத் தேர்ந்தெடுக்கவும்.',
   Equipped: 'பொருத்தப்பட்டது',
@@ -140,6 +142,7 @@ const dict: Dict = {
   'Invite a friend to join this Killer table.': 'இந்த கில்லர் மேசைக்கு நண்பரை அழைக்கவும்.',
   'Invite at least one friend to start.': 'தொடங்க குறைந்தது ஒரு நண்பரை அழைக்கவும்.',
   'Most counters home wins. Ties go to the most jumps.': 'வீட்டில் அதிக காய்கள் உள்ளவர் வெற்றி பெறுவார். சமநிலை என்றால் அதிக கேப்சர்கள் உள்ளவர் வெற்றி பெறுவார்.',
+  '{home}/4 tokens home · {jumps} jump': '{home}/4 காய்கள் வீட்டில் · {jumps} கேப்சர்',
   '{home}/4 tokens home · {jumps} jumps': '{home}/4 காய்கள் வீட்டில் · {jumps} கேப்சர்கள்',
   OUT: 'வெளியே',
 };

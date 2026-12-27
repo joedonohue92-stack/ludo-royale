@@ -1738,10 +1738,15 @@ export function GameScreen({
                   </strong>
                   <small>
                     {endData.state.mode === 'killer'
-                      ? t('{home}/4 tokens home · {jumps} jumps', {
-                          home: standing.finished,
-                          jumps: standing.jumps ?? 0
-                        })
+                      ? (standing.jumps ?? 0) === 1
+                        ? t('{home}/4 tokens home · {jumps} jump', {
+                            home: standing.finished,
+                            jumps: standing.jumps ?? 0
+                          })
+                        : t('{home}/4 tokens home · {jumps} jumps', {
+                            home: standing.finished,
+                            jumps: standing.jumps ?? 0
+                          })
                       : t('{home}/4 tokens home', { home: standing.finished })}
                   </small>
                 </div>

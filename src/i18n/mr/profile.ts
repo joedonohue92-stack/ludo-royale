@@ -153,6 +153,15 @@ const dict: Dict = {
   'PRIVACY POLICY': 'गोपनीयता धोरण',
   'TERMS OF USE': 'वापरण्याच्या अटी',
 
+  'Free-play rules and fair play.': 'मोफत खेळाचे नियम आणि निष्पक्ष खेळ.',
+  'Erase your profile, stats, friends and sign-in details.':
+    'तुमची प्रोफाइल, आकडेवारी, मित्र आणि साइन-इन तपशील पुसून टाका.',
+  'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status and dice fairness history.':
+    'Ludo Royale हे या डिव्हाइसवर साठवलेले पाहुणे खाते वापरते, किंवा तुम्ही जोडलेल्या ईमेल पत्त्यासह खाते वापरते. आम्ही यादृच्छिक खाते आयडी, तुमचे दाखवण्याचे नाव, खेळाची आकडेवारी, मित्र, ब्लॉक केलेले खेळाडू, चिप्स, कॉस्मेटिक वस्तू, दैनिक बक्षिसाची स्थिती आणि फास्याची निष्पक्षता इतिहास साठवतो.',
+  'Ludo Royale is a free-play, play-chips-only game. Chips and cosmetics have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale हा मोफत, फक्त खेळाच्या चिप्सचा खेळ आहे. चिप्स आणि कॉस्मेटिक वस्तूंना रोख मूल्य नाही आणि ते पैशात बदलता येत नाहीत. तुम्ही पाहुणे म्हणून खेळू शकता किंवा तुमची प्रगती ठेवण्यासाठी ईमेल, Google साइन-इन किंवा Microsoft साइन-इन जोडू शकता.',
+  'This erases your profile, stats, chips, cosmetics, friends, blocked list and sign-in details. It cannot be undone. Any game you are in will hand your seat to a bot.':
+    'यामुळे तुमची प्रोफाइल, आकडेवारी, चिप्स, कॉस्मेटिक वस्तू, मित्र, ब्लॉक यादी आणि साइन-इन तपशील पुसला जाईल. हे पूर्ववत करता येणार नाही. तुम्ही सध्या असलेल्या कोणत्याही खेळातील तुमची जागा बॉटला मिळेल.',
   'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and purchase records.':
     'Ludo Royale हे या डिव्हाइसवर साठवलेले पाहुणे खाते वापरते, किंवा तुम्ही जोडलेल्या ईमेल पत्त्यासह खाते वापरते. आम्ही यादृच्छिक खाते आयडी, तुमचे दाखवण्याचे नाव, खेळाची आकडेवारी, मित्र, ब्लॉक केलेले खेळाडू, चिप्स, कॉस्मेटिक वस्तू, दैनिक बक्षिसाची स्थिती, फास्याची निष्पक्षता इतिहास आणि खरेदी नोंदी साठवतो.',
   'If you add an email or use Google or Microsoft sign-in, we also keep your email address and either a one-way hash of your password or your Google or Microsoft account ID. We also keep table chat while a game is open, and moderation reports for safety. We do not collect your real name, phone number or card details.':

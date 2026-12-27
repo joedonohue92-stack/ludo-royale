@@ -4,12 +4,10 @@ import { Check, Gift, Sparkles, Tv, X } from 'lucide-react';
 import {
   DAILY_LOGIN_REWARDS,
   DAILY_WHEEL_SEGMENTS,
-  MEGA_SPIN_PACK,
   SPIN_AD_ABOUT_SECONDS,
   SPIN_AD_COUNT,
   formatChips
 } from '../../shared/catalog';
-import { formatLocalPrice, savedCurrency } from '../../shared/currency';
 import type { AdSlotInfo, AdStartResponse, DailyReward, Profile } from '../../shared/types';
 import { api } from '../lib/api';
 import { useI18n } from '../i18n';
@@ -51,7 +49,6 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
   const [spinAdBusy, setSpinAdBusy] = useState(false);
   const [spinAdWon, setSpinAdWon] = useState(false);
   const rainTimer = useRef<number | null>(null);
-  const megaPrice = formatLocalPrice(MEGA_SPIN_PACK.priceUsd, savedCurrency());
 
   useEffect(() => {
     return () => {
@@ -329,19 +326,6 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
                   <Check size={12} strokeWidth={3} /> {t('Done')}
                 </span>
               )}
-            </div>
-          ) : null}
-          {!daily.wheelAvailable && !hasMegaSpins ? (
-            <div className="daily-mega-promo">
-              <div className="daily-mega-promo-copy">
-                <strong>
-                  <Sparkles size={13} /> {t('Mega Wheel')}
-                </strong>
-                <small>{t('Every prize ×5 · 3 spins for {price}.', { price: megaPrice })}</small>
-              </div>
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => onOpenWheel('offer')}>
-                {t('Get spins')}
-              </button>
             </div>
           ) : null}
           <details className="wheel-odds">

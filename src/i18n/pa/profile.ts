@@ -153,6 +153,15 @@ const dict: Dict = {
   'PRIVACY POLICY': 'ਪ੍ਰਾਈਵੇਸੀ ਨੀਤੀ',
   'TERMS OF USE': 'ਵਰਤੋਂ ਦੀਆਂ ਸ਼ਰਤਾਂ',
 
+  'Free-play rules and fair play.': 'ਮੁਫ਼ਤ ਖੇਡ ਦੇ ਨਿਯਮ ਅਤੇ ਨਿਰਪੱਖ ਖੇਡ।',
+  'Erase your profile, stats, friends and sign-in details.':
+    'ਆਪਣੀ ਪ੍ਰੋਫ਼ਾਈਲ, ਅੰਕੜੇ, ਦੋਸਤ ਅਤੇ ਸਾਈਨ-ਇਨ ਵੇਰਵੇ ਮਿਟਾਓ।',
+  'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status and dice fairness history.':
+    'Ludo Royale ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਸਟੋਰ ਕੀਤਾ ਮਹਿਮਾਨ ਖਾਤਾ ਵਰਤਦਾ ਹੈ, ਜਾਂ ਤੁਹਾਡੀ ਚੁਣੀ ਹੋਈ ਈਮੇਲ ਵਾਲਾ ਖਾਤਾ। ਅਸੀਂ ਇੱਕ ਰੈਂਡਮ ਖਾਤਾ ID, ਤੁਹਾਡਾ ਡਿਸਪਲੇ ਨਾਮ, ਖੇਡ ਅੰਕੜੇ, ਦੋਸਤ, ਬਲਾਕ ਕੀਤੇ ਖਿਡਾਰੀ, ਚਿਪਸ, ਕੌਸਮੈਟਿਕਸ, ਰੋਜ਼ਾਨਾ ਇਨਾਮ ਸਥਿਤੀ ਅਤੇ ਪਾਸੇ ਦੀ ਨਿਰਪੱਖਤਾ ਇਤਿਹਾਸ ਰੱਖਦੇ ਹਾਂ।',
+  'Ludo Royale is a free-play, play-chips-only game. Chips and cosmetics have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale ਮੁਫ਼ਤ, ਸਿਰਫ਼ ਖੇਡ ਚਿਪਸ ਵਾਲੀ ਖੇਡ ਹੈ। ਚਿਪਸ ਅਤੇ ਕੌਸਮੈਟਿਕਸ ਦੀ ਕੋਈ ਨਕਦ ਕੀਮਤ ਨਹੀਂ ਹੈ ਅਤੇ ਇਹਨਾਂ ਨੂੰ ਪੈਸੇ ਨਾਲ ਨਹੀਂ ਬਦਲਿਆ ਜਾ ਸਕਦਾ। ਤੁਸੀਂ ਮਹਿਮਾਨ ਵਜੋਂ ਖੇਡ ਸਕਦੇ ਹੋ ਜਾਂ ਆਪਣੀ ਤਰੱਕੀ ਰੱਖਣ ਲਈ ਈਮੇਲ, Google ਸਾਈਨ-ਇਨ ਜਾਂ Microsoft ਸਾਈਨ-ਇਨ ਜੋੜ ਸਕਦੇ ਹੋ।',
+  'This erases your profile, stats, chips, cosmetics, friends, blocked list and sign-in details. It cannot be undone. Any game you are in will hand your seat to a bot.':
+    'ਇਹ ਤੁਹਾਡੀ ਪ੍ਰੋਫ਼ਾਈਲ, ਅੰਕੜੇ, ਚਿਪਸ, ਕੌਸਮੈਟਿਕਸ, ਦੋਸਤ, ਬਲਾਕ ਸੂਚੀ ਅਤੇ ਸਾਈਨ-ਇਨ ਵੇਰਵੇ ਮਿਟਾ ਦਿੰਦਾ ਹੈ। ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ। ਤੁਸੀਂ ਜਿਸ ਖੇਡ ਵਿੱਚ ਹੋ, ਉੱਥੇ ਤੁਹਾਡੀ ਸੀਟ ਬੋਟ ਨੂੰ ਮਿਲ ਜਾਵੇਗੀ।',
   'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and purchase records.':
     'Ludo Royale ਇਸ ਡਿਵਾਈਸ ’ਤੇ ਸਟੋਰ ਕੀਤਾ ਮਹਿਮਾਨ ਖਾਤਾ ਵਰਤਦਾ ਹੈ, ਜਾਂ ਤੁਹਾਡੀ ਚੁਣੀ ਹੋਈ ਈਮੇਲ ਵਾਲਾ ਖਾਤਾ। ਅਸੀਂ ਇੱਕ ਰੈਂਡਮ ਖਾਤਾ ID, ਤੁਹਾਡਾ ਡਿਸਪਲੇ ਨਾਮ, ਖੇਡ ਅੰਕੜੇ, ਦੋਸਤ, ਬਲਾਕ ਕੀਤੇ ਖਿਡਾਰੀ, ਚਿਪਸ, ਕੌਸਮੈਟਿਕਸ, ਰੋਜ਼ਾਨਾ ਇਨਾਮ ਸਥਿਤੀ, ਪਾਸੇ ਦੀ ਨਿਰਪੱਖਤਾ ਇਤਿਹਾਸ ਅਤੇ ਖਰੀਦ ਰਿਕਾਰਡ ਰੱਖਦੇ ਹਾਂ।',
   'If you add an email or use Google or Microsoft sign-in, we also keep your email address and either a one-way hash of your password or your Google or Microsoft account ID. We also keep table chat while a game is open, and moderation reports for safety. We do not collect your real name, phone number or card details.':

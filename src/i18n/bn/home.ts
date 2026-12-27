@@ -44,6 +44,7 @@ const dict: Dict = {
   'Private rooms are free. No entry fee and no XP or chip rewards.':
     'প্রাইভেট রুম ফ্রি। কোনো এন্ট্রি ফি নেই, XP বা চিপস পুরস্কারও নেই।',
   'Reach level {level} to open this table.': 'এই টেবিল খুলতে লেভেল {level}-এ পৌঁছান।',
+  'Not enough chips for this table.': 'এই টেবিলের জন্য পর্যাপ্ত চিপস নেই।',
   'Not enough chips for this table. Tap your balance to top up.':
     'এই টেবিলের জন্য পর্যাপ্ত চিপস নেই। চিপস যোগ করতে ব্যালেন্সে ট্যাপ করুন।',
   'Have a room code?': 'রুম কোড আছে?',
@@ -77,6 +78,7 @@ const dict: Dict = {
   'Buy any chip pack to open the Vault collection.':
     'ভল্ট কালেকশন খুলতে যেকোনো চিপ প্যাক কিনুন।',
   'Reach level {level} to unlock {item}.': '{item} খুলতে লেভেল {level}-এ পৌঁছান।',
+  'Not enough chips.': 'পর্যাপ্ত চিপস নেই।',
   'Not enough chips. Pick a chip pack to top up your stack.':
     'পর্যাপ্ত চিপস নেই। চিপস বাড়াতে একটি চিপ প্যাক বাছুন।',
   Equipped: 'পরানো আছে',
@@ -140,6 +142,7 @@ const dict: Dict = {
   'Invite a friend to join this Killer table.': 'এই কিলার টেবিলে বন্ধুকে আমন্ত্রণ জানান।',
   'Invite at least one friend to start.': 'শুরু করতে অন্তত একজন বন্ধুকে আমন্ত্রণ জানান।',
   'Most counters home wins. Ties go to the most jumps.': 'যার সবচেয়ে বেশি গুটি ঘরে থাকবে সে জিতবে। সমান হলে সবচেয়ে বেশি ক্যাপচার যার থাকবে সে জিতবে।',
+  '{home}/4 tokens home · {jumps} jump': '{home}/4 গুটি ঘরে · {jumps} ক্যাপচার',
   '{home}/4 tokens home · {jumps} jumps': '{home}/4 গুটি ঘরে · {jumps} ক্যাপচার',
   OUT: 'আউট',
 };

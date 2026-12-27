@@ -153,6 +153,15 @@ const dict: Dict = {
   'PRIVACY POLICY': 'தனியுரிமைக் கொள்கை',
   'TERMS OF USE': 'பயன்பாட்டு விதிமுறைகள்',
 
+  'Free-play rules and fair play.': 'இலவச விளையாட்டு விதிகள் மற்றும் நேர்மையான விளையாட்டு.',
+  'Erase your profile, stats, friends and sign-in details.':
+    'உங்கள் சுயவிவரம், புள்ளிவிவரங்கள், நண்பர்கள் மற்றும் உள்நுழைவு விவரங்களை அழிக்கும்.',
+  'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status and dice fairness history.':
+    'Ludo Royale இந்தச் சாதனத்தில் சேமிக்கப்படும் விருந்தினர் கணக்கைப் பயன்படுத்துகிறது, அல்லது நீங்கள் சேர்க்க விரும்பும் மின்னஞ்சல் முகவரியுடன் கூடிய கணக்கைப் பயன்படுத்துகிறது. சீரற்ற கணக்கு ஐடி, உங்கள் காட்சிப் பெயர், ஆட்டப் புள்ளிவிவரங்கள், நண்பர்கள், பிளாக் செய்யப்பட்ட வீரர்கள், சிப்ஸ், அலங்காரப் பொருட்கள், தினசரி பரிசு நிலை மற்றும் பகடை நேர்மை வரலாற்றை நாங்கள் வைத்திருக்கிறோம்.',
+  'Ludo Royale is a free-play, play-chips-only game. Chips and cosmetics have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale என்பது இலவச, விளையாட்டு சிப்ஸ் மட்டும் கொண்ட ஆட்டம். சிப்ஸ் மற்றும் அலங்காரப் பொருட்களுக்கு பண மதிப்பு இல்லை, பணத்துக்கு மாற்ற முடியாது. விருந்தினராக விளையாடலாம் அல்லது உங்கள் முன்னேற்றத்தைப் பாதுகாக்க மின்னஞ்சல், Google உள்நுழைவு அல்லது Microsoft உள்நுழைவைச் சேர்க்கலாம்.',
+  'This erases your profile, stats, chips, cosmetics, friends, blocked list and sign-in details. It cannot be undone. Any game you are in will hand your seat to a bot.':
+    'இது உங்கள் சுயவிவரம், புள்ளிவிவரங்கள், சிப்ஸ், அலங்காரப் பொருட்கள், நண்பர்கள், பிளாக் பட்டியல் மற்றும் உள்நுழைவு விவரங்களை அழிக்கும். இதைத் திரும்பப் பெற முடியாது. நீங்கள் இருக்கும் எந்த ஆட்டமும் உங்கள் இடத்தை ஒரு பாட்டுக்குக் கொடுக்கும்.',
   'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and purchase records.':
     'Ludo Royale இந்தச் சாதனத்தில் சேமிக்கப்படும் விருந்தினர் கணக்கைப் பயன்படுத்துகிறது, அல்லது நீங்கள் சேர்க்க விரும்பும் மின்னஞ்சல் முகவரியுடன் கூடிய கணக்கைப் பயன்படுத்துகிறது. சீரற்ற கணக்கு ஐடி, உங்கள் காட்சிப் பெயர், ஆட்டப் புள்ளிவிவரங்கள், நண்பர்கள், பிளாக் செய்யப்பட்ட வீரர்கள், சிப்ஸ், அலங்காரப் பொருட்கள், தினசரி பரிசு நிலை, பகடை நேர்மை வரலாறு மற்றும் கொள்முதல் பதிவுகளை நாங்கள் வைத்திருக்கிறோம்.',
   'If you add an email or use Google or Microsoft sign-in, we also keep your email address and either a one-way hash of your password or your Google or Microsoft account ID. We also keep table chat while a game is open, and moderation reports for safety. We do not collect your real name, phone number or card details.':

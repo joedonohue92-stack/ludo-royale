@@ -112,7 +112,7 @@ export function App() {
   const [socket, setSocket] = useState<Socket | null>(null);
   const [connected, setConnected] = useState(false);
   const [screen, setScreen] = useState<Screen>('home');
-  const [storeTab, setStoreTab] = useState<StoreTab>('coins');
+  const [storeTab, setStoreTab] = useState<StoreTab>('boards');
   const [game, setGame] = useState<GameState | null>(null);
   const [chat, setChat] = useState<ChatMessage[]>([]);
   const [endData, setEndData] = useState<GameEndPayload | null>(null);
@@ -1280,7 +1280,6 @@ export function App() {
           onProfileChange={setProfile}
           onToast={showToast}
           onOpenProfile={() => setScreen('profile')}
-          onOpenWheel={openWheel}
         />
       ) : screen === 'profile' ? (
         <ProfileScreen
@@ -1313,7 +1312,6 @@ export function App() {
           onLocal={handleLocalStart}
           onCreateRoom={handleCreateRoom}
           onJoinRoom={handleJoinRoom}
-          onOpenStore={openStore}
           onOpenProfile={() => setScreen('profile')}
           onToast={showToast}
         />

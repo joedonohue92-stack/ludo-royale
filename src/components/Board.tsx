@@ -20,7 +20,7 @@ import {
   START_COLORS,
   TRACK,
   YARD_SPOTS,
-  allResolved,
+  killerSeatMark,
   trackIndex,
   type Cell
 } from '../../shared/ludo';
@@ -804,8 +804,12 @@ export function Board({
           const timeoutsUsed = Math.min(MAX_TIMEOUTS, Math.max(0, player.timeouts ?? 0));
           // The first player home keeps a 1ST flag while the table plays on for second place.
           const firstPlace = Boolean(game.winnerId && game.winnerId === player.id);
-          // Killer: a player with no counters left on the board is out of the turn order.
-          const out = game.mode === 'killer' && allResolved(player) && game.phase !== 'finished';
+          // Killer: no counters left on the board means no more turns. A player with
+          // removed counters is OUT; a player with all four home is done.
+          const killerMark =
+            game.mode === 'killer' && game.phase !== 'finished' ? killerSeatMark(player) : null;
+          const out = killerMark === 'out';
+          const allHomeDone = killerMark === 'done';
           return (
             <div
               key={`badge-${player.id}`}
@@ -867,6 +871,8 @@ export function Board({
                   <span className="yard-turn-flag">{t('TURN')}</span>
                 ) : firstPlace && game.phase !== 'finished' ? (
                   <span className="yard-turn-flag yard-first-flag">{t('1ST')}</span>
+                ) : allHomeDone ? (
+                  <span className="yard-turn-flag yard-done-flag">{t('Done')}</span>
                 ) : out ? (
                   <span className="yard-turn-flag yard-out-flag">{t('OUT')}</span>
                 ) : null}
@@ -876,7 +882,7 @@ export function Board({
                     {firstPlace && game.phase !== 'finished'
                       ? t('1st place')
                       : out
-                        ? t('OUT')
+                        ? `${t('OUT')} · ${t('{home}/4 home', { home })}`
                         : player.isBot
                         ? t('Bot · {home}/4', { home })
                         : !player.connected

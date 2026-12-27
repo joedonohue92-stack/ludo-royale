@@ -163,6 +163,12 @@ export function removedCount(player: GamePlayer): number {
   return player.tokens.filter((t) => t === REMOVED).length;
 }
 
+/** Killer badge state: OUT when at least one counter was removed, done when all four are home. */
+export function killerSeatMark(player: GamePlayer): 'out' | 'done' | null {
+  if (!allResolved(player)) return null;
+  return removedCount(player) > 0 ? 'out' : 'done';
+}
+
 /** Killer standings: most home, then most jumps, fewest lost, furthest remaining, seat order. */
 export function killerRanking(players: GamePlayer[]): GamePlayer[] {
   return players

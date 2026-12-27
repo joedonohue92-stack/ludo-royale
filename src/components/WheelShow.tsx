@@ -3,16 +3,14 @@ import { createPortal } from 'react-dom';
 import { Sparkles, X } from 'lucide-react';
 import {
   DAILY_WHEEL_SEGMENTS,
-  MEGA_SPIN_PACK,
   MEGA_WHEEL_MULTIPLIER,
   WHEEL_SPIN_MS,
   WHEEL_SPIN_TURNS,
   formatChips,
   megaSpinPrize
 } from '../../shared/catalog';
-import { formatLocalPrice, savedCurrency } from '../../shared/currency';
 import type { Profile } from '../../shared/types';
-import { api, newRequestId } from '../lib/api';
+import { api } from '../lib/api';
 import { useI18n } from '../i18n';
 import { playSound } from '../lib/sound';
 import { ChipIcon } from './ui';
@@ -33,7 +31,7 @@ interface WheelResponse {
   label: string;
 }
 
-type Phase = 'ready' | 'spinning' | 'won' | 'offer';
+type Phase = 'ready' | 'spinning' | 'won';
 
 export const SEGMENT_ANGLE = 360 / DAILY_WHEEL_SEGMENTS.length;
 export const WHEEL_GRADIENT = `conic-gradient(${DAILY_WHEEL_SEGMENTS.map(
@@ -59,8 +57,6 @@ function wheelSegments(mega: boolean) {
 }
 const DAILY_SEGMENTS = wheelSegments(false);
 const MEGA_SEGMENTS = wheelSegments(true);
-const MEGA_MIN_PRIZE = Math.min(...MEGA_SEGMENTS.map((segment) => segment.chips));
-const MEGA_MAX_PRIZE = Math.max(...MEGA_SEGMENTS.map((segment) => segment.chips));
 
 /* The big wheel show: long spin with a slow, teasing stop. */
 const REVEAL_MS = WHEEL_SPIN_MS + 500;
@@ -427,25 +423,20 @@ function canSpinMega(profile: Profile): boolean {
   return profile.daily.megaSpins > 0 || profile.daily.unlimitedSpins;
 }
 
-function resolveMode(mode: WheelShowMode, profile: Profile): WheelShowMode {
-  if (mode === 'daily') return profile.daily.wheelAvailable ? 'daily' : 'offer';
-  if (mode === 'mega') return canSpinMega(profile) ? 'mega' : 'offer';
-  return 'offer';
+function resolveMode(mode: WheelShowMode, profile: Profile): 'daily' | 'mega' {
+  return mode === 'mega' && canSpinMega(profile) ? 'mega' : 'daily';
 }
 
 export function WheelShow({ profile, initialMode, onProfileChange, onClose }: WheelShowProps) {
   const { t } = useI18n();
   const resolved = resolveMode(initialMode, profile);
-  const [mode, setMode] = useState<WheelShowMode>(resolved);
-  const [phase, setPhase] = useState<Phase>(resolved === 'offer' ? 'offer' : 'ready');
+  const [mode, setMode] = useState<'daily' | 'mega'>(resolved);
+  const [phase, setPhase] = useState<Phase>('ready');
   const [rotation, setRotation] = useState(0);
   const [reveal, setReveal] = useState<{ prize: number; mega: boolean } | null>(null);
   const [nearlyThere, setNearlyThere] = useState(false);
   const [error, setError] = useState('');
   const [coinRain, setCoinRain] = useState(0);
-  const [buying, setBuying] = useState(false);
-  const [checkoutOn, setCheckoutOn] = useState(true);
-  const [currency] = useState(savedCurrency);
   const resultTimer = useRef<number | null>(null);
   const rainTimer = useRef<number | null>(null);
   const teaseTimer = useRef<number | null>(null);
@@ -458,29 +449,12 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
     };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    api<{ testCheckout: boolean }>('/api/config')
-      .then((res) => {
-        if (!cancelled) setCheckoutOn(Boolean(res.testCheckout));
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  /* If the offer behind the wheel changes (for example after a race), switch to the offer. */
+  /* Close the wheel if there is no spin left to use. */
   useEffect(() => {
     if (phase !== 'ready') return;
-    if (mode === 'daily' && !profile.daily.wheelAvailable) {
-      setMode('offer');
-      setPhase('offer');
-    } else if (mode === 'mega' && !canSpinMega(profile)) {
-      setMode('offer');
-      setPhase('offer');
-    }
-  }, [phase, mode, profile]);
+    if (mode === 'mega' && !canSpinMega(profile)) onClose();
+    else if (mode === 'daily' && !profile.daily.wheelAvailable) onClose();
+  }, [phase, mode, profile, onClose]);
 
   const pourCoins = () => {
     setCoinRain((count) => count + 1);
@@ -501,7 +475,7 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
   };
 
   const startSpin = async (kind: 'daily' | 'mega') => {
-    if (phase === 'spinning' || phase === 'offer' || buying) return;
+    if (phase === 'spinning') return;
     if (kind === 'daily' && !profile.daily.wheelAvailable) return;
     if (kind === 'mega' && !canSpinMega(profile)) return;
     setMode(kind);
@@ -549,44 +523,16 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
       setPhase('ready');
       return;
     }
-    setMode('offer');
-    setPhase('offer');
-  };
-
-  const megaBuyKeyRef = useRef('');
-  const buyMegaSpins = async () => {
-    if (buying) return;
-    // The same id is reused after an error, so a retry cannot buy twice.
-    if (!megaBuyKeyRef.current) megaBuyKeyRef.current = newRequestId();
-    setBuying(true);
-    setError('');
-    try {
-      const res = await api<{ profile: Profile }>('/api/wallet/test-purchase', {
-        method: 'POST',
-        body: { packId: MEGA_SPIN_PACK.id, currency, idempotencyKey: megaBuyKeyRef.current }
-      });
-      megaBuyKeyRef.current = '';
-      onProfileChange(res.profile);
-      playSound('coin');
-      setMode('mega');
-      setPhase('ready');
-      setReveal(null);
-    } catch (buyError) {
-      setError(buyError instanceof Error ? t(buyError.message) : t('Could not buy Mega spins.'));
-      await refreshProfile();
-    } finally {
-      setBuying(false);
-    }
+    onClose();
   };
 
   const segments = mode === 'mega' ? MEGA_SEGMENTS : DAILY_SEGMENTS;
   const megaSpins = profile.daily.megaSpins;
   const unlimitedSpins = profile.daily.unlimitedSpins;
-  const megaReady = megaSpins > 0 || unlimitedSpins;
-  const megaPrice = formatLocalPrice(MEGA_SPIN_PACK.priceUsd, currency);
+  const megaReady = canSpinMega(profile);
   const spinning = phase === 'spinning';
   const won = phase === 'won';
-  const showClose = phase !== 'spinning' && !buying;
+  const showClose = phase !== 'spinning';
 
   return (
     <>
@@ -618,16 +564,10 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
         <div
           className={`wheel-show ${mode === 'mega' ? 'wheel-show-mega' : ''} ${
             spinning ? 'wheel-show-spinning' : ''
-          } ${won ? 'wheel-show-won' : ''} ${phase === 'offer' ? 'wheel-show-offer' : ''}`}
+          } ${won ? 'wheel-show-won' : ''}`}
           role="dialog"
           aria-modal="true"
-          aria-label={
-            phase === 'offer'
-              ? t('Mega Wheel offer')
-              : mode === 'mega'
-                ? t('Mega prize wheel show')
-                : t('Daily prize wheel show')
-          }
+          aria-label={mode === 'mega' ? t('Mega prize wheel show') : t('Daily prize wheel show')}
           style={{ '--spin-ms': `${WHEEL_SPIN_MS}ms` } as CSSProperties}
         >
           <div className="wheel-show-beams" aria-hidden="true" />
@@ -656,103 +596,7 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
             </button>
           ) : null}
 
-          {phase === 'offer' ? (
-            <div className="mega-offer">
-              <span className="wheel-show-kicker">{t('MEGA WHEEL')}</span>
-              <h2 className="mega-offer-title">{t('The Mega Wheel')}</h2>
-              <p className="mega-offer-tag">
-                {t('Every prize is {multiplier}× bigger.', { multiplier: MEGA_WHEEL_MULTIPLIER })}
-              </p>
-              <div className="mega-offer-art" aria-hidden="true">
-                <div className="mega-offer-aura" />
-                <div className="mega-offer-wheel" style={{ background: WHEEL_GRADIENT }}>
-                  <span className="mega-offer-wheel-shine" />
-                </div>
-                <span className="mega-offer-badge">×{MEGA_WHEEL_MULTIPLIER}</span>
-              </div>
-              <div className="mega-offer-chips">
-                <span>
-                  <ChipIcon size={13} />{' '}
-                  {t('{min} – {max} chips a spin', {
-                    min: formatChips(MEGA_MIN_PRIZE),
-                    max: formatChips(MEGA_MAX_PRIZE)
-                  })}
-                </span>
-                <span>{t('{n} spins', { n: 3 })}</span>
-              </div>
-              {megaReady ? (
-                <>
-                  <p className="mega-offer-note">
-                    {unlimitedSpins ? (
-                      <>
-                        {t('You have')} <strong>{t('unlimited Mega spins')}</strong> {t('ready.')}
-                      </>
-                    ) : (
-                      <>
-                        {t('You have')}{' '}
-                        <strong>
-                          {megaSpins === 1
-                            ? t('{n} Mega spin', { n: megaSpins })
-                            : t('{n} Mega spins', { n: megaSpins })}
-                        </strong>{' '}
-                        {t('ready.')}
-                      </>
-                    )}
-                  </p>
-                  <button
-                    type="button"
-                    className="btn btn-gold btn-block btn-lg mega-offer-buy"
-                    onClick={() => {
-                      setError('');
-                      setMode('mega');
-                      setPhase('ready');
-                    }}
-                  >
-                    <Sparkles size={18} /> {t('Spin the Mega Wheel')}
-                  </button>
-                </>
-              ) : (
-                <>
-                  <p className="mega-offer-note">
-                    {t('Three Mega spins for')} <strong>{megaPrice}</strong>.
-                  </p>
-                  {checkoutOn ? (
-                    <button
-                      type="button"
-                      className="btn btn-gold btn-block btn-lg mega-offer-buy"
-                      onClick={() => void buyMegaSpins()}
-                      disabled={buying}
-                    >
-                      {buying
-                        ? t('Processing payment…')
-                        : t('Get {name} · {price}', {
-                            name: t(MEGA_SPIN_PACK.name),
-                            price: megaPrice
-                          })}
-                    </button>
-                  ) : (
-                    <p className="mega-offer-off">{t('Mega spins are not on sale right now.')}</p>
-                  )}
-                </>
-              )}
-              {error ? (
-                <p className="form-error" role="alert">
-                  {error}
-                </p>
-              ) : null}
-              <button type="button" className="btn btn-ghost btn-block" onClick={onClose} disabled={buying}>
-                {t('No thanks')}
-              </button>
-              <p className="mega-offer-fine">
-                {t('Prizes are {multiplier}× the daily wheel, from {min} to {max} chips. Play chips only.', {
-                  multiplier: MEGA_WHEEL_MULTIPLIER,
-                  min: formatChips(MEGA_MIN_PRIZE),
-                  max: formatChips(MEGA_MAX_PRIZE)
-                })}
-              </p>
-            </div>
-          ) : (
-            <>
+          <>
               <header className="wheel-show-head">
                 <span className="wheel-show-kicker">
                   {mode === 'mega'
@@ -884,8 +728,7 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
                   </p>
                 ) : null}
               </div>
-            </>
-          )}
+          </>
         </div>,
         document.body
       )}

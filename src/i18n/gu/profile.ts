@@ -153,6 +153,15 @@ const dict: Dict = {
   'PRIVACY POLICY': 'ગોપનીયતા નીતિ',
   'TERMS OF USE': 'વપરાશની શરતો',
 
+  'Free-play rules and fair play.': 'મફત રમતના નિયમો અને ન્યાયી રમત.',
+  'Erase your profile, stats, friends and sign-in details.':
+    'તમારી પ્રોફાઇલ, આંકડા, મિત્રો અને સાઇન-ઇન વિગતો ભૂંસી નાખો.',
+  'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status and dice fairness history.':
+    'Ludo Royale આ ડિવાઇસ પર સચવાયેલું મહેમાન ખાતું વાપરે છે, અથવા તમે ઉમેરવા ઇચ્છો તે ઇમેઇલ સરનામા સાથેનું ખાતું. અમે રેન્ડમ ખાતા ID, તમારું દેખાવાનું નામ, રમતના આંકડા, મિત્રો, બ્લોક કરેલા ખિલાડી, ચિપ્સ, કોસ્મેટિક્સ, દૈનિક ઇનામની સ્થિતિ અને પાસાની નિષ્પક્ષતાનો ઇતિહાસ રાખીએ છીએ.',
+  'Ludo Royale is a free-play, play-chips-only game. Chips and cosmetics have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale મફત, ફક્ત રમતની ચિપ્સવાળી રમત છે. ચિપ્સ અને કોસ્મેટિક્સની કોઈ રોકડ કિંમત નથી અને તેને પૈસામાં બદલી શકાતી નથી. તમે મહેમાન તરીકે રમી શકો છો અથવા પ્રગતિ સાચવવા ઇમેઇલ, Google સાઇન-ઇન કે Microsoft સાઇન-ઇન ઉમેરી શકો છો.',
+  'This erases your profile, stats, chips, cosmetics, friends, blocked list and sign-in details. It cannot be undone. Any game you are in will hand your seat to a bot.':
+    'આ તમારી પ્રોફાઇલ, આંકડા, ચિપ્સ, કોસ્મેટિક્સ, મિત્રો, બ્લોક યાદી અને સાઇન-ઇન વિગતો ભૂંસી નાખશે. તે પાછું ફેરવી શકાતું નથી. તમે જે રમતમાં હો તેમાં તમારી સીટ બોટને મળશે.',
   'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and purchase records.':
     'Ludo Royale આ ડિવાઇસ પર સચવાયેલું મહેમાન ખાતું વાપરે છે, અથવા તમે ઉમેરવા ઇચ્છો તે ઇમેઇલ સરનામા સાથેનું ખાતું. અમે રેન્ડમ ખાતા ID, તમારું દેખાવાનું નામ, રમતના આંકડા, મિત્રો, બ્લોક કરેલા ખિલાડી, ચિપ્સ, કોસ્મેટિક્સ, દૈનિક ઇનામની સ્થિતિ, પાસાની નિષ્પક્ષતાનો ઇતિહાસ અને ખરીદીના રેકોર્ડ રાખીએ છીએ.',
   'If you add an email or use Google or Microsoft sign-in, we also keep your email address and either a one-way hash of your password or your Google or Microsoft account ID. We also keep table chat while a game is open, and moderation reports for safety. We do not collect your real name, phone number or card details.':

@@ -6,6 +6,7 @@ import {
   allResolved,
   applyMove,
   killerRanking,
+  killerSeatMark,
   legalMovesFor,
   nextColor,
   removedCount
@@ -62,6 +63,13 @@ test('removed counters cannot move and a mixed home or removed set is resolved',
   assert.equal(allResolved(seat('red', [FINISH, FINISH, REMOVED, REMOVED])), true);
   assert.equal(allResolved(seat('red', [FINISH, FINISH, REMOVED, -1])), false);
   assert.equal(allResolved(seat('red', [FINISH, FINISH, FINISH, 55])), false);
+});
+
+test('Killer seat marks show OUT only when counters were removed; four home is done', () => {
+  assert.equal(killerSeatMark(seat('red', [FINISH, FINISH, FINISH, FINISH])), 'done');
+  assert.equal(killerSeatMark(seat('red', [FINISH, FINISH, REMOVED, REMOVED])), 'out');
+  assert.equal(killerSeatMark(seat('red', [REMOVED, REMOVED, REMOVED, REMOVED])), 'out');
+  assert.equal(killerSeatMark(seat('red', [FINISH, FINISH, REMOVED, 5])), null);
 });
 
 test('Killer turn order skips a player with no counters on the board', () => {

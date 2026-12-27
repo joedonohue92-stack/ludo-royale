@@ -153,6 +153,15 @@ const dict: Dict = {
   "PRIVACY POLICY": "സ്വകാര്യതാ നയം",
   "TERMS OF USE": "ഉപയോഗ നിബന്ധനകൾ",
 
+  "Free-play rules and fair play.": "സൗജന്യ കളിയുടെ നിയമങ്ങളും ന്യായമായ കളിയും.",
+  "Erase your profile, stats, friends and sign-in details.":
+    "നിങ്ങളുടെ പ്രൊഫൈൽ, സ്റ്റാറ്റിസ്റ്റിക്സ്, സുഹൃത്തുക്കൾ, സൈൻ-ഇൻ വിവരങ്ങൾ എന്നിവ മായ്ക്കുക.",
+  "Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status and dice fairness history.":
+    "Ludo Royale ഈ ഉപകരണത്തിൽ സൂക്ഷിക്കുന്ന അതിഥി അക്കൗണ്ടോ, നിങ്ങൾ ചേർക്കാൻ തിരഞ്ഞെടുക്കുന്ന ഇമെയിൽ വിലാസമുള്ള അക്കൗണ്ടോ ഉപയോഗിക്കുന്നു. റാൻഡം അക്കൗണ്ട് ഐഡി, നിങ്ങളുടെ പ്രദർശന നാമം, ഗെയിം സ്റ്റാറ്റിസ്റ്റിക്സ്, സുഹൃത്തുക്കൾ, ബ്ലോക്ക് ചെയ്ത കളിക്കാർ, ചിപ്സ്, കോസ്മെറ്റിക്സ്, ഡെയിലി സമ്മാന നില, പകിട സത്യസന്ധത ചരിത്രം എന്നിവ ഞങ്ങൾ സൂക്ഷിക്കുന്നു.",
+  "Ludo Royale is a free-play, play-chips-only game. Chips and cosmetics have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.":
+    "സൗജന്യ കളി ചിപ്സ് മാത്രമുള്ള ഗെയിമാണ് Ludo Royale. ചിപ്സിനും കോസ്മെറ്റിക്സിനും ക്യാഷ് മൂല്യമില്ല, പണത്തിന് മാറ്റാനും കഴിയില്ല. നിങ്ങൾക്ക് അതിഥിയായി കളിക്കാം, അല്ലെങ്കിൽ പുരോഗതി സൂക്ഷിക്കാൻ ഇമെയിലോ Google സൈൻ-ഇന്നോ Microsoft സൈൻ-ഇന്നോ ചേർക്കാം.",
+  "This erases your profile, stats, chips, cosmetics, friends, blocked list and sign-in details. It cannot be undone. Any game you are in will hand your seat to a bot.":
+    "ഇത് നിങ്ങളുടെ പ്രൊഫൈൽ, സ്റ്റാറ്റിസ്റ്റിക്സ്, ചിപ്സ്, കോസ്മെറ്റിക്സ്, സുഹൃത്തുക്കൾ, ബ്ലോക്ക് ലിസ്റ്റ്, സൈൻ-ഇൻ വിവരങ്ങൾ എന്നിവ മായ്ക്കും. ഇത് പഴയപടിയാക്കാനാകില്ല. നിങ്ങൾ ഏതെങ്കിലും ഗെയിമിൽ ആണെങ്കിൽ നിങ്ങളുടെ സീറ്റ് ഒരു ബോട്ടിന് കൈമാറും.",
   "Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and purchase records.":
     "Ludo Royale ഈ ഉപകരണത്തിൽ സൂക്ഷിക്കുന്ന അതിഥി അക്കൗണ്ടോ, നിങ്ങൾ ചേർക്കാൻ തിരഞ്ഞെടുക്കുന്ന ഇമെയിൽ വിലാസമുള്ള അക്കൗണ്ടോ ഉപയോഗിക്കുന്നു. റാൻഡം അക്കൗണ്ട് ഐഡി, നിങ്ങളുടെ പ്രദർശന നാമം, ഗെയിം സ്റ്റാറ്റിസ്റ്റിക്സ്, സുഹൃത്തുക്കൾ, ബ്ലോക്ക് ചെയ്ത കളിക്കാർ, ചിപ്സ്, കോസ്മെറ്റിക്സ്, ഡെയിലി സമ്മാന നില, പകിട സത്യസന്ധത ചരിത്രം, വാങ്ങൽ രേഖകൾ എന്നിവ ഞങ്ങൾ സൂക്ഷിക്കുന്നു.",
   "If you add an email or use Google or Microsoft sign-in, we also keep your email address and either a one-way hash of your password or your Google or Microsoft account ID. We also keep table chat while a game is open, and moderation reports for safety. We do not collect your real name, phone number or card details.":

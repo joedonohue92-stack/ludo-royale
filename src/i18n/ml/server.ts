@@ -14,8 +14,10 @@ const server: Dict = {
   'That table is filling. Try again in a moment.': 'ആ ടേബിൾ നിറയുകയാണ്. അൽപ്പസമയത്തിന് ശേഷം വീണ്ടും ശ്രമിക്കുക.',
   'You are not seated at this table.': 'നിങ്ങൾ ഈ ടേബിളിൽ ഇരിക്കുന്നില്ല.',
   'It is not your turn.': 'ഇത് നിങ്ങളുടെ ഊഴമല്ല.',
+  'Not enough chips for this table.': 'ഈ ടേബിളിന് ആവശ്യമായ ചിപ്സ് ഇല്ല.',
   'Not enough chips for this table. Top up in the Coin Shop.':
     'ഈ ടേബിളിന് ആവശ്യമായ ചിപ്സ് ഇല്ല. കോയിൻ ഷോപ്പിൽ ടോപ്പ് അപ്പ് ചെയ്യുക.',
+  'Not enough chips.': 'മതിയായ ചിപ്സ് ഇല്ല.',
   'Not enough chips. Visit the Coin Shop to top up.':
     'മതിയായ ചിപ്സ് ഇല്ല. ടോപ്പ് അപ്പ് ചെയ്യാൻ കോയിൻ ഷോപ്പ് സന്ദർശിക്കുക.',
   'One message at a time.': 'ഒരിക്കൽ ഒരു സന്ദേശം മാത്രം.',

@@ -153,6 +153,15 @@ const dict: Dict = {
   'PRIVACY POLICY': 'गोपनीयता नीति',
   'TERMS OF USE': 'उपयोग की शर्तें',
 
+  'Free-play rules and fair play.': 'मुफ़्त खेल के नियम और निष्पक्ष खेल।',
+  'Erase your profile, stats, friends and sign-in details.':
+    'अपनी प्रोफ़ाइल, आँकड़े, दोस्त और साइन-इन विवरण मिटाएँ।',
+  'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status and dice fairness history.':
+    'Ludo Royale इस डिवाइस पर सेव मेहमान खाते का उपयोग करता है, या आपके द्वारा जोड़े गए ईमेल पते वाले खाते का। हम एक रैंडम खाता ID, आपका डिस्प्ले नाम, गेम आँकड़े, दोस्त, ब्लॉक किए गए खिलाड़ी, चिप्स, कॉस्मेटिक आइटम, दैनिक इनाम की स्थिति और पासे की निष्पक्षता का इतिहास रखते हैं।',
+  'Ludo Royale is a free-play, play-chips-only game. Chips and cosmetics have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale एक मुफ़्त, केवल चिप्स वाला खेल है। चिप्स और कॉस्मेटिक आइटम का कोई नकद मूल्य नहीं है और उन्हें पैसे में नहीं बदला जा सकता। आप मेहमान के रूप में खेल सकते हैं या ईमेल, Google साइन-इन या Microsoft साइन-इन जोड़कर अपनी प्रगति सुरक्षित रख सकते हैं।',
+  'This erases your profile, stats, chips, cosmetics, friends, blocked list and sign-in details. It cannot be undone. Any game you are in will hand your seat to a bot.':
+    'इससे आपकी प्रोफ़ाइल, आँकड़े, चिप्स, कॉस्मेटिक आइटम, दोस्त, ब्लॉक सूची और साइन-इन विवरण मिट जाएँगे। इसे वापस नहीं लाया जा सकता। आप जिस भी गेम में हैं, वहाँ आपकी सीट एक बॉट को मिल जाएगी।',
   'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and purchase records.':
     'Ludo Royale इस डिवाइस पर सेव मेहमान खाते का उपयोग करता है, या आपके द्वारा जोड़े गए ईमेल पते वाले खाते का। हम एक रैंडम खाता ID, आपका डिस्प्ले नाम, गेम आँकड़े, दोस्त, ब्लॉक किए गए खिलाड़ी, चिप्स, कॉस्मेटिक आइटम, दैनिक इनाम की स्थिति, पासे की निष्पक्षता का इतिहास और खरीद रिकॉर्ड रखते हैं।',
   'If you add an email or use Google or Microsoft sign-in, we also keep your email address and either a one-way hash of your password or your Google or Microsoft account ID. We also keep table chat while a game is open, and moderation reports for safety. We do not collect your real name, phone number or card details.':

@@ -1,4 +1,4 @@
-export type StoreTab = 'coins' | 'boards' | 'dice' | 'avatars';
+export type StoreTab = 'boards' | 'dice' | 'avatars';
 export type ToastTone = 'info' | 'success' | 'error';
 
 export interface ToastMessage {

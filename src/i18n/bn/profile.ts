@@ -153,6 +153,15 @@ const dict: Dict = {
   'PRIVACY POLICY': 'প্রাইভেসি পলিসি',
   'TERMS OF USE': 'ব্যবহারের শর্তাবলি',
 
+  'Free-play rules and fair play.': 'ফ্রি খেলার নিয়ম ও ন্যায্য খেলা।',
+  'Erase your profile, stats, friends and sign-in details.':
+    'আপনার প্রোফাইল, পরিসংখ্যান, বন্ধু ও সাইন-ইন তথ্য মুছে ফেলুন।',
+  'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status and dice fairness history.':
+    'Ludo Royale এই ডিভাইসে রাখা অতিথি অ্যাকাউন্ট ব্যবহার করে, অথবা আপনি যোগ করা ইমেল ঠিকানার অ্যাকাউন্ট ব্যবহার করে। আমরা একটি এলোমেলো অ্যাকাউন্ট আইডি, আপনার ডিসপ্লে নাম, খেলার পরিসংখ্যান, বন্ধু, ব্লক করা খেলোয়াড়, চিপস, কসমেটিকস, দৈনিক পুরস্কারের অবস্থা এবং পাশার স্বচ্ছতার ইতিহাস রাখি।',
+  'Ludo Royale is a free-play, play-chips-only game. Chips and cosmetics have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Royale ফ্রি, শুধু খেলার চিপসের খেলা। চিপস ও কসমেটিকসের কোনো নগদ মূল্য নেই এবং টাকায় বদলানো যায় না। আপনি অতিথি হিসেবে খেলতে পারেন, অথবা অগ্রগতি রাখতে ইমেল, Google সাইন-ইন বা Microsoft সাইন-ইন যোগ করতে পারেন।',
+  'This erases your profile, stats, chips, cosmetics, friends, blocked list and sign-in details. It cannot be undone. Any game you are in will hand your seat to a bot.':
+    'এটি আপনার প্রোফাইল, পরিসংখ্যান, চিপস, কসমেটিকস, বন্ধু, ব্লক তালিকা ও সাইন-ইন তথ্য মুছে দেবে। এটি ফেরানো যায় না। আপনি যে খেলায় আছেন সেখানে আপনার সিট একটি বট পাবে।',
   'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and purchase records.':
     'Ludo Royale এই ডিভাইসে রাখা অতিথি অ্যাকাউন্ট ব্যবহার করে, অথবা আপনি যোগ করা ইমেল ঠিকানার অ্যাকাউন্ট ব্যবহার করে। আমরা একটি এলোমেলো অ্যাকাউন্ট আইডি, আপনার ডিসপ্লে নাম, খেলার পরিসংখ্যান, বন্ধু, ব্লক করা খেলোয়াড়, চিপস, কসমেটিকস, দৈনিক পুরস্কারের অবস্থা, পাশার স্বচ্ছতার ইতিহাস এবং কেনাকাটার রেকর্ড রাখি।',
   'If you add an email or use Google or Microsoft sign-in, we also keep your email address and either a one-way hash of your password or your Google or Microsoft account ID. We also keep table chat while a game is open, and moderation reports for safety. We do not collect your real name, phone number or card details.':

@@ -153,6 +153,15 @@ const dict: Dict = {
   'PRIVACY POLICY': 'POLÍTICA DE PRIVACIDADE',
   'TERMS OF USE': 'TERMOS DE USO',
 
+  'Free-play rules and fair play.': 'Regras de jogo grátis e jogo limpo.',
+  'Erase your profile, stats, friends and sign-in details.':
+    'Apaga seu perfil, estatísticas, amigos e dados de login.',
+  'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status and dice fairness history.':
+    'O Ludo Royale usa uma conta de convidado guardada neste aparelho, ou uma conta com um e-mail que você decida adicionar. Guardamos um ID de conta aleatório, seu nome de exibição, estatísticas de jogo, amigos, jogadores bloqueados, fichas, itens, status das recompensas diárias e histórico de transparência dos dados.',
+  'Ludo Royale is a free-play, play-chips-only game. Chips and cosmetics have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'O Ludo Royale é um jogo gratuito, só de fichas. Fichas e itens não têm valor em dinheiro e não podem ser trocados por dinheiro. Você pode jogar como convidado ou adicionar um e-mail, login com Google ou login com Microsoft para manter o seu progresso.',
+  'This erases your profile, stats, chips, cosmetics, friends, blocked list and sign-in details. It cannot be undone. Any game you are in will hand your seat to a bot.':
+    'Isto apaga o seu perfil, estatísticas, fichas, itens, amigos, lista de bloqueados e dados de login. Não é possível desfazer. Qualquer jogo em que você esteja passará o seu lugar para um bot.',
   'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and purchase records.':
     'O Ludo Royale usa uma conta de convidado guardada neste aparelho, ou uma conta com um e-mail que você decida adicionar. Guardamos um ID de conta aleatório, seu nome de exibição, estatísticas de jogo, amigos, jogadores bloqueados, fichas, itens, status das recompensas diárias, histórico de transparência dos dados e registros de compra.',
   'If you add an email or use Google or Microsoft sign-in, we also keep your email address and either a one-way hash of your password or your Google or Microsoft account ID. We also keep table chat while a game is open, and moderation reports for safety. We do not collect your real name, phone number or card details.':

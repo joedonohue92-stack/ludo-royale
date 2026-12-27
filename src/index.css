@@ -7716,6 +7716,13 @@ img {
   border-color: #ffc7d0;
 }
 
+.yard-done-flag {
+  color: #3a1d00;
+  background: linear-gradient(180deg, #d9f7e4, #59c98a);
+  border-color: #f0fff6;
+  text-transform: uppercase;
+}
+
 @keyframes turnBannerPulse {
   0%,
   100% {

@@ -44,6 +44,7 @@ const dict: Dict = {
   'Private rooms are free. No entry fee and no XP or chip rewards.':
     'Las salas privadas son gratis. Sin entrada y sin recompensas de XP ni fichas.',
   'Reach level {level} to open this table.': 'Llega al nivel {level} para abrir esta mesa.',
+  'Not enough chips for this table.': 'No tienes suficientes fichas para esta mesa.',
   'Not enough chips for this table. Tap your balance to top up.':
     'No tienes suficientes fichas para esta mesa. Toca tu saldo para recargar.',
   'Have a room code?': '¿Tienes un código de sala?',
@@ -77,6 +78,7 @@ const dict: Dict = {
   'Buy any chip pack to open the Vault collection.':
     'Compra cualquier paquete de fichas para abrir la colección de la Bóveda.',
   'Reach level {level} to unlock {item}.': 'Llega al nivel {level} para desbloquear {item}.',
+  'Not enough chips.': 'No tienes suficientes fichas.',
   'Not enough chips. Pick a chip pack to top up your stack.':
     'No tienes suficientes fichas. Elige un paquete de fichas para recargar.',
   Equipped: 'Equipado',
@@ -136,6 +138,7 @@ const dict: Dict = {
   'Invite a friend to join this Killer table.': 'Invita a un amigo a esta mesa Killer.',
   'Invite at least one friend to start.': 'Invita al menos a un amigo para empezar.',
   'Most counters home wins. Ties go to the most jumps.': 'Gana quien tenga más fichas en casa. En empate, gana quien tenga más capturas.',
+  '{home}/4 tokens home · {jumps} jump': '{home}/4 fichas en casa · {jumps} captura',
   '{home}/4 tokens home · {jumps} jumps': '{home}/4 fichas en casa · {jumps} capturas',
   OUT: 'FUERA',
 };

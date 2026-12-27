@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Check, Crown, Gem, Gift, Sparkles, Tv } from 'lucide-react';
+import { Check, Crown, Gift, Sparkles, Tv } from 'lucide-react';
 import { AD_COUNT, AD_DAILY_LIMIT, AD_REWARD_CHIPS, formatChips } from '../../shared/catalog';
 import type { AdSlotInfo, AdStartResponse, Profile } from '../../shared/types';
 import { t as translateText, useI18n } from '../i18n';
@@ -15,13 +15,6 @@ const AD_CREATIVES = [
     text: 'New tables and late-night games every night.',
     accent: '#e9bd6d',
     icon: Crown
-  },
-  {
-    brand: 'Vault & Co.',
-    title: 'Shine brighter',
-    text: 'The Diamond collection drops this weekend.',
-    accent: '#8fe2ff',
-    icon: Gem
   },
   {
     brand: 'Royal Rewards',
@@ -278,7 +271,7 @@ export function useChipAdReward({
   return { startAds, adBusy, adSession, flow };
 }
 
-/** Watch-ads-for-chips card and ad player. Used on the lobby and in the Coin Shop. */
+/** Watch-ads-for-chips card and ad player. Used on the lobby. */
 export function AdRewardCard({
   profile,
   onProfileChange,

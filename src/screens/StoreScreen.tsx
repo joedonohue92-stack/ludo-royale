@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Eye, Gem, Lock, X } from 'lucide-react';
+import { Check, Eye, Lock, X } from 'lucide-react';
 import {
   RARITY_ORDER,
   STORE_ITEMS,
@@ -14,8 +14,6 @@ import { playSound } from '../lib/sound';
 import type { StoreTab, ToastTone } from '../types';
 import { BoardSwatch, ChipIcon, Dice, Modal, TopBar } from '../components/ui';
 import { Board } from '../components/Board';
-import { CoinShopScreen } from './CoinShopScreen';
-import type { WheelShowMode } from '../components/WheelShow';
 
 interface StoreScreenProps {
   profile: Profile;
@@ -24,23 +22,21 @@ interface StoreScreenProps {
   onProfileChange: (profile: Profile) => void;
   onToast: (text: string, tone?: ToastTone) => void;
   onOpenProfile: () => void;
-  onOpenWheel: (mode: WheelShowMode) => void;
 }
 
 const TABS: { id: StoreTab; label: string }[] = [
-  { id: 'coins', label: 'Coins' },
   { id: 'boards', label: 'Boards' },
   { id: 'dice', label: 'Dice' },
   { id: 'avatars', label: 'Avatars' }
 ];
 
-const TAB_TO_TYPE: Record<Exclude<StoreTab, 'coins'>, StoreItemType> = {
+const TAB_TO_TYPE: Record<StoreTab, StoreItemType> = {
   boards: 'board',
   dice: 'dice',
   avatars: 'avatar'
 };
 
-const TAB_INTRO: Record<Exclude<StoreTab, 'coins'>, { kicker: string; title: string; note: string }> = {
+const TAB_INTRO: Record<StoreTab, { kicker: string; title: string; note: string }> = {
   boards: {
     kicker: 'BOARDS',
     title: 'Set the scene.',
@@ -158,8 +154,7 @@ export function StoreScreen({
   onTabChange,
   onProfileChange,
   onToast,
-  onOpenProfile,
-  onOpenWheel
+  onOpenProfile
 }: StoreScreenProps) {
   const { t } = useI18n();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -168,14 +163,15 @@ export function StoreScreen({
   const [buyBusy, setBuyBusy] = useState(false);
   const [buyError, setBuyError] = useState('');
 
-  const itemType = tab === 'coins' ? null : TAB_TO_TYPE[tab];
-  const items = itemType
-    ? STORE_ITEMS.filter((item) => item.type === itemType).sort(
-        (a, b) =>
-          (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0) ||
-          a.priceChips - b.priceChips
-      )
-    : [];
+  // Vault-only items are hidden in the v1 shop. Keep them visible only if a player owns one.
+  const items = STORE_ITEMS.filter(
+    (item) =>
+      item.type === TAB_TO_TYPE[tab] && (!item.vaultOnly || profile.owned.includes(item.id))
+  ).sort(
+    (a, b) =>
+      (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0) ||
+      a.priceChips - b.priceChips
+  );
 
   const equipItem = async (item: StoreItem) => {
     if (busyId) return;
@@ -224,11 +220,6 @@ export function StoreScreen({
       void equipItem(item);
       return;
     }
-    if (item.vaultOnly && !profile.vaultUnlocked) {
-      onTabChange('coins');
-      onToast(t('Buy any chip pack to open the Vault collection.'), 'info');
-      return;
-    }
     if (item.unlockLevel) {
       onToast(
         t('Reach level {level} to unlock {item}.', { level: item.unlockLevel, item: t(item.name) }),
@@ -237,7 +228,7 @@ export function StoreScreen({
       return;
     }
     if (profile.chips < item.priceChips) {
-      onToast(t('Not enough chips. Pick a chip pack to top up your stack.'), 'info');
+      onToast(t('Not enough chips.'), 'info');
       return;
     }
     setBuyError('');
@@ -250,7 +241,6 @@ export function StoreScreen({
     const access = hasItemAccess(profile, item);
     const equipped = profile.equipped[item.type] === item.id;
     const busy = busyId === item.id;
-    const vaultClosed = Boolean(item.vaultOnly && !profile.vaultUnlocked && !access);
 
     if (equipped) {
       return (
@@ -275,14 +265,6 @@ export function StoreScreen({
         </button>
       );
     }
-    if (vaultClosed) {
-      return (
-        <button type="button" className="btn item-action action-vault" onClick={() => handleItemClick(item)}>
-          <Gem size={15} />
-          <span>{t('Unlock Vault')}</span>
-        </button>
-      );
-    }
     if (item.unlockLevel) {
       return (
         <button type="button" className="btn item-action action-locked" disabled>
@@ -297,7 +279,7 @@ export function StoreScreen({
         className="btn item-action action-buy"
         onClick={() => {
           if (profile.chips < item.priceChips) {
-            onToast(t('Not enough chips. Pick a chip pack to top up your stack.'), 'info');
+            onToast(t('Not enough chips.'), 'info');
             return;
           }
           openConfirm(item);
@@ -311,12 +293,7 @@ export function StoreScreen({
 
   return (
     <div className="screen store-screen">
-      <TopBar
-        profile={profile}
-        onChips={() => onTabChange('coins')}
-        onProfile={onOpenProfile}
-        showAvatar={false}
-      />
+      <TopBar profile={profile} onProfile={onOpenProfile} showAvatar={false} />
 
       <div className="screen-body store-body">
         <div className="section-heading store-heading">
@@ -324,9 +301,6 @@ export function StoreScreen({
             <span className="kicker">{t('THE BOUTIQUE')}</span>
             <h1>{t('Style your table.')}</h1>
           </div>
-          <span className={`vault-chip ${profile.vaultUnlocked ? 'vault-chip-open' : ''}`}>
-            <Gem size={12} /> {profile.vaultUnlocked ? t('Vault open') : t('Vault locked')}
-          </span>
         </div>
 
         <div className="segment-tabs" role="tablist" aria-label={t('Shop sections')}>
@@ -344,16 +318,7 @@ export function StoreScreen({
           ))}
         </div>
 
-        {tab === 'coins' ? (
-          <CoinShopScreen
-            profile={profile}
-            onProfileChange={onProfileChange}
-            onToast={onToast}
-            onOpenBoards={() => onTabChange('boards')}
-            onOpenWheel={onOpenWheel}
-          />
-        ) : (
-          <div className="items-panel">
+        <div className="items-panel">
             <div className="items-intro">
               <div>
                 <span className="kicker">{t(TAB_INTRO[tab].kicker)}</span>
@@ -365,8 +330,7 @@ export function StoreScreen({
               {items.map((item) => {
                 const access = hasItemAccess(profile, item);
                 const equipped = profile.equipped[item.type] === item.id;
-                const lockedLook =
-                  !access && (Boolean(item.unlockLevel) || Boolean(item.vaultOnly && !profile.vaultUnlocked));
+                const lockedLook = !access && Boolean(item.unlockLevel);
                 return (
                   <article
                     key={item.id}
@@ -387,11 +351,6 @@ export function StoreScreen({
                         </span>
                       </button>
                       <span className={`rarity-tag rarity-tag-${item.rarity.toLowerCase()}`}>{t(item.rarity)}</span>
-                      {item.vaultOnly ? (
-                        <span className="vault-ribbon">
-                          <Gem size={11} /> {t('Limited')}
-                        </span>
-                      ) : null}
                       {equipped ? (
                         <span className="equipped-dot" title={t('Equipped')}>
                           <Check size={12} strokeWidth={3} />
@@ -407,13 +366,7 @@ export function StoreScreen({
                 );
               })}
             </div>
-            {!profile.vaultUnlocked ? (
-              <button type="button" className="vault-inline-link" onClick={() => handleVaultTeaser(onTabChange, onToast)}>
-                <Gem size={14} /> {t('How do I open the Vault?')}
-              </button>
-            ) : null}
-          </div>
-        )}
+        </div>
       </div>
 
       {previewItem ? (
@@ -438,7 +391,6 @@ export function StoreScreen({
           {(() => {
             const access = hasItemAccess(profile, previewItem);
             const equipped = profile.equipped[previewItem.type] === previewItem.id;
-            const vaultClosed = Boolean(previewItem.vaultOnly && !profile.vaultUnlocked && !access);
             const closeThenAct = () => {
               const chosen = previewItem;
               setPreviewItem(null);
@@ -456,9 +408,7 @@ export function StoreScreen({
                           ? t('Owned')
                           : previewItem.unlockLevel
                             ? t('Unlocks at level {level}', { level: previewItem.unlockLevel })
-                            : vaultClosed
-                              ? t('Vault pack needed')
-                              : t('{chips} chips', { chips: formatChips(previewItem.priceChips) })}
+                            : t('{chips} chips', { chips: formatChips(previewItem.priceChips) })}
                     </span>
                   </div>
                   {!access && previewItem.priceChips > 0 ? (
@@ -477,10 +427,6 @@ export function StoreScreen({
                 ) : access ? (
                   <button type="button" className="btn btn-gold btn-block btn-lg" onClick={closeThenAct}>
                     <Check size={16} /> {t('Equip now')}
-                  </button>
-                ) : vaultClosed ? (
-                  <button type="button" className="btn btn-gold btn-block btn-lg" onClick={closeThenAct}>
-                    <Gem size={16} /> {t('Unlock the Vault')}
                   </button>
                 ) : previewItem.unlockLevel ? (
                   <button type="button" className="btn btn-secondary btn-block" disabled>
@@ -564,9 +510,4 @@ export function StoreScreen({
       ) : null}
     </div>
   );
-}
-
-function handleVaultTeaser(onTabChange: (tab: StoreTab) => void, onToast: (text: string, tone?: ToastTone) => void) {
-  onToast(t('The Vault opens after any chip purchase. Vault access cannot be earned by playing.'), 'info');
-  onTabChange('coins');
 }

@@ -44,6 +44,7 @@ const dict: Dict = {
   'Private rooms are free. No entry fee and no XP or chip rewards.':
     'Les salons privés sont gratuits. Sans mise, ni XP ni jetons à gagner.',
   'Reach level {level} to open this table.': 'Atteignez le niveau {level} pour ouvrir cette table.',
+  'Not enough chips for this table.': 'Pas assez de jetons pour cette table.',
   'Not enough chips for this table. Tap your balance to top up.':
     'Pas assez de jetons pour cette table. Touchez votre solde pour recharger.',
   'Have a room code?': 'Vous avez un code de salon ?',
@@ -77,6 +78,7 @@ const dict: Dict = {
   'Buy any chip pack to open the Vault collection.':
     'Achetez n’importe quel pack de jetons pour ouvrir la collection Coffre.',
   'Reach level {level} to unlock {item}.': 'Atteignez le niveau {level} pour débloquer {item}.',
+  'Not enough chips.': 'Pas assez de jetons.',
   'Not enough chips. Pick a chip pack to top up your stack.':
     'Pas assez de jetons. Choisissez un pack de jetons pour recharger votre pile.',
   Equipped: 'Équipé',
@@ -136,6 +138,7 @@ const dict: Dict = {
   'Invite a friend to join this Killer table.': 'Invitez un ami à rejoindre cette table Killer.',
   'Invite at least one friend to start.': 'Invitez au moins un ami pour commencer.',
   'Most counters home wins. Ties go to the most jumps.': 'Le joueur avec le plus de pions à la maison gagne. En cas d’égalité, celui avec le plus de captures.',
+  '{home}/4 tokens home · {jumps} jump': '{home}/4 pions à la maison · {jumps} capture',
   '{home}/4 tokens home · {jumps} jumps': '{home}/4 pions à la maison · {jumps} captures',
   OUT: 'ÉLIMINÉ',
 };

@@ -31,7 +31,9 @@ const NEW_KEYS = [
   'Your account is suspended until {until} UTC.',
   'Your account is suspended until {until} UTC. Reason: {reason}',
   'Killer is for human tables only.',
-  'Invite at least one friend to start.'
+  'Invite at least one friend to start.',
+  'Not enough chips for this table.',
+  'Not enough chips.'
 ];
 
 test('every language has the same keys and no empty value', () => {
