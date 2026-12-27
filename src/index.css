@@ -6907,95 +6907,6 @@ img {
 }
 
 /* ==========================================================================
-   Short phones: keep the board, emoji tray and chat on one screen
-   ========================================================================== */
-
-@media (max-height: 700px) {
-  .game-screen {
-    gap: 2px;
-    padding-bottom: calc(4px + var(--safe-bottom));
-  }
-
-  .game-topbar {
-    gap: 1px;
-    padding-top: calc(2px + var(--safe-top));
-  }
-
-  .game-topbar-controls {
-    gap: 4px;
-  }
-
-  .game-topbar-controls .icon-btn {
-    width: 28px;
-    height: 28px;
-  }
-
-  .game-topbar-controls .icon-btn svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .game-title {
-    gap: 2px;
-    padding: 1px 8px 2px;
-    border-radius: 12px;
-  }
-
-  .game-title strong {
-    font-size: 16px;
-  }
-
-  .game-tag {
-    padding: 1px 7px;
-    font-size: 9px;
-  }
-
-  .lobby-ad-game {
-    gap: 1px;
-  }
-
-  .turn-banner {
-    padding: 0 10px 0 3px;
-  }
-
-  /* Keep room for the 320×50 advert and the whole table on one screen. */
-  .game-board-wrap {
-    width: calc(100% - 20px);
-  }
-
-  .turn-panel {
-    padding: 3px 8px;
-  }
-
-  .timeout-strip {
-    padding: 2px 9px;
-  }
-
-  .emoji-bar {
-    padding: 1px 5px 1px 8px;
-  }
-
-  .emoji-btn {
-    min-height: 30px;
-    padding: 2px 7px 2px 5px;
-  }
-
-  .emoji-glyph {
-    font-size: 16px;
-  }
-
-  .chat-launcher {
-    min-height: 34px;
-    padding: 2px 9px;
-  }
-
-  .chat-launcher-icon {
-    width: 24px;
-    height: 24px;
-  }
-}
-
-/* ==========================================================================
    Small phones
    ========================================================================== */
 
@@ -7201,6 +7112,159 @@ img {
   .yard-badge.side-x-right .yard-timeout {
     right: auto;
     left: -4px;
+  }
+}
+
+/* ==========================================================================
+   Short phones: keep the board, emoji tray and chat on one screen
+   This block comes after the small-phone rules so it wins on 320×568.
+   ========================================================================== */
+
+@media (max-height: 700px) {
+  .game-screen {
+    gap: 1px;
+    padding-bottom: calc(3px + var(--safe-bottom));
+  }
+
+  .game-topbar {
+    gap: 1px;
+    padding-top: calc(1px + var(--safe-top));
+  }
+
+  .game-topbar-controls {
+    gap: 4px;
+  }
+
+  .game-topbar-controls .icon-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .game-topbar-controls .icon-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .game-title {
+    gap: 1px;
+    padding: 1px 8px;
+    border-radius: 12px;
+  }
+
+  .game-title strong {
+    font-size: 16px;
+  }
+
+  .game-tag {
+    gap: 3px;
+    padding: 1px 7px;
+    font-size: 9px;
+  }
+
+  .lobby-ad-game {
+    gap: 1px;
+  }
+
+  .turn-banner {
+    padding: 0 10px 0 3px;
+  }
+
+  /* Keep room for the 320×50 advert and the whole table on one screen. */
+  .game-board-wrap {
+    width: calc(100% - 40px);
+  }
+
+  /* A timed table also shows the timeout strip; trade a little board width for it. */
+  .game-screen:has(.timeout-strip) .game-board-wrap {
+    width: calc(100% - 56px);
+  }
+
+  .turn-panel {
+    gap: 4px;
+    padding: 3px 6px;
+  }
+
+  .turn-info {
+    gap: 5px;
+  }
+
+  .timer-ring-wrap {
+    width: 34px;
+    height: 34px;
+  }
+
+  .timer-number {
+    font-size: 12.5px;
+  }
+
+  .turn-avatar {
+    display: none;
+  }
+
+  .turn-eyebrow {
+    font-size: 8.6px;
+    letter-spacing: 0.08em;
+  }
+
+  .turn-title {
+    font-size: 13.5px;
+  }
+
+  .turn-action {
+    gap: 4px;
+  }
+
+  .turn-action .die-md {
+    --die-size: 34px;
+  }
+
+  .roll-btn,
+  .turn-badge {
+    min-width: 46px;
+    min-height: 40px;
+    padding: 6px 9px;
+  }
+
+  .timeout-strip {
+    padding: 1px 8px;
+  }
+
+  .emoji-bar {
+    gap: 4px;
+    padding: 1px 4px 1px 6px;
+  }
+
+  .emoji-targets {
+    gap: 2px;
+  }
+
+  .emoji-tray {
+    gap: 2px;
+    padding: 1px 0;
+  }
+
+  .emoji-btn {
+    min-height: 28px;
+    gap: 2px;
+    padding: 2px 6px 2px 5px;
+  }
+
+  .emoji-glyph {
+    font-size: 16px;
+  }
+
+  .emoji-cost {
+    font-size: 8.5px;
+  }
+
+  .chat-launcher {
+    min-height: 32px;
+    padding: 1px 8px;
+  }
+
+  .chat-launcher-icon {
+    width: 22px;
+    height: 22px;
   }
 }
 
