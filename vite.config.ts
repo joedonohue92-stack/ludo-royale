@@ -36,7 +36,9 @@ export default defineConfig({
         // Non-English languages are separate chunks that load on demand. Keep every
         // chunk in the offline precache; the 2 MiB Workbox default can drop a chunk.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        navigateFallbackDenylist: [/^\/api/, /^\/socket\.io/, /^\/admin/, /^\/privacy/, /^\/terms/, /^\/delete-account/],
+        // /ads.txt must reach the server, not the cached game page, so AdSense
+        // checks and browsers see the publisher line (28 Dec fix).
+        navigateFallbackDenylist: [/^\/api/, /^\/socket\.io/, /^\/admin/, /^\/privacy/, /^\/terms/, /^\/delete-account/, /^\/ads\.txt/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true
