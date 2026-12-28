@@ -102,18 +102,21 @@ Open:
       Resend. Long random `ADMIN_TOKEN`. Keep keys out of files and chat. **(you)**
 - [x] **Dependency check (28 Dec):** the full `npm audit` shows 0 vulnerabilities, and
       `npm audit --omit=dev` shows 0 production vulnerabilities. CI and Render run Node 24,
-      and `package-lock.json` is pinned with `npm ci`. **(me)**
+      and `package-lock.json` is pinned with `npm ci`. CI uses `actions/checkout@v7` and
+      `actions/setup-node@v7`, so its runs no longer show the Node 20 warning. **(me)**
 - [x] **Dev-only dependency findings (28 Dec):** upgraded `sharp` to 0.35.6 for the icon
       script (`npm run icons` passes), and added an npm `override` so `glob` 14.0.9 is used
       under `workbox-build` with patched `minimatch` 11.0.28 (`npm run build` passes). The
       four old findings are gone. These build tools do not ship to players. **(me)**
+- [x] **Server-side block filter (28 Dec):** a blocked player's table chat and emoji are
+      filtered on the server before they reach the blocker. Reloading the table also
+      leaves blocked messages out of the chat history. Test added. **(me)**
+- [x] **Sign-out seat cleanup (28 Dec):** signing out or switching accounts releases the
+      old profile's queue, room and game seat at once, and a bot takes over a live game
+      seat right away. Other open tabs follow the new session. Test added. **(me)**
 - [ ] **[later] Player two-factor login**, shared rate-limit store for more than one
       server. Note: the session token is in browser `localStorage`, so review the CSP
       before adding any third-party script.
-- [ ] **[later] Server-side block filter:** today a blocked player's chat and emoji are
-      hidden on the blocker's device only. Filter them on the server too. **(me)**
-- [ ] **[later] Sign-out seat cleanup:** signing out or switching accounts does not yet
-      release a seat held by another open tab of the old account. **(me)**
 
 ## 3. Payments and card safety
 
@@ -136,6 +139,10 @@ Done:
       `PAYMENTS_ENABLED` off, no client screen calls them. **(me)**
 - [x] The app never collects, sends or stores card numbers, CVC or bank details. It is
       play chips only; chips have no cash value and cannot be cashed out.
+- [x] **Paid screens checked (28 Dec):** with `PAYMENTS_ENABLED` set to `true` for a local
+      test, the Coin Shop, Mega Wheel card, checkout dialog, Vault card and links, and the
+      Boards and Avatars tabs fit 320×568 and 430×932 screens. They also fit in Spanish at
+      320×568. No sideways overflow and no page errors. The switch is back to `false`. **(me)**
 
 Open:
 
@@ -219,6 +226,10 @@ Done:
       pass-and-play, reconnect grace and bot takeover.
 - [x] Server-side game state, rate limits, HTTPS with HSTS and CSP; no Freebuff hosting
       dependency (plain Node + Docker + `render.yaml`).
+- [x] **Smaller first load (28 Dec):** non-English dictionaries load on demand as their own
+      chunks. First-load JavaScript is 535 kB (159 kB gzip) instead of 2.14 MB (533 kB gzip)
+      in English. Another language adds about 136–216 kB (37–42 kB gzip). All chunks stay
+      in the offline precache (69 entries, 2.86 MiB). **(me)**
 - [x] Answered: app is a PWA today; a store release needs a native wrapper.
 
 Open:
@@ -242,9 +253,6 @@ Open:
 - [ ] **Real-phone testing:** iOS Safari and Android Chrome. Install, background timers,
       network drops, reconnect, audio, layout, chat, push. **(you + me)**
 - [ ] **Store policy check** for casino-style apps and random paid items in each market. **(you)**
-- [ ] **[later] Smaller first load:** the app is one ~2.1 MB JavaScript file (about 530 kB
-      gzip), with all 13 languages and avatar images in the service worker precache. Move
-      non-English languages out of the first load and trim the precache when time allows. **(me)**
 
 ## 6. Legal, support and moderation
 

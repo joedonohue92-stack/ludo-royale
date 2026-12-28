@@ -1277,6 +1277,8 @@ function authSessionForDevice(
   }
   const token = rotateSessionToken(target);
   notifyAccountMoved(target.id);
+  // The device leaves its old profile behind: release any seat that profile still holds.
+  releaseSeatsForProfile(currentRecord.id);
   return { profile: publicProfile(target), token };
 }
 
@@ -1391,6 +1393,8 @@ app.post('/api/auth/signout', requireAuth, (req, res) => {
   }
   const created = createProfile();
   rotateSessionToken(record);
+  releaseSeatsForProfile(record.id);
+  disconnectProfileSockets(record.id);
   logEvent('account.signout', { profileId: record.id });
   res.json({ profile: publicProfile(created.record), token: created.token });
 });
@@ -2582,6 +2586,25 @@ function notifyAccountMoved(profileId: string): void {
   }
 }
 
+/** Close every live socket for a profile after its session token is rotated. */
+function disconnectProfileSockets(profileId: string): void {
+  const sockets = profileSockets.get(profileId);
+  if (!sockets) return;
+  for (const socketId of [...sockets]) {
+    io.sockets.sockets.get(socketId)?.disconnect(true);
+  }
+}
+
+/** Release the queue, room and game seats a profile holds when it signs out or switches account. */
+function releaseSeatsForProfile(profileId: string): void {
+  removeFromQueues(profileId);
+  leaveRoomsForProfile(profileId);
+  const game = activeGameFor(profileId);
+  if (!game) return;
+  if (game.state.local) abandonLocalGame(game, profileId, 'forfeit');
+  else removeHumanFromGame(game, profileId, 'forfeit');
+}
+
 const BOT_POOL = [
   { name: 'Rita Rivers', avatarId: 'avatar_vip', level: 4 },
   { name: 'Marco Gold', avatarId: 'avatar_tycoon', level: 6 },
@@ -3206,6 +3229,23 @@ setInterval(() => {
   }
 }, 5000).unref?.();
 
+/** Send a table chat line to each socket in the game room, except players who blocked the sender. */
+function emitGameChat(game: GameRuntime, message: ChatMessage): void {
+  const socketsInRoom = io.sockets.adapter.rooms.get(gameRoom(game.state.id));
+  if (!socketsInRoom) return;
+  for (const socketId of socketsInRoom) {
+    const sock = io.sockets.sockets.get(socketId);
+    if (!sock) continue;
+    const viewerId = sock.data.profileId as string | undefined;
+    if (!viewerId) continue;
+    if (message.playerId !== 'system' && viewerId !== message.playerId) {
+      const viewer = getRecord(viewerId);
+      if (viewer?.blockedIds?.includes(message.playerId)) continue;
+    }
+    sock.emit('game:chat', message);
+  }
+}
+
 function addSystemMessage(game: GameRuntime, player: GamePlayer, text: string): void {
   const message: ChatMessage = {
     id: `sys_${crypto.randomUUID()}`,
@@ -3220,7 +3260,7 @@ function addSystemMessage(game: GameRuntime, player: GamePlayer, text: string): 
   game.chat.push(message);
   if (game.chat.length > 100) game.chat.shift();
   persistGame(game);
-  io.to(gameRoom(game.state.id)).emit('game:chat', message);
+  emitGameChat(game, message);
 }
 
 function onTurnTimeout(game: GameRuntime): void {
@@ -4969,7 +5009,12 @@ io.on('connection', (socket) => {
     if (!markPlayerOnline(game, profileId)) return respond(ack, { ok: true });
     socket.join(gameRoom(game.state.id));
     game.state.serverNow = Date.now();
-    respond(ack, { ok: true, state: game.state, chat: game.chat });
+    // A player never receives stored chat or emoji from someone they blocked.
+    const blockedIds = getRecord(profileId)?.blockedIds ?? [];
+    const chat = blockedIds.length
+      ? game.chat.filter((line) => line.playerId === 'system' || !blockedIds.includes(line.playerId))
+      : game.chat;
+    respond(ack, { ok: true, state: game.state, chat });
   });
 
   socket.on('game:roll', (_payload: unknown, ack?: (res: Ack) => void) => {
@@ -5066,7 +5111,7 @@ io.on('connection', (socket) => {
     game.chat.push(message);
     if (game.chat.length > 100) game.chat.shift();
     persistGame(game);
-    io.to(gameRoom(game.state.id)).emit('game:chat', message);
+    emitGameChat(game, message);
     respond(ack, { ok: true });
   });
 
@@ -5120,7 +5165,7 @@ io.on('connection', (socket) => {
     game.chat.push(message);
     if (game.chat.length > 100) game.chat.shift();
     persistGame(game);
-    io.to(gameRoom(game.state.id)).emit('game:chat', message);
+    emitGameChat(game, message);
     sendProfile(profileId);
     respond(ack, { ok: true });
   });

@@ -1,8 +1,13 @@
-import { test } from 'node:test';
+import { before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DICTS, LANGUAGES, translate, type Lang } from '../src/i18n';
+import { DICTS, LANGUAGES, loadAllLanguages, translate, type Lang } from '../src/i18n';
+
+// Dictionaries load on demand in the app; these checks load them all first.
+before(async () => {
+  await loadAllLanguages();
+});
 
 const LANGS = LANGUAGES.filter((item) => item.code !== 'en').map((item) => item.code) as Exclude<Lang, 'en'>[];
 

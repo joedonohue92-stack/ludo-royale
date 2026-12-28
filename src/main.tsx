@@ -8,11 +8,22 @@ import '@fontsource/nunito-sans/800.css';
 import './index.css';
 import './vegas.css';
 import { App } from './App';
+import { ensureLang, getLang } from './i18n';
+import { TOKEN_STORAGE_KEY } from './lib/api';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root element not found.');
 
-createRoot(container).render(<App />);
+/* Load only the chosen language chunk before the first screen. */
+const start = () => createRoot(container).render(<App />);
+const initialLang = getLang();
+if (initialLang === 'en') start();
+else void ensureLang(initialLang).then(start, start);
+
+/* Another tab signed in, signed out or switched account: follow the new token. */
+window.addEventListener('storage', (event) => {
+  if (event.key === TOKEN_STORAGE_KEY && event.newValue !== event.oldValue) window.location.reload();
+});
 
 /* Send a few client errors to the server log so launch problems are visible. */
 let errorReportsSent = 0;

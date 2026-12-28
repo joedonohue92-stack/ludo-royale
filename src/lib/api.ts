@@ -1,6 +1,7 @@
 import { t } from '../i18n';
 
-const TOKEN_KEY = 'ludo_royale_token';
+export const TOKEN_STORAGE_KEY = 'ludo_royale_token';
+const TOKEN_KEY = TOKEN_STORAGE_KEY;
 
 export class ApiError extends Error {
   code?: string;

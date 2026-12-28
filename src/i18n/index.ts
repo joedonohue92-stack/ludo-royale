@@ -1,20 +1,5 @@
 import { useSyncExternalStore } from 'react';
 import type { Dict, Vars } from './types';
-import es from './es';
-import fr from './fr';
-import pt from './pt';
-import hi from './hi';
-import bn from './bn';
-import mr from './mr';
-import te from './te';
-import ta from './ta';
-import gu from './gu';
-import kn from './kn';
-import ml from './ml';
-import pa from './pa';
-import { PASSWORD_RESET_DICTS } from './passwordReset';
-import { EMAIL_VERIFICATION_DICTS } from './emailVerification';
-import { ONLINE_DICTS } from './online';
 
 export type { Dict, Vars };
 
@@ -50,21 +35,52 @@ export const LANGUAGES: { code: Lang; label: string; htmlLang: string }[] = [
   { code: 'pa', label: 'ਪੰਜਾਬੀ', htmlLang: 'pa' }
 ];
 
-/** One merged dictionary per language. English is the key itself. */
-export const DICTS: Record<Exclude<Lang, 'en'>, Dict> = {
-  es: { ...es, ...PASSWORD_RESET_DICTS.es, ...EMAIL_VERIFICATION_DICTS.es, ...ONLINE_DICTS.es },
-  fr: { ...fr, ...PASSWORD_RESET_DICTS.fr, ...EMAIL_VERIFICATION_DICTS.fr, ...ONLINE_DICTS.fr },
-  pt: { ...pt, ...PASSWORD_RESET_DICTS.pt, ...EMAIL_VERIFICATION_DICTS.pt, ...ONLINE_DICTS.pt },
-  hi: { ...hi, ...PASSWORD_RESET_DICTS.hi, ...EMAIL_VERIFICATION_DICTS.hi, ...ONLINE_DICTS.hi },
-  bn: { ...bn, ...PASSWORD_RESET_DICTS.bn, ...EMAIL_VERIFICATION_DICTS.bn, ...ONLINE_DICTS.bn },
-  mr: { ...mr, ...PASSWORD_RESET_DICTS.mr, ...EMAIL_VERIFICATION_DICTS.mr, ...ONLINE_DICTS.mr },
-  te: { ...te, ...PASSWORD_RESET_DICTS.te, ...EMAIL_VERIFICATION_DICTS.te, ...ONLINE_DICTS.te },
-  ta: { ...ta, ...PASSWORD_RESET_DICTS.ta, ...EMAIL_VERIFICATION_DICTS.ta, ...ONLINE_DICTS.ta },
-  gu: { ...gu, ...PASSWORD_RESET_DICTS.gu, ...EMAIL_VERIFICATION_DICTS.gu, ...ONLINE_DICTS.gu },
-  kn: { ...kn, ...PASSWORD_RESET_DICTS.kn, ...EMAIL_VERIFICATION_DICTS.kn, ...ONLINE_DICTS.kn },
-  ml: { ...ml, ...PASSWORD_RESET_DICTS.ml, ...EMAIL_VERIFICATION_DICTS.ml, ...ONLINE_DICTS.ml },
-  pa: { ...pa, ...PASSWORD_RESET_DICTS.pa, ...EMAIL_VERIFICATION_DICTS.pa, ...ONLINE_DICTS.pa }
+type TranslatedLang = Exclude<Lang, 'en'>;
+
+/**
+ * One merged dictionary per language, loaded on demand. English is the key itself,
+ * so it needs no dictionary. Each translated dictionary is its own JS chunk.
+ */
+export const DICTS = {} as Record<TranslatedLang, Dict>;
+
+const DICT_LOADERS: Record<TranslatedLang, () => Promise<Dict>> = {
+  es: () => import('./es').then((module) => module.default),
+  fr: () => import('./fr').then((module) => module.default),
+  pt: () => import('./pt').then((module) => module.default),
+  hi: () => import('./hi').then((module) => module.default),
+  bn: () => import('./bn').then((module) => module.default),
+  mr: () => import('./mr').then((module) => module.default),
+  te: () => import('./te').then((module) => module.default),
+  ta: () => import('./ta').then((module) => module.default),
+  gu: () => import('./gu').then((module) => module.default),
+  kn: () => import('./kn').then((module) => module.default),
+  ml: () => import('./ml').then((module) => module.default),
+  pa: () => import('./pa').then((module) => module.default)
 };
+
+const loading = new Map<TranslatedLang, Promise<void>>();
+
+/** Load one translated dictionary into DICTS. The app loads only the chosen language. */
+export function ensureLang(lang: Lang): Promise<void> {
+  if (lang === 'en' || DICTS[lang]) return Promise.resolve();
+  let pending = loading.get(lang);
+  if (!pending) {
+    pending = DICT_LOADERS[lang]()
+      .then((dict) => {
+        DICTS[lang] = dict;
+      })
+      .finally(() => {
+        loading.delete(lang);
+      });
+    loading.set(lang, pending);
+  }
+  return pending;
+}
+
+/** Load every translated dictionary. Used by tests, which check all languages. */
+export async function loadAllLanguages(): Promise<void> {
+  await Promise.all((Object.keys(DICT_LOADERS) as TranslatedLang[]).map((lang) => ensureLang(lang)));
+}
 
 const STORAGE_KEY = 'ludo_royale_lang';
 const listeners = new Set<() => void>();
@@ -132,9 +148,9 @@ export function getLang(): Lang {
   return currentLang;
 }
 
-/** Change the language for this device and tell every screen to redraw. */
-export function setLang(lang: Lang): void {
-  if (!isLang(lang)) return;
+let wantedLang: Lang = currentLang;
+
+function applyLang(lang: Lang): void {
   const changed = lang !== currentLang;
   currentLang = lang;
   try {
@@ -146,6 +162,24 @@ export function setLang(lang: Lang): void {
   if (changed) {
     for (const listener of listeners) listener();
   }
+}
+
+/** Change the language for this device and tell every screen to redraw. */
+export function setLang(lang: Lang): void {
+  if (!isLang(lang)) return;
+  wantedLang = lang;
+  if (lang === 'en' || DICTS[lang]) {
+    applyLang(lang);
+    return;
+  }
+  // Load the dictionary first so the screen never shows raw English keys.
+  void ensureLang(lang)
+    .then(() => {
+      if (wantedLang === lang) applyLang(lang);
+    })
+    .catch(() => {
+      // Keep the current language when the dictionary cannot be loaded.
+    });
 }
 
 function subscribe(listener: () => void): () => void {
@@ -329,7 +363,7 @@ function translateServerText(lang: Exclude<Lang, 'en'>, text: string): string | 
       const value = match[index + 1] ?? '';
       vars[name] = rule.translate?.includes(name) ? translate(lang, value) : value;
     });
-    return interpolate(DICTS[lang][rule.key] || rule.key, vars);
+    return interpolate(DICTS[lang]?.[rule.key] || rule.key, vars);
   }
   return null;
 }

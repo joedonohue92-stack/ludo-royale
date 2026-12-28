@@ -1598,6 +1598,89 @@ test('table emojis cost chips, broadcast to the table and reject bad ids', async
   assert.equal((await getProfile(server.url, player.token)).body.profile.chips, STARTING_CHIPS - 15);
 });
 
+test('blocking a player hides their chat and emoji on the server, including chat history', async (t) => {
+  const server = await startServer();
+  t.after(() => server.stop());
+  const a = await createSession(server.url);
+  const b = await createSession(server.url);
+  const sa = await connectSocket(server.url, a.token);
+  const sb = await connectSocket(server.url, b.token);
+  t.after(() => {
+    sa.disconnect();
+    sb.disconnect();
+  });
+
+  const created = await emitAck<Ack & { room?: RoomState }>(sa, 'room:create', { tierId: 'fremont' });
+  assert.equal(created.ok, true, JSON.stringify(created));
+  const joined = await emitAck<Ack & { room?: RoomState }>(sb, 'room:join', { code: created.room!.code });
+  assert.equal(joined.ok, true, JSON.stringify(joined));
+  const startA = waitForEvent<{ state: GameState }>(sa, 'game:start');
+  const startB = waitForEvent<{ state: GameState }>(sb, 'game:start');
+  assert.equal((await emitAck(sa, 'room:start')).ok, true);
+  await Promise.all([startA, startB]);
+
+  // A blocks B from the current table.
+  const blocked = await emitAck(sa, 'moderation:block', { playerId: b.profile.id });
+  assert.equal(blocked.ok, true, JSON.stringify(blocked));
+
+  type SeenChat = { playerId: string; kind: string; text: string };
+  const aChat: SeenChat[] = [];
+  sa.on('game:chat', (message: SeenChat) => aChat.push(message));
+
+  // B still sees their own chat; A does not receive it at all.
+  const bOwnChat = waitForEvent<SeenChat>(
+    sb,
+    'game:chat',
+    (message) => message.playerId === b.profile.id && message.text === 'hello there'
+  );
+  assert.equal((await emitAck(sb, 'game:chat', { text: 'hello there', kind: 'text' })).ok, true);
+  await bOwnChat;
+  await sleep(300);
+  assert.equal(
+    aChat.some((message) => message.playerId === b.profile.id),
+    false,
+    'blocked chat reached the blocker'
+  );
+
+  // A's own chat still reaches both players.
+  const aChatSeenByB = waitForEvent<SeenChat>(
+    sb,
+    'game:chat',
+    (message) => message.playerId === a.profile.id && message.text === 'good luck'
+  );
+  assert.equal((await emitAck(sa, 'game:chat', { text: 'good luck', kind: 'text' })).ok, true);
+  await aChatSeenByB;
+
+  // B's emoji is hidden from A too, and its cost still applies.
+  await sleep(700);
+  const bOwnEmoji = waitForEvent<SeenChat>(
+    sb,
+    'game:chat',
+    (message) => message.playerId === b.profile.id && message.kind === 'emoji'
+  );
+  const emoji = await emitAck(sb, 'game:emoji', { emojiId: 'laugh', targetId: a.profile.id });
+  assert.equal(emoji.ok, true, JSON.stringify(emoji));
+  await bOwnEmoji;
+  await sleep(300);
+  assert.equal(
+    aChat.some((message) => message.playerId === b.profile.id),
+    false,
+    'blocked emoji reached the blocker'
+  );
+  assert.equal((await getProfile(server.url, b.token)).body.profile.chips, STARTING_CHIPS - 5);
+
+  // Reloading the table does not bring stored chat or emoji from the blocked player back.
+  const resumed = await emitAck<Ack & { chat?: SeenChat[] }>(sa, 'game:resume');
+  assert.equal(resumed.ok, true, JSON.stringify(resumed));
+  const history = resumed.chat ?? [];
+  assert.equal(
+    history.some((message) => message.playerId === b.profile.id),
+    false,
+    'chat history included a blocked player'
+  );
+  assert.ok(history.some((message) => message.playerId === a.profile.id && message.text === 'good luck'));
+});
+
 test('verified provider sign-in never merges into an email and password account', () => {
   const passwordHash = 'scrypt$salt$hash';
   // An unverified email + password account must not be taken over by a provider login.
@@ -1737,6 +1820,127 @@ test('email sign-up, sign-in, guest progress and sign-out', async (t) => {
     headers: { 'x-session-token': guest.token }
   });
   assert.equal(googleStart.status, 503);
+});
+
+test('signing out or switching account releases the old profile seat at once', async (t) => {
+  const server = await startServer();
+  t.after(() => server.stop());
+  const jsonHeaders = { 'Content-Type': 'application/json' };
+
+  // Room seat: signing out removes the old account from a waiting room right away.
+  const a = await createSession(server.url);
+  const b = await createSession(server.url);
+  const registerA = await fetch(`${server.url}/api/auth/email/register`, {
+    method: 'POST',
+    headers: { ...jsonHeaders, 'x-session-token': a.token },
+    body: JSON.stringify({ email: 'seat-owner-a@example.com', password: 'correct-horse-battery' })
+  });
+  assert.equal(registerA.status, 200, await registerA.clone().text());
+  const sa = await connectSocket(server.url, a.token);
+  const sb = await connectSocket(server.url, b.token);
+  t.after(() => {
+    sa.disconnect();
+    sb.disconnect();
+  });
+  const room = await emitAck<Ack & { room?: RoomState }>(sa, 'room:create', { tierId: 'fremont' });
+  assert.equal(room.ok, true, JSON.stringify(room));
+  const joined = await emitAck<Ack & { room?: RoomState }>(sb, 'room:join', { code: room.room!.code });
+  assert.equal(joined.ok, true, JSON.stringify(joined));
+  const roomAfterSignOut = waitForEvent<RoomState>(
+    sb,
+    'room:update',
+    (next) => next.code === room.room!.code && next.players.length === 1
+  );
+  const signOutA = await fetch(`${server.url}/api/auth/signout`, {
+    method: 'POST',
+    headers: { 'x-session-token': a.token }
+  });
+  assert.equal(signOutA.status, 200);
+  const leftRoom = await roomAfterSignOut;
+  assert.equal(leftRoom.players[0]!.id, b.profile.id);
+  assert.equal(leftRoom.hostId, b.profile.id);
+  assert.notEqual(((await signOutA.json()) as { profile: { id: string } }).profile.id, a.profile.id);
+
+  // Game seat: signing out hands the old account's seat to a bot at once.
+  const c = await createSession(server.url);
+  const d = await createSession(server.url);
+  const registerC = await fetch(`${server.url}/api/auth/email/register`, {
+    method: 'POST',
+    headers: { ...jsonHeaders, 'x-session-token': c.token },
+    body: JSON.stringify({ email: 'seat-owner-c@example.com', password: 'correct-horse-battery' })
+  });
+  assert.equal(registerC.status, 200, await registerC.clone().text());
+  const sc = await connectSocket(server.url, c.token);
+  const sd = await connectSocket(server.url, d.token);
+  t.after(() => {
+    sc.disconnect();
+    sd.disconnect();
+  });
+  const cRoom = await emitAck<Ack & { room?: RoomState }>(sc, 'room:create', { tierId: 'fremont' });
+  assert.equal(cRoom.ok, true, JSON.stringify(cRoom));
+  assert.equal((await emitAck(sd, 'room:join', { code: cRoom.room!.code })).ok, true);
+  const startC = waitForEvent<{ state: GameState }>(sc, 'game:start');
+  const startD = waitForEvent<{ state: GameState }>(sd, 'game:start');
+  assert.equal((await emitAck(sc, 'room:start')).ok, true);
+  const [{ state: gameState }] = await Promise.all([startC, startD]);
+  const cName = gameState.players.find((p) => p.id === c.profile.id)!.name;
+  const cRemoved = waitForEvent<{ reason?: string; message?: string }>(
+    sc,
+    'game:removed',
+    (payload) => payload.reason === 'forfeit'
+  );
+  const dSeesBot = waitForEvent<GameState>(
+    sd,
+    'game:state',
+    (state) => state.id === gameState.id && state.players.some((p) => p.isBot && p.name === `${cName} (bot)`)
+  );
+  const signOutC = await fetch(`${server.url}/api/auth/signout`, {
+    method: 'POST',
+    headers: { 'x-session-token': c.token }
+  });
+  assert.equal(signOutC.status, 200);
+  const removed = await cRemoved;
+  assert.match(removed.message ?? '', /bot took over/i);
+  await dSeesBot;
+
+  // Account switch: signing in as another account releases the old guest's game seat too.
+  const e = await createSession(server.url);
+  const registerE = await fetch(`${server.url}/api/auth/email/register`, {
+    method: 'POST',
+    headers: { ...jsonHeaders, 'x-session-token': e.token },
+    body: JSON.stringify({ email: 'switch-target@example.com', password: 'correct-horse-battery' })
+  });
+  assert.equal(registerE.status, 200, await registerE.clone().text());
+  const f = await createSession(server.url);
+  const g = await createSession(server.url);
+  const sf = await connectSocket(server.url, f.token);
+  const sg = await connectSocket(server.url, g.token);
+  t.after(() => {
+    sf.disconnect();
+    sg.disconnect();
+  });
+  const gRoom = await emitAck<Ack & { room?: RoomState }>(sg, 'room:create', { tierId: 'fremont' });
+  assert.equal(gRoom.ok, true, JSON.stringify(gRoom));
+  assert.equal((await emitAck(sf, 'room:join', { code: gRoom.room!.code })).ok, true);
+  const startG = waitForEvent<{ state: GameState }>(sg, 'game:start');
+  const startF = waitForEvent<{ state: GameState }>(sf, 'game:start');
+  assert.equal((await emitAck(sg, 'room:start')).ok, true);
+  const [{ state: switchGame }] = await Promise.all([startG, startF]);
+  const gName = switchGame.players.find((p) => p.id === g.profile.id)!.name;
+  const gRemoved = waitForEvent<{ reason?: string }>(sg, 'game:removed', (payload) => payload.reason === 'forfeit');
+  const fSeesBot = waitForEvent<GameState>(
+    sf,
+    'game:state',
+    (state) => state.id === switchGame.id && state.players.some((p) => p.isBot && p.name === `${gName} (bot)`)
+  );
+  const login = await fetch(`${server.url}/api/auth/email/login`, {
+    method: 'POST',
+    headers: { ...jsonHeaders, 'x-session-token': g.token },
+    body: JSON.stringify({ email: 'switch-target@example.com', password: 'correct-horse-battery' })
+  });
+  assert.equal(login.status, 200, await login.clone().text());
+  await gRemoved;
+  await fSeesBot;
 });
 
 test('password reset emails a one-time link and changes the password', async (t) => {
