@@ -130,9 +130,9 @@ export interface DailyStatus {
   adSpinAvailable: boolean;
   /** Chip-ad claims used today. */
   adClaimsToday: number;
-  /** Ad credits ready today: one per finished paid game, up to three a day. */
+  /** Ad credits ready today: one per finished paid game, up to two a day (for the second and third claims). */
   adCredits: number;
-  /** True when the player can claim chip adverts now: a credit is ready and daily claims are left. */
+  /** True when the player can claim chip adverts now: the first daily claim is free, later claims need a credit, and daily claims are left. */
   adChipAvailable: boolean;
   /** True while today's solo bot prize is open: the first win of the day pays it. */
   botPrizeAvailable: boolean;
@@ -330,7 +330,7 @@ export interface AdStartResponse {
   ads: AdSlotInfo[];
   /** Chips paid for a 'chips' session. A 'spin' session pays 0 chips. */
   reward: number;
-  /** Chip claims still possible today: unused daily claims with an ad credit ready. */
+  /** Chip claims still possible today: the free first claim plus one per ad credit ready. */
   remainingToday: number;
   limit: number;
   /** Chip claims already used today. */
@@ -341,7 +341,7 @@ export interface AdStartResponse {
 
 export interface AdStatusView {
   reward: number;
-  /** Chip claims still possible today: unused daily claims with an ad credit ready. */
+  /** Chip claims still possible today: the free first claim plus one per ad credit ready. */
   remainingToday: number;
   limit: number;
   /** Chip claims already used today. */

@@ -71,41 +71,61 @@ test('settled economy: starting chips, login calendar, wheel average, adverts an
   assert.equal(levelUpChipsBetween(1, 3), 50 + 75);
 });
 
-test('ad credits: one per finished paid game, three claims a day, no carry-over', () => {
+test('ad credits: the first claim each day is free, later claims use one credit each, cap two credits a day, no carry-over', () => {
   const day = Date.UTC(2026, 11, 26, 12, 0, 0);
   const record = freshDailyRecord();
+  let status = computeDailyStatus(record, day);
+  assert.equal(status.adCredits, 0);
+  assert.equal(status.adClaimsToday, 0);
+  assert.equal(status.adChipAvailable, true, 'the first claim is free without a credit');
+
+  // Credits earned in a day stop at two: one for the second claim and one for the third.
   assert.equal(grantAdCredit(record, day), 1);
   assert.equal(grantAdCredit(record, day), 2);
-  assert.equal(grantAdCredit(record, day), 3);
-  assert.equal(grantAdCredit(record, day), 3, 'the day stops at three credits');
-  let status = computeDailyStatus(record, day);
-  assert.equal(status.adCredits, 3);
-  assert.equal(status.adClaimsToday, 0);
+  assert.equal(grantAdCredit(record, day), 2, 'the day stops at two credits');
+  status = computeDailyStatus(record, day);
+  assert.equal(status.adCredits, 2);
   assert.equal(status.adChipAvailable, true);
+
+  // After the free first claim, a credit is needed for the second claim.
+  record.adDay = utcDayKey(day);
+  record.adCount = 1;
+  record.adCredits = 0;
+  status = computeDailyStatus(record, day);
+  assert.equal(status.adClaimsToday, 1);
+  assert.equal(status.adChipAvailable, false, 'the second claim needs a credit');
+
+  // A credit opens the second claim; using it closes the offer until another game.
+  grantAdCredit(record, day);
+  status = computeDailyStatus(record, day);
+  assert.equal(status.adChipAvailable, true);
+  assert.equal(consumeAdCredit(record, day), true);
+  record.adCount = 2;
+  status = computeDailyStatus(record, day);
+  assert.equal(status.adChipAvailable, false, 'the third claim needs a credit');
 
   // Three claims use up the daily limit, even with a credit still ready.
   record.adCreditDay = utcDayKey(day);
   record.adCredits = 1;
-  record.adDay = utcDayKey(day);
   record.adCount = 3;
   status = computeDailyStatus(record, day);
   assert.equal(status.adClaimsToday, 3);
   assert.equal(status.adCredits, 1);
   assert.equal(status.adChipAvailable, false, 'no fourth claim in a day');
 
-  // Next day: old credits and claims do not carry over.
+  // Next day: old credits and claims do not carry over, and the first claim is free again.
   const nextDay = day + 24 * 60 * 60 * 1000;
   status = computeDailyStatus(record, nextDay);
   assert.equal(status.adCredits, 0);
   assert.equal(status.adClaimsToday, 0);
-  assert.equal(status.adChipAvailable, false);
+  assert.equal(status.adChipAvailable, true, 'the first claim of the new day is free');
 
   assert.equal(consumeAdCredit(record, nextDay), false);
   grantAdCredit(record, nextDay);
   assert.equal(consumeAdCredit(record, nextDay), true);
   status = computeDailyStatus(record, nextDay);
   assert.equal(status.adCredits, 0);
-  assert.equal(status.adChipAvailable, false);
+  assert.equal(status.adChipAvailable, true, 'the first claim stays free with no credit');
   assert.equal(consumeAdCredit(record, nextDay), false);
 });
 

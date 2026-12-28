@@ -59,7 +59,7 @@ npm run typecheck
 | `LOBBY_AD_IMAGE` | – | Lobby and in-game 320×50 direct-sponsor image path under `/ads/` (for example `/ads/lobby.jpg`; use 640×100 px or larger at 6.4:1) |
 | `LOBBY_AD_URL` | – | `https://` landing page for the sponsor banner; both the image and URL must be set to turn it on |
 | `LOBBY_AD_ALT` | `Sponsored offer` | Alt text for the sponsor advert image |
-| `ADSENSE_CLIENT_ID` | – | Google AdSense client ID (`ca-pub-` followed by 16 digits); turns on real adverts with the two IDs below |
+| `ADSENSE_CLIENT_ID` | – | Google AdSense client ID (`ca-pub-` followed by 16 digits); connects the site to AdSense: loads the script and serves `/ads.txt`. Banners need `ADSENSE_BANNER_SLOT_ID`; rewarded adverts need `ADSENSE_REWARDED_ENABLED` |
 | `ADSENSE_BANNER_SLOT_ID` | – | Numeric slot ID of a 320×50 AdSense display ad unit for the lobby and game-table banners |
 | `ADSENSE_REWARDED_ENABLED` | – | Set `1` after Google H5 Games Ads approval; makes Free Chips and extra-spin cards use two full real rewarded adverts instead of house bonus breaks |
 | `ADSENSE_TEST_MODE` | – | Set `1` for local checks to show Google's mock rewarded ads; ignored in production |
@@ -76,7 +76,7 @@ npm run typecheck
 
 ## Game modes
 
-- **Quick Match** is the only competitive mode. It needs 4 real players: the table starts as soon as the fourth player joins, and bots never fill a Quick Match seat. Each player pays the table entry (4 × entry makes the pot). First place takes the pot minus second place's entry, and second place gets their entry back. A finished Quick Match pays one credit for a Free Chips bonus break (up to 3 a day).
+- **Quick Match** is the only competitive mode. It needs 4 real players: the table starts as soon as the fourth player joins, and bots never fill a Quick Match seat. Each player pays the table entry (4 × entry makes the pot). First place takes the pot minus second place's entry, and second place gets their entry back. A finished Quick Match pays one credit for a second or third Free Chips claim that day (the first claim each UTC day is free).
 - **Killer** is a rules set for every table type. Pick **Killer** in the lobby, then start a Quick Match, Play bots, private room or pass-and-play table. Jumped counters leave the game for good instead of returning to the yard. Star and start squares stay safe, and a jump still gives an extra roll. The game ends when every counter is home or removed. Most counters home wins, then most jumps, then fewest counters lost, then furthest remaining counters, then seat order. Bots can fill any open seat in Killer, and Play bots starts a free Killer game against three bots. The solo bot game pays the same 100-chip prize for the first win of each UTC day in Classic and Killer; both modes share the daily prize. Quick Match keeps Classic and Killer queues apart. A private Killer rematch keeps Killer mode and its bot seats.
 - **Play bots** is free solo play against 3 bots: no entry fee and no level or chip gate. The first win each UTC day pays 100 chips. A loss does not use up the prize, and later games that day are free play with no prize. Solo games give XP and stats but no bonus-break credit. A table with one human and only bots has no turn timer: the game waits for the human on every turn.
 - **Private room** is free for 2, 3 or 4 friends and has no rewards or stats. The host's **Fill empty seats with bots** switch adds a bot to every open seat when the game starts; the host can also add bots by hand. A private table with one human and only bots has no turn timer.
@@ -149,6 +149,8 @@ Public pages are served at `/privacy`, `/terms` and `/delete-account`. `/privacy
 
 The lobby and the game table each have one 320×50 mobile banner slot. Both slots show a real advert when a direct sponsor or Google AdSense is set. They stay hidden when neither is set, so house promotions are never labelled as adverts.
 
+Free Chips pays 100 chips for two-claim cards, up to three claims each UTC day. The first claim of the day is free. The second and third claims each need one ad credit from a finished paid game.
+
 The Free Chips and extra-spin reward cards have two modes:
 
 - **Real adverts (AdSense rewarded on):** two opt-in rewarded adverts from Google H5 Games Ads. The button says **Watch 2 adverts** and tells the player the reward first. After the first advert, a prompt with a **Watch advert 2 of 2** button starts the second advert. Each advert needs its own tap because Google requires a separate opt-in for every rewarded advert and blocks an advert started inside another advert's callback. The reward is granted only after both adverts are watched to the end. An early close, a skipped second advert or an unavailable advert pays nothing. The app has no skip button; Google's advert window has its own close control, which the app cannot remove. All copy uses advert wording in every language.
@@ -167,13 +169,13 @@ The image is served from this site. A sponsor-only setup loads no third-party ad
 The code is ready for Google AdSense, but it stays off until you add your account details and an approved ad unit. If you use a third-party ad network, you must add its details and test the live adverts on phones.
 
 1. Create an AdSense account for your site domain and verify ownership. Check that AdSense and H5 Games Ads accept a casino-style play-chip game in your markets.
-2. Create a display ad unit sized 320×50. Copy the client ID (`ca-pub-` plus 16 digits) and the numeric unit slot ID.
-3. Apply for H5 Games Ads for the rewarded adverts. This is a separate application and approval is not guaranteed. Set `ADSENSE_REWARDED_ENABLED=1` only after approval. Without it, the reward cards stay as bonus breaks while the banner can still show real display adverts.
-4. Set `ADSENSE_CLIENT_ID`, `ADSENSE_BANNER_SLOT_ID` and (after approval) `ADSENSE_REWARDED_ENABLED=1` in the host environment, then restart or deploy. `GET /api/config` lists the active `ads` values. With AdSense on, `/ads.txt` serves your publisher line automatically.
+2. Set `ADSENSE_CLIENT_ID` in the host environment and deploy. A valid client ID alone loads the AdSense script and serves your publisher line at `/ads.txt`, which the site check needs. The banners stay hidden until a display unit is set.
+3. Create a display ad unit sized 320×50. Copy the numeric unit slot ID and set `ADSENSE_BANNER_SLOT_ID`.
+4. Apply for H5 Games Ads for the rewarded adverts. This is a separate application and approval is not guaranteed. Set `ADSENSE_REWARDED_ENABLED=1` only after approval. Without it, the reward cards stay as bonus breaks while the banner can still show real display adverts.
 5. Set up a Google-certified consent message (CMP) in AdSense for visitors in the EEA, UK and Switzerland before serving ads there. Update the Privacy Policy if your lawyer asks for more.
-6. Test with real adverts on phones: banner fill and no fill, offline, the first and second rewarded adverts with the tap between them, early close on either advert, no advert available, all four placements, and the language picker.
+6. Test with real adverts on phones: banner fill and no fill, offline, the first and second rewarded adverts with the tap between them, early close on either advert, no advert available, all four placements, and the language picker. Check that `GET /api/config` lists the active `ads` values.
 
-How the switch works: with no valid AdSense or sponsor settings, the banner is hidden, the CSP stays strict and `/ads.txt` returns 404. With valid AdSense settings, the ad script loads, the Content-Security-Policy in `server/index.ts` allows Google ad domains, and the privacy page covers ad-network data. Google changes its ad domains over time; if the browser console reports a blocked ad request, add the reported domain to the allowlist and retest. `ADSENSE_TEST_MODE=1` shows Google's mock rewarded ads for local UI checks only; production always ignores it.
+How the switch works: with no valid AdSense or sponsor settings, the banner is hidden, the CSP stays strict and `/ads.txt` returns 404. With a valid AdSense client ID, the ad script loads, `/ads.txt` serves your publisher line, the Content-Security-Policy in `server/index.ts` allows Google ad domains, and the privacy page covers ad-network data. Banners show only when `ADSENSE_BANNER_SLOT_ID` is also set; rewarded adverts run only when `ADSENSE_REWARDED_ENABLED=1`. Google changes its ad domains over time; if the browser console reports a blocked ad request, add the reported domain to the allowlist and retest. `ADSENSE_TEST_MODE=1` shows Google's mock rewarded ads for local UI checks only (it also needs rewarded on); production always ignores it.
 
 ## Backups, logs and restarts
 

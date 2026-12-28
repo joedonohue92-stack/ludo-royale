@@ -785,7 +785,8 @@ test('extra-spin adverts earn one more daily wheel spin and stay separate from c
   assert.equal(spent.status, 409);
   assert.equal(((await spent.json()) as { code: string }).code, 'wheel_used');
 
-  // The chip advert space is separate: 100 chips a claim, three claims a day, and an ad credit is needed.
+  // The chip advert space is separate: 100 chips a claim, three claims a day, and the
+  // first claim each UTC day is free without a finished paid game.
   const statusRes = await fetch(`${server.url}/api/ads/status`, { headers: { 'x-session-token': player.token } });
   const status = (await statusRes.json()) as {
     reward: number;
@@ -795,16 +796,18 @@ test('extra-spin adverts earn one more daily wheel spin and stay separate from c
     credits: number;
   };
   assert.equal(status.reward, 100);
-  assert.equal(status.remainingToday, 0);
+  assert.equal(status.remainingToday, 1);
   assert.equal(status.limit, 3);
   assert.equal(status.claimedToday, 0);
   assert.equal(status.credits, 0);
   const chipStart = await post('/api/ads/start', { purpose: 'chips' });
-  assert.equal(chipStart.status, 429);
-  assert.equal(((await chipStart.json()) as { code: string }).code, 'ad_credit_required');
+  assert.equal(chipStart.status, 200);
+  const chipSession = (await chipStart.json()) as { reward: number; mode: string };
+  assert.equal(chipSession.reward, 100);
+  assert.equal(chipSession.mode, 'bonus');
 });
 
-test('chip adverts need an ad credit from a finished paid game and stop at three claims a day', async (t) => {
+test('chip adverts: the first claim each day is free, later claims need a finished paid game credit, and stop at three a day', async (t) => {
   const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-credits-'));
   const port = await freePort();
   const env = {
@@ -836,10 +839,46 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
     ).profile;
   };
 
-  // A fresh profile has no ad credit and cannot start chip adverts.
+  // A fresh profile has no ad credit, but the first chip claim of the UTC day is free.
   let p = await fetchProfile();
   assert.equal(p.daily.adCredits, 0);
-  assert.equal(p.daily.adChipAvailable, false);
+  assert.equal(p.daily.adChipAvailable, true);
+  const freeStart = await post('/api/ads/start', { purpose: 'chips' });
+  assert.equal(freeStart.status, 200);
+  const freeSession = (await freeStart.json()) as {
+    sessionId: string;
+    reward: number;
+    ads: { seconds: number }[];
+    remainingToday: number;
+    limit: number;
+    claimedToday: number;
+    credits: number;
+  };
+  assert.equal(freeSession.reward, 100);
+  assert.equal(freeSession.ads.length, 2);
+  assert.equal(freeSession.remainingToday, 1);
+  assert.equal(freeSession.limit, 3);
+  assert.equal(freeSession.claimedToday, 0);
+  assert.equal(freeSession.credits, 0);
+  const freeDone = await post('/api/ads/complete', { sessionId: freeSession.sessionId, purpose: 'chips' });
+  assert.equal(freeDone.status, 200);
+  const freeBody = (await freeDone.json()) as {
+    reward: number;
+    remainingToday: number;
+    claimedToday: number;
+    credits: number;
+    profile: { chips: number; daily: { adCredits: number; adClaimsToday: number; adChipAvailable: boolean } };
+  };
+  assert.equal(freeBody.reward, 100);
+  assert.equal(freeBody.remainingToday, 0);
+  assert.equal(freeBody.claimedToday, 1);
+  assert.equal(freeBody.credits, 0);
+  assert.equal(freeBody.profile.chips, STARTING_CHIPS + 100);
+  assert.equal(freeBody.profile.daily.adCredits, 0);
+  assert.equal(freeBody.profile.daily.adClaimsToday, 1);
+  assert.equal(freeBody.profile.daily.adChipAvailable, false);
+
+  // The second claim needs a credit from a finished paid game.
   const refused = await post('/api/ads/start', { purpose: 'chips' });
   assert.equal(refused.status, 429);
   assert.equal(((await refused.json()) as { code: string }).code, 'ad_credit_required');
@@ -930,12 +969,12 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
   assert.equal(ended.rewards[player.profile.id].chipsDelta, 300);
   assert.equal(ended.rewards[player.profile.id].levelUpChips, 50);
   p = await fetchProfile();
-  assert.equal(p.chips, STARTING_CHIPS + 300 + 50);
+  assert.equal(p.chips, STARTING_CHIPS + 100 + 300 + 50);
   assert.equal(p.daily.adCredits, 1);
-  assert.equal(p.daily.adClaimsToday, 0);
+  assert.equal(p.daily.adClaimsToday, 1);
   assert.equal(p.daily.adChipAvailable, true);
 
-  // One claim uses the credit and pays 100 chips: two ads, 20 ms each in this test.
+  // The second claim uses the credit and pays 100 chips: two ads, 20 ms each in this test.
   const start = await post('/api/ads/start', { purpose: 'chips' });
   assert.equal(start.status, 200);
   const session = (await start.json()) as {
@@ -951,7 +990,7 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
   assert.equal(session.ads.length, 2);
   assert.equal(session.remainingToday, 1);
   assert.equal(session.limit, 3);
-  assert.equal(session.claimedToday, 0);
+  assert.equal(session.claimedToday, 1);
   assert.equal(session.credits, 1);
   const done = await post('/api/ads/complete', { sessionId: session.sessionId, purpose: 'chips' });
   assert.equal(done.status, 200);
@@ -964,26 +1003,26 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
   };
   assert.equal(doneBody.reward, 100);
   assert.equal(doneBody.remainingToday, 0);
-  assert.equal(doneBody.claimedToday, 1);
+  assert.equal(doneBody.claimedToday, 2);
   assert.equal(doneBody.credits, 0);
-  assert.equal(doneBody.profile.chips, STARTING_CHIPS + 350 + 100);
+  assert.equal(doneBody.profile.chips, STARTING_CHIPS + 100 + 350 + 100);
   assert.equal(doneBody.profile.daily.adCredits, 0);
-  assert.equal(doneBody.profile.daily.adClaimsToday, 1);
+  assert.equal(doneBody.profile.daily.adClaimsToday, 2);
   assert.equal(doneBody.profile.daily.adChipAvailable, false);
 
-  // No credit is left, so the next claim waits for another finished paid game.
+  // No credit is left, so the third claim waits for another finished paid game.
   const noCredit = await post('/api/ads/start', { purpose: 'chips' });
   assert.equal(noCredit.status, 429);
   assert.equal(((await noCredit.json()) as { code: string }).code, 'ad_credit_required');
 
-  // Set three credits directly to test the daily claim limit without three more games.
+  // Set two credits directly to test the daily claim limit without another game.
   await server.stop();
   const db2 = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
   try {
     const row = db2.prepare('SELECT data FROM profiles WHERE id = ?').get(player.profile.id) as { data: string };
     const data = JSON.parse(row.data);
     data.daily.adCreditDay = new Date().toISOString().slice(0, 10);
-    data.daily.adCredits = 3;
+    data.daily.adCredits = 2;
     db2.prepare('UPDATE profiles SET data = ? WHERE id = ?').run(JSON.stringify(data), player.profile.id);
   } finally {
     db2.close();
@@ -1003,13 +1042,7 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
       profile: { chips: number };
     };
   };
-  let expectedChips = STARTING_CHIPS + 350 + 100;
-  const second = await claimChipAd();
-  expectedChips += 100;
-  assert.equal(second.claimedToday, 2);
-  assert.equal(second.credits, 2);
-  assert.equal(second.remainingToday, 1);
-  assert.equal(second.profile.chips, expectedChips);
+  let expectedChips = STARTING_CHIPS + 100 + 350 + 100;
   const third = await claimChipAd();
   expectedChips += 100;
   assert.equal(third.claimedToday, 3);
@@ -1167,8 +1200,27 @@ test('real AdSense adverts switch the rewarded flow, CSP and ads.txt, and cancel
   };
   assert.equal(chipBody.reward, 100);
   assert.equal(chipBody.profile.chips, STARTING_CHIPS + 100);
-  assert.equal(chipBody.profile.daily.adCredits, 0);
+  assert.equal(chipBody.profile.daily.adCredits, 1, 'the free first claim keeps the earned credit');
   assert.equal(chipBody.profile.daily.adClaimsToday, 1);
+});
+
+test('a valid AdSense client ID alone connects the site for ads.txt checks', async (t) => {
+  const only = await startServer({ ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456' });
+  t.after(() => only.stop());
+  const cfgRes = await fetch(`${only.url}/api/config`);
+  const cfg = (await cfgRes.json()) as {
+    ads: { adsenseClientId: string; bannerSlotId: string; rewardedEnabled: boolean; testMode: boolean };
+  };
+  assert.deepEqual(cfg.ads, {
+    adsenseClientId: 'ca-pub-1234567890123456',
+    bannerSlotId: '',
+    rewardedEnabled: false,
+    testMode: false
+  });
+  assert.ok((cfgRes.headers.get('content-security-policy') ?? '').includes('googlesyndication.com'));
+  const adsTxt = await fetch(`${only.url}/ads.txt`);
+  assert.equal(adsTxt.status, 200);
+  assert.equal(await adsTxt.text(), 'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n');
 });
 
 test('AdSense test mode is ignored in production and invalid IDs keep real adverts off', async (t) => {
@@ -1400,7 +1452,7 @@ test('play bots is free solo play: the first win each day pays 100 chips, later 
   profile = await getProfile(server.url, player.token);
   assert.equal(profile.body.profile.chips, STARTING_CHIPS + 100 + 50);
   assert.equal(profile.body.profile.daily.adCredits, 0);
-  assert.equal(profile.body.profile.daily.adChipAvailable, false);
+  assert.equal(profile.body.profile.daily.adChipAvailable, true, 'the first chip claim is free without a game');
   assert.equal(profile.body.profile.stats.games, 1);
   assert.equal(profile.body.profile.daily.botPrizeAvailable, false, 'the first win took today’s prize');
 

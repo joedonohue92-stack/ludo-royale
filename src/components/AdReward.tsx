@@ -176,9 +176,10 @@ export function AdBreakPlayer({
 
 /**
  * Chip-ad state and UI shared by the Free Chips cards and the low-chips button.
- * One claim needs an ad credit from a finished paid game. Three claims a day at most.
- * Real rewarded adverts run when the server enables them and need two full adverts;
- * otherwise the house bonus-break cards show.
+ * The first claim each UTC day is free. The second and third claims each need an ad
+ * credit from a finished paid game. Three claims a day at most. Real rewarded adverts
+ * run when the server enables them and need two full adverts; otherwise the house
+ * bonus-break cards show.
  */
 export function useChipAdReward({
   onProfileChange,
@@ -466,7 +467,10 @@ export function AdRewardCard({
   const daily = profile.daily;
   const claimsLeft = Math.max(0, AD_DAILY_LIMIT - daily.adClaimsToday);
   const adLimitReached = claimsLeft <= 0;
-  const noCredit = daily.adCredits <= 0;
+  // The first claim each UTC day is free. Later claims need an earned credit.
+  const freeClaimLeft = daily.adClaimsToday === 0 ? 1 : 0;
+  const claimsAvailable = Math.min(claimsLeft, freeClaimLeft + daily.adCredits);
+  const noCredit = daily.adClaimsToday > 0 && daily.adCredits <= 0;
   const adButtonLabel = ads.adBusy
     ? t(rewardedMode ? 'Starting ad' : 'Starting bonus break')
     : adLimitReached
@@ -495,12 +499,12 @@ export function AdRewardCard({
       : rewardedMode
         ? t('Watch 2 adverts for +{chips} chips · {left} left today', {
             chips: formatChips(AD_REWARD_CHIPS),
-            left: Math.min(claimsLeft, daily.adCredits)
+            left: claimsAvailable
           })
         : t('Take {count} bonus breaks for +{chips} chips · {left} left today', {
             count: AD_COUNT,
             chips: formatChips(AD_REWARD_CHIPS),
-            left: Math.min(claimsLeft, daily.adCredits)
+            left: claimsAvailable
           });
 
   return (

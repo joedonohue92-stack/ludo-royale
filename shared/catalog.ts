@@ -218,7 +218,8 @@ export const CHIP_PACKS: ChipPack[] = [
 
 /**
  * Two full bonus-break cards (20–30 seconds each) pay 100 chips: one Flamingo entry.
- * A finished paid game earns one ad credit. A player can claim up to three times a day.
+ * The first claim each UTC day is free. A finished paid game earns an ad credit for
+ * the second or third claim. A player can claim up to three times a day.
  */
 export const AD_COUNT = 2;
 export const AD_MIN_SECONDS = 20;

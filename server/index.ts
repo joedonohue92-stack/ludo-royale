@@ -264,9 +264,11 @@ if ((process.env.LOBBY_AD_IMAGE || process.env.LOBBY_AD_URL) && !LOBBY_AD) {
 }
 
 /*
- * Real adverts from Google AdSense. The AdSense script, the 320×50 display unit
- * and the H5 Games rewarded format turn on only when valid IDs are set. Without
- * them the app keeps the house bonus-break cards and shows no banner.
+ * Real adverts from Google AdSense. A valid client ID connects the site to
+ * AdSense: it loads the AdSense script and serves /ads.txt for site checks. The
+ * 320×50 banners need ADSENSE_BANNER_SLOT_ID. The H5 Games rewarded format runs
+ * only when ADSENSE_REWARDED_ENABLED=1. Without a unit the banner stays hidden,
+ * and without rewarded on the reward cards stay as house bonus breaks.
  */
 const ADSENSE_CLIENT_RAW = (process.env.ADSENSE_CLIENT_ID ?? '').trim();
 const ADSENSE_SLOT_RAW = (process.env.ADSENSE_BANNER_SLOT_ID ?? '').trim();
@@ -275,9 +277,11 @@ const ADSENSE_BANNER_SLOT_ID = /^\d{6,20}$/.test(ADSENSE_SLOT_RAW) ? ADSENSE_SLO
 const ADSENSE_REWARDED_ENABLED = Boolean(ADSENSE_CLIENT_ID) && ENV_FLAG_ON(process.env.ADSENSE_REWARDED_ENABLED);
 /** A direct sponsor wins the banner slot; AdSense shows if the sponsor image fails. */
 const ADSENSE_BANNER_ENABLED = Boolean(ADSENSE_CLIENT_ID && ADSENSE_BANNER_SLOT_ID);
-const ADSENSE_ACTIVE = Boolean(ADSENSE_CLIENT_ID && (ADSENSE_BANNER_ENABLED || ADSENSE_REWARDED_ENABLED));
+/** A valid client ID connects the site to AdSense: ads.txt, the script and the relaxed CSP. */
+const ADSENSE_ACTIVE = Boolean(ADSENSE_CLIENT_ID);
 /** Mock adBreak ads for local checks only. Production always turns this off. */
-const ADSENSE_TEST_MODE = !IS_PRODUCTION && ADSENSE_ACTIVE && ENV_FLAG_ON(process.env.ADSENSE_TEST_MODE);
+const ADSENSE_TEST_MODE =
+  !IS_PRODUCTION && ADSENSE_REWARDED_ENABLED && ENV_FLAG_ON(process.env.ADSENSE_TEST_MODE);
 if (
   (ADSENSE_CLIENT_RAW && !ADSENSE_CLIENT_ID) ||
   (ADSENSE_SLOT_RAW && !ADSENSE_BANNER_SLOT_ID) ||
@@ -288,9 +292,10 @@ if (
       'Set ADSENSE_CLIENT_ID to ca-pub-<16 digits>, ADSENSE_BANNER_SLOT_ID to a numeric ad unit ID, and ADSENSE_REWARDED_ENABLED=1 after H5 Games Ads is approved.'
   });
 }
-if (ADSENSE_CLIENT_ID && !ADSENSE_ACTIVE) {
+if (ADSENSE_CLIENT_ID && !ADSENSE_BANNER_ENABLED && !ADSENSE_REWARDED_ENABLED) {
   logEvent('ads.adsense.inactive', {
-    reason: 'Set ADSENSE_BANNER_SLOT_ID for banners, or ADSENSE_REWARDED_ENABLED=1 after H5 Games Ads approval.'
+    reason:
+      'AdSense is connected for site checks. Set ADSENSE_BANNER_SLOT_ID for banners, or ADSENSE_REWARDED_ENABLED=1 after H5 Games Ads approval.'
   });
 }
 if (IS_PRODUCTION && ENV_FLAG_ON(process.env.ADSENSE_TEST_MODE)) {
@@ -298,7 +303,7 @@ if (IS_PRODUCTION && ENV_FLAG_ON(process.env.ADSENSE_TEST_MODE)) {
 }
 /** Public advert settings for the client. */
 const ADS_CONFIG: AdsConfig = {
-  adsenseClientId: ADSENSE_ACTIVE ? ADSENSE_CLIENT_ID : '',
+  adsenseClientId: ADSENSE_CLIENT_ID,
   bannerSlotId: ADSENSE_BANNER_ENABLED ? ADSENSE_BANNER_SLOT_ID : '',
   rewardedEnabled: ADSENSE_REWARDED_ENABLED,
   testMode: ADSENSE_TEST_MODE
@@ -1124,10 +1129,17 @@ const SPIN_AD_MAX_MS = Math.max(SPIN_AD_MIN_MS, Number(process.env.SPIN_AD_MAX_M
 /** The advert for an extra daily spin can be watched once per UTC day. */
 const SPIN_AD_DAILY_LIMIT = 1;
 
-/** Chip-ad claims left today: the smaller of unused daily claims and earned ad credits. */
+/** The first chip-ad claim each UTC day is free. Later claims need one credit each. */
+function adClaimNeedsCredit(record: ProfileRecord, now: number): boolean {
+  return adClaimsToday(record.daily, now) >= 1 && adCreditsToday(record.daily, now) <= 0;
+}
+
+/** Chip-ad claims left today: the free first claim, then one per earned ad credit. */
 function adRemainingToday(record: ProfileRecord): number {
-  const claimsLeft = Math.max(0, AD_DAILY_LIMIT - adClaimsToday(record.daily));
-  return Math.min(claimsLeft, adCreditsToday(record.daily));
+  const claims = adClaimsToday(record.daily);
+  const claimsLeft = Math.max(0, AD_DAILY_LIMIT - claims);
+  const freeLeft = claims === 0 ? 1 : 0;
+  return Math.min(claimsLeft, freeLeft + adCreditsToday(record.daily));
 }
 
 /** Chip-ad view for status, start and complete responses. */
@@ -1181,7 +1193,7 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
   } else if (adClaimsToday(record.daily, now) >= AD_DAILY_LIMIT) {
     res.status(429).json({ error: text.limit, code: 'ad_limit' });
     return;
-  } else if (adCreditsToday(record.daily, now) <= 0) {
+  } else if (adClaimNeedsCredit(record, now)) {
     res.status(429).json({ error: text.credit, code: 'ad_credit_required' });
     return;
   }
@@ -1274,7 +1286,7 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
     res.status(429).json({ error: text.limit, code: 'ad_limit' });
     return;
   }
-  if (adCreditsToday(record.daily, now) <= 0) {
+  if (adClaimNeedsCredit(record, now)) {
     adSessions.delete(sessionId);
     res.status(429).json({ error: text.credit, code: 'ad_credit_required' });
     return;
@@ -1292,7 +1304,8 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
     return;
   }
   adSessions.delete(sessionId);
-  consumeAdCredit(record.daily, now);
+  // The first claim each day is free. The second and third claims use one credit each.
+  if (chipClaimsToday >= 1) consumeAdCredit(record.daily, now);
   record.daily.adDay = today;
   record.daily.adCount = chipClaimsToday + 1;
   record.chips += AD_REWARD_CHIPS;
@@ -2534,7 +2547,7 @@ app.get('/delete-account', (_req, res, next) => {
   if (!sendLegalPage(res, 'delete-account')) next();
 });
 
-/* AdSense authorized sellers file. It exists only while AdSense is active. */
+/* AdSense authorized sellers file. It exists when a valid AdSense client ID is set. */
 app.get('/ads.txt', (_req, res) => {
   if (!ADSENSE_ACTIVE || !ADSENSE_CLIENT_ID) {
     res.status(404).type('text/plain').send('Not found');
@@ -3791,7 +3804,8 @@ function finishGame(game: GameRuntime): void {
     record.level = levelFromXp(record.xp);
     const levelUpBonus = levelUpChipsBetween(levelBefore, record.level);
     record.chips += levelUpBonus;
-    // Each finished paid game earns one ad credit for chip adverts, up to three a day.
+    // Each finished paid game earns one ad credit for chip adverts, up to two a day:
+    // the first claim each UTC day is free, and claims two and three need one credit each.
     grantAdCredit(record.daily);
 
     rewards[p.id] = {

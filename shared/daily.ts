@@ -31,7 +31,7 @@ export interface DailyRecord {
   adCount?: number;
   /** UTC day key when ad credits were earned. */
   adCreditDay?: string | null;
-  /** Ad credits ready: one per finished paid game, up to AD_DAILY_LIMIT a day. */
+  /** Ad credits ready: one per finished paid game, up to two a day (for the second and third claims). */
   adCredits?: number;
   /** UTC day key of the last solo bot prize win. The first win of each day pays chips. */
   botWinDay?: string | null;
@@ -85,12 +85,12 @@ export function adCreditsToday(record: DailyRecord, now: number = Date.now()): n
   return record.adCreditDay === utcDayKey(now) ? Math.max(0, record.adCredits || 0) : 0;
 }
 
-/** Adds one ad credit for a finished paid game. The day total stops at AD_DAILY_LIMIT. */
+/** Adds one ad credit for a finished paid game. The day total stops at two (claims two and three). */
 export function grantAdCredit(record: DailyRecord, now: number = Date.now()): number {
   const today = utcDayKey(now);
   const held = adCreditsToday(record, now);
   record.adCreditDay = today;
-  record.adCredits = Math.min(AD_DAILY_LIMIT, held + 1);
+  record.adCredits = Math.min(AD_DAILY_LIMIT - 1, held + 1);
   return record.adCredits;
 }
 
@@ -205,7 +205,8 @@ export function computeDailyStatus(record: DailyRecord, now: number = Date.now()
   const adSpinAvailable = !unlimitedSpins && record.adSpinDay !== today;
   const adClaims = adClaimsToday(record, now);
   const adCredits = adCreditsToday(record, now);
-  const adChipAvailable = adCredits > 0 && adClaims < AD_DAILY_LIMIT;
+  // The first claim each UTC day is free. Later claims need an earned credit.
+  const adChipAvailable = adClaims < AD_DAILY_LIMIT && (adClaims === 0 || adCredits > 0);
   const prizeAvailable = botPrizeAvailable(record, now);
 
   let streak = 0;

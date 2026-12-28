@@ -185,9 +185,11 @@ Done:
       set `LOBBY_AD_IMAGE`, `LOBBY_AD_URL` and `LOBBY_AD_ALT`. It opens in a new tab with
       `rel="sponsored"`. A direct sponsor takes the banner over AdSense. If the image
       fails, an AdSense banner shows when one is set; otherwise the slot hides.
-- [x] **Google AdSense is built behind switches (28 Dec).** With
-      `ADSENSE_CLIENT_ID` and `ADSENSE_BANNER_SLOT_ID`, both banners show real 320×50
-      display adverts. With `ADSENSE_REWARDED_ENABLED=1`, Free Chips and the extra spin
+- [x] **Google AdSense is built behind switches (28 Dec).** A valid
+      `ADSENSE_CLIENT_ID` connects the site to AdSense on its own: the AdSense script
+      loads and `/ads.txt` serves the publisher line, so the site check works before a
+      banner unit exists (28 Dec update). With `ADSENSE_BANNER_SLOT_ID` also set, both
+      banners show real 320×50 display adverts. With `ADSENSE_REWARDED_ENABLED=1`, Free Chips and the extra spin
       use two real opt-in rewarded adverts (H5 Games Ad Placement API): the player taps
       for each advert, because Google requires a separate opt-in tap for every rewarded
       advert and blocks a second advert started inside an ad callback. The reward is paid
@@ -195,13 +197,13 @@ Done:
       second advert or an unavailable advert pays nothing. The app has no skip button;
       Google's advert window has its own close control, which the app cannot remove.
       When AdSense rewarded is off, the cards stay as house bonus breaks. All 13 languages
-      have both advert and bonus-break copy. `/ads.txt` is served when AdSense is active;
-      CSP/COOP allow Google ad domains only while AdSense is active; `/api/config`
-      reports `ads`. Privacy Policy and Terms now cover ad-network data, cookies and
+      have both advert and bonus-break copy. `/ads.txt` is served and the CSP/COOP allow
+      Google ad domains while a valid client ID is set; `/api/config` reports `ads`. Privacy Policy and Terms now cover ad-network data, cookies and
       consent. Typecheck, build, i18n tests and the new server advert test pass. **(me)**
 - [x] "Free Chips" reward: take 2 short house bonus breaks (about 20–30 seconds each),
-      or in real-ad mode watch two rewarded adverts, for 100 chips. One claim needs a
-      credit from a finished paid game. Three claims a day at most. The extra-spin offer
+      or in real-ad mode watch two rewarded adverts, for 100 chips. The first claim each
+      UTC day is free. The second and third claims each need a credit from a finished
+      paid game (28 Dec change). Three claims a day at most. The extra-spin offer
       gives one extra daily spin (2 house cards, or two rewarded adverts in real-ad mode).
 - [x] Economy: 500 starting chips, login calendar, daily wheel, level-up chips, low-chip
       reward button.
@@ -214,13 +216,14 @@ Open:
 - [ ] **Connect real adverts (optional before launch).** Pick one path or both: **(you)**
   - [ ] Direct-sold banner only: send the image and link, set the three `LOBBY_AD_*`
         env vars. Rewarded cards stay as bonus breaks unless AdSense rewarded is also on. **(you)**
-  - [ ] Google AdSense: create and verify an AdSense account for the domain, pass the
-        policy check for a casino-style play-chip app in each target market, create a
-        320×50 display unit, apply for H5 Games Ads (approval is not guaranteed), and set
-        up a Google-certified consent message (CMP) for EEA/UK/Switzerland visitors.
-        Then set `ADSENSE_CLIENT_ID`, `ADSENSE_BANNER_SLOT_ID` and (after H5 approval)
-        `ADSENSE_REWARDED_ENABLED=1` in Render. Check `/api/config` shows the `ads`
-        values and `/ads.txt` shows your publisher line. **(you)**
+  - [ ] Google AdSense: set `ADSENSE_CLIENT_ID` in Render, then in AdSense choose
+        "Ads.txt snippet" and click Verify; the site already serves your publisher line
+        at `/ads.txt`. Click "Request review" and wait until the site is ready. Then
+        create a 320×50 display unit and set `ADSENSE_BANNER_SLOT_ID`; apply for H5
+        Games Ads (approval is not guaranteed) and set `ADSENSE_REWARDED_ENABLED=1`
+        after approval. Set up a Google-certified consent message (CMP) for
+        EEA/UK/Switzerland visitors, pass the policy check for a casino-style play-chip
+        app in each target market, and check `/api/config` shows the `ads` values. **(you)**
 - [ ] **Live-ad check after IDs are set:** test in Chrome and Safari on phones: banner
       fill, no fill, offline, the first rewarded advert, the tap between the two adverts,
       the second rewarded advert, early close on either advert, no advert available,
