@@ -4,8 +4,8 @@ import type { Dict } from '../types';
 const rewards: Dict = {
   // DailyRewards
   'Could not claim today’s reward.': 'இன்றைய பரிசைப் பெற முடியவில்லை.',
-  'No adverts are ready. Please try again.': 'விளம்பரங்கள் எதுவும் தயாராக இல்லை. மீண்டும் முயற்சிக்கவும்.',
-  'Could not start the adverts. Please try again.': 'விளம்பரங்களைத் தொடங்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
+  'No bonus breaks are ready. Please try again.': 'போனஸ் பிரேக்குகள் எதுவும் தயாராக இல்லை. மீண்டும் முயற்சிக்கவும்.',
+  'Could not start the bonus breaks. Please try again.': 'போனஸ் பிரேக்குகளைத் தொடங்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
   'Could not add your extra spin. Please try again.': 'உங்கள் கூடுதல் ஸ்பினைச் சேர்க்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.',
   'Day {day}: +{chips} chips · {label}': 'நாள் {day}: +{chips} சிப்ஸ் · {label}',
   'Day {day}: +{chips} chips': 'நாள் {day}: +{chips} சிப்ஸ்',
@@ -34,8 +34,7 @@ const rewards: Dict = {
     'உங்கள் கூடுதல் ஸ்பின் தயாராக உள்ளது. மேலே உள்ள சக்கரத்தைச் சுழற்றுங்கள்.',
   'Extra spin earned. It is yours after your free spin.':
     'கூடுதல் ஸ்பின் கிடைத்தது. இலவச ஸ்பினுக்குப் பிறகு இது உங்களுக்கே.',
-  'Watch {count} short adverts (about {seconds} seconds) to earn one more spin today.':
-    'இன்று மேலும் ஒரு ஸ்பின் பெற {count} சிறிய விளம்பரங்களை (சுமார் {seconds} விநாடிகள்) பாருங்கள்.',
+  'Take {count} short bonus breaks (about {seconds} seconds) to earn one more spin today.': 'இன்று மேலும் ஒரு ஸ்பின் பெற {count} சிறிய போனஸ் பிரேக்குகளை (சுமார் {seconds} விநாடிகள்) எடுங்கள்.',
   'Extra spin claimed today. Come back tomorrow.': 'இன்றைய கூடுதல் ஸ்பின் பெறப்பட்டது. நாளை மீண்டும் வாருங்கள்.',
   'Starting…': 'தொடங்குகிறது…',
   'Mega Wheel': 'மெகா வீல்',
@@ -66,9 +65,9 @@ const rewards: Dict = {
   'Back to the lobby': 'லாபிக்குத் திரும்பு',
   'Daily gifts reset at 00:00 UTC. Play chips only.':
     'தினசரி பரிசுகள் 00:00 UTC-க்கு புதுப்பிக்கப்படும். விளையாட்டு சிப்ஸ் மட்டும்.',
-  '+1 daily spin after both ads': 'இரண்டு விளம்பரங்களுக்குப் பிறகு +1 தினசரி ஸ்பின்',
+  '+1 daily spin after both bonus breaks': 'இரண்டு போனஸ் பிரேக்குகளுக்குப் பிறகு +1 தினசரி ஸ்பின்',
   'Adding your extra spin…': 'உங்கள் கூடுதல் ஸ்பின் சேர்க்கப்படுகிறது…',
-  'ADS COMPLETE': 'விளம்பரங்கள் முடிந்தன',
+  'BONUS BREAKS COMPLETE': 'போனஸ் பிரேக்குகள் முடிந்தன',
   'Extra spin ready!': 'கூடுதல் ஸ்பின் தயார்!',
   'Spin the wheel again for another prize. The extra spin is good until the daily reset.':
     'மற்றொரு பரிசுக்கு சக்கரத்தை மீண்டும் சுழற்றுங்கள். தினசரி புதுப்பிப்பு வரை கூடுதல் ஸ்பின் செல்லும்.',

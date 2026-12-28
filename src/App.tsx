@@ -570,7 +570,7 @@ export function App() {
       });
     };
 
-    const handleDisconnect = () => {
+    const handleDisconnect = (reason?: string) => {
       setConnected(false);
       setOnlineCount(null);
       contributedGames.current.clear();
@@ -579,6 +579,10 @@ export function App() {
       // view on screen and let game:resume / room:resume restore on reconnect.
       setRoom(null);
       setScreen((prev) => (prev === 'room' ? 'home' : prev));
+      // The server closes the socket on purpose when the session changes
+      // (sign-out, account switch) or the account moves or is deleted. The app
+      // then opens a new socket or reloads. This is not a lost connection.
+      if (reason === 'io server disconnect') return;
       showToast(t('Connection lost. Reconnecting…'), 'error');
     };
 

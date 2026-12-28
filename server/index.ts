@@ -1077,19 +1077,19 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
     }
   } else if (adClaimsToday(record.daily, now) >= AD_DAILY_LIMIT) {
     res.status(429).json({
-      error: 'You reached today’s ad reward limit. Come back tomorrow.',
+      error: 'You reached today’s bonus break limit. Come back tomorrow.',
       code: 'ad_limit'
     });
     return;
   } else if (adCreditsToday(record.daily, now) <= 0) {
     res.status(429).json({
-      error: 'Finish a paid game to earn an ad credit.',
+      error: 'Finish a paid game to unlock a bonus break.',
       code: 'ad_credit_required'
     });
     return;
   }
   if (!takeRate(`ads:${id}`, 10, 10 * 60 * 1000)) {
-    res.status(429).json({ error: 'Too many ad sessions. Please wait a moment.' });
+    res.status(429).json({ error: 'Too many bonus breaks. Please wait a moment.' });
     return;
   }
   pruneAdSessions(now);
@@ -1128,7 +1128,7 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
   const sessionId = String(req.body?.sessionId ?? '');
   const session = adSessions.get(sessionId);
   if (!session || session.profileId !== id) {
-    res.status(400).json({ error: 'This ad session has ended. Please start again.', code: 'ad_expired' });
+    res.status(400).json({ error: 'This bonus break has ended. Please start again.', code: 'ad_expired' });
     return;
   }
   const today = utcDayKey(now);
@@ -1143,7 +1143,7 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
     }
     if (now - session.startedAt + AD_EARLY_TOLERANCE_MS < session.totalMs) {
       res.status(400).json({
-        error: 'The adverts were not watched in full. Please watch both to the end.',
+        error: 'The bonus breaks did not finish. Keep both open to the end.',
         code: 'ad_incomplete'
       });
       return;
@@ -1171,7 +1171,7 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
   if (chipClaimsToday >= AD_DAILY_LIMIT) {
     adSessions.delete(sessionId);
     res.status(429).json({
-      error: 'You reached today’s ad reward limit. Come back tomorrow.',
+      error: 'You reached today’s bonus break limit. Come back tomorrow.',
       code: 'ad_limit'
     });
     return;
@@ -1179,14 +1179,14 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
   if (adCreditsToday(record.daily, now) <= 0) {
     adSessions.delete(sessionId);
     res.status(429).json({
-      error: 'Finish a paid game to earn an ad credit.',
+      error: 'Finish a paid game to unlock a bonus break.',
       code: 'ad_credit_required'
     });
     return;
   }
   if (now - session.startedAt + AD_EARLY_TOLERANCE_MS < session.totalMs) {
     res.status(400).json({
-      error: 'The adverts were not watched in full. Please watch both to the end.',
+      error: 'The bonus breaks did not finish. Keep both open to the end.',
       code: 'ad_incomplete'
     });
     return;

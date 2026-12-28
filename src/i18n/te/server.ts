@@ -2,7 +2,7 @@ import type { Dict } from '../types';
 
 /** Common server messages shown to players (Telugu). Keys match the server text exactly. */
 const server: Dict = {
-  'Finish a paid game to earn an ad credit.': 'యాడ్ క్రెడిట్ పొందడానికి ఒక పెయిడ్ గేమ్ పూర్తి చేయండి.',
+  'Finish a paid game to unlock a bonus break.': 'బోనస్ బ్రేక్‌ను అన్‌లాక్ చేయడానికి ఒక పెయిడ్ గేమ్ పూర్తి చేయండి.',
   'Your session has expired.': 'మీ సెషన్ గడువు ముగిసింది.',
   'Your session has expired. Please reload the app.': 'మీ సెషన్ గడువు ముగిసింది. యాప్‌ను రీలోడ్ చేయండి.',
   'Too many requests. Please wait a moment.': 'చాలా ఎక్కువ రిక్వెస్ట్‌లు. కొద్దిసేపు ఆగండి.',
@@ -23,10 +23,9 @@ const server: Dict = {
   'One message at a time.': 'ఒకసారి ఒక సందేశం మాత్రమే.',
   'Profile not found.': 'ప్రొఫైల్ కనుగొనబడలేదు.',
   'That account could not be found.': 'ఆ ఖాతా కనుగొనబడలేదు.',
-  'The adverts were not watched in full. Please watch both to the end.':
-    'యాడ్స్ పూర్తిగా చూడలేదు. దయచేసి రెండింటినీ చివరి వరకు చూడండి.',
-  'This ad session has ended. Please start again.': 'ఈ యాడ్ సెషన్ ముగిసింది. మళ్లీ ప్రారంభించండి.',
-  'Too many ad sessions. Please wait a moment.': 'చాలా ఎక్కువ యాడ్ సెషన్లు. కొద్దిసేపు ఆగండి.',
+  'The bonus breaks did not finish. Keep both open to the end.': 'బోనస్ బ్రేక్‌లు పూర్తిగా కాలేదు. దయచేసి రెండింటినీ చివరి వరకు తెరిచి ఉంచండి.',
+  'This bonus break has ended. Please start again.': 'ఈ బోనస్ బ్రేక్ ముగిసింది. మళ్లీ ప్రారంభించండి.',
+  'Too many bonus breaks. Please wait a moment.': 'చాలా ఎక్కువ బోనస్ బ్రేక్‌లు. కొద్దిసేపు ఆగండి.',
   'This room is full.': 'ఈ రూమ్ నిండింది.',
   'The room is already full.': 'రూమ్ ఇప్పటికే నిండింది.',
   'Too many open rooms right now. Try again shortly.':
@@ -37,8 +36,7 @@ const server: Dict = {
     'ఈరోజు అదనపు స్పిన్ ఇప్పటికే సంపాదించారు. రేపు మళ్లీ రండి.',
   "You already spun today's wheel. Come back tomorrow.":
     'ఈరోజు చక్రం ఇప్పటికే తిప్పారు. రేపు మళ్లీ రండి.',
-  'You reached today’s ad reward limit. Come back tomorrow.':
-    'ఈరోజు యాడ్ రివార్డ్ పరిమితి చేరుకున్నారు. రేపు మళ్లీ రండి.',
+  'You reached today’s bonus break limit. Come back tomorrow.': 'ఈరోజు బోనస్ బ్రేక్ పరిమితి చేరుకున్నారు. రేపు మళ్లీ రండి.',
   'Today’s login reward is already claimed. Come back tomorrow.':
     'ఈరోజు లాగిన్ రివార్డ్ ఇప్పటికే పొందారు. రేపు మళ్లీ రండి.',
   'Add a friend or a bot before you start.': 'ప్రారంభించే ముందు స్నేహితుడిని లేదా బాట్‌ను జోడించండి.',

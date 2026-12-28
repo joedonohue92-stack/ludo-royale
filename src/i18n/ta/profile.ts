@@ -143,8 +143,7 @@ const dict: Dict = {
   'Free-play rules, fair play and purchase terms.':
     'இலவச விளையாட்டு விதிகள், நேர்மையான விளையாட்டு மற்றும் கொள்முதல் விதிமுறைகள்.',
   'Play chips only': 'விளையாட்டு சிப்ஸ் மட்டும்',
-  'Chips have no cash value and cannot be cashed out. Adverts never block play.':
-    'சிப்ஸுக்கு பண மதிப்பு இல்லை, பணமாக மாற்ற முடியாது. விளம்பரங்கள் விளையாட்டைத் தடுக்காது.',
+  'Chips have no cash value and cannot be cashed out. Bonus breaks never block play.': 'சிப்ஸுக்கு பண மதிப்பு இல்லை, பணமாக மாற்ற முடியாது. போனஸ் பிரேக்குகள் விளையாட்டைத் தடுக்காது.',
   'Delete account': 'கணக்கை நீக்கு',
   'Erase your profile, stats, friends, sign-in details and purchase history.':
     'உங்கள் சுயவிவரம், புள்ளிவிவரங்கள், நண்பர்கள், உள்நுழைவு விவரங்கள் மற்றும் கொள்முதல் வரலாற்றை அழிக்கும்.',

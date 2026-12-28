@@ -4,8 +4,8 @@ import type { Dict } from '../types';
 const rewards: Dict = {
   // DailyRewards
   'Could not claim today’s reward.': 'ਅੱਜ ਦਾ ਇਨਾਮ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਿਆ।',
-  'No adverts are ready. Please try again.': 'ਕੋਈ ਵਿਗਿਆਪਨ ਤਿਆਰ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
-  'Could not start the adverts. Please try again.': 'ਵਿਗਿਆਪਨ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+  'No bonus breaks are ready. Please try again.': 'ਕੋਈ ਬੋਨਸ ਬ੍ਰੇਕ ਤਿਆਰ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
+  'Could not start the bonus breaks. Please try again.': 'ਬੋਨਸ ਬ੍ਰੇਕ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
   'Could not add your extra spin. Please try again.': 'ਤੁਹਾਡਾ ਵਾਧੂ ਸਪਿਨ ਨਹੀਂ ਜੋੜਿਆ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
   'Day {day}: +{chips} chips · {label}': 'ਦਿਨ {day}: +{chips} ਚਿਪਸ · {label}',
   'Day {day}: +{chips} chips': 'ਦਿਨ {day}: +{chips} ਚਿਪਸ',
@@ -33,8 +33,7 @@ const rewards: Dict = {
   'Your extra spin is ready. Spin the wheel above.': 'ਤੁਹਾਡਾ ਵਾਧੂ ਸਪਿਨ ਤਿਆਰ ਹੈ। ਉੱਪਰਲਾ ਪਹੀਆ ਘੁਮਾਓ।',
   'Extra spin earned. It is yours after your free spin.':
     'ਵਾਧੂ ਸਪਿਨ ਮਿਲ ਗਿਆ। ਮੁਫ਼ਤ ਸਪਿਨ ਤੋਂ ਬਾਅਦ ਇਹ ਤੁਹਾਡਾ ਹੈ।',
-  'Watch {count} short adverts (about {seconds} seconds) to earn one more spin today.':
-    'ਅੱਜ ਇੱਕ ਹੋਰ ਸਪਿਨ ਕਮਾਉਣ ਲਈ {count} ਛੋਟੇ ਵਿਗਿਆਪਨ (ਲਗਭਗ {seconds} ਸਕਿੰਟ) ਦੇਖੋ।',
+  'Take {count} short bonus breaks (about {seconds} seconds) to earn one more spin today.': 'ਅੱਜ ਇੱਕ ਹੋਰ ਸਪਿਨ ਕਮਾਉਣ ਲਈ {count} ਛੋਟੇ ਬੋਨਸ ਬ੍ਰੇਕ (ਲਗਭਗ {seconds} ਸਕਿੰਟ) ਲਓ।',
   'Extra spin claimed today. Come back tomorrow.': 'ਵਾਧੂ ਸਪਿਨ ਅੱਜ ਲਿਆ ਗਿਆ। ਕੱਲ੍ਹ ਵਾਪਸ ਆਓ।',
   'Starting…': 'ਸ਼ੁਰੂ ਹੋ ਰਿਹਾ ਹੈ…',
   'Mega Wheel': 'ਮੈਗਾ ਵ੍ਹੀਲ',
@@ -65,9 +64,9 @@ const rewards: Dict = {
   'Back to the lobby': 'ਲਾਬੀ ’ਤੇ ਵਾਪਸ ਜਾਓ',
   'Daily gifts reset at 00:00 UTC. Play chips only.':
     'ਰੋਜ਼ਾਨਾ ਤੋਹਫ਼ੇ 00:00 UTC ’ਤੇ ਰੀਸੈਟ ਹੁੰਦੇ ਹਨ। ਸਿਰਫ਼ ਖੇਡ ਚਿਪਸ।',
-  '+1 daily spin after both ads': 'ਦੋਵੇਂ ਵਿਗਿਆਪਨਾਂ ਤੋਂ ਬਾਅਦ +1 ਰੋਜ਼ਾਨਾ ਸਪਿਨ',
+  '+1 daily spin after both bonus breaks': 'ਦੋਵੇਂ ਬੋਨਸ ਬ੍ਰੇਕਾਂ ਤੋਂ ਬਾਅਦ +1 ਰੋਜ਼ਾਨਾ ਸਪਿਨ',
   'Adding your extra spin…': 'ਤੁਹਾਡਾ ਵਾਧੂ ਸਪਿਨ ਜੋੜਿਆ ਜਾ ਰਿਹਾ ਹੈ…',
-  'ADS COMPLETE': 'ਵਿਗਿਆਪਨ ਪੂਰੇ',
+  'BONUS BREAKS COMPLETE': 'ਬੋਨਸ ਬ੍ਰੇਕ ਪੂਰੇ ਹੋਏ',
   'Extra spin ready!': 'ਵਾਧੂ ਸਪਿਨ ਤਿਆਰ!',
   'Spin the wheel again for another prize. The extra spin is good until the daily reset.':
     'ਇੱਕ ਹੋਰ ਇਨਾਮ ਲਈ ਪਹੀਆ ਦੁਬਾਰਾ ਘੁਮਾਓ। ਵਾਧੂ ਸਪਿਨ ਰੋਜ਼ਾਨਾ ਰੀਸੈਟ ਤੱਕ ਵੈਧ ਹੈ।',

@@ -2,7 +2,7 @@ import type { Dict } from '../types';
 
 /** Common server messages shown to players (Marathi). Keys match the server text exactly. */
 const server: Dict = {
-  'Finish a paid game to earn an ad credit.': 'जाहिरात क्रेडिट मिळवण्यासाठी एक सशुल्क खेळ पूर्ण करा.',
+  'Finish a paid game to unlock a bonus break.': 'बोनस ब्रेक अनलॉक करण्यासाठी एक सशुल्क खेळ पूर्ण करा.',
   'Your session has expired.': 'तुमचे सेशन कालबाह्य झाले.',
   'Your session has expired. Please reload the app.': 'तुमचे सेशन कालबाह्य झाले. कृपया अॅप रीलोड करा.',
   'Too many requests. Please wait a moment.': 'खूप जास्त विनंत्या. कृपया थोडी वाट पाहा.',
@@ -23,10 +23,9 @@ const server: Dict = {
   'One message at a time.': 'एकावेळी एकच संदेश.',
   'Profile not found.': 'प्रोफाइल सापडले नाही.',
   'That account could not be found.': 'ते खाते सापडले नाही.',
-  'The adverts were not watched in full. Please watch both to the end.':
-    'जाहिराती पूर्ण पाहिल्या गेल्या नाहीत. कृपया दोन्ही शेवटपर्यंत पाहा.',
-  'This ad session has ended. Please start again.': 'हे जाहिरात सत्र संपले. कृपया पुन्हा सुरू करा.',
-  'Too many ad sessions. Please wait a moment.': 'खूप जास्त जाहिरात सत्रे. कृपया थोडी वाट पाहा.',
+  'The bonus breaks did not finish. Keep both open to the end.': 'बोनस ब्रेक पूर्ण झाले नाहीत. कृपया दोन्ही शेवटपर्यंत उघडे ठेवा.',
+  'This bonus break has ended. Please start again.': 'हा बोनस ब्रेक संपला. कृपया पुन्हा सुरू करा.',
+  'Too many bonus breaks. Please wait a moment.': 'खूप जास्त बोनस ब्रेक. कृपया थोडी वाट पाहा.',
   'This room is full.': 'ही रूम भरलेली आहे.',
   'The room is already full.': 'रूम आधीच भरलेली आहे.',
   'Too many open rooms right now. Try again shortly.': 'आत्ता खूप जास्त रूम उघड्या आहेत. थोड्या वेळाने पुन्हा प्रयत्न करा.',
@@ -35,8 +34,7 @@ const server: Dict = {
   'You already earned today’s extra spin. Come back tomorrow.':
     'तुम्ही आजचा अतिरिक्त स्पिन कमावला आहे. उद्या पुन्हा या.',
   "You already spun today's wheel. Come back tomorrow.": 'तुम्ही आजचे चाक फिरवले आहे. उद्या पुन्हा या.',
-  'You reached today’s ad reward limit. Come back tomorrow.':
-    'तुम्ही आजची जाहिरात इनाम मर्यादा गाठली आहे. उद्या पुन्हा या.',
+  'You reached today’s bonus break limit. Come back tomorrow.': 'तुम्ही आजची बोनस ब्रेक मर्यादा गाठली आहे. उद्या पुन्हा या.',
   'Today’s login reward is already claimed. Come back tomorrow.':
     'आजचे लॉगिन इनाम आधीच घेतले आहे. उद्या पुन्हा या.',
   'Add a friend or a bot before you start.': 'सुरू करण्यापूर्वी मित्र किंवा बॉट जोडा.',

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Check, Crown, Gem, Gift, Sparkles, Tv } from 'lucide-react';
+import { CalendarCheck, Check, Gem, ShieldCheck, Tv, Users } from 'lucide-react';
 import { AD_COUNT, AD_DAILY_LIMIT, AD_REWARD_CHIPS, formatChips } from '../../shared/catalog';
 import type { AdSlotInfo, AdStartResponse, Profile } from '../../shared/types';
 import { t as translateText, useI18n } from '../i18n';
@@ -9,13 +9,14 @@ import { playSound } from '../lib/sound';
 import type { ToastTone } from '../types';
 import { ChipIcon, Modal } from './ui';
 
+/* House bonus cards shown during a bonus break. They only name real game features. */
 const AD_CREATIVES = [
   {
-    brand: 'Table Spotlight',
-    title: 'The big table is calling',
-    text: 'New tables and late-night games every night.',
+    brand: 'Daily bonus',
+    title: 'Spin the wheel',
+    text: 'One free wheel spin and a growing login reward, up to 14 days.',
     accent: '#e9bd6d',
-    icon: Crown
+    icon: CalendarCheck
   },
   ...(PAYMENTS_ENABLED
     ? [
@@ -29,18 +30,18 @@ const AD_CREATIVES = [
       ]
     : []),
   {
-    brand: 'Royal Rewards',
-    title: 'Double XP weekend',
-    text: 'Climb the table ladder faster.',
+    brand: 'Private room',
+    title: 'Bring the crew',
+    text: 'Join a friend’s private table.',
     accent: '#ffb5c8',
-    icon: Sparkles
+    icon: Users
   },
   {
-    brand: 'Late Night Bites',
-    title: 'Open all night',
-    text: 'Hot food at your table, 24 hours a day.',
+    brand: 'Fair dice',
+    title: 'PROVABLY FAIR',
+    text: 'Reveal seeds and verify every roll from your past games.',
     accent: '#9ce8c3',
-    icon: Gift
+    icon: ShieldCheck
   }
 ];
 
@@ -51,8 +52,8 @@ function errorText(error: unknown): string {
 }
 
 /**
- * Full-screen advert break. Plays each advert for its set time, then calls
- * onComplete once after the last advert ends. The parent closes it.
+ * Full-screen bonus break. Shows each house bonus card for its set time, then calls
+ * onComplete once after the last card ends. The parent closes it.
  */
 export function AdBreakPlayer({
   sessionId,
@@ -112,14 +113,14 @@ export function AdBreakPlayer({
     <Modal
       dismissable={false}
       className="ad-modal"
-      ariaLabel={adRemainingMs <= 0 && adLast ? t('Both ads watched.') : t('SPONSORED')}
+      ariaLabel={adRemainingMs <= 0 && adLast ? t('Both bonus breaks finished.') : t('BONUS BREAK')}
     >
       {adRemainingMs <= 0 && adLast ? (
         <div className="ad-loading" role="status">
           <span className="boot-dice">
             <Tv size={24} />
           </span>
-          <h2>{t('Both ads watched.')}</h2>
+          <h2>{t('Both bonus breaks finished.')}</h2>
           <p>{loadingText}</p>
         </div>
       ) : (
@@ -127,12 +128,12 @@ export function AdBreakPlayer({
           className="ad-player"
           style={{ '--ad-accent': adCreative.accent } as CSSProperties}
           role="region"
-          aria-label={t('Advert {n} of {total}', { n: adIndex + 1, total: ads.length })}
+          aria-label={t('Bonus break {n} of {total}', { n: adIndex + 1, total: ads.length })}
         >
           <div className="ad-player-top">
-            <span className="ad-player-tag">{t('SPONSORED')}</span>
+            <span className="ad-player-tag">{t('BONUS BREAK')}</span>
             <span className="ad-player-step">
-              {t('AD {n} OF {total}', { n: adIndex + 1, total: ads.length })}
+              {t('BREAK {n} OF {total}', { n: adIndex + 1, total: ads.length })}
             </span>
           </div>
           <div className="ad-player-creative" key={adIndex}>
@@ -149,7 +150,7 @@ export function AdBreakPlayer({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(adPct)}
-            aria-label={t('Advert progress')}
+            aria-label={t('Bonus break progress')}
           >
             <span style={{ width: `${adPct}%` }} />
           </div>
@@ -158,7 +159,7 @@ export function AdBreakPlayer({
             <span className="ad-player-reward">{rewardNote}</span>
           </div>
           <p className="fine-print center-fineprint">
-            {t('Keep this screen open until both ads finish. The reward is paid at the end.')}
+            {t('Keep this screen open until both bonus breaks finish. The reward is paid at the end.')}
           </p>
         </div>
       )}
@@ -221,7 +222,7 @@ export function useChipAdReward({
     try {
       const res = await api<AdStartResponse>('/api/ads/start', { method: 'POST', body: { purpose: 'chips' } });
       const first = res.ads[0];
-      if (!first) throw new Error('No adverts are ready. Please try again.');
+      if (!first) throw new Error('No bonus breaks are ready. Please try again.');
       setAdResult(null);
       setAdSession({ sessionId: res.sessionId, ads: res.ads, reward: res.reward });
     } catch (error) {
@@ -240,7 +241,7 @@ export function useChipAdReward({
           rewardNote={
             <>
               <ChipIcon size={14} />{' '}
-              {t('+{chips} chips after both ads', { chips: formatChips(adSession.reward) })}
+              {t('+{chips} chips after both bonus breaks', { chips: formatChips(adSession.reward) })}
             </>
           }
           loadingText={t('Adding your {chips} chips…', { chips: formatChips(adSession.reward) })}
@@ -263,14 +264,14 @@ export function useChipAdReward({
             <span className="success-check">
               <Check size={28} strokeWidth={3} />
             </span>
-            <span className="modal-kicker">{t('ADS COMPLETE')}</span>
+            <span className="modal-kicker">{t('BONUS BREAKS COMPLETE')}</span>
             <h2>{t('+{chips} chips', { chips: formatChips(adResult.reward) })}</h2>
             <p className="checkout-success-copy">
               {t('Your balance is now')}{' '}
               <strong>{t('{chips} chips', { chips: formatChips(adResult.balance) })}</strong>.
             </p>
             <p className="fine-print center-fineprint">
-              {t('{left} of {total} ad rewards left today.', {
+              {t('{left} of {total} bonus breaks left today.', {
                 left: adResult.remainingToday,
                 total: AD_DAILY_LIMIT
               })}
@@ -311,19 +312,19 @@ export function AdRewardCard({
   const adLimitReached = claimsLeft <= 0;
   const noCredit = daily.adCredits <= 0;
   const adButtonLabel = ads.adBusy
-    ? t('Starting ad')
+    ? t('Starting bonus break')
     : adLimitReached
-      ? t('Free Chips: daily ad rewards used')
+      ? t('Free Chips: daily bonus breaks used')
       : noCredit
-        ? t('Free Chips: finish a paid game to earn a credit')
-        : t('Free Chips: watch ads for {chips} chips', {
+        ? t('Free Chips: finish a paid game to unlock a bonus break')
+        : t('Free Chips: take a bonus break for {chips} chips', {
             chips: formatChips(AD_REWARD_CHIPS)
           });
   const offerLine = adLimitReached
-    ? t('Daily ad rewards used. Come back tomorrow.')
+    ? t('Daily bonus breaks used. Come back tomorrow.')
     : noCredit
-      ? t('Finish a paid game to earn an ad credit.')
-      : t('Watch {count} ads for +{chips} chips · {left} left today', {
+      ? t('Finish a paid game to unlock a bonus break.')
+      : t('Take {count} bonus breaks for +{chips} chips · {left} left today', {
           count: AD_COUNT,
           chips: formatChips(AD_REWARD_CHIPS),
           left: Math.min(claimsLeft, daily.adCredits)

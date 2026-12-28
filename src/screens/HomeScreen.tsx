@@ -100,7 +100,7 @@ export function HomeScreen({
         ? t('Your extra wheel spin is ready.')
         : t('Your free wheel spin is ready.')
       : daily.adSpinAvailable
-        ? t('All free gifts used. Watch ads for one more spin.')
+        ? t('All free gifts used. Take a bonus break for one more spin.')
         : t('All done for today. Come back tomorrow.');
   const wheelCtaMode: WheelShowMode | null = daily.wheelAvailable
     ? 'daily'
@@ -418,10 +418,10 @@ export function HomeScreen({
                     onClick={() => void chipAds.startAds()}
                   >
                     <Tv size={15} aria-hidden="true" />{' '}
-                    {t('Watch ads for +{chips} chips', { chips: formatChips(AD_REWARD_CHIPS) })}
+                    {t('Take a bonus break for +{chips} chips', { chips: formatChips(AD_REWARD_CHIPS) })}
                   </button>
                 ) : profile.daily.adClaimsToday < AD_DAILY_LIMIT ? (
-                  <p className="inline-note">{t('Finish a paid game to earn an ad credit.')}</p>
+                  <p className="inline-note">{t('Finish a paid game to unlock a bonus break.')}</p>
                 ) : null}
               </>
             ) : null}

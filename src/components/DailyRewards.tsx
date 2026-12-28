@@ -85,17 +85,17 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
     }
   };
 
-  /* Extra daily spin advert: two short adverts, about 20 seconds in all. */
+  /* Extra daily spin bonus break: two short cards, about 20 seconds in all. */
   const startSpinAd = async () => {
     if (spinAdBusy || spinAd) return;
     setSpinAdBusy(true);
     setError('');
     try {
       const res = await api<AdStartResponse>('/api/ads/start', { method: 'POST', body: { purpose: 'spin' } });
-      if (!res.ads[0]) throw new Error(t('No adverts are ready. Please try again.'));
+      if (!res.ads[0]) throw new Error(t('No bonus breaks are ready. Please try again.'));
       setSpinAd({ sessionId: res.sessionId, ads: res.ads });
     } catch (adError) {
-      setError(adError instanceof Error ? t(adError.message) : t('Could not start the adverts. Please try again.'));
+      setError(adError instanceof Error ? t(adError.message) : t('Could not start the bonus breaks. Please try again.'));
     } finally {
       setSpinAdBusy(false);
     }
@@ -302,7 +302,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
                       : t('Extra spin earned. It is yours after your free spin.')
                     : daily.adSpinAvailable
                       ? t(
-                          'Watch {count} short adverts (about {seconds} seconds) to earn one more spin today.',
+                          'Take {count} short bonus breaks (about {seconds} seconds) to earn one more spin today.',
                           { count: SPIN_AD_COUNT, seconds: SPIN_AD_ABOUT_SECONDS }
                         )
                       : t('Extra spin claimed today. Come back tomorrow.')}
@@ -323,7 +323,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
                   onClick={() => void startSpinAd()}
                   disabled={spinAdBusy || Boolean(spinAd)}
                 >
-                  <Tv size={14} /> {spinAdBusy ? t('Starting…') : t('Watch ads')}
+                  <Tv size={14} /> {spinAdBusy ? t('Starting…') : t('Take a bonus break')}
                 </button>
               ) : (
                 <span className="daily-adspin-done">
@@ -436,7 +436,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
           ads={spinAd.ads}
           rewardNote={
             <>
-              <Tv size={14} /> {t('+1 daily spin after both ads')}
+              <Tv size={14} /> {t('+1 daily spin after both bonus breaks')}
             </>
           }
           loadingText={t('Adding your extra spin…')}
@@ -455,7 +455,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             <span className="success-check">
               <Check size={28} strokeWidth={3} />
             </span>
-            <span className="modal-kicker">{t('ADS COMPLETE')}</span>
+            <span className="modal-kicker">{t('BONUS BREAKS COMPLETE')}</span>
             <h2>{t('Extra spin ready!')}</h2>
             <p className="checkout-success-copy">
               {t('Spin the wheel again for another prize. The extra spin is good until the daily reset.')}

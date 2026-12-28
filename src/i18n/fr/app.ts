@@ -1,72 +1,69 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation and adverts (French). */
+/** App shell, navigation and bonus breaks (French). */
 const dict: Dict = {
-  'Daily ad rewards used. Come back tomorrow.': 'Récompenses publicitaires du jour épuisées. Revenez demain.',
-  'Free Chips: finish a paid game to earn a credit':
-    'Jetons gratuits : terminez une partie payante pour gagner un crédit',
-  'Watch {count} ads for +{chips} chips · {left} left today':
-    'Regardez {count} publicités pour +{chips} jetons · {left} restantes aujourd’hui',
-  'Watch ads for +{chips} chips': 'Regardez des publicités pour +{chips} jetons',
+  'Daily bonus breaks used. Come back tomorrow.': 'Pauses bonus du jour épuisées. Revenez demain.',
+  'Free Chips: finish a paid game to unlock a bonus break': 'Jetons gratuits : terminez une partie payante pour débloquer une pause bonus',
+  'Take {count} bonus breaks for +{chips} chips · {left} left today': 'Faites {count} pauses bonus pour +{chips} jetons · {left} restantes aujourd’hui',
+  'Take a bonus break for +{chips} chips': 'Faites une pause bonus pour +{chips} jetons',
   '+20% XP at the Jackpot table': '+20 % d’XP à la table Jackpot',
   '+{chips} chips': '+{chips} jetons',
-  '+{chips} chips after both ads': '+{chips} jetons après les deux publicités',
-  'AD {n} OF {total}': 'PUB {n} SUR {total}',
-  'ADS COMPLETE': 'PUBLICITÉS TERMINÉES',
+  '+{chips} chips after both bonus breaks': '+{chips} jetons après les deux pauses bonus',
+  'BREAK {n} OF {total}': 'PAUSE {n} SUR {total}',
+  'BONUS BREAKS COMPLETE': 'PAUSES BONUS TERMINÉES',
   'Account restored on this device.': 'Compte restauré sur cet appareil.',
   'Adding your {chips} chips…': 'Ajout de vos {chips} jetons…',
-  'Advert progress': 'Progression de la publicité',
-  'Advert {n} of {total}': 'Publicité {n} sur {total}',
+  'Bonus break progress': 'Progression de la pause bonus',
+  'Bonus break {n} of {total}': 'Pause bonus {n} sur {total}',
   Advertisement: 'Publicité',
   'Back online.': 'De retour en ligne.',
   'Back out of waiting room': 'Quitter la salle d’attente',
-  'Both ads watched.': 'Les deux publicités sont terminées.',
+  'Both bonus breaks finished.': 'Les deux pauses bonus sont terminées.',
   'Bots fill open seats in {seconds}s.': 'Les bots complètent les places libres dans {seconds} s.',
   'Bring the crew': 'Amenez votre équipe',
   'Cancel search': 'Annuler la recherche',
-  'Climb the table ladder faster.': 'Grimpez les tables plus vite.',
+
   'Connection lost. Reconnecting…': 'Connexion perdue. Reconnexion…',
   Dice: 'Dé',
   'Dice rolling': 'Dé en mouvement',
   'Dice showing {n}': 'Dé affichant {n}',
-  'Double XP weekend': 'Week-end XP double',
+
   Entry: 'Entrée',
   'Finding a table…': 'Recherche d’une table…',
   'Free Chips': 'Jetons gratuits',
-  'Free Chips: daily ad rewards used': 'Jetons gratuits : récompenses publicitaires du jour épuisées',
-  'Free Chips: watch ads for {chips} chips': 'Jetons gratuits : regardez des publicités pour {chips} jetons',
+  'Free Chips: daily bonus breaks used': 'Jetons gratuits : pauses bonus du jour épuisées',
+  'Free Chips: take a bonus break for {chips} chips': 'Jetons gratuits : faites une pause bonus pour {chips} jetons',
   Great: 'Super',
-  'Hot food at your table, 24 hours a day.': 'Des plats chauds à votre table, 24 heures sur 24.',
-  'Keep this screen open until both ads finish. The reward is paid at the end.':
-    'Gardez cet écran ouvert jusqu’à la fin des deux publicités. La récompense est versée à la fin.',
+
+  'Keep this screen open until both bonus breaks finish. The reward is paid at the end.': 'Gardez cet écran ouvert jusqu’à la fin des deux pauses bonus. La récompense est versée à la fin.',
   'LV {level}': 'Niv. {level}',
-  'Late Night Bites': 'Bouchées de nuit',
+
   'Main navigation': 'Navigation principale',
   'New in the Vault': 'Nouveau au Coffre',
-  'New tables and late-night games every night.': 'De nouvelles tables et des parties de nuit chaque soir.',
+
   'Not connected. Please wait a moment.': 'Non connecté. Patientez un instant.',
-  'Open all night': 'Ouvert toute la nuit',
+
   'Open your profile': 'Ouvrez votre profil',
   'Opening the table…': 'Ouverture de la table…',
   'Private rooms with friends': 'Salons privés entre amis',
   'QUICK MATCH': 'PARTIE RAPIDE',
   'Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more before bots fill spare seats. Entry is taken when the game starts.':
     'La Partie rapide demande au moins 2 vrais joueurs. Dès que 2 sont réunis, nous attendons 20–30 secondes pour en accueillir d’autres avant que les bots complètent les places libres. L’entrée est prélevée au début de la partie.',
-  'Royal Rewards': 'Récompenses royales',
-  SPONSORED: 'SPONSORISÉ',
+
+  'BONUS BREAK': 'PAUSE BONUS',
   'Seats filled. Dealing you in…': 'Places remplies. Vous entrez en jeu…',
   'Session problem. Reload the app to reconnect.': 'Problème de session. Rechargez l’application pour vous reconnecter.',
   'Shine brighter': 'Brillez plus fort',
   'Signed in with {provider}.': 'Connecté avec {provider}.',
   'Something went wrong.': 'Un problème est survenu.',
   'Something went wrong. Please try again.': 'Un problème est survenu. Réessayez.',
-  'Starting ad': 'Démarrage de la publicité',
+  'Starting bonus break': 'Démarrage de la pause bonus',
   'Still connecting. Try again in a moment.': 'Connexion en cours. Réessayez dans un instant.',
   Table: 'Table',
-  'Table Spotlight': 'Table vedette',
+
   'The Diamond Empire board is here': 'Le plateau Empire de diamant est arrivé',
   'The Diamond collection drops this weekend.': 'La collection Diamant sort ce week-end.',
-  'The big table is calling': 'La grande table vous appelle',
+
   'Timeout {count} of {max}. {left} left before you are removed.':
     'Temps écoulé {count} sur {max}. Il vous reste {left} avant d’être retiré.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':
@@ -86,7 +83,7 @@ const dict: Dict = {
   '{chips} chips': '{chips} jetons',
   '{chips} chips. Open the Coin Shop.': '{chips} jetons. Ouvrir la Boutique de jetons.',
   '{label}, {count} waiting': '{label}, {count} en attente',
-  '{left} of {total} ad rewards left today.': 'Il reste {left} récompenses publicitaires sur {total} aujourd’hui.',
+  '{left} of {total} bonus breaks left today.': 'Il reste {left} pauses bonus sur {total} aujourd’hui.',
   '{name} accepted your friend request.': '{name} a accepté votre demande d’ami.',
   '{name} sent you a friend request. Open Profile to accept or decline.':
     '{name} vous a envoyé une demande d’ami. Ouvrez Profil pour accepter ou refuser.',
@@ -121,7 +118,7 @@ const dict: Dict = {
   'Could not unblock player.': 'Impossible de débloquer le joueur.',
   'Could not send report.': 'Impossible d’envoyer le signalement.',
   'Could not start a rematch.': 'Impossible de lancer la revanche.',
-  'No adverts are ready. Please try again.': 'Aucune publicité disponible. Réessayez.',
+  'No bonus breaks are ready. Please try again.': 'Aucune pause bonus disponible. Réessayez.',
   '{count} more players needed. The game starts when all 4 seats are filled.': 'Encore {count} joueur(s) requis. La partie commence quand les 4 places sont prises.',
   'All four seats are filled. Taking your entry…': 'Les quatre places sont prises. Prélèvement de votre entrée…',
   'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.': 'Partie rapide réunit 4 vrais joueurs. Les bots ne remplissent jamais une place de Partie rapide. Votre entrée est prélevée au début de la partie. Pour jouer contre des bots maintenant, annulez et choisissez Jouer contre les bots.',

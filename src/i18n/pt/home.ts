@@ -6,7 +6,7 @@ const dict: Dict = {
   'Day {day} reward +{chips} chips · wheel spin ready.': 'Recompensa do dia {day}: +{chips} fichas · giro pronto.',
   'Your extra wheel spin is ready.': 'Seu giro extra da roleta está pronto.',
   'Your free wheel spin is ready.': 'Seu giro grátis da roleta está pronto.',
-  'All free gifts used. Watch ads for one more spin.': 'Você já usou todos os presentes grátis. Assista anúncios para mais um giro.',
+  'All free gifts used. Take a bonus break for one more spin.': 'Você já usou todos os presentes grátis. Faça uma pausa bônus para mais um giro.',
   'All done for today. Come back tomorrow.': 'Tudo feito por hoje. Volte amanhã.',
   'Reach level {level} to unlock the {table}.': 'Chegue ao nível {level} para desbloquear {table}.',
   'Welcome back, {name}': 'Bem-vindo de volta, {name}',

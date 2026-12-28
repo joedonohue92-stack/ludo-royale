@@ -143,8 +143,7 @@ const dict: Dict = {
   'Free-play rules, fair play and purchase terms.':
     'मोफत खेळाचे नियम, निष्पक्ष खेळ आणि खरेदीच्या अटी.',
   'Play chips only': 'फक्त खेळाचे चिप्स',
-  'Chips have no cash value and cannot be cashed out. Adverts never block play.':
-    'चिप्सना रोख मूल्य नाही आणि ते रोखीत बदलता येत नाहीत. जाहिराती खेळ कधीही अडवत नाहीत.',
+  'Chips have no cash value and cannot be cashed out. Bonus breaks never block play.': 'चिप्सना रोख मूल्य नाही आणि ते रोखीत बदलता येत नाहीत. बोनस ब्रेक खेळ कधीही अडवत नाहीत.',
   'Delete account': 'खाते हटवा',
   'Erase your profile, stats, friends, sign-in details and purchase history.':
     'तुमची प्रोफाइल, आकडेवारी, मित्र, साइन-इन तपशील आणि खरेदी इतिहास पुसून टाका.',

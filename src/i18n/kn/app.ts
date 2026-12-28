@@ -1,70 +1,69 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation and adverts (Kannada). */
+/** App shell, navigation and bonus breaks (Kannada). */
 const dict: Dict = {
-  'Daily ad rewards used. Come back tomorrow.': 'ಇಂದಿನ ಜಾಹೀರಾತು ರಿವಾರ್ಡ್‌ಗಳು ಮುಗಿದಿವೆ. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.',
-  'Free Chips: finish a paid game to earn a credit': 'ಉಚಿತ ಚಿಪ್ಸ್: ಕ್ರೆಡಿಟ್ ಪಡೆಯಲು ಒಂದು ಪೇಡ್ ಗೇಮ್ ಮುಗಿಸಿ',
-  'Watch {count} ads for +{chips} chips · {left} left today': '{count} ಜಾಹೀರಾತು ನೋಡಿ +{chips} ಚಿಪ್ಸ್ ಪಡೆಯಿರಿ · ಇಂದು {left} ಉಳಿದಿದೆ',
-  'Watch ads for +{chips} chips': 'ಜಾಹೀರಾತು ನೋಡಿ +{chips} ಚಿಪ್ಸ್ ಪಡೆಯಿರಿ',
+  'Daily bonus breaks used. Come back tomorrow.': 'ಇಂದಿನ ಬೋನಸ್ ಬ್ರೇಕ್‌ಗಳು ಮುಗಿದಿವೆ. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.',
+  'Free Chips: finish a paid game to unlock a bonus break': 'ಉಚಿತ ಚಿಪ್ಸ್: ಬೋನಸ್ ಬ್ರೇಕ್ ತೆರೆಯಲು ಒಂದು ಪೇಡ್ ಗೇಮ್ ಮುಗಿಸಿ',
+  'Take {count} bonus breaks for +{chips} chips · {left} left today': '{count} ಬೋನಸ್ ಬ್ರೇಕ್ ತೆಗೆದುಕೊಂಡು +{chips} ಚಿಪ್ಸ್ ಪಡೆಯಿರಿ · ಇಂದು {left} ಉಳಿದಿದೆ',
+  'Take a bonus break for +{chips} chips': 'ಬೋನಸ್ ಬ್ರೇಕ್ ತೆಗೆದುಕೊಂಡು +{chips} ಚಿಪ್ಸ್ ಪಡೆಯಿರಿ',
   '+20% XP at the Jackpot table': 'ಜಾಕ್‌ಪಾಟ್ ಟೇಬಲ್‌ನಲ್ಲಿ +20% XP',
   '+{chips} chips': '+{chips} ಚಿಪ್ಸ್',
-  '+{chips} chips after both ads': 'ಎರಡೂ ಜಾಹೀರಾತುಗಳ ನಂತರ +{chips} ಚಿಪ್ಸ್',
-  'AD {n} OF {total}': 'ಜಾಹೀರಾತು {n}/{total}',
-  'ADS COMPLETE': 'ಜಾಹೀರಾತುಗಳು ಪೂರ್ಣ',
+  '+{chips} chips after both bonus breaks': 'ಎರಡೂ ಬೋನಸ್ ಬ್ರೇಕ್‌ಗಳ ನಂತರ +{chips} ಚಿಪ್ಸ್',
+  'BREAK {n} OF {total}': 'ಬ್ರೇಕ್ {n}/{total}',
+  'BONUS BREAKS COMPLETE': 'ಬೋನಸ್ ಬ್ರೇಕ್‌ಗಳು ಪೂರ್ಣ',
   'Account restored on this device.': 'ಈ ಸಾಧನದಲ್ಲಿ ಖಾತೆ ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ.',
   'Adding your {chips} chips…': 'ನಿಮ್ಮ {chips} ಚಿಪ್ಸ್ ಸೇರಿಸಲಾಗುತ್ತಿದೆ…',
-  'Advert progress': 'ಜಾಹೀರಾತು ಪ್ರಗತಿ',
-  'Advert {n} of {total}': 'ಜಾಹೀರಾತು {n} / {total}',
+  'Bonus break progress': 'ಬೋನಸ್ ಬ್ರೇಕ್ ಪ್ರಗತಿ',
+  'Bonus break {n} of {total}': 'ಬೋನಸ್ ಬ್ರೇಕ್ {n} / {total}',
   Advertisement: 'ಜಾಹೀರಾತು',
   'Back online.': 'ಮತ್ತೆ ಆನ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ.',
   'Back out of waiting room': 'ಕಾಯುವ ಕೋಣೆಯಿಂದ ಹೊರಗೆ ಬನ್ನಿ',
-  'Both ads watched.': 'ಎರಡೂ ಜಾಹೀರಾತುಗಳನ್ನು ನೋಡಿದ್ದೀರಿ.',
+  'Both bonus breaks finished.': 'ಎರಡೂ ಬೋನಸ್ ಬ್ರೇಕ್‌ಗಳು ಮುಗಿದಿವೆ.',
   'Bots fill open seats in {seconds}s.': 'ಬಾಟ್‌ಗಳು {seconds} ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಖಾಲಿ ಸೀಟುಗಳನ್ನು ತುಂಬುತ್ತವೆ.',
   'Bring the crew': 'ಸಂಗಾತಿಗಳನ್ನು ಕರೆತನ್ನಿ',
   'Cancel search': 'ಹುಡುಕಾಟ ರದ್ದುಮಾಡಿ',
-  'Climb the table ladder faster.': 'ಟೇಬಲ್ ಏಣಿಯನ್ನು ಬೇಗ ಹತ್ತಿ.',
+
   'Connection lost. Reconnecting…': 'ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ. ಮತ್ತೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…',
   Dice: 'ದಾಳ',
   'Dice rolling': 'ದಾಳ ಉರುಳುತ್ತಿದೆ',
   'Dice showing {n}': 'ದಾಳ {n} ತೋರಿಸುತ್ತಿದೆ',
-  'Double XP weekend': 'ಡಬಲ್ XP ವಾರಾಂತ್ಯ',
+
   Entry: 'ಎಂಟ್ರಿ',
   'Finding a table…': 'ಟೇಬಲ್ ಹುಡುಕಲಾಗುತ್ತಿದೆ…',
   'Free Chips': 'ಉಚಿತ ಚಿಪ್ಸ್',
-  'Free Chips: daily ad rewards used': 'ಉಚಿತ ಚಿಪ್ಸ್: ಇಂದಿನ ಜಾಹೀರಾತು ರಿವಾರ್ಡ್‌ಗಳು ಮುಗಿದಿವೆ',
-  'Free Chips: watch ads for {chips} chips': 'ಉಚಿತ ಚಿಪ್ಸ್: {chips} ಚಿಪ್ಸ್‌ಗಾಗಿ ಜಾಹೀರಾತು ನೋಡಿ',
+  'Free Chips: daily bonus breaks used': 'ಉಚಿತ ಚಿಪ್ಸ್: ಇಂದಿನ ಬೋನಸ್ ಬ್ರೇಕ್‌ಗಳು ಮುಗಿದಿವೆ',
+  'Free Chips: take a bonus break for {chips} chips': 'ಉಚಿತ ಚಿಪ್ಸ್: {chips} ಚಿಪ್ಸ್‌ಗಾಗಿ ಬೋನಸ್ ಬ್ರೇಕ್ ತೆಗೆದುಕೊಳ್ಳಿ',
   Great: 'ಅದ್ಭುತ',
-  'Hot food at your table, 24 hours a day.': 'ನಿಮ್ಮ ಟೇಬಲ್‌ನಲ್ಲಿ ದಿನದ 24 ಗಂಟೆಯೂ ಬಿಸಿ ಆಹಾರ.',
-  'Keep this screen open until both ads finish. The reward is paid at the end.':
-    'ಎರಡೂ ಜಾಹೀರಾತುಗಳು ಮುಗಿಯುವವರೆಗೆ ಈ ಪರದೆಯನ್ನು ತೆರೆದಿಡಿ. ರಿವಾರ್ಡ್ ಕೊನೆಯಲ್ಲಿ ಸಿಗುತ್ತದೆ.',
+
+  'Keep this screen open until both bonus breaks finish. The reward is paid at the end.': 'ಎರಡೂ ಬೋನಸ್ ಬ್ರೇಕ್‌ಗಳು ಮುಗಿಯುವವರೆಗೆ ಈ ಪರದೆಯನ್ನು ತೆರೆದಿಡಿ. ರಿವಾರ್ಡ್ ಕೊನೆಯಲ್ಲಿ ಸಿಗುತ್ತದೆ.',
   'LV {level}': 'ಮಟ್ಟ {level}',
-  'Late Night Bites': 'ತಡರಾತ್ರಿ ತಿನಿಸುಗಳು',
+
   'Main navigation': 'ಮುಖ್ಯ ನ್ಯಾವಿಗೇಷನ್',
   'New in the Vault': 'ವಾಲ್ಟ್‌ನಲ್ಲಿ ಹೊಸದು',
-  'New tables and late-night games every night.': 'ಪ್ರತಿ ರಾತ್ರಿ ಹೊಸ ಟೇಬಲ್‌ಗಳು ಮತ್ತು ತಡರಾತ್ರಿ ಆಟಗಳು.',
+
   'Not connected. Please wait a moment.': 'ಸಂಪರ್ಕವಿಲ್ಲ. ದಯವಿಟ್ಟು ಒಂದು ಕ್ಷಣ ಕಾಯಿರಿ.',
-  'Open all night': 'ರಾತ್ರಿಯೆಲ್ಲಾ ತೆರೆದಿದೆ',
+
   'Open your profile': 'ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ತೆರೆಯಿರಿ',
   'Opening the table…': 'ಟೇಬಲ್ ತೆರೆಯಲಾಗುತ್ತಿದೆ…',
   'Private rooms with friends': 'ಸ್ನೇಹಿತರೊಂದಿಗೆ ಪ್ರೈವೇಟ್ ರೂಮ್‌ಗಳು',
   'QUICK MATCH': 'ಕ್ವಿಕ್ ಮ್ಯಾಚ್',
   'Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more before bots fill spare seats. Entry is taken when the game starts.':
     'ಕ್ವಿಕ್ ಮ್ಯಾಚ್‌ಗೆ ಕನಿಷ್ಠ 2 ನಿಜವಾದ ಆಟಗಾರರು ಬೇಕು. ಇಬ್ಬರು ಸಿಕ್ಕ ಮೇಲೆ, ಬಾಟ್‌ಗಳು ಖಾಲಿ ಸೀಟುಗಳನ್ನು ತುಂಬುವ ಮೊದಲು ಇನ್ನಷ್ಟು ಆಟಗಾರರಿಗಾಗಿ ನಾವು 20–30 ಸೆಕೆಂಡುಗಳು ಕಾಯುತ್ತೇವೆ. ಆಟ ಪ್ರಾರಂಭವಾದಾಗ ಎಂಟ್ರಿ ಶುಲ್ಕ ತೆಗೆದುಕೊಳ್ಳಲಾಗುತ್ತದೆ.',
-  'Royal Rewards': 'ರಾಜಮನೆತನದ ರಿವಾರ್ಡ್‌ಗಳು',
-  SPONSORED: 'ಪ್ರಾಯೋಜಿತ',
+
+  'BONUS BREAK': 'ಬೋನಸ್ ಬ್ರೇಕ್',
   'Seats filled. Dealing you in…': 'ಸೀಟುಗಳು ತುಂಬಿವೆ. ನಿಮ್ಮನ್ನು ಸೇರಿಸಲಾಗುತ್ತಿದೆ…',
   'Session problem. Reload the app to reconnect.': 'ಸೆಷನ್ ಸಮಸ್ಯೆ. ಮತ್ತೆ ಸಂಪರ್ಕಿಸಲು ಆ್ಯಪ್ ಮರುಲೋಡ್ ಮಾಡಿ.',
   'Shine brighter': 'ಇನ್ನಷ್ಟು ಹೊಳೆಯಿರಿ',
   'Signed in with {provider}.': '{provider} ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಆಗಿದ್ದೀರಿ.',
   'Something went wrong.': 'ಏನೋ ತಪ್ಪಾಗಿದೆ.',
   'Something went wrong. Please try again.': 'ಏನೋ ತಪ್ಪಾಗಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
-  'Starting ad': 'ಜಾಹೀರಾತು ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ',
+  'Starting bonus break': 'ಬೋನಸ್ ಬ್ರೇಕ್ ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ',
   'Still connecting. Try again in a moment.': 'ಇನ್ನೂ ಸಂಪರ್ಕಿಸುತ್ತಿದೆ. ಒಂದು ಕ್ಷಣದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
   Table: 'ಟೇಬಲ್',
-  'Table Spotlight': 'ಟೇಬಲ್ ಸ್ಪಾಟ್‌ಲೈಟ್',
+
   'The Diamond Empire board is here': 'ಡೈಮಂಡ್ ಎಂಪೈರ್ ಬೋರ್ಡ್ ಇಲ್ಲಿದೆ',
   'The Diamond collection drops this weekend.': 'ಡೈಮಂಡ್ ಕಲೆಕ್ಷನ್ ಈ ವಾರಾಂತ್ಯ ಬಿಡುಗಡೆಯಾಗುತ್ತದೆ.',
-  'The big table is calling': 'ದೊಡ್ಡ ಟೇಬಲ್ ನಿಮ್ಮನ್ನು ಕರೆಯುತ್ತಿದೆ',
+
   'Timeout {count} of {max}. {left} left before you are removed.':
     'ಟೈಮ್‌ಔಟ್ {count}/{max}. ನೀವು ಹೊರಬರುವ ಮೊದಲು ಇನ್ನೂ {left} ಬಾಕಿ ಇದೆ.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':
@@ -84,7 +83,7 @@ const dict: Dict = {
   '{chips} chips': '{chips} ಚಿಪ್ಸ್',
   '{chips} chips. Open the Coin Shop.': '{chips} ಚಿಪ್ಸ್. ಕಾಯಿನ್ ಶಾಪ್ ತೆರೆಯಿರಿ.',
   '{label}, {count} waiting': '{label}, {count} ಕಾಯುತ್ತಿವೆ',
-  '{left} of {total} ad rewards left today.': 'ಇಂದು ಇನ್ನೂ {left}/{total} ಜಾಹೀರಾತು ರಿವಾರ್ಡ್‌ಗಳು ಬಾಕಿ ಇವೆ.',
+  '{left} of {total} bonus breaks left today.': 'ಇಂದು ಇನ್ನೂ {left}/{total} ಬೋನಸ್ ಬ್ರೇಕ್‌ಗಳು ಬಾಕಿ ಇವೆ.',
   '{name} accepted your friend request.': '{name} ನಿಮ್ಮ ಫ್ರೆಂಡ್ ರಿಕ್ವೆಸ್ಟ್ ಸ್ವೀಕರಿಸಿದ್ದಾರೆ.',
   '{name} sent you a friend request. Open Profile to accept or decline.':
     '{name} ನಿಮಗೆ ಫ್ರೆಂಡ್ ರಿಕ್ವೆಸ್ಟ್ ಕಳುಹಿಸಿದ್ದಾರೆ. ಸ್ವೀಕರಿಸಲು ಅಥವಾ ತಿರಸ್ಕರಿಸಲು ಪ್ರೊಫೈಲ್ ತೆರೆಯಿರಿ.',
@@ -118,7 +117,7 @@ const dict: Dict = {
   'Could not unblock player.': 'ಆಟಗಾರನನ್ನು ಅನ್‌ಬ್ಲಾಕ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.',
   'Could not send report.': 'ವರದಿ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.',
   'Could not start a rematch.': 'ರೀಮ್ಯಾಚ್ ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.',
-  'No adverts are ready. Please try again.': 'ಯಾವುದೇ ಜಾಹೀರಾತು ಸಿದ್ಧವಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+  'No bonus breaks are ready. Please try again.': 'ಯಾವುದೇ ಬೋನಸ್ ಬ್ರೇಕ್ ಸಿದ್ಧವಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
   '{count} more players needed. The game starts when all 4 seats are filled.':
     '{count} ಹೆಚ್ಚು ಆಟಗಾರರು ಬೇಕು. ನಾಲ್ಕೂ ಸೀಟುಗಳು ತುಂಬಿದಾಗ ಆಟ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.',
   'All four seats are filled. Taking your entry…': 'ನಾಲ್ಕೂ ಸೀಟುಗಳು ತುಂಬಿವೆ. ನಿಮ್ಮ ಎಂಟ್ರಿ ಪಡೆಯಲಾಗುತ್ತಿದೆ…',

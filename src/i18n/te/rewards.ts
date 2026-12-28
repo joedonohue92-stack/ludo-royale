@@ -4,8 +4,8 @@ import type { Dict } from '../types';
 const rewards: Dict = {
   // DailyRewards
   "Could not claim today’s reward.": "ఈరోజు రివార్డ్‌ను క్లెయిమ్ చేయలేకపోయాం.",
-  "No adverts are ready. Please try again.": "ప్రకటనలు ఏవీ సిద్ధంగా లేవు. దయచేసి మళ్లీ ప్రయత్నించండి.",
-  "Could not start the adverts. Please try again.": "ప్రకటనలను ప్రారంభించలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
+  'No bonus breaks are ready. Please try again.': 'బోనస్ బ్రేక్‌లు ఏవీ సిద్ధంగా లేవు. మళ్లీ ప్రయత్నించండి.',
+  'Could not start the bonus breaks. Please try again.': 'బోనస్ బ్రేక్‌లను ప్రారంభించలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.',
   "Could not add your extra spin. Please try again.": "మీ అదనపు స్పిన్‌ను జోడించలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
   "Day {day}: +{chips} chips · {label}": "రోజు {day}: +{chips} చిప్స్ · {label}",
   "Day {day}: +{chips} chips": "రోజు {day}: +{chips} చిప్స్",
@@ -33,8 +33,7 @@ const rewards: Dict = {
   "Your extra spin is ready. Spin the wheel above.": "మీ అదనపు స్పిన్ సిద్ధంగా ఉంది. పైన చక్రం తిప్పండి.",
   "Extra spin earned. It is yours after your free spin.":
     "అదనపు స్పిన్ సంపాదించారు. మీ ఉచిత స్పిన్ తర్వాత ఇది మీదే.",
-  "Watch {count} short adverts (about {seconds} seconds) to earn one more spin today.":
-    "ఈరోజు మరో స్పిన్ పొందడానికి {count} చిన్న ప్రకటనలు (సుమారు {seconds} సెకన్లు) చూడండి.",
+  'Take {count} short bonus breaks (about {seconds} seconds) to earn one more spin today.': 'ఈరోజు మరో స్పిన్ పొందడానికి {count} చిన్న బోనస్ బ్రేక్‌లు (సుమారు {seconds} సెకన్లు) తీసుకోండి.',
   "Extra spin claimed today. Come back tomorrow.": "ఈరోజు అదనపు స్పిన్ క్లెయిమ్ చేశారు. రేపు తిరిగి రండి.",
   "Starting…": "ప్రారంభమవుతోంది…",
   "Mega Wheel": "మెగా వీల్",
@@ -64,9 +63,9 @@ const rewards: Dict = {
   "Back to the lobby": "లాబీకి తిరిగి వెళ్లండి",
   "Daily gifts reset at 00:00 UTC. Play chips only.":
     "డైలీ గిఫ్ట్‌లు 00:00 UTCకి రీసెట్ అవుతాయి. ప్లే చిప్స్ మాత్రమే.",
-  "+1 daily spin after both ads": "రెండు ప్రకటనల తర్వాత +1 డైలీ స్పిన్",
+  '+1 daily spin after both bonus breaks': 'రెండు బోనస్ బ్రేక్‌ల తర్వాత +1 డైలీ స్పిన్',
   "Adding your extra spin…": "మీ అదనపు స్పిన్‌ను జోడిస్తోంది…",
-  "ADS COMPLETE": "ప్రకటనలు పూర్తయ్యాయి",
+  'BONUS BREAKS COMPLETE': 'బోనస్ బ్రేక్‌లు పూర్తయ్యాయి',
   "Extra spin ready!": "అదనపు స్పిన్ సిద్ధం!",
   "Spin the wheel again for another prize. The extra spin is good until the daily reset.":
     "మరో బహుమతి కోసం చక్రం మళ్లీ తిప్పండి. అదనపు స్పిన్ డైలీ రీసెట్ వరకు వర్తిస్తుంది.",

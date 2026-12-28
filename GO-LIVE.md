@@ -183,22 +183,28 @@ Done:
 - [x] Direct-sold sponsor is ready: put a 640×100 (or 1280×200) image in `public/ads/`,
       set `LOBBY_AD_IMAGE`, `LOBBY_AD_URL` and `LOBBY_AD_ALT`. It opens in a new tab with
       `rel="sponsored"`. If the image fails, the house promos return.
-- [x] "Free Chips" reward: watch 2 adverts (about 20–30 seconds each) for 100 chips. One
-      claim needs an ad credit from a finished paid game. Three claims a day at most. The
-      spin advert gives one extra daily spin.
+- [x] "Free Chips" reward: take 2 short bonus breaks (about 20–30 seconds each) for 100
+      chips. One claim needs a bonus-break credit from a finished paid game. Three claims
+      a day at most. The extra-spin bonus break gives one extra daily spin.
 - [x] Economy: 500 starting chips, login calendar, daily wheel, level-up chips, low-chip
-      advert button.
+      bonus break button.
 
 Open:
 
-- [ ] **No real advert is connected.** The watched "ads" are fictional house cards
-      (Table Spotlight, Royal Rewards, Late Night Bites) and the banner is a house promo.
-      Pick one path: **(you — decision)**
+- [x] **Launch with no network: relabel the fictional cards as bonus breaks (28 Dec).**
+      The timed cards in each Free Chips and extra-spin break now say **Bonus break** and
+      show real house cards (Daily bonus, Private room, Fair dice) instead of the
+      fictional Table Spotlight, Royal Rewards and Late Night Bites adverts. The buttons,
+      reward notes, daily-spin copy and errors say bonus break in all 13 languages.
+      Tests pass. **(me)**
+- [ ] **Real adverts (optional before launch).** No real advert is connected. The
+      watched breaks now run as house bonus breaks, and the banner shows house promos
+      with an **Advertisement** label. If you want real adverts for launch, pick one
+      path: **(you — decision)**
   - [ ] Direct-sold sponsor: send the image and link, set the three env vars. **(you)**
   - [ ] Real ad network (for example AdSense, or AdMob for a native app): account, ad
         unit IDs, script, policy check for a gambling-style app, CSP update, privacy page
-        update. **(you + me)**
-  - [ ] Launch with no network: relabel the fictional cards as bonus breaks. **(me)**
+        update, and switch the bonus breaks back to adverts. **(you + me)**
 - [ ] **If a network is added:** allow its domains in the Content-Security-Policy in
       `server/index.ts`, update the privacy page, and test on phones. **(me + you)**
 
@@ -245,8 +251,9 @@ Open:
 - [ ] **Age rating and gambling rules:** play-chip stakes and prize wheels count as
       simulated gambling (13+ or 18+ depending on frequency). Paid random Mega spins
       need odds shown. Decide whether to keep the 18+ gate and casino wording. **(you)**
-- [ ] **Rewarded adverts on store builds:** replace the fictional adverts or relabel
-      them (same item as section 4). **(both)**
+- [ ] **Rewarded adverts on store builds:** the fictional cards are now bonus breaks
+      (section 4); connect real adverts here only if a network or sponsor is picked.
+      **(both)**
 - [ ] **Release assets:** iPhone screenshots, store text, keywords, a demo account for
       reviewers, TestFlight build, App Review submission, App Privacy answers, privacy
       policy URL, support URL. **(you + me)**
@@ -278,7 +285,8 @@ Open:
 ## 7. Suggested order
 
 1. Pick the name (trademark check).
-2. Decide v1 payments (recommended: no paid chips) and real adverts (network, sponsor or relabel).
+2. Decide v1 payments (recommended: no paid chips) and whether to add real adverts
+   (network or sponsor); the no-network bonus-break path is ready.
 3. Paid host with disk, domain, environment variables, support email, backups.
 4. Email provider (Resend) and DNS records, then send one real verification email and one real reset email.
 5. Native shell, push / in-app purchase scope, TestFlight.
@@ -290,7 +298,8 @@ Open:
 - [ ] v1 payments: stay without paid chips, or build Apple / Google / web payments.
 - [ ] Broke players under 100 chips: keep the wait, or add a free refill.
 - [ ] Vault and Mega Wheel for v1: retire, make earnable, or bring back with payments.
-- [ ] Adverts: real ad network, direct sponsor, or relabel the fictional ads.
+- [ ] Adverts: stay without a network (bonus breaks are ready), or add a real ad
+      network or direct sponsor.
 - [ ] Google / Microsoft sign-in: keep off, or turn on (needs keys; iOS then needs Apple sign-in).
 - [ ] Age gate and casino wording: keep 18+, or change for a younger audience.
 - [ ] Render plan, custom domain, Resend account, support email address.

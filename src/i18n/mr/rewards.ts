@@ -4,8 +4,8 @@ import type { Dict } from '../types';
 const dict: Dict = {
   // DailyRewards
   "Could not claim today’s reward.": "आजचे बक्षीस घेता आले नाही.",
-  "No adverts are ready. Please try again.": "जाहिराती तयार नाहीत. कृपया पुन्हा प्रयत्न करा.",
-  "Could not start the adverts. Please try again.": "जाहिराती सुरू करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा.",
+  'No bonus breaks are ready. Please try again.': 'कोणताही बोनस ब्रेक तयार नाही. पुन्हा प्रयत्न करा.',
+  'Could not start the bonus breaks. Please try again.': 'बोनस ब्रेक सुरू करता आले नाहीत. कृपया पुन्हा प्रयत्न करा.',
   "Could not add your extra spin. Please try again.": "तुमचा अतिरिक्त स्पिन जोडता आला नाही. कृपया पुन्हा प्रयत्न करा.",
   "Day {day}: +{chips} chips · {label}": "दिवस {day}: +{chips} चिप्स · {label}",
   "Day {day}: +{chips} chips": "दिवस {day}: +{chips} चिप्स",
@@ -33,8 +33,7 @@ const dict: Dict = {
   "Your extra spin is ready. Spin the wheel above.": "तुमचा अतिरिक्त स्पिन तयार आहे. वरचे चाक फिरवा.",
   "Extra spin earned. It is yours after your free spin.":
     "अतिरिक्त स्पिन मिळाला. तुमच्या मोफत स्पिननंतर तो तुमचा आहे.",
-  "Watch {count} short adverts (about {seconds} seconds) to earn one more spin today.":
-    "आज आणखी एक स्पिन मिळवण्यासाठी {count} छोट्या जाहिराती (सुमारे {seconds} सेकंद) पहा.",
+  'Take {count} short bonus breaks (about {seconds} seconds) to earn one more spin today.': 'आज आणखी एक स्पिन मिळवण्यासाठी {count} छोटे बोनस ब्रेक (सुमारे {seconds} सेकंद) घ्या.',
   "Extra spin claimed today. Come back tomorrow.": "आजचा अतिरिक्त स्पिन घेतला आहे. उद्या पुन्हा या.",
   "Starting…": "सुरू होत आहे…",
   "Mega Wheel": "मेगा व्हील",
@@ -64,9 +63,9 @@ const dict: Dict = {
   "Back to the lobby": "लॉबीवर परत या",
   "Daily gifts reset at 00:00 UTC. Play chips only.":
     "दैनिक भेटवस्तू 00:00 UTC ला रीसेट होतात. फक्त खेळाचे चिप्स.",
-  "+1 daily spin after both ads": "दोन्ही जाहिरातींनंतर +1 दैनिक स्पिन",
+  '+1 daily spin after both bonus breaks': 'दोन्ही बोनस ब्रेकनंतर +1 दैनिक स्पिन',
   "Adding your extra spin…": "तुमचा अतिरिक्त स्पिन जोडत आहे…",
-  "ADS COMPLETE": "जाहिराती पूर्ण",
+  'BONUS BREAKS COMPLETE': 'बोनस ब्रेक पूर्ण',
   "Extra spin ready!": "अतिरिक्त स्पिन तयार!",
   "Spin the wheel again for another prize. The extra spin is good until the daily reset.":
     "आणखी एक बक्षीस मिळवण्यासाठी चाक पुन्हा फिरवा. अतिरिक्त स्पिन दैनिक रीसेटपर्यंत वैध आहे.",

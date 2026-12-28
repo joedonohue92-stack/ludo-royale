@@ -1,70 +1,69 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation and adverts (Bengali). */
+/** App shell, navigation and bonus breaks (Bengali). */
 const dict: Dict = {
-  'Daily ad rewards used. Come back tomorrow.': 'আজকের বিজ্ঞাপন পুরস্কার শেষ। আগামীকাল আবার আসুন।',
-  'Free Chips: finish a paid game to earn a credit': 'ফ্রি চিপস: ক্রেডিট পেতে একটি পেইড গেম শেষ করুন',
-  'Watch {count} ads for +{chips} chips · {left} left today': '{count}টি বিজ্ঞাপন দেখে +{chips} চিপস নিন · আজ {left}টি বাকি',
-  'Watch ads for +{chips} chips': 'বিজ্ঞাপন দেখে +{chips} চিপস নিন',
+  'Daily bonus breaks used. Come back tomorrow.': 'আজকের বোনাস ব্রেক শেষ। আগামীকাল আবার আসুন।',
+  'Free Chips: finish a paid game to unlock a bonus break': 'ফ্রি চিপস: বোনাস ব্রেক আনলক করতে একটি পেইড গেম শেষ করুন',
+  'Take {count} bonus breaks for +{chips} chips · {left} left today': '{count}টি বোনাস ব্রেক নিন এবং +{chips} চিপস পান · আজ {left}টি বাকি',
+  'Take a bonus break for +{chips} chips': 'বোনাস ব্রেক নিন এবং +{chips} চিপস পান',
   '+20% XP at the Jackpot table': 'জ্যাকপট টেবিলে +20% XP',
   '+{chips} chips': '+{chips} চিপস',
-  '+{chips} chips after both ads': 'দুটি বিজ্ঞাপনের পর +{chips} চিপস',
-  'AD {n} OF {total}': 'বিজ্ঞাপন {n} / {total}',
-  'ADS COMPLETE': 'বিজ্ঞাপন সম্পন্ন',
+  '+{chips} chips after both bonus breaks': 'দুটি বোনাস ব্রেকের পর +{chips} চিপস',
+  'BREAK {n} OF {total}': 'ব্রেক {n} / {total}',
+  'BONUS BREAKS COMPLETE': 'বোনাস ব্রেক সম্পন্ন',
   'Account restored on this device.': 'এই ডিভাইসে অ্যাকাউন্ট ফিরিয়ে আনা হয়েছে।',
   'Adding your {chips} chips…': 'আপনার {chips} চিপস যোগ করা হচ্ছে…',
-  'Advert progress': 'বিজ্ঞাপনের অগ্রগতি',
-  'Advert {n} of {total}': 'বিজ্ঞাপন {n} / {total}',
+  'Bonus break progress': 'বোনাস ব্রেকের অগ্রগতি',
+  'Bonus break {n} of {total}': 'বোনাস ব্রেক {n} / {total}',
   Advertisement: 'বিজ্ঞাপন',
   'Back online.': 'আবার অনলাইনে আছেন।',
   'Back out of waiting room': 'ওয়েটিং রুম থেকে বেরিয়ে আসুন',
-  'Both ads watched.': 'দুটি বিজ্ঞাপনই দেখা হয়েছে।',
+  'Both bonus breaks finished.': 'দুটি বোনাস ব্রেকই শেষ হয়েছে।',
   'Bots fill open seats in {seconds}s.': '{seconds} সেকেন্ডে বট খালি সিট পূরণ করবে।',
   'Bring the crew': 'বন্ধুদের নিয়ে আসুন',
   'Cancel search': 'খোঁজা বাতিল করুন',
-  'Climb the table ladder faster.': 'দ্রুত উঁচু টেবিলে উঠুন।',
+
   'Connection lost. Reconnecting…': 'সংযোগ বিচ্ছিন্ন। আবার সংযোগ হচ্ছে…',
   Dice: 'পাশা',
   'Dice rolling': 'পাশা গড়াচ্ছে',
   'Dice showing {n}': 'পাশায় {n} এসেছে',
-  'Double XP weekend': 'ডাবল XP সপ্তাহান্ত',
+
   Entry: 'এন্ট্রি',
   'Finding a table…': 'টেবিল খোঁজা হচ্ছে…',
   'Free Chips': 'ফ্রি চিপস',
-  'Free Chips: daily ad rewards used': 'ফ্রি চিপস: আজকের বিজ্ঞাপন পুরস্কার শেষ',
-  'Free Chips: watch ads for {chips} chips': 'ফ্রি চিপস: বিজ্ঞাপন দেখে {chips} চিপস নিন',
+  'Free Chips: daily bonus breaks used': 'ফ্রি চিপস: আজকের বোনাস ব্রেক শেষ',
+  'Free Chips: take a bonus break for {chips} chips': 'ফ্রি চিপস: {chips} চিপসের জন্য বোনাস ব্রেক নিন',
   Great: 'দারুণ',
-  'Hot food at your table, 24 hours a day.': 'আপনার টেবিলে দিনভর ২৪ ঘণ্টা গরম খাবার।',
-  'Keep this screen open until both ads finish. The reward is paid at the end.':
-    'দুটি বিজ্ঞাপন শেষ না হওয়া পর্যন্ত এই স্ক্রিন খোলা রাখুন। পুরস্কার শেষে দেওয়া হবে।',
+
+  'Keep this screen open until both bonus breaks finish. The reward is paid at the end.': 'দুটি বোনাস ব্রেক শেষ না হওয়া পর্যন্ত এই স্ক্রিন খোলা রাখুন। পুরস্কার শেষে দেওয়া হবে।',
   'LV {level}': 'লেভেল {level}',
-  'Late Night Bites': 'মধ্যরাতের স্ন্যাকস',
+
   'Main navigation': 'প্রধান নেভিগেশন',
   'New in the Vault': 'ভল্টে নতুন',
-  'New tables and late-night games every night.': 'প্রতি রাতে নতুন টেবিল আর গভীর রাতের খেলা।',
+
   'Not connected. Please wait a moment.': 'সংযোগ নেই। একটু অপেক্ষা করুন।',
-  'Open all night': 'সারারাত খোলা',
+
   'Open your profile': 'আপনার প্রোফাইল খুলুন',
   'Opening the table…': 'টেবিল খোলা হচ্ছে…',
   'Private rooms with friends': 'বন্ধুদের সাথে প্রাইভেট রুম',
   'QUICK MATCH': 'কুইক ম্যাচ',
   'Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more before bots fill spare seats. Entry is taken when the game starts.':
     'কুইক ম্যাচের জন্য কমপক্ষে ২ জন আসল খেলোয়াড় দরকার। ২ জন মিললে আরও খেলোয়াড়ের জন্য ২০–৩০ সেকেন্ড অপেক্ষা করা হয়, তারপর বট খালি সিট ভরে দেয়। খেলা শুরু হলে এন্ট্রি কাটা হয়।',
-  'Royal Rewards': 'রয়্যাল রিওয়ার্ডস',
-  SPONSORED: 'স্পনসরড',
+
+  'BONUS BREAK': 'বোনাস ব্রেক',
   'Seats filled. Dealing you in…': 'সিট পূর্ণ। আপনাকে বসানো হচ্ছে…',
   'Session problem. Reload the app to reconnect.': 'সেশনে সমস্যা। আবার সংযোগ করতে অ্যাপ রিলোড করুন।',
   'Shine brighter': 'আরও উজ্জ্বল হোন',
   'Signed in with {provider}.': '{provider} দিয়ে সাইন ইন হয়েছে।',
   'Something went wrong.': 'কিছু একটা ভুল হয়েছে।',
   'Something went wrong. Please try again.': 'কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।',
-  'Starting ad': 'বিজ্ঞাপন শুরু হচ্ছে',
+  'Starting bonus break': 'বোনাস ব্রেক শুরু হচ্ছে',
   'Still connecting. Try again in a moment.': 'এখনও সংযোগ হচ্ছে। একটু পরে আবার চেষ্টা করুন।',
   Table: 'টেবিল',
-  'Table Spotlight': 'টেবিল স্পটলাইট',
+
   'The Diamond Empire board is here': 'Diamond Empire বোর্ড এসে গেছে',
   'The Diamond collection drops this weekend.': 'ডায়মন্ড কালেকশন এই সপ্তাহান্তে আসছে।',
-  'The big table is calling': 'বড় টেবিল ডাকছে',
+
   'Timeout {count} of {max}. {left} left before you are removed.':
     'টাইমআউট {count} / {max}। বাদ পড়ার আগে আরও {left} বার বাকি।',
   'Timeout {max} of {max}. The next timeout removes you from the game.':
@@ -84,7 +83,7 @@ const dict: Dict = {
   '{chips} chips': '{chips} চিপস',
   '{chips} chips. Open the Coin Shop.': '{chips} চিপস। কয়েন দোকান খুলুন।',
   '{label}, {count} waiting': '{label}, {count} টি অপেক্ষমাণ',
-  '{left} of {total} ad rewards left today.': 'আজকের বিজ্ঞাপন পুরস্কার {total}-এর মধ্যে {left} টি বাকি।',
+  '{left} of {total} bonus breaks left today.': 'আজকের বোনাস ব্রেক {total}-এর মধ্যে {left} টি বাকি।',
   '{name} accepted your friend request.': '{name} আপনার বন্ধুত্বের অনুরোধ গ্রহণ করেছে।',
   '{name} sent you a friend request. Open Profile to accept or decline.':
     '{name} আপনাকে বন্ধুত্বের অনুরোধ পাঠিয়েছে। গ্রহণ বা প্রত্যাখ্যান করতে প্রোফাইল খুলুন।',
@@ -119,7 +118,7 @@ const dict: Dict = {
   'Could not unblock player.': 'খেলোয়াড়কে আনব্লক করা যায়নি।',
   'Could not send report.': 'রিপোর্ট পাঠানো যায়নি।',
   'Could not start a rematch.': 'রিম্যাচ শুরু করা যায়নি।',
-  'No adverts are ready. Please try again.': 'কোনো বিজ্ঞাপন প্রস্তুত নেই। আবার চেষ্টা করুন।',
+  'No bonus breaks are ready. Please try again.': 'কোনো বোনাস ব্রেক প্রস্তুত নেই। আবার চেষ্টা করুন।',
   '{count} more players needed. The game starts when all 4 seats are filled.':
     'আরও {count} জন খেলোয়াড় দরকার। চারটি সিট ভরে গেলেই খেলা শুরু হয়।',
   'All four seats are filled. Taking your entry…': 'চারটি সিটই ভরে গেছে। আপনার এন্ট্রি নেওয়া হচ্ছে…',

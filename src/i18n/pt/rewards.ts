@@ -4,8 +4,8 @@ import type { Dict } from '../types';
 const rewards: Dict = {
   // DailyRewards
   "Could not claim today’s reward.": "Não foi possível resgatar a recompensa de hoje.",
-  "No adverts are ready. Please try again.": "Nenhum anúncio está pronto. Tente de novo.",
-  "Could not start the adverts. Please try again.": "Não foi possível iniciar os anúncios. Tente de novo.",
+  'No bonus breaks are ready. Please try again.': 'Nenhuma pausa bônus está pronta. Tente de novo.',
+  'Could not start the bonus breaks. Please try again.': 'Não foi possível iniciar as pausas bônus. Tente de novo.',
   "Could not add your extra spin. Please try again.": "Não foi possível adicionar seu giro extra. Tente de novo.",
   "Day {day}: +{chips} chips · {label}": "Dia {day}: +{chips} fichas · {label}",
   "Day {day}: +{chips} chips": "Dia {day}: +{chips} fichas",
@@ -33,8 +33,7 @@ const rewards: Dict = {
   "Your extra spin is ready. Spin the wheel above.": "Seu giro extra está pronto. Gire a roleta acima.",
   "Extra spin earned. It is yours after your free spin.":
     "Giro extra conquistado. Ele é seu depois do giro grátis.",
-  "Watch {count} short adverts (about {seconds} seconds) to earn one more spin today.":
-    "Assista a {count} anúncios curtos (cerca de {seconds} segundos) para ganhar mais um giro hoje.",
+  'Take {count} short bonus breaks (about {seconds} seconds) to earn one more spin today.': 'Faça {count} pausas bônus curtas (cerca de {seconds} segundos) para ganhar mais um giro hoje.',
   "Extra spin claimed today. Come back tomorrow.": "Giro extra resgatado hoje. Volte amanhã.",
   "Starting…": "Iniciando…",
   "Mega Wheel": "Roda Mega",
@@ -64,9 +63,9 @@ const rewards: Dict = {
   "Back to the lobby": "Voltar para a sala",
   "Daily gifts reset at 00:00 UTC. Play chips only.":
     "Os presentes diários são renovados às 00:00 UTC. Apenas fichas de jogo.",
-  "+1 daily spin after both ads": "+1 giro diário depois dos dois anúncios",
+  '+1 daily spin after both bonus breaks': '+1 giro diário depois das duas pausas bônus',
   "Adding your extra spin…": "Adicionando seu giro extra…",
-  "ADS COMPLETE": "ANÚNCIOS CONCLUÍDOS",
+  'BONUS BREAKS COMPLETE': 'PAUSAS BÔNUS CONCLUÍDAS',
   "Extra spin ready!": "Giro extra pronto!",
   "Spin the wheel again for another prize. The extra spin is good until the daily reset.":
     "Gire a roleta de novo para ganhar outro prêmio. O giro extra vale até a renovação diária.",

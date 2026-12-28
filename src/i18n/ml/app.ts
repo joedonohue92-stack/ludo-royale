@@ -1,70 +1,69 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation and adverts (Malayalam). */
+/** App shell, navigation and bonus breaks (Malayalam). */
 const dict: Dict = {
-  'Daily ad rewards used. Come back tomorrow.': 'ഇന്നത്തെ പരസ്യ ഇനാമങ്ങൾ തീർന്നു. നാളെ വീണ്ടും വരിക.',
-  'Free Chips: finish a paid game to earn a credit': 'സൗജന്യ ചിപ്സ്: ക്രെഡിറ്റ് നേടാൻ ഒരു പെയ്ഡ് ഗെയിം പൂർത്തിയാക്കുക',
-  'Watch {count} ads for +{chips} chips · {left} left today': '{count} പരസ്യങ്ങൾ കണ്ട് +{chips} ചിപ്സ് നേടുക · ഇന്ന് {left} ബാക്കി',
-  'Watch ads for +{chips} chips': 'പരസ്യങ്ങൾ കണ്ട് +{chips} ചിപ്സ് നേടുക',
+  'Daily bonus breaks used. Come back tomorrow.': 'ഇന്നത്തെ ബോണസ് ബ്രേക്കുകൾ തീർന്നു. നാളെ വീണ്ടും വരിക.',
+  'Free Chips: finish a paid game to unlock a bonus break': 'സൗജന്യ ചിപ്സ്: ബോണസ് ബ്രേക്ക് അൺലോക്ക് ചെയ്യാൻ ഒരു പെയ്ഡ് ഗെയിം പൂർത്തിയാക്കുക',
+  'Take {count} bonus breaks for +{chips} chips · {left} left today': '{count} ബോണസ് ബ്രേക്കുകൾ എടുത്ത് +{chips} ചിപ്സ് നേടുക · ഇന്ന് {left} ബാക്കി',
+  'Take a bonus break for +{chips} chips': 'ബോണസ് ബ്രേക്ക് എടുത്ത് +{chips} ചിപ്സ് നേടുക',
   '+20% XP at the Jackpot table': 'ജാക്ക്പോട്ട് ടേബിളിൽ +20% XP',
   '+{chips} chips': '+{chips} ചിപ്സ്',
-  '+{chips} chips after both ads': 'രണ്ട് പരസ്യങ്ങൾക്കും ശേഷം +{chips} ചിപ്സ്',
-  'AD {n} OF {total}': 'പരസ്യം {n} / {total}',
-  'ADS COMPLETE': 'പരസ്യങ്ങൾ പൂർത്തിയായി',
+  '+{chips} chips after both bonus breaks': 'രണ്ട് ബോണസ് ബ്രേക്കുകൾക്കും ശേഷം +{chips} ചിപ്സ്',
+  'BREAK {n} OF {total}': 'ബ്രേക്ക് {n} / {total}',
+  'BONUS BREAKS COMPLETE': 'ബോണസ് ബ്രേക്കുകൾ പൂർത്തിയായി',
   'Account restored on this device.': 'ഈ ഉപകരണത്തിൽ അക്കൗണ്ട് വീണ്ടെടുത്തു.',
   'Adding your {chips} chips…': 'നിങ്ങളുടെ {chips} ചിപ്സ് ചേർക്കുന്നു…',
-  'Advert progress': 'പരസ്യ പുരോഗതി',
-  'Advert {n} of {total}': 'പരസ്യം {n} / {total}',
+  'Bonus break progress': 'ബോണസ് ബ്രേക്ക് പുരോഗതി',
+  'Bonus break {n} of {total}': 'ബോണസ് ബ്രേക്ക് {n} / {total}',
   Advertisement: 'പരസ്യം',
   'Back online.': 'വീണ്ടും ഓൺലൈനിൽ.',
   'Back out of waiting room': 'വെയിറ്റിംഗ് റൂമിൽ നിന്ന് പുറത്തുകടക്കുക',
-  'Both ads watched.': 'രണ്ട് പരസ്യങ്ങളും കണ്ടു.',
+  'Both bonus breaks finished.': 'രണ്ട് ബോണസ് ബ്രേക്കുകളും പൂർത്തിയായി.',
   'Bots fill open seats in {seconds}s.': '{seconds} സെക്കൻഡിൽ ബോട്ടുകൾ ഒഴിഞ്ഞ സീറ്റുകൾ നിറയ്ക്കും.',
   'Bring the crew': 'സംഘത്തെ കൊണ്ടുവരിക',
   'Cancel search': 'തിരയൽ റദ്ദാക്കുക',
-  'Climb the table ladder faster.': 'ടേബിൾ ലെവലുകളിലേക്ക് വേഗത്തിൽ കയറുക.',
+
   'Connection lost. Reconnecting…': 'കണക്ഷൻ നഷ്ടമായി. വീണ്ടും കണക്റ്റ് ചെയ്യുന്നു…',
   Dice: 'പകിട',
   'Dice rolling': 'പകിട ഉരുളുന്നു',
   'Dice showing {n}': 'പകിട {n} കാണിക്കുന്നു',
-  'Double XP weekend': 'ഇരട്ട XP വീക്കെൻഡ്',
+
   Entry: 'എൻട്രി',
   'Finding a table…': 'ടേബിൾ കണ്ടെത്തുന്നു…',
   'Free Chips': 'സൗജന്യ ചിപ്സ്',
-  'Free Chips: daily ad rewards used': 'സൗജന്യ ചിപ്സ്: ഇന്നത്തെ പരസ്യ ഇനാമങ്ങൾ തീർന്നു',
-  'Free Chips: watch ads for {chips} chips': 'സൗജന്യ ചിപ്സ്: {chips} ചിപ്സിനായി പരസ്യങ്ങൾ കാണുക',
+  'Free Chips: daily bonus breaks used': 'സൗജന്യ ചിപ്സ്: ഇന്നത്തെ ബോണസ് ബ്രേക്കുകൾ തീർന്നു',
+  'Free Chips: take a bonus break for {chips} chips': 'സൗജന്യ ചിപ്സ്: {chips} ചിപ്സിനായി ബോണസ് ബ്രേക്ക് എടുക്കുക',
   Great: 'കൊള്ളാം',
-  'Hot food at your table, 24 hours a day.': 'നിങ്ങളുടെ ടേബിളിൽ ചൂടുള്ള ഭക്ഷണം, ഇരുപത്തിനാലു മണിക്കൂറും.',
-  'Keep this screen open until both ads finish. The reward is paid at the end.':
-    'രണ്ട് പരസ്യങ്ങളും കഴിയുന്നതുവരെ ഈ സ്ക്രീൻ തുറന്നിടുക. ഇനാം അവസാനം ലഭിക്കും.',
+
+  'Keep this screen open until both bonus breaks finish. The reward is paid at the end.': 'രണ്ട് ബോണസ് ബ്രേക്കുകളും കഴിയുന്നതുവരെ ഈ സ്ക്രീൻ തുറന്നിടുക. ഇനാം അവസാനം ലഭിക്കും.',
   'LV {level}': 'ലെവൽ {level}',
-  'Late Night Bites': 'ലേറ്റ് നൈറ്റ് ബൈറ്റ്സ്',
+
   'Main navigation': 'പ്രധാന നാവിഗേഷൻ',
   'New in the Vault': 'വോൾട്ടിൽ പുതിയത്',
-  'New tables and late-night games every night.': 'എല്ലാ രാത്രിയും പുതിയ ടേബിളുകളും അർദ്ധരാത്രി ഗെയിമുകളും.',
+
   'Not connected. Please wait a moment.': 'കണക്റ്റ് ചെയ്തിട്ടില്ല. കുറച്ച് കാത്തിരിക്കുക.',
-  'Open all night': 'രാത്രി മുഴുവൻ തുറന്നിരിക്കും',
+
   'Open your profile': 'നിങ്ങളുടെ പ്രൊഫൈൽ തുറക്കുക',
   'Opening the table…': 'ടേബിൾ തുറക്കുന്നു…',
   'Private rooms with friends': 'സുഹൃത്തുക്കളുമായി സ്വകാര്യ റൂമുകൾ',
   'QUICK MATCH': 'ക്വിക് മാച്ച്',
   'Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more before bots fill spare seats. Entry is taken when the game starts.':
     'ക്വിക് മാച്ചിന് കുറഞ്ഞത് 2 യഥാർത്ഥ കളിക്കാർ വേണം. 2 പേരെ കണ്ടെത്തിയാൽ, കൂടുതൽ പേർക്കായി 20–30 സെക്കൻഡ് കാത്തിരിക്കും, ശേഷം ബോട്ടുകൾ ഒഴിഞ്ഞ സീറ്റുകൾ നിറയ്ക്കും. ഗെയിം തുടങ്ങുമ്പോൾ എൻട്രി ഫീ ഈടാക്കും.',
-  'Royal Rewards': 'റോയൽ റിവാർഡുകൾ',
-  SPONSORED: 'സ്പോൺസേഡ്',
+
+  'BONUS BREAK': 'ബോണസ് ബ്രേക്ക്',
   'Seats filled. Dealing you in…': 'സീറ്റുകൾ നിറഞ്ഞു. നിങ്ങളെ ഇരുത്തുന്നു…',
   'Session problem. Reload the app to reconnect.': 'സെഷൻ പ്രശ്നം. വീണ്ടും കണക്റ്റ് ചെയ്യാൻ ആപ്പ് റീലോഡ് ചെയ്യുക.',
   'Shine brighter': 'കൂടുതൽ തിളങ്ങുക',
   'Signed in with {provider}.': '{provider} ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്തു.',
   'Something went wrong.': 'എന്തോ കുഴപ്പം സംഭവിച്ചു.',
   'Something went wrong. Please try again.': 'എന്തോ കുഴപ്പം സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക.',
-  'Starting ad': 'പരസ്യം ആരംഭിക്കുന്നു',
+  'Starting bonus break': 'ബോണസ് ബ്രേക്ക് ആരംഭിക്കുന്നു',
   'Still connecting. Try again in a moment.': 'ഇപ്പോഴും കണക്റ്റ് ചെയ്യുന്നു. അൽപ്പസമയത്തിന് ശേഷം വീണ്ടും ശ്രമിക്കുക.',
   Table: 'ടേബിൾ',
-  'Table Spotlight': 'ടേബിൾ സ്പോട്ട്ലൈറ്റ്',
+
   'The Diamond Empire board is here': 'ഡയമണ്ട് എംപയർ ബോർഡ് എത്തി',
   'The Diamond collection drops this weekend.': 'ഡയമണ്ട് കളക്ഷൻ ഈ വാരാന്ത്യത്തിൽ എത്തുന്നു.',
-  'The big table is calling': 'വലിയ ടേബിൾ വിളിക്കുന്നു',
+
   'Timeout {count} of {max}. {left} left before you are removed.':
     'ടൈംഔട്ട് {count} / {max}. നിങ്ങളെ പുറത്താക്കുന്നതിന് മുമ്പ് {left} കൂടി ബാക്കി.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':
@@ -84,7 +83,7 @@ const dict: Dict = {
   '{chips} chips': '{chips} ചിപ്സ്',
   '{chips} chips. Open the Coin Shop.': '{chips} ചിപ്സ്. കോയിൻ ഷോപ്പ് തുറക്കുക.',
   '{label}, {count} waiting': '{label}, {count} കാത്തിരിക്കുന്നു',
-  '{left} of {total} ad rewards left today.': 'ഇന്ന് {total}-ൽ {left} പരസ്യ ഇനാമങ്ങൾ ബാക്കി.',
+  '{left} of {total} bonus breaks left today.': 'ഇന്ന് {total}-ൽ {left} ബോണസ് ബ്രേക്കുകൾ ബാക്കി.',
   '{name} accepted your friend request.': '{name} നിങ്ങളുടെ ഫ്രണ്ട് റിക്വസ്റ്റ് സ്വീകരിച്ചു.',
   '{name} sent you a friend request. Open Profile to accept or decline.':
     '{name} നിങ്ങൾക്ക് ഒരു ഫ്രണ്ട് റിക്വസ്റ്റ് അയച്ചു. സ്വീകരിക്കാനോ നിരസിക്കാനോ പ്രൊഫൈൽ തുറക്കുക.',
@@ -119,7 +118,7 @@ const dict: Dict = {
   'Could not unblock player.': 'കളിക്കാരനെ അൺബ്ലോക്ക് ചെയ്യാനായില്ല.',
   'Could not send report.': 'റിപ്പോർട്ട് അയക്കാനായില്ല.',
   'Could not start a rematch.': 'റീമാച്ച് തുടങ്ങാനായില്ല.',
-  'No adverts are ready. Please try again.': 'പരസ്യങ്ങൾ തയ്യാറല്ല. വീണ്ടും ശ്രമിക്കുക.',
+  'No bonus breaks are ready. Please try again.': 'ബോണസ് ബ്രേക്കുകൾ തയ്യാറല്ല. വീണ്ടും ശ്രമിക്കുക.',
 
   // Pass and play, bots and notifications
   '{count} more players needed. The game starts when all 4 seats are filled.': 'ഇനിയും {count} കളിക്കാർ വേണം. നാല് സീറ്റുകളും നിറയുമ്പോൾ ഗെയിം തുടങ്ങും.',

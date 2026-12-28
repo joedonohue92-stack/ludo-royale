@@ -2,7 +2,7 @@ import type { Dict } from '../types';
 
 /** Common server messages shown to players (Tamil). Keys match the server text exactly. */
 const server: Dict = {
-  'Finish a paid game to earn an ad credit.': 'விளம்பர கிரெடிட் பெற ஒரு கட்டண விளையாட்டை முடிக்கவும்.',
+  'Finish a paid game to unlock a bonus break.': 'போனஸ் பிரேக்கைத் திறக்க ஒரு கட்டண விளையாட்டை முடிக்கவும்.',
   'Your session has expired.': 'உங்கள் அமர்வு காலாவதியானது.',
   'Your session has expired. Please reload the app.': 'உங்கள் அமர்வு காலாவதியானது. ஆப்பை மீளேற்றவும்.',
   'Too many requests. Please wait a moment.': 'அதிக கோரிக்கைகள். சிறிது காத்திருக்கவும்.',
@@ -22,10 +22,9 @@ const server: Dict = {
   'One message at a time.': 'ஒரு நேரத்தில் ஒரு செய்தி.',
   'Profile not found.': 'சுயவிவரம் கிடைக்கவில்லை.',
   'That account could not be found.': 'அந்தக் கணக்கைக் கண்டுபிடிக்க முடியவில்லை.',
-  'The adverts were not watched in full. Please watch both to the end.':
-    'விளம்பரங்கள் முழுமையாகப் பார்க்கப்படவில்லை. இரண்டையும் இறுதி வரை பார்க்கவும்.',
-  'This ad session has ended. Please start again.': 'இந்த விளம்பர அமர்வு முடிந்தது. மீண்டும் தொடங்கவும்.',
-  'Too many ad sessions. Please wait a moment.': 'அதிக விளம்பர அமர்வுகள். சிறிது காத்திருக்கவும்.',
+  'The bonus breaks did not finish. Keep both open to the end.': 'போனஸ் பிரேக்குகள் முழுமையாக முடியவில்லை. இரண்டையும் இறுதி வரை திறந்தே வைக்கவும்.',
+  'This bonus break has ended. Please start again.': 'இந்த போனஸ் பிரேக் முடிந்தது. மீண்டும் தொடங்கவும்.',
+  'Too many bonus breaks. Please wait a moment.': 'அதிக போனஸ் பிரேக்குகள். சிறிது காத்திருக்கவும்.',
   'This room is full.': 'இந்த அறை நிரம்பியுள்ளது.',
   'The room is already full.': 'அறை ஏற்கெனவே நிரம்பியுள்ளது.',
   'Too many open rooms right now. Try again shortly.': 'இப்போது அதிக அறைகள் திறந்துள்ளன. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.',
@@ -35,8 +34,7 @@ const server: Dict = {
     'இன்றைய கூடுதல் சுற்றை ஏற்கெனவே பெற்றுவிட்டீர்கள். நாளை மீண்டும் வாருங்கள்.',
   "You already spun today's wheel. Come back tomorrow.":
     'இன்றைய சக்கரத்தை ஏற்கெனவே சுற்றிவிட்டீர்கள். நாளை மீண்டும் வாருங்கள்.',
-  'You reached today’s ad reward limit. Come back tomorrow.':
-    'இன்றைய விளம்பர வெகுமதி வரம்பை எட்டிவிட்டீர்கள். நாளை மீண்டும் வாருங்கள்.',
+  'You reached today’s bonus break limit. Come back tomorrow.': 'இன்றைய போனஸ் பிரேக் வரம்பை எட்டிவிட்டீர்கள். நாளை மீண்டும் வாருங்கள்.',
   'Today’s login reward is already claimed. Come back tomorrow.':
     'இன்றைய உள்நுழைவு வெகுமதி ஏற்கெனவே பெறப்பட்டது. நாளை மீண்டும் வாருங்கள்.',
   'Add a friend or a bot before you start.': 'தொடங்குவதற்கு முன் ஒரு நண்பரையோ பாட்டையோ சேர்க்கவும்.',

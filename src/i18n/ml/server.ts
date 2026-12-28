@@ -2,7 +2,7 @@ import type { Dict } from '../types';
 
 /** Common server messages shown to players (Malayalam). Keys match the server text exactly. */
 const server: Dict = {
-  'Finish a paid game to earn an ad credit.': 'പരസ്യ ക്രെഡിറ്റ് നേടാൻ ഒരു പെയ്ഡ് ഗെയിം പൂർത്തിയാക്കുക.',
+  'Finish a paid game to unlock a bonus break.': 'ബോണസ് ബ്രേക്ക് അൺലോക്ക് ചെയ്യാൻ ഒരു പെയ്ഡ് ഗെയിം പൂർത്തിയാക്കുക.',
   'Your session has expired.': 'നിങ്ങളുടെ സെഷൻ കാലഹരണപ്പെട്ടു.',
   'Your session has expired. Please reload the app.': 'നിങ്ങളുടെ സെഷൻ കാലഹരണപ്പെട്ടു. ആപ്പ് റീലോഡ് ചെയ്യുക.',
   'Too many requests. Please wait a moment.': 'വളരെയധികം അഭ്യർത്ഥനകൾ. കുറച്ച് കാത്തിരിക്കുക.',
@@ -23,10 +23,9 @@ const server: Dict = {
   'One message at a time.': 'ഒരിക്കൽ ഒരു സന്ദേശം മാത്രം.',
   'Profile not found.': 'പ്രൊഫൈൽ കണ്ടെത്തിയില്ല.',
   'That account could not be found.': 'ആ അക്കൗണ്ട് കണ്ടെത്താനായില്ല.',
-  'The adverts were not watched in full. Please watch both to the end.':
-    'പരസ്യങ്ങൾ പൂർണ്ണമായി കണ്ടില്ല. രണ്ടും അവസാനം വരെ കാണുക.',
-  'This ad session has ended. Please start again.': 'ഈ പരസ്യ സെഷൻ അവസാനിച്ചു. വീണ്ടും തുടങ്ങുക.',
-  'Too many ad sessions. Please wait a moment.': 'വളരെയധികം പരസ്യ സെഷനുകൾ. കുറച്ച് കാത്തിരിക്കുക.',
+  'The bonus breaks did not finish. Keep both open to the end.': 'ബോണസ് ബ്രേക്കുകൾ പൂർണ്ണമായി കഴിഞ്ഞില്ല. രണ്ടും അവസാനം വരെ തുറന്നിടുക.',
+  'This bonus break has ended. Please start again.': 'ഈ ബോണസ് ബ്രേക്ക് അവസാനിച്ചു. വീണ്ടും തുടങ്ങുക.',
+  'Too many bonus breaks. Please wait a moment.': 'വളരെയധികം ബോണസ് ബ്രേക്കുകൾ. കുറച്ച് കാത്തിരിക്കുക.',
   'This room is full.': 'ഈ റൂം നിറഞ്ഞു.',
   'The room is already full.': 'റൂം ഇതിനകം നിറഞ്ഞു.',
   'Too many open rooms right now. Try again shortly.':
@@ -36,8 +35,7 @@ const server: Dict = {
   'You already earned today’s extra spin. Come back tomorrow.':
     'ഇന്നത്തെ അധിക സ്പിൻ നിങ്ങൾ നേടിക്കഴിഞ്ഞു. നാളെ വീണ്ടും വരിക.',
   "You already spun today's wheel. Come back tomorrow.": 'ഇന്ന് നിങ്ങൾ ചക്രം കറക്കിക്കഴിഞ്ഞു. നാളെ വീണ്ടും വരിക.',
-  'You reached today’s ad reward limit. Come back tomorrow.':
-    'ഇന്നത്തെ പരസ്യ ഇനാം പരിധിയിൽ എത്തി. നാളെ വീണ്ടും വരിക.',
+  'You reached today’s bonus break limit. Come back tomorrow.': 'ഇന്നത്തെ ബോണസ് ബ്രേക്ക് പരിധിയിൽ എത്തി. നാളെ വീണ്ടും വരിക.',
   'Today’s login reward is already claimed. Come back tomorrow.':
     'ഇന്നത്തെ ലോഗിൻ ഇനാം ഇതിനകം സ്വന്തമാക്കി. നാളെ വീണ്ടും വരിക.',
   'Add a friend or a bot before you start.': 'തുടങ്ങുന്നതിന് മുമ്പ് ഒരു സുഹൃത്തിനെയോ ബോട്ടിനെയോ ചേർക്കുക.',

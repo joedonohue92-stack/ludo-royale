@@ -4,8 +4,8 @@ import type { Dict } from '../types';
 const dict: Dict = {
   // DailyRewards
   "Could not claim today’s reward.": "Impossible de récupérer la récompense d’aujourd’hui.",
-  "No adverts are ready. Please try again.": "Aucune publicité n’est prête. Réessayez.",
-  "Could not start the adverts. Please try again.": "Impossible de lancer les publicités. Réessayez.",
+  'No bonus breaks are ready. Please try again.': 'Aucune pause bonus disponible. Réessayez.',
+  'Could not start the bonus breaks. Please try again.': 'Impossible de lancer les pauses bonus. Réessayez.',
   "Could not add your extra spin. Please try again.": "Impossible d’ajouter votre tour bonus. Réessayez.",
   "Day {day}: +{chips} chips · {label}": "Jour {day} : +{chips} jetons · {label}",
   "Day {day}: +{chips} chips": "Jour {day} : +{chips} jetons",
@@ -33,8 +33,7 @@ const dict: Dict = {
   "Your extra spin is ready. Spin the wheel above.": "Votre tour bonus est prêt. Tournez la roue ci-dessus.",
   "Extra spin earned. It is yours after your free spin.":
     "Tour bonus obtenu. Il sera à vous après votre tour gratuit.",
-  "Watch {count} short adverts (about {seconds} seconds) to earn one more spin today.":
-    "Regardez {count} courtes publicités (environ {seconds} secondes) pour gagner un tour de plus aujourd’hui.",
+  'Take {count} short bonus breaks (about {seconds} seconds) to earn one more spin today.': 'Faites {count} courtes pauses bonus (environ {seconds} secondes) pour gagner un tour de plus aujourd’hui.',
   "Extra spin claimed today. Come back tomorrow.": "Tour bonus déjà récupéré aujourd’hui. Revenez demain.",
   "Starting…": "Démarrage…",
   "Mega Wheel": "Roue Mega",
@@ -64,9 +63,9 @@ const dict: Dict = {
   "Back to the lobby": "Retour au hall",
   "Daily gifts reset at 00:00 UTC. Play chips only.":
     "Les cadeaux quotidiens se réinitialisent à 00:00 UTC. Jetons de jeu uniquement.",
-  "+1 daily spin after both ads": "+1 tour quotidien après les deux publicités",
+  '+1 daily spin after both bonus breaks': '+1 tour quotidien après les deux pauses bonus',
   "Adding your extra spin…": "Ajout de votre tour bonus…",
-  "ADS COMPLETE": "PUBLICITÉS TERMINÉES",
+  'BONUS BREAKS COMPLETE': 'PAUSES BONUS TERMINÉES',
   "Extra spin ready!": "Tour bonus prêt !",
   "Spin the wheel again for another prize. The extra spin is good until the daily reset.":
     "Tournez la roue encore une fois pour un autre prix. Le tour bonus est valable jusqu’à la réinitialisation quotidienne.",

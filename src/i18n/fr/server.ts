@@ -2,7 +2,7 @@ import type { Dict } from '../types';
 
 /** Common server messages shown to players (French). Keys match the server text exactly. */
 const server: Dict = {
-  'Finish a paid game to earn an ad credit.': 'Terminez une partie payante pour gagner un crédit de publicité.',
+  'Finish a paid game to unlock a bonus break.': 'Terminez une partie payante pour débloquer une pause bonus.',
   'Your session has expired.': 'Votre session a expiré.',
   'Your session has expired. Please reload the app.': 'Votre session a expiré. Rechargez l’application.',
   'Too many requests. Please wait a moment.': 'Trop de requêtes. Patientez un instant.',
@@ -23,10 +23,9 @@ const server: Dict = {
   'One message at a time.': 'Un message à la fois.',
   'Profile not found.': 'Profil introuvable.',
   'That account could not be found.': 'Ce compte est introuvable.',
-  'The adverts were not watched in full. Please watch both to the end.':
-    'Les publicités n’ont pas été regardées en entier. Regardez les deux jusqu’au bout.',
-  'This ad session has ended. Please start again.': 'Cette session de publicités est terminée. Recommencez.',
-  'Too many ad sessions. Please wait a moment.': 'Trop de sessions de publicités. Patientez un instant.',
+  'The bonus breaks did not finish. Keep both open to the end.': 'Les pauses bonus ne sont pas allées jusqu’au bout. Gardez les deux ouvertes jusqu’à la fin.',
+  'This bonus break has ended. Please start again.': 'Cette pause bonus est terminée. Recommencez.',
+  'Too many bonus breaks. Please wait a moment.': 'Trop de pauses bonus. Patientez un instant.',
   'This room is full.': 'Ce salon est plein.',
   'The room is already full.': 'Le salon est déjà plein.',
   'Too many open rooms right now. Try again shortly.':
@@ -36,8 +35,7 @@ const server: Dict = {
   'You already earned today’s extra spin. Come back tomorrow.':
     'Vous avez déjà gagné le tour bonus d’aujourd’hui. Revenez demain.',
   "You already spun today's wheel. Come back tomorrow.": 'Vous avez déjà tourné la roue aujourd’hui. Revenez demain.',
-  'You reached today’s ad reward limit. Come back tomorrow.':
-    'Vous avez atteint la limite de récompenses publicitaires d’aujourd’hui. Revenez demain.',
+  'You reached today’s bonus break limit. Come back tomorrow.': 'Vous avez atteint la limite de pauses bonus d’aujourd’hui. Revenez demain.',
   'Today’s login reward is already claimed. Come back tomorrow.':
     'La récompense de connexion d’aujourd’hui est déjà récupérée. Revenez demain.',
   'Add a friend or a bot before you start.': 'Ajoutez un ami ou un bot avant de commencer.',

@@ -19,7 +19,7 @@ const common: Dict = {
   'Play again': 'மீண்டும் விளையாடு',
   'Spin now': 'இப்போது சுற்று',
   Claim: 'பெறு',
-  'Watch ads': 'விளம்பரங்களைப் பார்',
+  'Take a bonus break': 'போனஸ் பிரேக்கை எடுங்கள்',
   Free: 'இலவசம்',
   Buy: 'வாங்கு',
   Lobby: 'லாபி',

@@ -143,8 +143,7 @@ const dict: Dict = {
   'Free-play rules, fair play and purchase terms.':
     'Reglas del juego gratis, juego limpio y condiciones de compra.',
   'Play chips only': 'Solo fichas de juego',
-  'Chips have no cash value and cannot be cashed out. Adverts never block play.':
-    'Las fichas no tienen valor en efectivo y no se pueden canjear. Los anuncios nunca bloquean el juego.',
+  'Chips have no cash value and cannot be cashed out. Bonus breaks never block play.': 'Las fichas no tienen valor en efectivo y no se pueden canjear. Las pausas bonus nunca bloquean el juego.',
   'Delete account': 'Eliminar cuenta',
   'Erase your profile, stats, friends, sign-in details and purchase history.':
     'Borra tu perfil, estadísticas, amigos, datos de inicio de sesión e historial de compras.',

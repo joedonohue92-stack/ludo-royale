@@ -2,7 +2,7 @@ import type { Dict } from '../types';
 
 /** Common server messages shown to players (Bengali). Keys match the server text exactly. */
 const server: Dict = {
-  'Finish a paid game to earn an ad credit.': 'বিজ্ঞাপন ক্রেডিট পেতে একটি পেইড গেম শেষ করুন।',
+  'Finish a paid game to unlock a bonus break.': 'বোনাস ব্রেক আনলক করতে একটি পেইড গেম শেষ করুন।',
   'Your session has expired.': 'আপনার সেশন শেষ হয়ে গেছে।',
   'Your session has expired. Please reload the app.': 'আপনার সেশন শেষ হয়ে গেছে। অ্যাপটি রিলোড করুন।',
   'Too many requests. Please wait a moment.': 'অনেক বেশি অনুরোধ। একটু অপেক্ষা করুন।',
@@ -22,10 +22,9 @@ const server: Dict = {
   'One message at a time.': 'একবারে একটি বার্তা।',
   'Profile not found.': 'প্রোফাইল পাওয়া যায়নি।',
   'That account could not be found.': 'ওই অ্যাকাউন্ট পাওয়া যায়নি।',
-  'The adverts were not watched in full. Please watch both to the end.':
-    'বিজ্ঞাপনগুলো পুরোটা দেখা হয়নি। দুটিই শেষ পর্যন্ত দেখুন।',
-  'This ad session has ended. Please start again.': 'এই বিজ্ঞাপন সেশন শেষ হয়ে গেছে। আবার শুরু করুন।',
-  'Too many ad sessions. Please wait a moment.': 'অনেক বেশি বিজ্ঞাপন সেশন। একটু অপেক্ষা করুন।',
+  'The bonus breaks did not finish. Keep both open to the end.': 'বোনাস ব্রেকগুলো পুরোটা হয়নি। দুটিই শেষ পর্যন্ত খোলা রাখুন।',
+  'This bonus break has ended. Please start again.': 'এই বোনাস ব্রেক শেষ হয়ে গেছে। আবার শুরু করুন।',
+  'Too many bonus breaks. Please wait a moment.': 'অনেক বেশি বোনাস ব্রেক। একটু অপেক্ষা করুন।',
   'This room is full.': 'এই রুম ভর্তি।',
   'The room is already full.': 'রুমটি ইতিমধ্যে ভর্তি।',
   'Too many open rooms right now. Try again shortly.': 'এখন অনেক বেশি রুম খোলা আছে। একটু পরে আবার চেষ্টা করুন।',
@@ -34,8 +33,7 @@ const server: Dict = {
   'You already earned today’s extra spin. Come back tomorrow.':
     'আপনি আজকের অতিরিক্ত স্পিন পেয়ে গেছেন। কাল আবার আসুন।',
   "You already spun today's wheel. Come back tomorrow.": 'আপনি আজকের চাকা ঘুরিয়ে ফেলেছেন। কাল আবার আসুন।',
-  'You reached today’s ad reward limit. Come back tomorrow.':
-    'আপনি আজকের বিজ্ঞাপন পুরস্কারের সীমায় পৌঁছে গেছেন। কাল আবার আসুন।',
+  'You reached today’s bonus break limit. Come back tomorrow.': 'আপনি আজকের বোনাস ব্রেকের সীমায় পৌঁছে গেছেন। কাল আবার আসুন।',
   'Today’s login reward is already claimed. Come back tomorrow.':
     'আজকের লগইন পুরস্কার নেওয়া হয়ে গেছে। কাল আবার আসুন।',
   'Add a friend or a bot before you start.': 'শুরু করার আগে একজন বন্ধু বা একটি বট যোগ করুন।',

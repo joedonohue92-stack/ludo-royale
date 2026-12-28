@@ -4,8 +4,8 @@ import type { Dict } from '../types';
 const rewards: Dict = {
   // DailyRewards
   "Could not claim today’s reward.": "ഇന്നത്തെ സമ്മാനം ക്ലെയിം ചെയ്യാനായില്ല.",
-  "No adverts are ready. Please try again.": "പരസ്യങ്ങൾ തയ്യാറല്ല. വീണ്ടും ശ്രമിക്കുക.",
-  "Could not start the adverts. Please try again.": "പരസ്യങ്ങൾ ആരംഭിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  'No bonus breaks are ready. Please try again.': 'ബോണസ് ബ്രേക്കുകൾ തയ്യാറല്ല. വീണ്ടും ശ്രമിക്കുക.',
+  'Could not start the bonus breaks. Please try again.': 'ബോണസ് ബ്രേക്കുകൾ ആരംഭിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.',
   "Could not add your extra spin. Please try again.": "അധിക സ്പിൻ ചേർക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
   "Day {day}: +{chips} chips · {label}": "ദിവസം {day}: +{chips} ചിപ്സ് · {label}",
   "Day {day}: +{chips} chips": "ദിവസം {day}: +{chips} ചിപ്സ്",
@@ -33,8 +33,7 @@ const rewards: Dict = {
   "Your extra spin is ready. Spin the wheel above.": "നിങ്ങളുടെ അധിക സ്പിൻ തയ്യാറാണ്. മുകളിലെ വീൽ കറക്കുക.",
   "Extra spin earned. It is yours after your free spin.":
     "അധിക സ്പിൻ ലഭിച്ചു. സൗജന്യ സ്പിന് ശേഷം അത് നിങ്ങളുടേതാണ്.",
-  "Watch {count} short adverts (about {seconds} seconds) to earn one more spin today.":
-    "ഇന്ന് ഒരു സ്പിൻ കൂടി നേടാൻ {count} ചെറിയ പരസ്യങ്ങൾ (ഏകദേശം {seconds} സെക്കൻഡ്) കാണുക.",
+  'Take {count} short bonus breaks (about {seconds} seconds) to earn one more spin today.': 'ഇന്ന് ഒരു സ്പിൻ കൂടി നേടാൻ {count} ചെറിയ ബോണസ് ബ്രേക്കുകൾ (ഏകദേശം {seconds} സെക്കൻഡ്) എടുക്കുക.',
   "Extra spin claimed today. Come back tomorrow.": "അധിക സ്പിൻ ഇന്ന് ക്ലെയിം ചെയ്തു. നാളെ വീണ്ടും വരിക.",
   "Starting…": "ആരംഭിക്കുന്നു…",
   "Mega Wheel": "മെഗാ വീൽ",
@@ -65,9 +64,9 @@ const rewards: Dict = {
   "Back to the lobby": "ലോബിയിലേക്ക് മടങ്ങുക",
   "Daily gifts reset at 00:00 UTC. Play chips only.":
     "ഡെയിലി സമ്മാനങ്ങൾ 00:00 UTC-ന് പുതുക്കും. കളി ചിപ്സ് മാത്രം.",
-  "+1 daily spin after both ads": "രണ്ട് പരസ്യങ്ങൾക്കും ശേഷം +1 ഡെയിലി സ്പിൻ",
+  '+1 daily spin after both bonus breaks': 'രണ്ട് ബോണസ് ബ്രേക്കുകൾക്കും ശേഷം +1 ഡെയിലി സ്പിൻ',
   "Adding your extra spin…": "നിങ്ങളുടെ അധിക സ്പിൻ ചേർക്കുന്നു…",
-  "ADS COMPLETE": "പരസ്യങ്ങൾ പൂർത്തിയായി",
+  'BONUS BREAKS COMPLETE': 'ബോണസ് ബ്രേക്കുകൾ പൂർത്തിയായി',
   "Extra spin ready!": "അധിക സ്പിൻ തയ്യാറായി!",
   "Spin the wheel again for another prize. The extra spin is good until the daily reset.":
     "മറ്റൊരു സമ്മാനത്തിനായി വീണ്ടും വീൽ കറക്കുക. അധിക സ്പിൻ ഡെയിലി റീസെറ്റ് വരെ സാധുവാണ്.",

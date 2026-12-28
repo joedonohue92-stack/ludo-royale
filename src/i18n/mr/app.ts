@@ -1,70 +1,69 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation and adverts (Marathi). */
+/** App shell, navigation and bonus breaks (Marathi). */
 const dict: Dict = {
-  'Daily ad rewards used. Come back tomorrow.': 'आजची जाहिरात इनामे संपली. उद्या पुन्हा या.',
-  'Free Chips: finish a paid game to earn a credit': 'मोफत चिप्स: क्रेडिट मिळवण्यासाठी एक सशुल्क खेळ पूर्ण करा',
-  'Watch {count} ads for +{chips} chips · {left} left today': '{count} जाहिराती पाहून +{chips} चिप्स मिळवा · आज {left} शिल्लक',
-  'Watch ads for +{chips} chips': 'जाहिराती पाहून +{chips} चिप्स मिळवा',
+  'Daily bonus breaks used. Come back tomorrow.': 'आजचे बोनस ब्रेक संपले. उद्या पुन्हा या.',
+  'Free Chips: finish a paid game to unlock a bonus break': 'मोफत चिप्स: बोनस ब्रेक अनलॉक करण्यासाठी एक सशुल्क खेळ पूर्ण करा',
+  'Take {count} bonus breaks for +{chips} chips · {left} left today': '{count} बोनस ब्रेक घ्या आणि +{chips} चिप्स मिळवा · आज {left} शिल्लक',
+  'Take a bonus break for +{chips} chips': 'बोनस ब्रेक घ्या आणि +{chips} चिप्स मिळवा',
   '+20% XP at the Jackpot table': 'जॅकपॉट टेबलवर +20% XP',
   '+{chips} chips': '+{chips} चिप्स',
-  '+{chips} chips after both ads': 'दोन्ही जाहिरातींनंतर +{chips} चिप्स',
-  'AD {n} OF {total}': 'जाहिरात {n} / {total}',
-  'ADS COMPLETE': 'जाहिराती पूर्ण',
+  '+{chips} chips after both bonus breaks': 'दोन्ही बोनस ब्रेकनंतर +{chips} चिप्स',
+  'BREAK {n} OF {total}': 'ब्रेक {n} / {total}',
+  'BONUS BREAKS COMPLETE': 'बोनस ब्रेक पूर्ण',
   'Account restored on this device.': 'हे खाते या डिव्हाइसवर पुन्हा सुरू केले.',
   'Adding your {chips} chips…': 'तुमचे {chips} चिप्स जोडत आहोत…',
-  'Advert progress': 'जाहिरातीची प्रगती',
-  'Advert {n} of {total}': 'जाहिरात {n} / {total}',
+  'Bonus break progress': 'बोनस ब्रेकची प्रगती',
+  'Bonus break {n} of {total}': 'बोनस ब्रेक {n} / {total}',
   Advertisement: 'जाहिरात',
   'Back online.': 'पुन्हा ऑनलाइन.',
   'Back out of waiting room': 'वेटिंग रूममधून बाहेर पडा',
-  'Both ads watched.': 'दोन्ही जाहिराती पाहिल्या.',
+  'Both bonus breaks finished.': 'दोन्ही बोनस ब्रेक पूर्ण झाले.',
   'Bots fill open seats in {seconds}s.': '{seconds} सेकंदात बॉट रिक्त जागा भरतील.',
   'Bring the crew': 'मित्रांना घेऊन या',
   'Cancel search': 'शोध रद्द करा',
-  'Climb the table ladder faster.': 'टेबलच्या शिडीवर लवकर चढा.',
+
   'Connection lost. Reconnecting…': 'कनेक्शन गेले. पुन्हा जोडत आहोत…',
   Dice: 'फासा',
   'Dice rolling': 'फासा फिरत आहे',
   'Dice showing {n}': 'फास्यावर {n}',
-  'Double XP weekend': 'डबल XP वीकेंड',
+
   Entry: 'एंट्री',
   'Finding a table…': 'टेबल शोधत आहोत…',
   'Free Chips': 'मोफत चिप्स',
-  'Free Chips: daily ad rewards used': 'मोफत चिप्स: आजची जाहिरात इनामे संपली',
-  'Free Chips: watch ads for {chips} chips': 'मोफत चिप्स: {chips} चिप्ससाठी जाहिराती पाहा',
+  'Free Chips: daily bonus breaks used': 'मोफत चिप्स: आजचे बोनस ब्रेक संपले',
+  'Free Chips: take a bonus break for {chips} chips': 'मोफत चिप्स: {chips} चिप्ससाठी बोनस ब्रेक घ्या',
   Great: 'छान',
-  'Hot food at your table, 24 hours a day.': 'तुमच्या टेबलवर दिवसाचे २४ तास गरम खाणे.',
-  'Keep this screen open until both ads finish. The reward is paid at the end.':
-    'दोन्ही जाहिराती संपेपर्यंत ही स्क्रीन उघडी ठेवा. इनाम शेवटी मिळते.',
+
+  'Keep this screen open until both bonus breaks finish. The reward is paid at the end.': 'दोन्ही बोनस ब्रेक संपेपर्यंत ही स्क्रीन उघडी ठेवा. इनाम शेवटी मिळते.',
   'LV {level}': 'स्तर {level}',
-  'Late Night Bites': 'रात्रीचे पदार्थ',
+
   'Main navigation': 'मुख्य नेव्हिगेशन',
   'New in the Vault': 'व्हॉल्टमधील नवीन',
-  'New tables and late-night games every night.': 'दर रात्री नवीन टेबल्स आणि रात्रीचे खेळ.',
+
   'Not connected. Please wait a moment.': 'कनेक्ट केलेले नाही. कृपया थोडी वाट पाहा.',
-  'Open all night': 'रात्रभर उघडे',
+
   'Open your profile': 'तुमचे प्रोफाइल उघडा',
   'Opening the table…': 'टेबल उघडत आहोत…',
   'Private rooms with friends': 'मित्रांसोबत प्रायव्हेट रूम',
   'QUICK MATCH': 'क्विक मॅच',
   'Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more before bots fill spare seats. Entry is taken when the game starts.':
     'क्विक मॅचसाठी किमान २ खरे खेळाडू लागतात. २ जण मिळाल्यावर, बॉट रिक्त जागा भरण्याआधी आम्ही आणखी खेळाडूंसाठी २०–३० सेकंद वाट पाहतो. खेळ सुरू झाल्यावर एंट्री घेतली जाते.',
-  'Royal Rewards': 'शाही इनामे',
-  SPONSORED: 'प्रायोजित',
+
+  'BONUS BREAK': 'बोनस ब्रेक',
   'Seats filled. Dealing you in…': 'जागा भरल्या. तुम्हाला खेळात सामील करत आहोत…',
   'Session problem. Reload the app to reconnect.': 'सेशनमध्ये अडचण. पुन्हा जोडण्यासाठी अॅप रीलोड करा.',
   'Shine brighter': 'अधिक चमका',
   'Signed in with {provider}.': '{provider} ने साइन इन केले.',
   'Something went wrong.': 'काहीतरी चुकले.',
   'Something went wrong. Please try again.': 'काहीतरी चुकले. पुन्हा प्रयत्न करा.',
-  'Starting ad': 'जाहिरात सुरू होत आहे',
+  'Starting bonus break': 'बोनस ब्रेक सुरू होत आहे',
   'Still connecting. Try again in a moment.': 'अजून कनेक्ट होत आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.',
   Table: 'टेबल',
-  'Table Spotlight': 'टेबल स्पॉटलाइट',
+
   'The Diamond Empire board is here': 'डायमंड एम्पायर बोर्ड आले आहे',
   'The Diamond collection drops this weekend.': 'डायमंड कलेक्शन या वीकेंडला येते.',
-  'The big table is calling': 'मोठे टेबल बोलावत आहे',
+
   'Timeout {count} of {max}. {left} left before you are removed.':
     'वेळ संपली {count}/{max}. तुम्हाला काढण्याआधी {left} शिल्लक.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':
@@ -84,7 +83,7 @@ const dict: Dict = {
   '{chips} chips': '{chips} चिप्स',
   '{chips} chips. Open the Coin Shop.': '{chips} चिप्स. कॉइन शॉप उघडा.',
   '{label}, {count} waiting': '{label}, {count} प्रतीक्षेत',
-  '{left} of {total} ad rewards left today.': 'आज {total} पैकी {left} जाहिरात इनामे शिल्लक आहेत.',
+  '{left} of {total} bonus breaks left today.': 'आज {total} पैकी {left} बोनस ब्रेक शिल्लक आहेत.',
   '{name} accepted your friend request.': '{name} ने तुमची मैत्री विनंती स्वीकारली.',
   '{name} sent you a friend request. Open Profile to accept or decline.':
     '{name} ने तुम्हाला मैत्री विनंती पाठवली. स्वीकारण्यासाठी किंवा नाकारण्यासाठी प्रोफाइल उघडा.',
@@ -118,7 +117,7 @@ const dict: Dict = {
   'Could not unblock player.': 'खेळाडूचा ब्लॉक काढता आला नाही.',
   'Could not send report.': 'तक्रार पाठवता आली नाही.',
   'Could not start a rematch.': 'रिमॅच सुरू करता आली नाही.',
-  'No adverts are ready. Please try again.': 'कोणतीही जाहिरात तयार नाही. पुन्हा प्रयत्न करा.',
+  'No bonus breaks are ready. Please try again.': 'कोणताही बोनस ब्रेक तयार नाही. पुन्हा प्रयत्न करा.',
   '{count} more players needed. The game starts when all 4 seats are filled.':
     'आणखी {count} खेळाडू लागतात. चारही जागा भरल्यावर खेळ सुरू होतो.',
   'All four seats are filled. Taking your entry…': 'चारही जागा भरल्या आहेत. तुमची एंट्री घेत आहोत…',

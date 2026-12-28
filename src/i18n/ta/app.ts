@@ -1,70 +1,69 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation and adverts (Tamil). */
+/** App shell, navigation and bonus breaks (Tamil). */
 const dict: Dict = {
-  'Daily ad rewards used. Come back tomorrow.': 'இன்றைய விளம்பர வெகுமதிகள் முடிந்தன. நாளை மீண்டும் வாருங்கள்.',
-  'Free Chips: finish a paid game to earn a credit': 'இலவச சிப்ஸ்: கிரெடிட் பெற ஒரு கட்டண விளையாட்டை முடிக்கவும்',
-  'Watch {count} ads for +{chips} chips · {left} left today': '{count} விளம்பரங்களைப் பார்த்து +{chips} சிப்ஸ் பெறுங்கள் · இன்று {left} மீதம்',
-  'Watch ads for +{chips} chips': 'விளம்பரங்களைப் பார்த்து +{chips} சிப்ஸ் பெறுங்கள்',
+  'Daily bonus breaks used. Come back tomorrow.': 'இன்றைய போனஸ் பிரேக்குகள் முடிந்தன. நாளை மீண்டும் வாருங்கள்.',
+  'Free Chips: finish a paid game to unlock a bonus break': 'இலவச சிப்ஸ்: போனஸ் பிரேக்கைத் திறக்க ஒரு கட்டண விளையாட்டை முடிக்கவும்',
+  'Take {count} bonus breaks for +{chips} chips · {left} left today': '{count} போனஸ் பிரேக்குகளை எடுத்து +{chips} சிப்ஸ் பெறுங்கள் · இன்று {left} மீதம்',
+  'Take a bonus break for +{chips} chips': 'போனஸ் பிரேக்கை எடுத்து +{chips} சிப்ஸ் பெறுங்கள்',
   '+20% XP at the Jackpot table': 'ஜாக்பாட் டேபிளில் +20% XP',
   '+{chips} chips': '+{chips} சிப்ஸ்',
-  '+{chips} chips after both ads': 'இரண்டு விளம்பரங்களுக்கும் பிறகு +{chips} சிப்ஸ்',
-  'AD {n} OF {total}': 'விளம்பரம் {n} / {total}',
-  'ADS COMPLETE': 'விளம்பரங்கள் முடிந்தன',
+  '+{chips} chips after both bonus breaks': 'இரண்டு போனஸ் பிரேக்குகளுக்கும் பிறகு +{chips} சிப்ஸ்',
+  'BREAK {n} OF {total}': 'பிரேக் {n} / {total}',
+  'BONUS BREAKS COMPLETE': 'போனஸ் பிரேக்குகள் முடிந்தன',
   'Account restored on this device.': 'இந்தச் சாதனத்தில் கணக்கு மீட்டெடுக்கப்பட்டது.',
   'Adding your {chips} chips…': 'உங்கள் {chips} சிப்ஸ் சேர்க்கப்படுகிறது…',
-  'Advert progress': 'விளம்பர முன்னேற்றம்',
-  'Advert {n} of {total}': 'விளம்பரம் {n} / {total}',
+  'Bonus break progress': 'போனஸ் பிரேக் முன்னேற்றம்',
+  'Bonus break {n} of {total}': 'போனஸ் பிரேக் {n} / {total}',
   Advertisement: 'விளம்பரம்',
   'Back online.': 'மீண்டும் இணைப்பில்.',
   'Back out of waiting room': 'காத்திருப்பு அறையிலிருந்து வெளியேறு',
-  'Both ads watched.': 'இரண்டு விளம்பரங்களையும் பார்த்தீர்கள்.',
+  'Both bonus breaks finished.': 'இரண்டு போனஸ் பிரேக்குகளும் முடிந்தன.',
   'Bots fill open seats in {seconds}s.': '{seconds} வினாடிகளில் காலி இடங்களை பாட்கள் நிரப்பும்.',
   'Bring the crew': 'நண்பர்களை அழைத்து வா',
   'Cancel search': 'தேடலை ரத்து செய்',
-  'Climb the table ladder faster.': 'டேபிள் படிகளை வேகமாக ஏறுங்கள்.',
+
   'Connection lost. Reconnecting…': 'இணைப்பு துண்டானது. மீண்டும் இணைக்கிறது…',
   Dice: 'பகடை',
   'Dice rolling': 'பகடை உருள்கிறது',
   'Dice showing {n}': 'பகடை {n} காட்டுகிறது',
-  'Double XP weekend': 'இரட்டை XP வார இறுதி',
+
   Entry: 'நுழைவு',
   'Finding a table…': 'டேபிள் தேடுகிறது…',
   'Free Chips': 'இலவச சிப்ஸ்',
-  'Free Chips: daily ad rewards used': 'இலவச சிப்ஸ்: இன்றைய விளம்பர வெகுமதிகள் முடிந்தன',
-  'Free Chips: watch ads for {chips} chips': 'இலவச சிப்ஸ்: {chips} சிப்ஸுக்கு விளம்பரங்களைப் பாருங்கள்',
+  'Free Chips: daily bonus breaks used': 'இலவச சிப்ஸ்: இன்றைய போனஸ் பிரேக்குகள் முடிந்தன',
+  'Free Chips: take a bonus break for {chips} chips': 'இலவச சிப்ஸ்: {chips} சிப்ஸுக்கு போனஸ் பிரேக்கை எடுங்கள்',
   Great: 'அருமை',
-  'Hot food at your table, 24 hours a day.': 'உங்கள் டேபிளில் 24 மணி நேரமும் சூடான உணவு.',
-  'Keep this screen open until both ads finish. The reward is paid at the end.':
-    'இரண்டு விளம்பரங்களும் முடியும் வரை இந்தத் திரையைத் திறந்தே வைக்கவும். வெகுமதி முடிவில் வழங்கப்படும்.',
+
+  'Keep this screen open until both bonus breaks finish. The reward is paid at the end.': 'இரண்டு போனஸ் பிரேக்குகளும் முடியும் வரை இந்தத் திரையைத் திறந்தே வைக்கவும். வெகுமதி முடிவில் வழங்கப்படும்.',
   'LV {level}': 'நி {level}',
-  'Late Night Bites': 'நள்ளிரவு சிற்றுண்டி',
+
   'Main navigation': 'முதன்மை வழிசெலுத்தல்',
   'New in the Vault': 'வால்ட்டில் புதியது',
-  'New tables and late-night games every night.': 'ஒவ்வொரு இரவும் புதிய டேபிள்களும் நள்ளிரவு ஆட்டங்களும்.',
+
   'Not connected. Please wait a moment.': 'இணைப்பு இல்லை. சிறிது காத்திருக்கவும்.',
-  'Open all night': 'இரவு முழுவதும் திறந்திருக்கும்',
+
   'Open your profile': 'உங்கள் சுயவிவரத்தைத் திற',
   'Opening the table…': 'டேபிள் திறக்கிறது…',
   'Private rooms with friends': 'நண்பர்களுடன் தனிப்பட்ட அறைகள்',
   'QUICK MATCH': 'விரைவு ஆட்டம்',
   'Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more before bots fill spare seats. Entry is taken when the game starts.':
     'விரைவு ஆட்டத்திற்கு குறைந்தது 2 உண்மையான வீரர்கள் தேவை. 2 பேர் கிடைத்ததும், காலி இடங்களை பாட்கள் நிரப்பும் முன் 20–30 வினாடிகள் கூடுதல் வீரர்களுக்காகக் காத்திருப்போம். ஆட்டம் தொடங்கும்போது நுழைவுக் கட்டணம் எடுக்கப்படும்.',
-  'Royal Rewards': 'அரச வெகுமதிகள்',
-  SPONSORED: 'விளம்பரம்',
+
+  'BONUS BREAK': 'போனஸ் பிரேக்',
   'Seats filled. Dealing you in…': 'இடங்கள் நிரம்பின. உங்களைச் சேர்க்கிறது…',
   'Session problem. Reload the app to reconnect.': 'அமர்வில் சிக்கல். மீண்டும் இணைய ஆப்பை மீளேற்றவும்.',
   'Shine brighter': 'மேலும் பிரகாசமாக ஜ்வலிக்கவும்',
   'Signed in with {provider}.': '{provider} மூலம் உள்நுழைந்துள்ளீர்கள்.',
   'Something went wrong.': 'ஏதோ தவறு நடந்தது.',
   'Something went wrong. Please try again.': 'ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும்.',
-  'Starting ad': 'விளம்பரம் தொடங்குகிறது',
+  'Starting bonus break': 'போனஸ் பிரேக் தொடங்குகிறது',
   'Still connecting. Try again in a moment.': 'இன்னும் இணைக்கிறது. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.',
   Table: 'டேபிள்',
-  'Table Spotlight': 'டேபிள் ஸ்பாட்லைட்',
+
   'The Diamond Empire board is here': 'Diamond Empire போர்டு வந்துவிட்டது',
   'The Diamond collection drops this weekend.': 'Diamond தொகுப்பு இந்த வார இறுதியில் வருகிறது.',
-  'The big table is calling': 'பெரிய டேபிள் உங்களை அழைக்கிறது',
+
   'Timeout {count} of {max}. {left} left before you are removed.':
     'நேரம் முடிந்தது {count} / {max}. நீங்கள் வெளியேற்றப்படுவதற்கு முன் {left} மீதம் உள்ளன.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':
@@ -84,7 +83,7 @@ const dict: Dict = {
   '{chips} chips': '{chips} சிப்ஸ்',
   '{chips} chips. Open the Coin Shop.': '{chips} சிப்ஸ். காயின் கடையைத் திறக்கவும்.',
   '{label}, {count} waiting': '{label}, {count} காத்திருக்கிறது',
-  '{left} of {total} ad rewards left today.': 'இன்று {total}-இல் {left} விளம்பர வெகுமதிகள் மீதம் உள்ளன.',
+  '{left} of {total} bonus breaks left today.': 'இன்று {total}-இல் {left} போனஸ் பிரேக்குகள் மீதம் உள்ளன.',
   '{name} accepted your friend request.': '{name} உங்கள் நண்பர் கோரிக்கையை ஏற்றுக்கொண்டார்.',
   '{name} sent you a friend request. Open Profile to accept or decline.':
     '{name} உங்களுக்கு நண்பர் கோரிக்கை அனுப்பினார். ஏற்க அல்லது நிராகரிக்க சுயவிவரத்தைத் திறக்கவும்.',
@@ -120,7 +119,7 @@ const dict: Dict = {
   'Could not unblock player.': 'வீரரின் தடையை நீக்க முடியவில்லை.',
   'Could not send report.': 'புகாரை அனுப்ப முடியவில்லை.',
   'Could not start a rematch.': 'மறு ஆட்டத்தைத் தொடங்க முடியவில்லை.',
-  'No adverts are ready. Please try again.': 'விளம்பரங்கள் எதுவும் தயாராக இல்லை. மீண்டும் முயற்சிக்கவும்.',
+  'No bonus breaks are ready. Please try again.': 'போனஸ் பிரேக்குகள் எதுவும் தயாராக இல்லை. மீண்டும் முயற்சிக்கவும்.',
   '{count} more players needed. The game starts when all 4 seats are filled.':
     'இன்னும் {count} வீரர்கள் தேவை. நான்கு இடங்களும் நிரம்பியதும் ஆட்டம் தொடங்கும்.',
   'All four seats are filled. Taking your entry…': 'நான்கு இடங்களும் நிரம்பின. உங்கள் நுழைவை எடுக்கிறது…',

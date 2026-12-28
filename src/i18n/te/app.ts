@@ -1,70 +1,69 @@
 import type { Dict } from '../types';
 
-/** App shell, navigation and adverts (Telugu). */
+/** App shell, navigation and bonus breaks (Telugu). */
 const dict: Dict = {
-  'Daily ad rewards used. Come back tomorrow.': 'ఈ రోజు యాడ్ రివార్డ్స్ అయిపోయాయి. రేపు మళ్లీ రండి.',
-  'Free Chips: finish a paid game to earn a credit': 'ఉచిత చిప్స్: క్రెడిట్ పొందడానికి ఒక పెయిడ్ గేమ్ పూర్తి చేయండి',
-  'Watch {count} ads for +{chips} chips · {left} left today': '{count} యాడ్స్ చూసి +{chips} చిప్స్ పొందండి · ఈ రోజు {left} మిగిలాయి',
-  'Watch ads for +{chips} chips': 'యాడ్స్ చూసి +{chips} చిప్స్ పొందండి',
+  'Daily bonus breaks used. Come back tomorrow.': 'ఈ రోజు బోనస్ బ్రేక్‌లు అయిపోయాయి. రేపు మళ్లీ రండి.',
+  'Free Chips: finish a paid game to unlock a bonus break': 'ఉచిత చిప్స్: బోనస్ బ్రేక్‌ను అన్‌లాక్ చేయడానికి ఒక పెయిడ్ గేమ్ పూర్తి చేయండి',
+  'Take {count} bonus breaks for +{chips} chips · {left} left today': '{count} బోనస్ బ్రేక్‌లు తీసుకొని +{chips} చిప్స్ పొందండి · ఈ రోజు {left} మిగిలాయి',
+  'Take a bonus break for +{chips} chips': 'బోనస్ బ్రేక్ తీసుకొని +{chips} చిప్స్ పొందండి',
   '+20% XP at the Jackpot table': 'జాక్‌పాట్ టేబుల్‌లో +20% XP',
   '+{chips} chips': '+{chips} చిప్స్',
-  '+{chips} chips after both ads': 'రెండు యాడ్స్ తర్వాత +{chips} చిప్స్',
-  'AD {n} OF {total}': 'యాడ్ {n} / {total}',
-  'ADS COMPLETE': 'యాడ్స్ పూర్తయ్యాయి',
+  '+{chips} chips after both bonus breaks': 'రెండు బోనస్ బ్రేక్‌ల తర్వాత +{chips} చిప్స్',
+  'BREAK {n} OF {total}': 'బ్రేక్ {n} / {total}',
+  'BONUS BREAKS COMPLETE': 'బోనస్ బ్రేక్‌లు పూర్తయ్యాయి',
   'Account restored on this device.': 'ఈ పరికరంలో ఖాతా పునరుద్ధరించబడింది.',
   'Adding your {chips} chips…': 'మీ {chips} చిప్స్ జోడిస్తున్నాం…',
-  'Advert progress': 'యాడ్ పురోగతి',
-  'Advert {n} of {total}': 'యాడ్ {n} / {total}',
+  'Bonus break progress': 'బోనస్ బ్రేక్ పురోగతి',
+  'Bonus break {n} of {total}': 'బోనస్ బ్రేక్ {n} / {total}',
   Advertisement: 'ప్రకటన',
   'Back online.': 'మళ్లీ ఆన్‌లైన్‌లో ఉన్నారు.',
   'Back out of waiting room': 'వెయిటింగ్ రూమ్ నుండి వెనుకకు',
-  'Both ads watched.': 'రెండు యాడ్స్ చూశారు.',
+  'Both bonus breaks finished.': 'రెండు బోనస్ బ్రేక్‌లు పూర్తయ్యాయి.',
   'Bots fill open seats in {seconds}s.': '{seconds} సెకన్లలో బాట్స్ ఖాళీ సీట్లను భర్తీ చేస్తాయి.',
   'Bring the crew': 'స్నేహితులను తీసుకురండి',
   'Cancel search': 'వెతుకుడు రద్దు చేయండి',
-  'Climb the table ladder faster.': 'టేబుల్ స్థాయుల్లో వేగంగా ఎదగండి.',
+
   'Connection lost. Reconnecting…': 'కనెక్షన్ పోయింది. మళ్లీ కనెక్ట్ అవుతోంది…',
   Dice: 'పాచికలు',
   'Dice rolling': 'పాచికలు తిరుగుతున్నాయి',
   'Dice showing {n}': 'పాచికలపై {n}',
-  'Double XP weekend': 'డబుల్ XP వీకెండ్',
+
   Entry: 'ఎంట్రీ',
   'Finding a table…': 'టేబుల్ వెతుకుతున్నాం…',
   'Free Chips': 'ఉచిత చిప్స్',
-  'Free Chips: daily ad rewards used': 'ఉచిత చిప్స్: ఈ రోజు యాడ్ రివార్డ్స్ అయిపోయాయి',
-  'Free Chips: watch ads for {chips} chips': 'ఉచిత చిప్స్: {chips} చిప్స్ కోసం యాడ్స్ చూడండి',
+  'Free Chips: daily bonus breaks used': 'ఉచిత చిప్స్: ఈ రోజు బోనస్ బ్రేక్‌లు అయిపోయాయి',
+  'Free Chips: take a bonus break for {chips} chips': 'ఉచిత చిప్స్: {chips} చిప్స్ కోసం బోనస్ బ్రేక్ తీసుకోండి',
   Great: 'బాగుంది',
-  'Hot food at your table, 24 hours a day.': 'మీ టేబుల్‌లో రోజంతా వేడి ఆహారం.',
-  'Keep this screen open until both ads finish. The reward is paid at the end.':
-    'రెండు యాడ్స్ పూర్తయ్యే వరకు ఈ స్క్రీన్‌ను తెరిచి ఉంచండి. రివార్డ్ చివరిలో ఇస్తారు.',
+
+  'Keep this screen open until both bonus breaks finish. The reward is paid at the end.': 'రెండు బోనస్ బ్రేక్‌లు పూర్తయ్యే వరకు ఈ స్క్రీన్‌ను తెరిచి ఉంచండి. రివార్డ్ చివరిలో ఇస్తారు.',
   'LV {level}': 'లెవెల్ {level}',
-  'Late Night Bites': 'లేట్ నైట్ బైట్స్',
+
   'Main navigation': 'ప్రధాన నావిగేషన్',
   'New in the Vault': 'వాల్ట్‌లో కొత్తది',
-  'New tables and late-night games every night.': 'ప్రతి రాత్రి కొత్త టేబుల్స్, చివరి వరకు ఆటలు.',
+
   'Not connected. Please wait a moment.': 'కనెక్ట్ కాలేదు. కొద్దిసేపు ఆగండి.',
-  'Open all night': 'రాత్రంతా తెరిచి ఉంటుంది',
+
   'Open your profile': 'మీ ప్రొఫైల్ తెరవండి',
   'Opening the table…': 'టేబుల్ తెరుస్తున్నాం…',
   'Private rooms with friends': 'స్నేహితులతో ప్రైవేట్ రూమ్‌లు',
   'QUICK MATCH': 'క్విక్ మ్యాచ్',
   'Quick Match needs at least 2 real players. Once 2 are found, we wait 20–30 seconds for more before bots fill spare seats. Entry is taken when the game starts.':
     'క్విక్ మ్యాచ్‌కు కనీసం 2 నిజమైన ఆటగాళ్లు కావాలి. 2 మంది దొరికాక, ఖాళీ సీట్లను బాట్స్ భర్తీ చేసే ముందు మరింతమంది కోసం 20–30 సెకన్లు ఆగుతాం. ఆట మొదలైనప్పుడు ఎంట్రీ తీసుకుంటాం.',
-  'Royal Rewards': 'రాయల్ రివార్డ్స్',
-  SPONSORED: 'స్పాన్సర్డ్',
+
+  'BONUS BREAK': 'బోనస్ బ్రేక్',
   'Seats filled. Dealing you in…': 'సీట్లు నిండాయి. మిమ్మల్ని ఆటలో చేరుస్తున్నాం…',
   'Session problem. Reload the app to reconnect.': 'సెషన్ సమస్య. మళ్లీ కనెక్ట్ కావడానికి యాప్‌ను రీలోడ్ చేయండి.',
   'Shine brighter': 'ఇంకా ప్రకాశవంతంగా',
   'Signed in with {provider}.': '{provider}తో సైన్ ఇన్ అయ్యారు.',
   'Something went wrong.': 'ఏదో తప్పు జరిగింది.',
   'Something went wrong. Please try again.': 'ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి.',
-  'Starting ad': 'యాడ్ ప్రారంభమవుతోంది',
+  'Starting bonus break': 'బోనస్ బ్రేక్ ప్రారంభమవుతోంది',
   'Still connecting. Try again in a moment.': 'ఇంకా కనెక్ట్ అవుతోంది. కాసేపటి తర్వాత ప్రయత్నించండి.',
   Table: 'టేబుల్',
-  'Table Spotlight': 'టేబుల్ స్పాట్‌లైట్',
+
   'The Diamond Empire board is here': 'Diamond Empire బోర్డ్ వచ్చేసింది',
   'The Diamond collection drops this weekend.': 'డైమండ్ కలెక్షన్ ఈ వీకెండ్ వస్తోంది.',
-  'The big table is calling': 'పెద్ద టేబుల్ మిమ్మల్ని పిలుస్తోంది',
+
   'Timeout {count} of {max}. {left} left before you are removed.':
     'టైమ్‌అవుట్ {count}/{max}. మిమ్మల్ని తీసేసే ముందు ఇంకా {left} మిగిలాయి.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':
@@ -84,7 +83,7 @@ const dict: Dict = {
   '{chips} chips': '{chips} చిప్స్',
   '{chips} chips. Open the Coin Shop.': '{chips} చిప్స్. కాయిన్ షాప్ తెరవండి.',
   '{label}, {count} waiting': '{label}, {count} వేచి ఉన్నాయి',
-  '{left} of {total} ad rewards left today.': 'ఈ రోజు {total} యాడ్ రివార్డ్స్‌లో {left} మిగిలాయి.',
+  '{left} of {total} bonus breaks left today.': 'ఈ రోజు {total} బోనస్ బ్రేక్‌లలో {left} మిగిలాయి.',
   '{name} accepted your friend request.': '{name} మీ ఫ్రెండ్ రిక్వెస్ట్‌ను అంగీకరించారు.',
   '{name} sent you a friend request. Open Profile to accept or decline.':
     '{name} మీకు ఫ్రెండ్ రిక్వెస్ట్ పంపారు. అంగీకరించడానికి లేదా తిరస్కరించడానికి ప్రొఫైల్ తెరవండి.',
@@ -119,7 +118,7 @@ const dict: Dict = {
   'Could not unblock player.': 'ఆటగాడిని అన్‌బ్లాక్ చేయలేకపోయాం.',
   'Could not send report.': 'రిపోర్ట్ పంపలేకపోయాం.',
   'Could not start a rematch.': 'రీమ్యాచ్ ప్రారంభించలేకపోయాం.',
-  'No adverts are ready. Please try again.': 'యాడ్స్ ఏవీ సిద్ధంగా లేవు. మళ్లీ ప్రయత్నించండి.',
+  'No bonus breaks are ready. Please try again.': 'బోనస్ బ్రేక్‌లు ఏవీ సిద్ధంగా లేవు. మళ్లీ ప్రయత్నించండి.',
   '{count} more players needed. The game starts when all 4 seats are filled.':
     'ఇంకా {count} మంది ఆటగాళ్లు కావాలి. నాలుగు సీట్లు నిండినప్పుడు ఆట మొదలవుతుంది.',
   'All four seats are filled. Taking your entry…': 'నాలుగు సీట్లు నిండాయి. మీ ఎంట్రీ తీసుకుంటున్నాం…',

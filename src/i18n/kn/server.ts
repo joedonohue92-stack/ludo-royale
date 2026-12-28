@@ -2,7 +2,7 @@ import type { Dict } from '../types';
 
 /** Common server messages shown to players (Kannada). Keys match the server text exactly. */
 const server: Dict = {
-  'Finish a paid game to earn an ad credit.': 'ಜಾಹೀರಾತು ಕ್ರೆಡಿಟ್ ಪಡೆಯಲು ಒಂದು ಪೇಡ್ ಗೇಮ್ ಮುಗಿಸಿ.',
+  'Finish a paid game to unlock a bonus break.': 'ಬೋನಸ್ ಬ್ರೇಕ್ ತೆರೆಯಲು ಒಂದು ಪೇಡ್ ಗೇಮ್ ಮುಗಿಸಿ.',
   'Your session has expired.': 'ನಿಮ್ಮ ಸೆಷನ್ ಅವಧಿ ಮುಗಿದಿದೆ.',
   'Your session has expired. Please reload the app.': 'ನಿಮ್ಮ ಸೆಷನ್ ಅವಧಿ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಆ್ಯಪ್ ಮರುಲೋಡ್ ಮಾಡಿ.',
   'Too many requests. Please wait a moment.': 'ತುಂಬಾ ಹೆಚ್ಚು ವಿನಂತಿಗಳು. ದಯವಿಟ್ಟು ಒಂದು ಕ್ಷಣ ಕಾಯಿರಿ.',
@@ -23,10 +23,9 @@ const server: Dict = {
   'One message at a time.': 'ಒಂದು ಸಮಯಕ್ಕೆ ಒಂದು ಸಂದೇಶ.',
   'Profile not found.': 'ಪ್ರೊಫೈಲ್ ಕಂಡುಬಂದಿಲ್ಲ.',
   'That account could not be found.': 'ಆ ಖಾತೆ ಕಂಡುಬಂದಿಲ್ಲ.',
-  'The adverts were not watched in full. Please watch both to the end.':
-    'ಜಾಹೀರಾತುಗಳನ್ನು ಪೂರ್ಣವಾಗಿ ನೋಡಿಲ್ಲ. ದಯವಿಟ್ಟು ಎರಡನ್ನೂ ಕೊನೆಯವರೆಗೆ ನೋಡಿ.',
-  'This ad session has ended. Please start again.': 'ಈ ಜಾಹೀರಾತು ಸೆಷನ್ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ.',
-  'Too many ad sessions. Please wait a moment.': 'ತುಂಬಾ ಹೆಚ್ಚು ಜಾಹೀರಾತು ಸೆಷನ್‌ಗಳು. ದಯವಿಟ್ಟು ಒಂದು ಕ್ಷಣ ಕಾಯಿರಿ.',
+  'The bonus breaks did not finish. Keep both open to the end.': 'ಬೋನಸ್ ಬ್ರೇಕ್‌ಗಳು ಪೂರ್ಣವಾಗಿ ಮುಗಿದಿಲ್ಲ. ದಯವಿಟ್ಟು ಎರಡನ್ನೂ ಕೊನೆಯವರೆಗೆ ತೆರೆದಿಡಿ.',
+  'This bonus break has ended. Please start again.': 'ಈ ಬೋನಸ್ ಬ್ರೇಕ್ ಮುಗಿದಿದೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ.',
+  'Too many bonus breaks. Please wait a moment.': 'ತುಂಬಾ ಹೆಚ್ಚು ಬೋನಸ್ ಬ್ರೇಕ್‌ಗಳು. ದಯವಿಟ್ಟು ಒಂದು ಕ್ಷಣ ಕಾಯಿರಿ.',
   'This room is full.': 'ಈ ರೂಮ್ ತುಂಬಿದೆ.',
   'The room is already full.': 'ರೂಮ್ ಈಗಾಗಲೇ ತುಂಬಿದೆ.',
   'Too many open rooms right now. Try again shortly.': 'ಈಗ ತುಂಬಾ ಹೆಚ್ಚು ರೂಮ್‌ಗಳು ತೆರೆದಿವೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
@@ -36,8 +35,7 @@ const server: Dict = {
     'ನೀವು ಇಂದಿನ ಹೆಚ್ಚುವರಿ ಸ್ಪಿನ್ ಈಗಾಗಲೇ ಗಳಿಸಿದ್ದೀರಿ. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.',
   "You already spun today's wheel. Come back tomorrow.":
     'ನೀವು ಇಂದಿನ ಚಕ್ರವನ್ನು ಈಗಾಗಲೇ ಸ್ಪಿನ್ ಮಾಡಿದ್ದೀರಿ. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.',
-  'You reached today’s ad reward limit. Come back tomorrow.':
-    'ನೀವು ಇಂದಿನ ಜಾಹೀರಾತು ರಿವಾರ್ಡ್ ಮಿತಿ ತಲುಪಿದ್ದೀರಿ. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.',
+  'You reached today’s bonus break limit. Come back tomorrow.': 'ನೀವು ಇಂದಿನ ಬೋನಸ್ ಬ್ರೇಕ್ ಮಿತಿ ತಲುಪಿದ್ದೀರಿ. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.',
   'Today’s login reward is already claimed. Come back tomorrow.':
     'ಇಂದಿನ ಲಾಗಿನ್ ರಿವಾರ್ಡ್ ಈಗಾಗಲೇ ಪಡೆಯಲಾಗಿದೆ. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.',
   'Add a friend or a bot before you start.': 'ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ಸ್ನೇಹಿತರನ್ನು ಅಥವಾ ಬಾಟ್ ಸೇರಿಸಿ.',
