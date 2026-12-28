@@ -1252,15 +1252,17 @@ function verifyPassword(password: string, stored: string): boolean {
   }
 }
 
-function googleRedirectUri(req: express.Request): string {
+function googleRedirectUri(req: express.Request): string | null {
   if (GOOGLE_REDIRECT_URI) return GOOGLE_REDIRECT_URI;
   if (APP_URL) return `${APP_URL}/api/auth/google/callback`;
+  if (IS_PRODUCTION) return null;
   return `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
 }
 
-function microsoftRedirectUri(req: express.Request): string {
+function microsoftRedirectUri(req: express.Request): string | null {
   if (MICROSOFT_REDIRECT_URI) return MICROSOFT_REDIRECT_URI;
   if (APP_URL) return `${APP_URL}/api/auth/microsoft/callback`;
+  if (IS_PRODUCTION) return null;
   return `${req.protocol}://${req.get('host')}/api/auth/microsoft/callback`;
 }
 
@@ -1327,7 +1329,18 @@ app.post('/api/auth/email/register', requireAuth, async (req, res) => {
   logEvent('account.email.create', { profileId: record.id });
   // Confirm the address with a one-time link when email delivery is set up.
   // Send it in the background so a slow or down email provider never delays sign-up.
-  if (EMAIL_ENABLED) queueVerificationEmail(record, publicBaseUrl(req));
+  if (EMAIL_ENABLED) {
+    const baseUrl = publicBaseUrl(req);
+    if (baseUrl) {
+      queueVerificationEmail(record, baseUrl);
+    } else {
+      logEvent('account.email.verify.send_failed', {
+        profileId: record.id,
+        status: 0,
+        reason: 'no_public_url'
+      });
+    }
+  }
   res.json({ profile: publicProfile(record), token });
 });
 
@@ -1397,6 +1410,11 @@ app.post('/api/auth/google/start', requireAuth, (req, res) => {
     return;
   }
   const redirectUri = googleRedirectUri(req);
+  if (!redirectUri) {
+    logEvent('auth.google.missing_base_url');
+    res.status(503).json({ error: 'Sign-in is not available on this server yet.', code: 'signin_not_configured' });
+    return;
+  }
   const state = crypto.randomBytes(24).toString('base64url');
   googleOAuthStates.set(state, { profileId, redirectUri, expiresAt: Date.now() + 10 * 60 * 1000 });
   const url = new URL('https://accounts.google.com/o/oauth2/v2/auth');
@@ -1578,6 +1596,11 @@ app.post('/api/auth/microsoft/start', requireAuth, (req, res) => {
     return;
   }
   const redirectUri = microsoftRedirectUri(req);
+  if (!redirectUri) {
+    logEvent('auth.microsoft.missing_base_url');
+    res.status(503).json({ error: 'Sign-in is not available on this server yet.', code: 'signin_not_configured' });
+    return;
+  }
   const state = crypto.randomBytes(24).toString('base64url');
   microsoftOAuthStates.set(state, { profileId, redirectUri, expiresAt: Date.now() + 10 * 60 * 1000 });
   const url = new URL(`https://login.microsoftonline.com/${MICROSOFT_TENANT_ID}/oauth2/v2.0/authorize`);
@@ -1746,15 +1769,62 @@ app.post('/api/auth/microsoft/exchange', requireAuth, (req, res) => {
 
 /* ---------------------------- Password reset ----------------------------- */
 
-/** Public base URL for links in emails. */
-function publicBaseUrl(req: express.Request): string {
+/**
+ * Public base URL for links in emails. Production must have APP_URL (Render sets
+ * RENDER_EXTERNAL_URL), so a forged Host header cannot poison email links.
+ * Tests and local development fall back to the request host.
+ */
+function publicBaseUrl(req: express.Request): string | null {
   if (APP_URL) return APP_URL;
+  if (IS_PRODUCTION) return null;
   return `${req.protocol}://${req.get('host')}`;
 }
 
+/** Queue the one-time reset email without making the caller wait for the provider. */
+function queuePasswordResetEmail(record: ProfileRecord, baseUrl: string): void {
+  const email = record.email ?? '';
+  if (!EMAIL_ENABLED || !email) return;
+  const token = crypto.randomBytes(32).toString('hex');
+  createPasswordReset(record.id, hashToken(token), PASSWORD_RESET_TTL_MS);
+  const resetUrl = `${baseUrl}/?reset_password=${encodeURIComponent(token)}`;
+  const mail = renderPasswordResetEmail({
+    resetUrl,
+    expiresMinutes: PASSWORD_RESET_TTL_MINUTES,
+    logoUrl: EMAIL_BRANDING.logoUrl,
+    heroImageUrl: EMAIL_BRANDING.heroImageUrl,
+    footerLine: EMAIL_BRANDING.footerLine,
+    supportEmail: SUPPORT_EMAIL
+  });
+  void sendEmail({ to: email, ...mail })
+    .then((sent) => {
+      if (sent.ok) {
+        logEvent('account.password.reset.sent', { profileId: record.id });
+      } else {
+        logEvent('account.password.reset.send_failed', {
+          profileId: record.id,
+          status: sent.status ?? 0,
+          reason: sent.error ?? 'unknown'
+        });
+      }
+    })
+    .catch((error) => {
+      logEvent('account.password.reset.send_failed', {
+        profileId: record.id,
+        status: 0,
+        reason: error instanceof Error ? error.message.slice(0, 80) : 'unknown'
+      });
+    });
+}
+
 /** Email a one-time password reset link. The answer is the same for every address. */
-app.post('/api/auth/password/forgot', async (req, res) => {
+app.post('/api/auth/password/forgot', (req, res) => {
   if (!EMAIL_ENABLED) {
+    res.status(503).json({ error: 'Password reset by email is not available on this server yet.' });
+    return;
+  }
+  const baseUrl = publicBaseUrl(req);
+  if (!baseUrl) {
+    logEvent('account.password.reset.send_failed', { status: 0, reason: 'no_public_url' });
     res.status(503).json({ error: 'Password reset by email is not available on this server yet.' });
     return;
   }
@@ -1774,27 +1844,8 @@ app.post('/api/auth/password/forgot', async (req, res) => {
   }
   const record = findProfileByEmail(emailCheck.email);
   if (record) {
-    const token = crypto.randomBytes(32).toString('hex');
-    createPasswordReset(record.id, hashToken(token), PASSWORD_RESET_TTL_MS);
-    const resetUrl = `${publicBaseUrl(req)}/?reset_password=${encodeURIComponent(token)}`;
-    const mail = renderPasswordResetEmail({
-      resetUrl,
-      expiresMinutes: PASSWORD_RESET_TTL_MINUTES,
-      logoUrl: EMAIL_BRANDING.logoUrl,
-      heroImageUrl: EMAIL_BRANDING.heroImageUrl,
-      footerLine: EMAIL_BRANDING.footerLine,
-      supportEmail: SUPPORT_EMAIL
-    });
-    const sent = await sendEmail({ to: emailCheck.email, ...mail });
-    if (sent.ok) {
-      logEvent('account.password.reset.sent', { profileId: record.id });
-    } else {
-      logEvent('account.password.reset.send_failed', {
-        profileId: record.id,
-        status: sent.status ?? 0,
-        reason: sent.error ?? 'unknown'
-      });
-    }
+    // Send in the background so known and unknown addresses get the same fast answer.
+    queuePasswordResetEmail(record, baseUrl);
   } else {
     logEvent('account.password.reset.requested', { found: false });
   }
@@ -1888,6 +1939,12 @@ app.post('/api/auth/email/verify/resend', requireAuth, async (req, res) => {
     return;
   }
   const id = (req as AuthedRequest).profileId!;
+  const baseUrl = publicBaseUrl(req);
+  if (!baseUrl) {
+    logEvent('account.email.verify.send_failed', { profileId: id, status: 0, reason: 'no_public_url' });
+    res.status(503).json({ error: 'Email verification is not available on this server yet.' });
+    return;
+  }
   const record = getRecord(id)!;
   if (!record.email) {
     res.status(400).json({ error: 'Add an email address first.' });
@@ -1903,7 +1960,7 @@ app.post('/api/auth/email/verify/resend', requireAuth, async (req, res) => {
       .json({ error: 'Too many email verification requests. Please wait a few minutes and try again.' });
     return;
   }
-  await sendVerificationEmail(record, publicBaseUrl(req));
+  await sendVerificationEmail(record, baseUrl);
   res.json({ ok: true });
 });
 
@@ -2345,7 +2402,7 @@ function escapeHtml(value: string): string {
 function sendLegalPage(res: express.Response, name: 'privacy' | 'terms' | 'delete-account'): boolean {
   const file = resolveAssetFile('legal', `${name}.html`);
   if (!file) return false;
-  const contact = SUPPORT_EMAIL ? escapeHtml(SUPPORT_EMAIL) : 'the support contact shown in the app';
+  const contact = SUPPORT_EMAIL ? escapeHtml(SUPPORT_EMAIL) : 'support contact not set up yet';
   const html = fs.readFileSync(file, 'utf8').replaceAll('{{SUPPORT_EMAIL}}', contact);
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   res.type('html').send(html);

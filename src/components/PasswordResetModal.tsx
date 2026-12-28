@@ -51,7 +51,12 @@ export function PasswordResetModal({ token, onClose, onSession }: PasswordResetM
   };
 
   return (
-    <Modal onClose={onClose} dismissable={!busy} className="confirm-modal auth-modal">
+    <Modal
+      onClose={onClose}
+      dismissable={!busy}
+      className="confirm-modal auth-modal"
+      ariaLabel={t('Choose a new password')}
+    >
       <span className="modal-kicker">{t('YOUR ACCOUNT')}</span>
       <h2>{t('Choose a new password')}</h2>
       <form className="auth-form" onSubmit={submit}>

@@ -71,6 +71,26 @@ test('push subscriptions are validated strictly', () => {
   // A 65-byte key that does not start with 0x04 is not an uncompressed P-256 point.
   const badPoint = Buffer.concat([Buffer.from([0x05]), crypto.randomBytes(64)]).toString('base64url');
   assert.equal(parsePushSubscription({ endpoint: 'https://push.example/x', keys: { ...browser.target, p256dh: badPoint } }), null);
+
+  // Raw IP addresses and local or private names are refused, so a saved subscription
+  // cannot aim the server's push sender at its own network.
+  for (const blocked of [
+    'https://127.0.0.1/send/abc',
+    'https://[::1]/send/abc',
+    'https://10.0.0.8/send/abc',
+    'https://192.168.1.5/send/abc',
+    'https://169.254.169.254/latest/meta-data',
+    'https://localhost/send/abc',
+    'https://push.local/send/abc',
+    'https://service.internal/send/abc',
+    'https://intranet/send/abc'
+  ]) {
+    assert.equal(
+      parsePushSubscription({ endpoint: blocked, keys: browser.target }),
+      null,
+      `${blocked} must be refused`
+    );
+  }
 });
 
 test('VAPID keys sign an ES256 token that verifies with the public key', () => {

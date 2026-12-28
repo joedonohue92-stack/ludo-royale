@@ -1084,7 +1084,11 @@ export function ProfileScreen({
       </div>
 
       {legalOpen ? (
-        <Modal onClose={() => setLegalOpen(null)} className="legal-modal">
+        <Modal
+          onClose={() => setLegalOpen(null)}
+          className="legal-modal"
+          ariaLabel={legalOpen === 'privacy' ? t('Privacy Policy') : t('Terms of Use')}
+        >
           <span className="modal-kicker">
             {legalOpen === 'privacy' ? t('PRIVACY POLICY') : t('TERMS OF USE')}
           </span>
@@ -1102,15 +1106,16 @@ export function ProfileScreen({
                   {t('Data is used only to run the game, keep play fair and handle abuse. We do not sell personal data. You can remove the people on your friends list at any time, and you can delete your whole account from this screen.')}
                 </p>
                 <p>
-                  {t('Questions about your data can be sent to')}{' '}
                   {supportEmail ? (
-                    <a className="legal-page-link" href={`mailto:${supportEmail}`}>
-                      {supportEmail}
-                    </a>
-                  ) : (
-                    t('the support contact listed in the app')
-                  )}
-                  . {t('This is a play-chips-only game.')}
+                    <>
+                      {t('Questions about your data can be sent to')}{' '}
+                      <a className="legal-page-link" href={`mailto:${supportEmail}`}>
+                        {supportEmail}
+                      </a>
+                      .{' '}
+                    </>
+                  ) : null}
+                  {t('This is a play-chips-only game.')}
                 </p>
                 <p>
                   <a className="legal-page-link" href="/privacy" target="_blank" rel="noopener noreferrer">
@@ -1129,17 +1134,15 @@ export function ProfileScreen({
                 <p>
                   {t('Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.')}
                 </p>
-                <p>
-                  {t('We may suspend accounts that break these rules. A suspended player cannot join tables or use chat. Questions can be sent to')}{' '}
-                  {supportEmail ? (
+                {supportEmail ? (
+                  <p>
+                    {t('We may suspend accounts that break these rules. A suspended player cannot join tables or use chat. Questions can be sent to')}{' '}
                     <a className="legal-page-link" href={`mailto:${supportEmail}`}>
                       {supportEmail}
                     </a>
-                  ) : (
-                    t('the support contact listed in the app')
-                  )}
-                  .
-                </p>
+                    .
+                  </p>
+                ) : null}
                 <p>
                   <a className="legal-page-link" href="/terms" target="_blank" rel="noopener noreferrer">
                     {t('Open the full Terms of Use')} <ExternalLink size={12} />
@@ -1161,6 +1164,7 @@ export function ProfileScreen({
           }}
           dismissable={!deleteBusy}
           className="confirm-modal"
+          ariaLabel={t('Delete this account?')}
         >
           <span className="modal-kicker">{t('DELETE ACCOUNT')}</span>
           <h2>{t('Delete this account?')}</h2>
@@ -1200,6 +1204,7 @@ export function ProfileScreen({
           }}
           dismissable={!recoveryBusy}
           className="confirm-modal"
+          ariaLabel={t('Back up this account')}
         >
           <span className="modal-kicker">{t('ACCOUNT RECOVERY')}</span>
           <h2>{t('Back up this account')}</h2>
@@ -1267,6 +1272,7 @@ export function ProfileScreen({
           }}
           dismissable={!restoreBusy}
           className="confirm-modal"
+          ariaLabel={t('Move an account to this device')}
         >
           <span className="modal-kicker">{t('RESTORE ACCOUNT')}</span>
           <h2>{t('Move an account to this device')}</h2>
@@ -1327,6 +1333,13 @@ export function ProfileScreen({
           onClose={closeAuth}
           dismissable={!authBusy}
           className="confirm-modal auth-modal"
+          ariaLabel={
+            authMode === 'create'
+              ? t('Create your account')
+              : authMode === 'signin'
+                ? t('Welcome back')
+                : t('Forgot password?')
+          }
         >
           <span className="modal-kicker">{t('YOUR ACCOUNT')}</span>
           <h2>
@@ -1522,6 +1535,7 @@ export function ProfileScreen({
           }}
           dismissable={!nameBusy}
           className="name-modal"
+          ariaLabel={t('What should the table call you?')}
         >
           <span className="modal-kicker">{t('DISPLAY NAME')}</span>
           <h2>{t('What should the table call you?')}</h2>

@@ -86,7 +86,11 @@ function MatchmakingOverlay({
   const needed = Math.max(0, 4 - seatsFilled);
 
   return (
-    <Modal dismissable={false} className="matchmaking-modal">
+    <Modal
+      dismissable={false}
+      className="matchmaking-modal"
+      ariaLabel={needed > 0 ? t('Waiting for players…') : t('Seats filled. Dealing you in…')}
+    >
       <div className="search-radar" aria-hidden="true">
         <span className="radar-ring radar-ring-a" />
         <span className="radar-ring radar-ring-b" />

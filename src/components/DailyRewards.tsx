@@ -184,7 +184,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             document.body
           )
         : null}
-      <Modal onClose={onClose} className="daily-modal">
+      <Modal onClose={onClose} className="daily-modal" ariaLabel={t('Daily bonus')}>
         <LanguagePicker compact />
         <div className="daily-head">
           <div>
@@ -428,7 +428,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
       ) : null}
 
       {spinAdWon ? (
-        <Modal onClose={() => setSpinAdWon(false)} className="ad-modal">
+        <Modal onClose={() => setSpinAdWon(false)} className="ad-modal" ariaLabel={t('Extra spin ready!')}>
           <div className="checkout-success ad-success">
             <div className="success-confetti" aria-hidden="true">
               {Array.from({ length: 12 }).map((_, index) => (

@@ -97,7 +97,11 @@ export function AdBreakPlayer({
   const adPct = Math.min(100, Math.max(0, (1 - adRemainingMs / adTotalMs) * 100));
 
   return (
-    <Modal dismissable={false} className="ad-modal">
+    <Modal
+      dismissable={false}
+      className="ad-modal"
+      ariaLabel={adRemainingMs <= 0 && adLast ? t('Both ads watched.') : t('SPONSORED')}
+    >
       {adRemainingMs <= 0 && adLast ? (
         <div className="ad-loading" role="status">
           <span className="boot-dice">
@@ -233,7 +237,11 @@ export function useChipAdReward({
       ) : null}
 
       {adResult ? (
-        <Modal onClose={() => setAdResult(null)} className="ad-modal">
+        <Modal
+          onClose={() => setAdResult(null)}
+          className="ad-modal"
+          ariaLabel={t('+{chips} chips', { chips: formatChips(adResult.reward) })}
+        >
           <div className="checkout-success ad-success">
             <div className="success-confetti" aria-hidden="true">
               {Array.from({ length: 12 }).map((_, index) => (

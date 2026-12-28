@@ -971,6 +971,10 @@ img {
   scrollbar-width: thin;
 }
 
+.modal-card:focus {
+  outline: none;
+}
+
 .modal-card h2 {
   margin: 5px 0 8px;
   color: var(--cream);

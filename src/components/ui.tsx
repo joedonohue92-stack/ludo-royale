@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Crown,
@@ -240,17 +240,39 @@ export function AdSlot({
 
 /* --------------------------------- Modal --------------------------------- */
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function Modal({
   children,
   onClose,
   className = '',
-  dismissable = true
+  dismissable = true,
+  ariaLabel,
+  ariaLabelledBy
 }: {
   children: ReactNode;
   onClose?: () => void;
   className?: string;
   dismissable?: boolean;
+  /** Accessible name when the dialog has no heading with an id. */
+  ariaLabel?: string;
+  /** Id of the dialog heading, when it exists. */
+  ariaLabelledBy?: string;
 }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // Move focus into the dialog when it opens, and return it to the trigger on close.
+  // An input with autoFocus already holds focus inside the dialog, so keep it there.
+  useEffect(() => {
+    const card = cardRef.current;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (card && !card.contains(document.activeElement)) card.focus({ preventScroll: true });
+    return () => {
+      if (previous && !card?.contains(previous) && previous.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, []);
+
   useEffect(() => {
     if (!onClose) return;
     const onKey = (event: KeyboardEvent) => {
@@ -260,6 +282,33 @@ export function Modal({
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose, dismissable]);
 
+  // Keep Tab inside the dialog while it is open.
+  const trapFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Tab') return;
+    const card = cardRef.current;
+    if (!card) return;
+    const items = Array.from(card.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+      (item) => item.getAttribute('aria-hidden') !== 'true' && item.getClientRects().length > 0
+    );
+    if (items.length === 0) {
+      event.preventDefault();
+      card.focus();
+      return;
+    }
+    const first = items[0]!;
+    const last = items[items.length - 1]!;
+    const active = document.activeElement;
+    if (event.shiftKey) {
+      if (active === first || active === card || !card.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !card.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   return createPortal(
     <div
       className="modal-backdrop"
@@ -267,7 +316,16 @@ export function Modal({
         if (event.target === event.currentTarget && dismissable) onClose?.();
       }}
     >
-      <div className={`modal-card ${className}`} role="dialog" aria-modal="true">
+      <div
+        ref={cardRef}
+        className={`modal-card ${className}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
+        tabIndex={-1}
+        onKeyDown={trapFocus}
+      >
         {children}
       </div>
     </div>,

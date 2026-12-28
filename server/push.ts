@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import net from 'node:net';
 
 /**
  * Small Web Push sender (RFC 8030 / RFC 8188 / RFC 8291 / RFC 8292) built on
@@ -62,6 +63,18 @@ function decodeKey(value: unknown, bytes: number): Buffer | null {
   }
 }
 
+/** True when an endpoint host is local, private or otherwise not a public push service. */
+function isPrivatePushHost(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
+  if (!host) return true;
+  // Any IP literal: browser push services use public DNS names, not raw addresses.
+  if (net.isIP(host)) return true;
+  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal') || host.endsWith('.home.arpa')) {
+    return true;
+  }
+  return !host.includes('.');
+}
+
 /** Checks the shape of a browser PushSubscription before it is saved. */
 export function parsePushSubscription(
   input: unknown
@@ -76,6 +89,7 @@ export function parsePushSubscription(
     return null;
   }
   if (parsed.protocol !== 'https:' || !parsed.hostname) return null;
+  if (parsed.username || parsed.password || isPrivatePushHost(parsed.hostname)) return null;
   const p256dh = decodeKey(raw.keys?.p256dh, 65);
   const auth = decodeKey(raw.keys?.auth, 16);
   if (!p256dh || p256dh[0] !== 0x04 || !auth) return null;
@@ -222,6 +236,8 @@ export async function sendWebPush(
         Urgency: options.urgency ?? 'normal'
       },
       body: new Uint8Array(body),
+      // Push services answer directly; a redirect must not send the POST to another host.
+      redirect: 'error',
       signal: AbortSignal.timeout(10_000)
     });
     const expired = response.status === 404 || response.status === 410;

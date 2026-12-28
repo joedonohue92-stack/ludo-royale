@@ -729,7 +729,9 @@ export function GameScreen({
           ? `${lastChat.text} ${t(lastChatEmoji.label)}${
               lastChat.targetName ? ` → ${firstName(lastChat.targetName)}` : ''
             }`
-          : lastChat.text
+          : lastChat.kind === 'system'
+            ? t(lastChat.text)
+            : lastChat.text
       }`
     : t('Quick phrases and messages');
 
@@ -929,7 +931,7 @@ export function GameScreen({
                       {message.text}
                     </span>
                   ) : (
-                    <span>{message.text}</span>
+                    <span>{message.kind === 'system' ? t(message.text) : message.text}</span>
                   )}
                 </div>
               ))}
@@ -1197,7 +1199,11 @@ export function GameScreen({
       ) : null}
 
       {confirmLeave && !endData ? (
-        <Modal onClose={() => setConfirmLeave(false)} className="confirm-modal">
+        <Modal
+          onClose={() => setConfirmLeave(false)}
+          className="confirm-modal"
+          ariaLabel={localFinished ? t('Leave the table?') : t('Forfeit this game?')}
+        >
           <span className="modal-kicker">{t('LEAVE TABLE')}</span>
           <h2>{localFinished ? t('Leave the table?') : t('Forfeit this game?')}</h2>
           <p className="confirm-desc">
@@ -1263,7 +1269,7 @@ export function GameScreen({
                     visibleChat.map((message) =>
                       message.kind === 'system' ? (
                         <div key={message.id} className="chat-system">
-                          {message.text}
+                          {t(message.text)}
                         </div>
                       ) : (
                         <div
@@ -1361,7 +1367,7 @@ export function GameScreen({
         : null}
 
       {statsTarget && !endData ? (
-        <Modal onClose={closePlayerStats} className="player-stats-modal">
+        <Modal onClose={closePlayerStats} className="player-stats-modal" ariaLabel={t('PLAYER STATS')}>
           <button
             type="button"
             className="modal-x"
@@ -1540,7 +1546,7 @@ export function GameScreen({
       ) : null}
 
       {fairOpen && !endData ? (
-        <Modal onClose={() => setFairOpen(false)} className="fair-game-modal">
+        <Modal onClose={() => setFairOpen(false)} className="fair-game-modal" ariaLabel={t('Fair dice')}>
           <div className="fair-modal-head">
             <span className="fair-modal-icon" aria-hidden="true">
               <ShieldCheck size={22} />
@@ -1597,7 +1603,11 @@ export function GameScreen({
       ) : null}
 
       {passNeeded && current && !endData ? (
-        <Modal dismissable={false} className="confirm-modal pass-phone-modal">
+        <Modal
+          dismissable={false}
+          className="confirm-modal pass-phone-modal"
+          ariaLabel={t('Pass the phone to {name}', { name: firstName(current.name) })}
+        >
           <Avatar avatarId={current.avatarId} size={64} ring={current.color} />
           <span className="modal-kicker">{t('PASS AND PLAY')}</span>
           <h2>{t('Pass the phone to {name}', { name: firstName(current.name) })}</h2>
@@ -1617,7 +1627,7 @@ export function GameScreen({
       ) : null}
 
       {endData && reward ? (
-        <Modal className="results-modal" dismissable={false}>
+        <Modal className="results-modal" dismissable={false} ariaLabel={t('Final standings')}>
           {reward.won || isLocal ? (
             <div className="results-confetti" aria-hidden="true">
               {Array.from({ length: 22 }).map((_, index) => (

@@ -1,6 +1,6 @@
 # Go-live checklist
 
-Last updated: 2026-12-27. Code on `main`.
+Last updated: 2026-12-28. Code on `main`.
 
 This file is the one list of everything asked about getting Ludo Royale live, and what is
 still open. It lives in the repo so it stays with the project. Tick an item with `[x]` only
@@ -57,9 +57,12 @@ payments and card information" (26 Dec).
 Done:
 
 - [x] Passwords are stored only as scrypt hashes with a random salt. Session tokens are
-      stored only as SHA-256 hashes. Sign-in errors do not say which field was wrong.
+      stored only as SHA-256 hashes. Sign-in errors do not say whether the email or the
+      password was wrong. If the email belongs to a Google or Microsoft sign-in account,
+      the server names that provider so the player can use the right button.
 - [x] Rate limits on sign-in, recovery and password reset. Forgot-password gives the same
-      answer for every address, so it does not reveal which emails have accounts.
+      answer for every address and sends the email in the background, so neither the reply
+      nor its timing reveals which emails have accounts.
 - [x] 16-character recovery code (hashed), data export, account deletion in the app,
       sign out of other devices.
 - [x] Google and Microsoft sign-in never merge into an email + password account, because
@@ -75,18 +78,20 @@ Done:
       lists what is deleted and kept. Guest accounts and Google/Microsoft accounts delete
       in the app; the page shows the support contact for requests made without the app.
       **(me)**
+- [x] **Email verification is built:** creating an email + password account sends a
+      one-time verification link (24 hours, single use) in the background, so a slow or
+      down email provider never delays sign-up. Profile shows **Email verified** or
+      **Email not verified** and a **Send verification email** button; Google and
+      Microsoft emails count as verified. Sign-in does not wait for verification. Send
+      one real verification email after Resend is connected. **(me)**
 
 Open:
 
-- [x] **Email verification is built:** creating an email + password account sends a
-      one-time verification link (24 hours, single use) once email delivery is set.
-      Profile shows **Email verified** or **Email not verified** and a **Send verification
-      email** button; Google and Microsoft emails count as verified. Sign-in does not
-      wait for verification. Send one real verification email after Resend is connected. **(me)**
 - [ ] **Connect email delivery (Resend).** Create a Resend account, add and verify the
       sending domain (DNS records), set `RESEND_API_KEY`, `EMAIL_FROM` and `APP_URL`.
-      Check `/api/config` shows `"passwordResetEnabled": true`, then send one real reset
-      email to yourself. Until then no reset email can go out. **(you)**
+      Check `/api/config` shows `"passwordResetEnabled": true` and `"emailEnabled": true`,
+      then send one real reset email and one real verification email to yourself. Until
+      then no reset or verification email can go out. **(you)**
 - [ ] **Email images:** add `EMAIL_LOGO_URL`, `EMAIL_HERO_IMAGE_URL` and
       `EMAIL_FOOTER_LINE` when the logo and images exist. Empty slots stay hidden. **(you + me)**
 - [ ] **Google / Microsoft sign-in keys** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
@@ -95,10 +100,19 @@ Open:
       Sign in with Apple (App Store rule 4.8). **(you — decision + keys; me — Apple sign-in)**
 - [ ] **Protect the accounts around the app:** two-step login for GitHub, Render and
       Resend. Long random `ADMIN_TOKEN`. Keep keys out of files and chat. **(you)**
-- [ ] **Before launch:** run `npm audit`, stay on Node 24 LTS, keep the lockfile pinned. **(me)**
+- [x] **Dependency check (28 Dec):** `npm audit --omit=dev` shows 0 production
+      vulnerabilities, CI and Render run Node 24, and `package-lock.json` is pinned with
+      `npm ci`. **(me)**
+- [ ] **Before launch:** the full `npm audit` lists 4 dev-only findings (`sharp` used by
+      the icon script; `glob`/`minimatch` under `workbox-build`). Upgrade or replace those
+      build tools. They do not ship to players. **(me)**
 - [ ] **[later] Player two-factor login**, shared rate-limit store for more than one
       server. Note: the session token is in browser `localStorage`, so review the CSP
       before adding any third-party script.
+- [ ] **[later] Server-side block filter:** today a blocked player's chat and emoji are
+      hidden on the blocker's device only. Filter them on the server too. **(me)**
+- [ ] **[later] Sign-out seat cleanup:** signing out or switching accounts does not yet
+      release a seat held by another open tab of the old account. **(me)**
 
 ## 3. Payments and card safety
 
@@ -112,7 +126,8 @@ Done:
 - [x] **v1 without payments:** the Coin Shop tab, chip packs, Vault header, ribbons,
       locked Vault items and links, and paid Mega Wheel offers are hidden in the client.
       Earned Mega spins still work. The chip balance is display-only. The shop shows only
-      Boards, Dice and Avatars.
+      Boards, Dice and Avatars. The unused Coin Shop client screen was removed from the
+      source tree on 28 Dec.
 - [x] Test checkout is off in production (`testCheckout: false`). No "test checkout" text
       is left in the app. Test-checkout and Vault code stay on the server for tests only.
 - [x] The app never collects, sends or stores card numbers, CVC or bank details. It is
@@ -190,7 +205,7 @@ Done:
 - [x] WhatsApp share link, friend requests, player reports, blocks, moderator console,
       suspensions.
 - [x] Provably fair dice with in-app verification; 13 languages (English plus 12);
-      translated server errors.
+      translated server errors, table prompts and system chat lines.
 - [x] In-app account deletion, data export, Privacy Policy and Terms pages
       (`/privacy`, `/terms`).
 - [x] Killer mode on every table type, Classic, Play bots daily prize, private rooms,
@@ -220,6 +235,9 @@ Open:
 - [ ] **Real-phone testing:** iOS Safari and Android Chrome. Install, background timers,
       network drops, reconnect, audio, layout, chat, push. **(you + me)**
 - [ ] **Store policy check** for casino-style apps and random paid items in each market. **(you)**
+- [ ] **[later] Smaller first load:** the app is one ~2.1 MB JavaScript file (about 530 kB
+      gzip), with all 13 languages and avatar images in the service worker precache. Move
+      non-English languages out of the first load and trim the precache when time allows. **(me)**
 
 ## 6. Legal, support and moderation
 
@@ -247,7 +265,7 @@ Open:
 1. Pick the name (trademark check).
 2. Decide v1 payments (recommended: no paid chips) and real adverts (network, sponsor or relabel).
 3. Paid host with disk, domain, environment variables, support email, backups.
-4. Email provider (Resend), email verification, account deletion web page.
+4. Email provider (Resend) and DNS records, then send one real verification email and one real reset email.
 5. Native shell, push / in-app purchase scope, TestFlight.
 6. Real-phone tests, legal review, store listing, submit.
 

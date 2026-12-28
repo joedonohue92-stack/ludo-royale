@@ -33,6 +33,9 @@ export default defineConfig({
         importScripts: ['push-sw.js'],
         globPatterns: ['**/*.{js,css,html,png,jpg,jpeg,svg,woff2}'],
         globIgnores: ['admin.html', 'admin.js', 'admin.css', 'legal/**'],
+        // The single app bundle (all 13 languages) is about 2.1 MB. Keep it in the
+        // offline precache; the 2 MiB Workbox default would drop the app shell.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallbackDenylist: [/^\/api/, /^\/socket\.io/, /^\/admin/, /^\/privacy/, /^\/terms/, /^\/delete-account/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,

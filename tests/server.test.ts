@@ -1798,9 +1798,11 @@ test('password reset emails a one-time link and changes the password', async (t)
   assert.equal((await post('/api/auth/password/forgot', { email: 'not-an-email' })).status, 400);
 
   // Known address: same answer, one email with the reset link and all template slots.
+  // The email is sent in the background, so wait for it to arrive.
   const known = await post('/api/auth/password/forgot', { email: 'RESET@example.com' });
   assert.equal(known.status, 200);
   assert.deepEqual(await known.json(), { ok: true });
+  for (let i = 0; i < 200 && mails.length < 2; i += 1) await sleep(20);
   assert.equal(mails.length, 2);
   const mail = mails[1]!;
   assert.equal(mail.headers.authorization, 'Bearer re_test_key');
@@ -1877,7 +1879,10 @@ test('password reset emails a one-time link and changes the password', async (t)
 
   // A new request replaces the older link.
   assert.equal((await post('/api/auth/password/forgot', { email: 'reset@example.com' })).status, 200);
+  for (let i = 0; i < 200 && mails.length < 3; i += 1) await sleep(20);
+  assert.equal(mails.length, 3);
   assert.equal((await post('/api/auth/password/forgot', { email: 'reset@example.com' })).status, 200);
+  for (let i = 0; i < 200 && mails.length < 4; i += 1) await sleep(20);
   assert.equal(mails.length, 4);
   const firstToken = mails[2]!.body.text.match(/\?reset_password=([0-9a-f]{64})/)![1]!;
   const secondToken = mails[3]!.body.text.match(/\?reset_password=([0-9a-f]{64})/)![1]!;
@@ -2111,6 +2116,163 @@ test('email sign-up returns at once and sends the verification email in the back
     await sleep(20);
   }
   assert.ok(server.logs().includes('account.email.verify.send_failed'), server.logs());
+});
+
+test('password reset answers at once for known and unknown addresses while the email provider is slow or down', async (t) => {
+  const mails: Array<{ body: { to: string[]; subject: string; text: string } }> = [];
+  let mode: 'ok' | 'slow' | 'fail' = 'ok';
+  const mailServer = http.createServer((req, res) => {
+    let raw = '';
+    req.on('data', (chunk) => (raw += chunk));
+    req.on('end', () => {
+      mails.push({ body: JSON.parse(raw) });
+      if (mode === 'fail') {
+        res.writeHead(503, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'provider down' }));
+        return;
+      }
+      const reply = () => {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ id: 'test-email' }));
+      };
+      if (mode === 'slow') setTimeout(reply, 1200);
+      else reply();
+    });
+  });
+  await new Promise<void>((resolve) => mailServer.listen(0, '127.0.0.1', () => resolve()));
+  t.after(() => new Promise<void>((resolve) => mailServer.close(() => resolve())));
+  const mailPort = (mailServer.address() as AddressInfo).port;
+
+  const server = await startServer({
+    RESEND_API_KEY: 're_test_key',
+    EMAIL_FROM: 'Ludo Royale <no-reply@example.com>',
+    APP_URL: 'https://play.example.com',
+    EMAIL_API_URL: `http://127.0.0.1:${mailPort}/emails`
+  });
+  t.after(() => server.stop());
+
+  const jsonHeaders = { 'Content-Type': 'application/json' };
+  const forgot = async (email: string) => {
+    const started = Date.now();
+    const res = await fetch(`${server.url}/api/auth/password/forgot`, {
+      method: 'POST',
+      headers: jsonHeaders,
+      body: JSON.stringify({ email })
+    });
+    const elapsed = Date.now() - started;
+    return { status: res.status, body: await res.json(), elapsed };
+  };
+  const resetMails = () => mails.filter((mail) => mail.body.subject === 'Reset your Ludo Royale password');
+
+  // Create a real email account first.
+  const device = await createSession(server.url);
+  const register = await fetch(`${server.url}/api/auth/email/register`, {
+    method: 'POST',
+    headers: { ...jsonHeaders, 'x-session-token': device.token },
+    body: JSON.stringify({ email: 'slow-reset@example.com', password: 'a-good-password-1' })
+  });
+  assert.equal(register.status, 200, await register.clone().text());
+  for (let i = 0; i < 200 && mails.length < 1; i += 1) await sleep(20);
+  assert.equal(mails.length, 1, 'the verification mail is sent');
+
+  // With a slow provider, a known address still gets the same fast answer as an unknown one.
+  mode = 'slow';
+  const known = await forgot('slow-reset@example.com');
+  assert.equal(known.status, 200);
+  assert.deepEqual(known.body, { ok: true });
+  assert.ok(known.elapsed < 900, `known-address request took ${known.elapsed} ms`);
+  const unknown = await forgot('nobody@example.com');
+  assert.equal(unknown.status, 200);
+  assert.deepEqual(unknown.body, known.body);
+  assert.ok(unknown.elapsed < 900, `unknown-address request took ${unknown.elapsed} ms`);
+  // The reset email still arrives after the route answered, and only for the known address.
+  for (let i = 0; i < 200 && resetMails().length < 1; i += 1) await sleep(20);
+  assert.equal(resetMails().length, 1);
+  assert.deepEqual(resetMails()[0]!.body.to, ['slow-reset@example.com']);
+  assert.match(resetMails()[0]!.body.text, /https:\/\/play\.example\.com\/\?reset_password=[0-9a-f]{64}/);
+  for (let i = 0; i < 200 && !server.logs().includes('account.password.reset.sent'); i += 1) await sleep(20);
+  assert.ok(server.logs().includes('account.password.reset.sent'), server.logs());
+  assert.equal(resetMails().length, 1, 'the unknown address gets no email');
+
+  // A failing provider also does not delay or break the answer; the failure is logged.
+  mode = 'fail';
+  const failed = await forgot('slow-reset@example.com');
+  assert.equal(failed.status, 200);
+  assert.deepEqual(failed.body, { ok: true });
+  assert.ok(failed.elapsed < 900, `request while the provider is down took ${failed.elapsed} ms`);
+  for (let i = 0; i < 200 && !server.logs().includes('account.password.reset.send_failed'); i += 1) await sleep(20);
+  assert.ok(server.logs().includes('account.password.reset.send_failed'), server.logs());
+});
+
+test('production refuses email links and sign-in callbacks built from a forged Host header', async (t) => {
+  const mails: Array<{ body: { to: string[]; subject: string } }> = [];
+  const mailServer = http.createServer((req, res) => {
+    let raw = '';
+    req.on('data', (chunk) => (raw += chunk));
+    req.on('end', () => {
+      mails.push({ body: JSON.parse(raw) });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ id: 'test-email' }));
+    });
+  });
+  await new Promise<void>((resolve) => mailServer.listen(0, '127.0.0.1', () => resolve()));
+  t.after(() => new Promise<void>((resolve) => mailServer.close(() => resolve())));
+  const mailPort = (mailServer.address() as AddressInfo).port;
+
+  const server = await startServer({
+    NODE_ENV: 'production',
+    APP_URL: '',
+    RENDER_EXTERNAL_URL: '',
+    RESEND_API_KEY: 're_test_key',
+    EMAIL_FROM: 'Ludo Royale <no-reply@example.com>',
+    EMAIL_API_URL: `http://127.0.0.1:${mailPort}/emails`,
+    GOOGLE_CLIENT_ID: 'test-google-client',
+    GOOGLE_CLIENT_SECRET: 'test-google-secret'
+  });
+  t.after(() => server.stop());
+
+  const forged = { 'Content-Type': 'application/json', Host: 'evil.example' };
+
+  // Forgot password cannot send a link that points at the attacker's host.
+  const forgot = await fetch(`${server.url}/api/auth/password/forgot`, {
+    method: 'POST',
+    headers: forged,
+    body: JSON.stringify({ email: 'victim@example.com' })
+  });
+  assert.equal(forgot.status, 503);
+  assert.deepEqual(await forgot.json(), {
+    error: 'Password reset by email is not available on this server yet.'
+  });
+
+  // Sign-up still works, but no verification link is built from the Host header.
+  const device = await createSession(server.url);
+  const register = await fetch(`${server.url}/api/auth/email/register`, {
+    method: 'POST',
+    headers: { ...forged, 'x-session-token': device.token },
+    body: JSON.stringify({ email: 'victim@example.com', password: 'a-good-password-1' })
+  });
+  assert.equal(register.status, 200, await register.clone().text());
+  const resend = await fetch(`${server.url}/api/auth/email/verify/resend`, {
+    method: 'POST',
+    headers: { ...forged, 'x-session-token': device.token }
+  });
+  assert.equal(resend.status, 503);
+
+  // OAuth start does not return a redirect URI built from the forged Host either.
+  const google = await fetch(`${server.url}/api/auth/google/start`, {
+    method: 'POST',
+    headers: { ...forged, 'x-session-token': device.token }
+  });
+  assert.equal(google.status, 503);
+  assert.deepEqual(await google.json(), {
+    error: 'Sign-in is not available on this server yet.',
+    code: 'signin_not_configured'
+  });
+
+  await sleep(100);
+  assert.equal(mails.length, 0, 'no email may be built from a forged Host header');
+  assert.ok(server.logs().includes('no_public_url'), server.logs());
+  assert.ok(!server.logs().includes('evil.example'), 'the forged Host must not be used');
 });
 
 test('public account deletion page deletes an email account without the app', async (t) => {

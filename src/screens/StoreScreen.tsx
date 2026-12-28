@@ -370,7 +370,7 @@ export function StoreScreen({
       </div>
 
       {previewItem ? (
-        <Modal onClose={() => setPreviewItem(null)} className="item-preview-modal">
+        <Modal onClose={() => setPreviewItem(null)} className="item-preview-modal" ariaLabel={t(previewItem.name)}>
           <button
             type="button"
             className="modal-x"
@@ -453,6 +453,7 @@ export function StoreScreen({
           }}
           dismissable={!buyBusy}
           className="confirm-modal"
+          ariaLabel={t(confirmItem.name)}
         >
           <button
             type="button"

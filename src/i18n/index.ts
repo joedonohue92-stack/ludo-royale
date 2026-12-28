@@ -241,6 +241,81 @@ const SERVER_RULES: ServerRule[] = [
     pattern: /^(.+) is already in another game\.$/,
     key: '{name} is already in another game.',
     vars: ['name']
+  },
+  {
+    pattern: /^(.+) timed out \((\d+)\/(\d+)\)\. Next timeout removes them\.$/,
+    key: '{name} timed out ({count}/{max}). Next timeout removes them.',
+    vars: ['name', 'count', 'max']
+  },
+  {
+    pattern: /^(.+) timed out \((\d+)\/(\d+)\)\.$/,
+    key: '{name} timed out ({count}/{max}).',
+    vars: ['name', 'count', 'max']
+  },
+  {
+    pattern: /^(.+) is out of counters\.$/,
+    key: '{name} is out of counters.',
+    vars: ['name']
+  },
+  {
+    pattern: /^(.+) has no counters left on the board\.$/,
+    key: '{name} has no counters left on the board.',
+    vars: ['name']
+  },
+  {
+    pattern: /^(.+) finished first! The game plays on for second place\.$/,
+    key: '{name} finished first! The game plays on for second place.',
+    vars: ['name']
+  },
+  {
+    pattern: /^(.+) finished first — play on for second place\.$/,
+    key: '{name} finished first — play on for second place.',
+    vars: ['name']
+  },
+  {
+    pattern: /^(.+) wins with (\d+) counters home!$/,
+    key: '{name} wins with {count} counters home!',
+    vars: ['name', 'count']
+  },
+  {
+    pattern: /^(.+) takes first place!$/,
+    key: '{name} takes first place!',
+    vars: ['name']
+  },
+  {
+    pattern: /^(.+) left the table with no counters on the board\.$/,
+    key: '{name} left the table with no counters on the board.',
+    vars: ['name']
+  },
+  {
+    pattern: /^(.+) left the table with first place\.$/,
+    key: '{name} left the table with first place.',
+    vars: ['name']
+  },
+  {
+    pattern: /^(.+) disconnected\. Their seat is held for (\d+)s so they can rejoin\.$/,
+    key: '{name} disconnected. Their seat is held for {seconds}s so they can rejoin.',
+    vars: ['name', 'seconds']
+  },
+  {
+    pattern: /^(.+) is back at the table\.$/,
+    key: '{name} is back at the table.',
+    vars: ['name']
+  },
+  {
+    pattern: /^(.+) was removed after (\d+) timeouts\. A bot takes over\.$/,
+    key: '{name} was removed after {count} timeouts. A bot takes over.',
+    vars: ['name', 'count']
+  },
+  {
+    pattern: /^(.+) stayed offline\. A bot takes over their seat\.$/,
+    key: '{name} stayed offline. A bot takes over their seat.',
+    vars: ['name']
+  },
+  {
+    pattern: /^(.+) left\. A bot takes over\.$/,
+    key: '{name} left. A bot takes over.',
+    vars: ['name']
   }
 ];
 

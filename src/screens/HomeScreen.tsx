@@ -455,7 +455,11 @@ export function HomeScreen({
       </div>
 
       {localOpen ? (
-        <Modal onClose={() => setLocalOpen(false)} className="local-setup-modal">
+        <Modal
+          onClose={() => setLocalOpen(false)}
+          className="local-setup-modal"
+          ariaLabel={t('Play together on one phone')}
+        >
           <span className="modal-kicker">{t('PASS AND PLAY')}</span>
           <h2>{t('Play together on one phone')}</h2>
           <p className="confirm-desc">
