@@ -2885,8 +2885,10 @@ test('play goes on for second place after the first finish, and second place get
   const port = await freePort();
   // A long turn clock keeps the restored snapshot stable while the two test
   // players reconnect; a short clock can time out under parallel test load.
+  // C and D stay offline for the whole test, so their seats must stay human
+  // long enough for the payout assertions even when CI is slow.
   const env = {
-    DISCONNECT_GRACE_MS: '20000',
+    DISCONNECT_GRACE_MS: '120000',
     TURN_WAIT_MS: '20000'
   };
   let server = await startServer(env, { dataDir, port });
