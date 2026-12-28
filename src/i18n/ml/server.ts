@@ -179,6 +179,13 @@ const server: Dict = {
   '{name} was removed after {count} timeouts. A bot takes over.': '{name} {count} തവണ സമയം കഴിഞ്ഞതിനാൽ നീക്കി. ഒരു ബോട്ട് സീറ്റ് ഏറ്റെടുത്തു.',
   '{name} stayed offline. A bot takes over their seat.': '{name} ഓഫ്‌ലൈനിൽ തുടർന്നു. ഒരു ബോട്ട് ഇവരുടെ സീറ്റ് ഏറ്റെടുത്തു.',
   '{name} left. A bot takes over.': '{name} പോയി. ഒരു ബോട്ട് സീറ്റ് ഏറ്റെടുത്തു.',
+
+  // Real advert messages, used when rewarded adverts are on.
+  "Finish a paid game to earn an ad credit.": "പരസ്യ ക്രെഡിറ്റ് നേടാൻ ഒരു പെയ്ഡ് ഗെയിം പൂർത്തിയാക്കുക.",
+  "This ad session has ended. Please start again.": "ഈ പരസ്യ സെഷൻ അവസാനിച്ചു. വീണ്ടും തുടങ്ങുക.",
+  "Too many ad sessions. Please wait a moment.": "വളരെയധികം പരസ്യ സെഷനുകൾ. കുറച്ച് കാത്തിരിക്കുക.",
+  "You reached today’s ad reward limit. Come back tomorrow.": "ഇന്നത്തെ പരസ്യ ഇനാം പരിധിയിൽ എത്തി. നാളെ വീണ്ടും വരിക.",
+  "The advert did not finish. Watch it to the end to get the reward.": "പരസ്യം പൂർത്തിയായില്ല. ഇനാം നേടാൻ അത് അവസാനം വരെ കാണുക.",
 };
 
 export default server;

@@ -71,7 +71,9 @@ import {
 } from '../shared/ludo';
 import type {
   Ack,
+  AdMode,
   AdPurpose,
+  AdsConfig,
   ChatMessage,
   EndReward,
   FairGameRecord,
@@ -174,6 +176,8 @@ const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const ENV_FLAG_OFF = (value: string | undefined) =>
   value !== undefined && ['0', 'false', 'off', 'no'].includes(value.trim().toLowerCase());
+const ENV_FLAG_ON = (value: string | undefined) =>
+  value !== undefined && value.trim() !== '' && !ENV_FLAG_OFF(value);
 
 const TEST_PURCHASES_FLAG = process.env.TEST_PURCHASES_ENABLED;
 /** Test checkout is for local builds only. Production always keeps it off. */
@@ -257,6 +261,48 @@ if ((process.env.LOBBY_AD_IMAGE || process.env.LOBBY_AD_URL) && !LOBBY_AD) {
     reason: 'Set LOBBY_AD_IMAGE to /ads/<file>.jpg|png|webp and LOBBY_AD_URL to an https:// link.'
   });
 }
+
+/*
+ * Real adverts from Google AdSense. The AdSense script, the 320×50 display unit
+ * and the H5 Games rewarded format turn on only when valid IDs are set. Without
+ * them the app keeps the house bonus-break cards and shows no banner.
+ */
+const ADSENSE_CLIENT_RAW = (process.env.ADSENSE_CLIENT_ID ?? '').trim();
+const ADSENSE_SLOT_RAW = (process.env.ADSENSE_BANNER_SLOT_ID ?? '').trim();
+const ADSENSE_CLIENT_ID = /^ca-pub-\d{16}$/.test(ADSENSE_CLIENT_RAW) ? ADSENSE_CLIENT_RAW : '';
+const ADSENSE_BANNER_SLOT_ID = /^\d{6,20}$/.test(ADSENSE_SLOT_RAW) ? ADSENSE_SLOT_RAW : '';
+const ADSENSE_REWARDED_ENABLED = Boolean(ADSENSE_CLIENT_ID) && ENV_FLAG_ON(process.env.ADSENSE_REWARDED_ENABLED);
+/** A direct sponsor wins the banner slot; AdSense shows if the sponsor image fails. */
+const ADSENSE_BANNER_ENABLED = Boolean(ADSENSE_CLIENT_ID && ADSENSE_BANNER_SLOT_ID);
+const ADSENSE_ACTIVE = Boolean(ADSENSE_CLIENT_ID && (ADSENSE_BANNER_ENABLED || ADSENSE_REWARDED_ENABLED));
+/** Mock adBreak ads for local checks only. Production always turns this off. */
+const ADSENSE_TEST_MODE = !IS_PRODUCTION && ADSENSE_ACTIVE && ENV_FLAG_ON(process.env.ADSENSE_TEST_MODE);
+if (
+  (ADSENSE_CLIENT_RAW && !ADSENSE_CLIENT_ID) ||
+  (ADSENSE_SLOT_RAW && !ADSENSE_BANNER_SLOT_ID) ||
+  (ENV_FLAG_ON(process.env.ADSENSE_REWARDED_ENABLED) && !ADSENSE_CLIENT_ID)
+) {
+  logEvent('ads.adsense.invalid', {
+    reason:
+      'Set ADSENSE_CLIENT_ID to ca-pub-<16 digits>, ADSENSE_BANNER_SLOT_ID to a numeric ad unit ID, and ADSENSE_REWARDED_ENABLED=1 after H5 Games Ads is approved.'
+  });
+}
+if (ADSENSE_CLIENT_ID && !ADSENSE_ACTIVE) {
+  logEvent('ads.adsense.inactive', {
+    reason: 'Set ADSENSE_BANNER_SLOT_ID for banners, or ADSENSE_REWARDED_ENABLED=1 after H5 Games Ads approval.'
+  });
+}
+if (IS_PRODUCTION && ENV_FLAG_ON(process.env.ADSENSE_TEST_MODE)) {
+  logEvent('ads.adsense.test_mode.ignored', { reason: 'ADSENSE_TEST_MODE is ignored in production.' });
+}
+/** Public advert settings for the client. */
+const ADS_CONFIG: AdsConfig = {
+  adsenseClientId: ADSENSE_ACTIVE ? ADSENSE_CLIENT_ID : '',
+  bannerSlotId: ADSENSE_BANNER_ENABLED ? ADSENSE_BANNER_SLOT_ID : '',
+  rewardedEnabled: ADSENSE_REWARDED_ENABLED,
+  testMode: ADSENSE_TEST_MODE
+};
+const REWARDED_ADS_ENABLED = ADS_CONFIG.rewardedEnabled;
 
 /** Web Push signing keys. Environment keys win; otherwise one pair is made and kept in the database. */
 function loadVapid(): VapidConfig | null {
@@ -436,27 +482,47 @@ const io = new Server(server, {
 app.disable('x-powered-by');
 if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
 
-const CONTENT_SECURITY_POLICY = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  "connect-src 'self' ws: wss:",
-  "manifest-src 'self'",
-  "worker-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'"
-].join('; ');
+const CONTENT_SECURITY_POLICY = ADSENSE_ACTIVE
+  ? [
+      "default-src 'self'",
+      // AdSense loads more scripts from Google ad domains. Google changes these
+      // domains over time, so check the console with live adverts after changes.
+      "script-src 'self' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.adtrafficquality.google",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https:",
+      "font-src 'self' data: https:",
+      "connect-src 'self' ws: wss: https:",
+      "media-src 'self' https: blob:",
+      "frame-src https:",
+      "manifest-src 'self'",
+      "worker-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'"
+    ].join('; ')
+  : [
+      "default-src 'self'",
+      "script-src 'self'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self'",
+      "connect-src 'self' ws: wss:",
+      "manifest-src 'self'",
+      "worker-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'"
+    ].join('; ');
 
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  // Ad clicks can open new tabs, so allow popups when AdSense runs.
+  res.setHeader('Cross-Origin-Opener-Policy', ADSENSE_ACTIVE ? 'same-origin-allow-popups' : 'same-origin');
   res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY);
   if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
@@ -564,7 +630,8 @@ app.get('/api/config', (_req, res) => {
     emailEnabled: EMAIL_ENABLED,
     pushEnabled: Boolean(VAPID),
     vapidPublicKey: VAPID?.publicKey ?? '',
-    lobbyAd: LOBBY_AD
+    lobbyAd: LOBBY_AD,
+    ads: ADS_CONFIG
   });
 });
 
@@ -1005,10 +1072,41 @@ app.post('/api/daily/claim', requireAuth, (req, res) => {
 interface AdSession {
   profileId: string;
   purpose: AdPurpose;
+  mode: AdMode;
   durationsMs: number[];
   totalMs: number;
   startedAt: number;
   expiresAt: number;
+}
+
+interface AdMessages {
+  limit: string;
+  credit: string;
+  tooMany: string;
+  expired: string;
+  incomplete: string;
+}
+
+/** Player-facing words for real adverts and for the house bonus breaks. */
+const AD_MESSAGES: Record<AdMode, AdMessages> = {
+  ads: {
+    limit: 'You reached today’s ad reward limit. Come back tomorrow.',
+    credit: 'Finish a paid game to earn an ad credit.',
+    tooMany: 'Too many ad sessions. Please wait a moment.',
+    expired: 'This ad session has ended. Please start again.',
+    incomplete: 'The advert did not finish. Watch it to the end to get the reward.'
+  },
+  bonus: {
+    limit: 'You reached today’s bonus break limit. Come back tomorrow.',
+    credit: 'Finish a paid game to unlock a bonus break.',
+    tooMany: 'Too many bonus breaks. Please wait a moment.',
+    expired: 'This bonus break has ended. Please start again.',
+    incomplete: 'The bonus breaks did not finish. Keep both open to the end.'
+  }
+};
+
+function adMessages(mode: AdMode = REWARDED_ADS_ENABLED ? 'ads' : 'bonus'): AdMessages {
+  return AD_MESSAGES[mode];
 }
 
 const adSessions = new Map<string, AdSession>();
@@ -1062,6 +1160,8 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
   const id = (req as AuthedRequest).profileId!;
   const record = getRecord(id)!;
   const now = Date.now();
+  const mode: AdMode = REWARDED_ADS_ENABLED ? 'ads' : 'bonus';
+  const text = adMessages(mode);
   const purpose: AdPurpose = req.body?.purpose === 'spin' ? 'spin' : 'chips';
   if (purpose === 'spin') {
     if (record.daily.unlimitedSpins === true) {
@@ -1076,32 +1176,29 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
       return;
     }
   } else if (adClaimsToday(record.daily, now) >= AD_DAILY_LIMIT) {
-    res.status(429).json({
-      error: 'You reached today’s bonus break limit. Come back tomorrow.',
-      code: 'ad_limit'
-    });
+    res.status(429).json({ error: text.limit, code: 'ad_limit' });
     return;
   } else if (adCreditsToday(record.daily, now) <= 0) {
-    res.status(429).json({
-      error: 'Finish a paid game to unlock a bonus break.',
-      code: 'ad_credit_required'
-    });
+    res.status(429).json({ error: text.credit, code: 'ad_credit_required' });
     return;
   }
   if (!takeRate(`ads:${id}`, 10, 10 * 60 * 1000)) {
-    res.status(429).json({ error: 'Too many bonus breaks. Please wait a moment.' });
+    res.status(429).json({ error: text.tooMany });
     return;
   }
   pruneAdSessions(now);
-  const count = purpose === 'spin' ? SPIN_AD_COUNT : AD_COUNT;
+  // Real rewarded adverts show one advert. House bonus breaks keep their timed cards.
+  const count = mode === 'ads' ? 1 : purpose === 'spin' ? SPIN_AD_COUNT : AD_COUNT;
   const minMs = purpose === 'spin' ? SPIN_AD_MIN_MS : AD_MIN_MS;
   const maxMs = purpose === 'spin' ? SPIN_AD_MAX_MS : AD_MAX_MS;
-  const durationsMs = Array.from({ length: count }, () => crypto.randomInt(minMs, maxMs + 1));
+  const durationsMs =
+    mode === 'ads' ? [] : Array.from({ length: count }, () => crypto.randomInt(minMs, maxMs + 1));
   const totalMs = durationsMs.reduce((sum, ms) => sum + ms, 0);
   const sessionId = crypto.randomBytes(12).toString('hex');
   adSessions.set(sessionId, {
     profileId: id,
     purpose,
+    mode,
     durationsMs,
     totalMs,
     startedAt: now,
@@ -1111,6 +1208,7 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
   res.json({
     sessionId,
     purpose,
+    mode,
     ads,
     reward: purpose === 'spin' ? 0 : AD_REWARD_CHIPS,
     remainingToday: purpose === 'spin' ? spinAdRemainingToday(record) : adRemainingToday(record),
@@ -1128,9 +1226,10 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
   const sessionId = String(req.body?.sessionId ?? '');
   const session = adSessions.get(sessionId);
   if (!session || session.profileId !== id) {
-    res.status(400).json({ error: 'This bonus break has ended. Please start again.', code: 'ad_expired' });
+    res.status(400).json({ error: adMessages().expired, code: 'ad_expired' });
     return;
   }
+  const text = adMessages(session.mode);
   const today = utcDayKey(now);
   if (session.purpose === 'spin') {
     if (spinAdRemainingToday(record) <= 0) {
@@ -1141,11 +1240,8 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
       });
       return;
     }
-    if (now - session.startedAt + AD_EARLY_TOLERANCE_MS < session.totalMs) {
-      res.status(400).json({
-        error: 'The bonus breaks did not finish. Keep both open to the end.',
-        code: 'ad_incomplete'
-      });
+    if (session.mode === 'bonus' && now - session.startedAt + AD_EARLY_TOLERANCE_MS < session.totalMs) {
+      res.status(400).json({ error: text.incomplete, code: 'ad_incomplete' });
       return;
     }
     adSessions.delete(sessionId);
@@ -1170,18 +1266,12 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
   const chipClaimsToday = adClaimsToday(record.daily, now);
   if (chipClaimsToday >= AD_DAILY_LIMIT) {
     adSessions.delete(sessionId);
-    res.status(429).json({
-      error: 'You reached today’s bonus break limit. Come back tomorrow.',
-      code: 'ad_limit'
-    });
+    res.status(429).json({ error: text.limit, code: 'ad_limit' });
     return;
   }
   if (adCreditsToday(record.daily, now) <= 0) {
     adSessions.delete(sessionId);
-    res.status(429).json({
-      error: 'Finish a paid game to unlock a bonus break.',
-      code: 'ad_credit_required'
-    });
+    res.status(429).json({ error: text.credit, code: 'ad_credit_required' });
     return;
   }
   if (now - session.startedAt + AD_EARLY_TOLERANCE_MS < session.totalMs) {
@@ -1204,6 +1294,15 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
     purpose: 'chips',
     ...adStatusFields(record)
   });
+});
+
+/** A dismissed or failed rewarded advert gives no reward and frees the session. */
+app.post('/api/ads/cancel', requireAuth, (req, res) => {
+  const id = (req as AuthedRequest).profileId!;
+  const sessionId = String(req.body?.sessionId ?? '');
+  const session = adSessions.get(sessionId);
+  if (session && session.profileId === id) adSessions.delete(sessionId);
+  res.json({ ok: true });
 });
 
 /* ------------------------------ Dice fairness ----------------------------- */
@@ -2423,6 +2522,17 @@ app.get('/terms', (_req, res, next) => {
 
 app.get('/delete-account', (_req, res, next) => {
   if (!sendLegalPage(res, 'delete-account')) next();
+});
+
+/* AdSense authorized sellers file. It exists only while AdSense is active. */
+app.get('/ads.txt', (_req, res) => {
+  if (!ADSENSE_ACTIVE || !ADSENSE_CLIENT_ID) {
+    res.status(404).type('text/plain').send('Not found');
+    return;
+  }
+  const publisherId = ADSENSE_CLIENT_ID.slice('ca-pub-'.length);
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.type('text/plain').send(`google.com, pub-${publisherId}, DIRECT, f08c47fec0942fa0\n`);
 });
 
 app.get(['/admin', '/admin/'], (_req, res, next) => {

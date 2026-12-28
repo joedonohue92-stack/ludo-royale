@@ -178,35 +178,52 @@ lobby, make it suitable and ready for a go-live proper ad" (27 Dec); in-game ban
 
 Done:
 
-- [x] One labelled 320×50 mobile banner slot in the lobby and one at the top of the game
-      table. Both show the same advert. Without a sponsor they show rotating house promos.
+- [x] One 320×50 mobile banner slot in the lobby and one at the top of the game table.
+      Each slot shows a real advert when a direct sponsor or AdSense display unit is set.
+      With neither set, the slot stays hidden, so no house promo is labelled as an advert.
 - [x] Direct-sold sponsor is ready: put a 640×100 (or 1280×200) image in `public/ads/`,
       set `LOBBY_AD_IMAGE`, `LOBBY_AD_URL` and `LOBBY_AD_ALT`. It opens in a new tab with
-      `rel="sponsored"`. If the image fails, the house promos return.
-- [x] "Free Chips" reward: take 2 short bonus breaks (about 20–30 seconds each) for 100
-      chips. One claim needs a bonus-break credit from a finished paid game. Three claims
-      a day at most. The extra-spin bonus break gives one extra daily spin.
+      `rel="sponsored"`. A direct sponsor takes the banner over AdSense. If the image
+      fails, an AdSense banner shows when one is set; otherwise the slot hides.
+- [x] **Google AdSense is built behind switches (28 Dec).** With
+      `ADSENSE_CLIENT_ID` and `ADSENSE_BANNER_SLOT_ID`, both banners show real 320×50
+      display adverts. With `ADSENSE_REWARDED_ENABLED=1`, Free Chips and the extra spin
+      use one real opt-in rewarded advert (H5 Games Ad Placement API): the reward is paid
+      only after Google reports the advert was watched to the end; a dismissed or
+      unavailable advert pays nothing. When AdSense rewarded is off, the cards stay as
+      house bonus breaks. All 13 languages have both advert and bonus-break copy.
+      `/ads.txt` is served when AdSense is active; CSP/COOP allow Google ad domains only
+      while AdSense is active; `/api/config` reports `ads`. Privacy Policy and Terms now
+      cover ad-network data, cookies and consent. Typecheck, build, i18n tests and the
+      new server advert test pass. **(me)**
+- [x] "Free Chips" reward: take 2 short house bonus breaks (about 20–30 seconds each),
+      or in real-ad mode watch one rewarded advert, for 100 chips. One claim needs a
+      credit from a finished paid game. Three claims a day at most. The extra-spin offer
+      gives one extra daily spin (2 house cards, or one rewarded advert in real-ad mode).
 - [x] Economy: 500 starting chips, login calendar, daily wheel, level-up chips, low-chip
-      bonus break button.
+      reward button.
 
 Open:
 
-- [x] **Launch with no network: relabel the fictional cards as bonus breaks (28 Dec).**
-      The timed cards in each Free Chips and extra-spin break now say **Bonus break** and
-      show real house cards (Daily bonus, Private room, Fair dice) instead of the
-      fictional Table Spotlight, Royal Rewards and Late Night Bites adverts. The buttons,
-      reward notes, daily-spin copy and errors say bonus break in all 13 languages.
-      Tests pass. **(me)**
-- [ ] **Real adverts (optional before launch).** No real advert is connected. The
-      watched breaks now run as house bonus breaks, and the banner shows house promos
-      with an **Advertisement** label. If you want real adverts for launch, pick one
-      path: **(you — decision)**
-  - [ ] Direct-sold sponsor: send the image and link, set the three env vars. **(you)**
-  - [ ] Real ad network (for example AdSense, or AdMob for a native app): account, ad
-        unit IDs, script, policy check for a gambling-style app, CSP update, privacy page
-        update, and switch the bonus breaks back to adverts. **(you + me)**
-- [ ] **If a network is added:** allow its domains in the Content-Security-Policy in
-      `server/index.ts`, update the privacy page, and test on phones. **(me + you)**
+- [x] **Launch without real adverts: no fake advert labels (28 Dec).** Without a sponsor
+      or AdSense IDs, the lobby/table banner is hidden and the reward cards are labelled
+      **Bonus break** with real house cards (Daily bonus, Private room, Fair dice). **(me)**
+- [ ] **Connect real adverts (optional before launch).** Pick one path or both: **(you)**
+  - [ ] Direct-sold banner only: send the image and link, set the three `LOBBY_AD_*`
+        env vars. Rewarded cards stay as bonus breaks unless AdSense rewarded is also on. **(you)**
+  - [ ] Google AdSense: create and verify an AdSense account for the domain, pass the
+        policy check for a casino-style play-chip app in each target market, create a
+        320×50 display unit, apply for H5 Games Ads (approval is not guaranteed), and set
+        up a Google-certified consent message (CMP) for EEA/UK/Switzerland visitors.
+        Then set `ADSENSE_CLIENT_ID`, `ADSENSE_BANNER_SLOT_ID` and (after H5 approval)
+        `ADSENSE_REWARDED_ENABLED=1` in Render. Check `/api/config` shows the `ads`
+        values and `/ads.txt` shows your publisher line. **(you)**
+- [ ] **Live-ad check after IDs are set:** test in Chrome and Safari on phones: banner
+      fill, no fill, offline, rewarded completion, early dismiss, no advert available,
+      all placements and languages. Check the console for CSP-blocked Google domains and
+      add any new domain to the allowlist in `server/index.ts`. `ADSENSE_TEST_MODE=1`
+      shows Google mock rewarded ads for local checks only. Have the updated Privacy
+      Policy and consent flow reviewed by a lawyer. **(me + you)**
 
 ## 5. App Store and Google Play launch
 
@@ -251,9 +268,9 @@ Open:
 - [ ] **Age rating and gambling rules:** play-chip stakes and prize wheels count as
       simulated gambling (13+ or 18+ depending on frequency). Paid random Mega spins
       need odds shown. Decide whether to keep the 18+ gate and casino wording. **(you)**
-- [ ] **Rewarded adverts on store builds:** the fictional cards are now bonus breaks
-      (section 4); connect real adverts here only if a network or sponsor is picked.
-      **(both)**
+- [ ] **Rewarded adverts on store builds:** web AdSense banner and rewarded adverts are
+      ready (section 4). Store apps need AdMob (Android WebView) or native ads, store
+      privacy answers, and their own live-ad test. **(both)**
 - [ ] **Release assets:** iPhone screenshots, store text, keywords, a demo account for
       reviewers, TestFlight build, App Review submission, App Privacy answers, privacy
       policy URL, support URL. **(you + me)**
@@ -285,8 +302,9 @@ Open:
 ## 7. Suggested order
 
 1. Pick the name (trademark check).
-2. Decide v1 payments (recommended: no paid chips) and whether to add real adverts
-   (network or sponsor); the no-network bonus-break path is ready.
+2. Decide v1 payments (recommended: no paid chips) and adverts: connect a direct sponsor
+   banner and/or Google AdSense + H5 Games Ads (code ready), or launch without real
+   adverts (banner hidden, bonus breaks run).
 3. Paid host with disk, domain, environment variables, support email, backups.
 4. Email provider (Resend) and DNS records, then send one real verification email and one real reset email.
 5. Native shell, push / in-app purchase scope, TestFlight.
@@ -298,8 +316,8 @@ Open:
 - [ ] v1 payments: stay without paid chips, or build Apple / Google / web payments.
 - [ ] Broke players under 100 chips: keep the wait, or add a free refill.
 - [ ] Vault and Mega Wheel for v1: retire, make earnable, or bring back with payments.
-- [ ] Adverts: stay without a network (bonus breaks are ready), or add a real ad
-      network or direct sponsor.
+- [ ] Adverts: direct sponsor banner, Google AdSense (banner + rewarded), both, or none
+      (hidden banner and house bonus breaks).
 - [ ] Google / Microsoft sign-in: keep off, or turn on (needs keys; iOS then needs Apple sign-in).
 - [ ] Age gate and casino wording: keep 18+, or change for a younger audience.
 - [ ] Render plan, custom domain, Resend account, support email address.

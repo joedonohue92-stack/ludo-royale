@@ -174,7 +174,12 @@ const dict: Dict = {
   "Your Mega spins arrive as soon as payment is complete.":
     "पेमेंट पूर्ण होताच तुमचे मेगा स्पिन मिळतात.",
   "Prizes are {multiplier}× the daily wheel. Play chips only.":
-    "बक्षिसे दैनिक चाकाच्या {multiplier}× आहेत. फक्त खेळाचे चिप्स."
+    "बक्षिसे दैनिक चाकाच्या {multiplier}× आहेत. फक्त खेळाचे चिप्स.",
+
+  // Real advert copy, used when rewarded adverts are on.
+  "No adverts are ready. Please try again.": "जाहिराती तयार नाहीत. कृपया पुन्हा प्रयत्न करा.",
+  "Could not start the adverts. Please try again.": "जाहिराती सुरू करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा.",
+  "Watch a short advert to earn one more spin today.": "आज आणखी एक स्पिन मिळवण्यासाठी एक छोटी जाहिरात पाहा.",
 };
 
 export default dict;

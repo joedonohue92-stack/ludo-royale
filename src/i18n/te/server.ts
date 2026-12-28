@@ -170,6 +170,13 @@ const server: Dict = {
   '{name} was removed after {count} timeouts. A bot takes over.': '{name} {count} సార్లు సమయం ముగిసిన తర్వాత తొలగించబడ్డారు. ఒక బాట్ స్థానాన్ని తీసుకుంది.',
   '{name} stayed offline. A bot takes over their seat.': '{name} ఆఫ్‌లైన్‌లోనే ఉన్నారు. ఒక బాట్ వారి సీటును తీసుకుంది.',
   '{name} left. A bot takes over.': '{name} వెళ్లిపోయారు. ఒక బాట్ స్థానాన్ని తీసుకుంది.',
+
+  // Real advert messages, used when rewarded adverts are on.
+  "Finish a paid game to earn an ad credit.": "యాడ్ క్రెడిట్ పొందడానికి ఒక పెయిడ్ గేమ్ పూర్తి చేయండి.",
+  "This ad session has ended. Please start again.": "ఈ యాడ్ సెషన్ ముగిసింది. మళ్లీ ప్రారంభించండి.",
+  "Too many ad sessions. Please wait a moment.": "చాలా ఎక్కువ యాడ్ సెషన్లు. కొద్దిసేపు ఆగండి.",
+  "You reached today’s ad reward limit. Come back tomorrow.": "ఈరోజు యాడ్ రివార్డ్ పరిమితి చేరుకున్నారు. రేపు మళ్లీ రండి.",
+  "The advert did not finish. Watch it to the end to get the reward.": "ప్రకటన పూర్తి కాలేదు. రివార్డ్ పొందడానికి దాన్ని చివరి వరకు చూడండి.",
 };
 
 export default server;

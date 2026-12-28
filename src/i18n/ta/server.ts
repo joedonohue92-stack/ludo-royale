@@ -167,6 +167,13 @@ const server: Dict = {
   '{name} was removed after {count} timeouts. A bot takes over.': '{name} {count} முறை நேரம் முடிந்த பிறகு நீக்கப்பட்டார். ஒரு பாட் இடத்தை எடுத்துக்கொண்டது.',
   '{name} stayed offline. A bot takes over their seat.': '{name} ஆஃப்லைனிலேயே இருந்தார். ஒரு பாட் அவரது இடத்தை எடுத்துக்கொண்டது.',
   '{name} left. A bot takes over.': '{name} வெளியேறினார். ஒரு பாட் இடத்தை எடுத்துக்கொண்டது.',
+
+  // Real advert messages, used when rewarded adverts are on.
+  "Finish a paid game to earn an ad credit.": "விளம்பர கிரெடிட் பெற ஒரு கட்டண விளையாட்டை முடிக்கவும்.",
+  "This ad session has ended. Please start again.": "இந்த விளம்பர அமர்வு முடிந்தது. மீண்டும் தொடங்கவும்.",
+  "Too many ad sessions. Please wait a moment.": "அதிக விளம்பர அமர்வுகள். சிறிது காத்திருக்கவும்.",
+  "You reached today’s ad reward limit. Come back tomorrow.": "இன்றைய விளம்பர வெகுமதி வரம்பை எட்டிவிட்டீர்கள். நாளை மீண்டும் வாருங்கள்.",
+  "The advert did not finish. Watch it to the end to get the reward.": "விளம்பரம் முடியவில்லை. வெகுமதி பெற அதை இறுதி வரை பாருங்கள்.",
 };
 
 export default server;

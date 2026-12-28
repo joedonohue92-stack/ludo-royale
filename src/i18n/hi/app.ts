@@ -122,6 +122,17 @@ const dict: Dict = {
   '{count} more players needed. The game starts when all 4 seats are filled.': '{count} और खिलाड़ियों की ज़रूरत है। चारों सीटें भरने पर खेल शुरू होगा।',
   'All four seats are filled. Taking your entry…': 'चारों सीटें भर गई हैं। आपकी एंट्री ली जा रही है…',
   'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.': 'क्विक मैच में 4 असली खिलाड़ी होते हैं। क्विक मैच की सीट पर बॉट कभी नहीं आता। खेल शुरू होने पर आपकी एंट्री ली जाती है। अभी बॉट के साथ खेलने के लिए रद्द करें और बॉट के साथ खेलें चुनें।',
+
+  // Real advert copy, used when rewarded adverts are on.
+  "Daily ad rewards used. Come back tomorrow.": "आज के विज्ञापन इनाम पूरे हुए। कल फिर आएँ।",
+  "Free Chips: finish a paid game to earn a credit": "मुफ़्त चिप्स: क्रेडिट पाने के लिए एक पेड गेम पूरा करें",
+  "Watch ads for +{chips} chips": "विज्ञापन देखकर +{chips} चिप्स पाएँ",
+  "Free Chips: daily ad rewards used": "मुफ़्त चिप्स: आज के विज्ञापन इनाम पूरे हुए",
+  "Starting ad": "विज्ञापन शुरू हो रहा है",
+  "{left} of {total} ad rewards left today.": "आज {total} में से {left} विज्ञापन इनाम बाकी हैं।",
+  "Watch an advert for +{chips} chips · {left} left today": "एक विज्ञापन देखकर +{chips} चिप्स पाएँ · आज {left} बाकी",
+  "Free Chips: watch an advert for {chips} chips": "मुफ़्त चिप्स: {chips} चिप्स के लिए एक विज्ञापन देखें",
+  "ADVERT COMPLETE": "विज्ञापन पूरा हुआ",
 };
 
 export default dict;

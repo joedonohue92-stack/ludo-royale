@@ -1023,6 +1023,207 @@ test('chip adverts need an ad credit from a finished paid game and stop at three
   assert.equal(((await fourth.json()) as { code: string }).code, 'ad_limit');
 });
 
+test('real AdSense adverts switch the rewarded flow, CSP and ads.txt, and cancel frees a session', async (t) => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'ludo-ads-'));
+  const port = await freePort();
+  const clientId = 'ca-pub-1234567890123456';
+  const slotId = '1234567890';
+  const env = {
+    ADSENSE_CLIENT_ID: clientId,
+    ADSENSE_BANNER_SLOT_ID: slotId,
+    ADSENSE_REWARDED_ENABLED: '1',
+    ADSENSE_TEST_MODE: '1',
+    // Longer than the test timeout: real ad mode must not wait for a house timer.
+    AD_MIN_MS: '60000',
+    AD_MAX_MS: '60000',
+    SPIN_AD_MIN_MS: '60000',
+    SPIN_AD_MAX_MS: '60000'
+  };
+  let server = await startServer(env, { dataDir, port });
+  t.after(async () => {
+    await server.stop();
+    await rm(dataDir, { recursive: true, force: true }).catch(() => undefined);
+  });
+
+  const configRes = await fetch(`${server.url}/api/config`);
+  const config = (await configRes.json()) as {
+    ads: { adsenseClientId: string; bannerSlotId: string; rewardedEnabled: boolean; testMode: boolean };
+  };
+  assert.deepEqual(config.ads, {
+    adsenseClientId: clientId,
+    bannerSlotId: slotId,
+    rewardedEnabled: true,
+    testMode: true
+  });
+  const csp = configRes.headers.get('content-security-policy') ?? '';
+  assert.ok(csp.includes('https://pagead2.googlesyndication.com'));
+  assert.ok(csp.includes('frame-src https:'));
+  assert.equal(configRes.headers.get('cross-origin-opener-policy'), 'same-origin-allow-popups');
+
+  const adsTxt = await fetch(`${server.url}/ads.txt`);
+  assert.equal(adsTxt.status, 200);
+  assert.match(adsTxt.headers.get('content-type') ?? '', /text\/plain/);
+  assert.equal(await adsTxt.text(), 'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n');
+
+  const player = await createSession(server.url);
+  const headers = { 'Content-Type': 'application/json', 'x-session-token': player.token };
+  const post = (route: string, body: object = {}) =>
+    fetch(`${server.url}${route}`, { method: 'POST', headers, body: JSON.stringify(body) });
+  const fetchProfile = async () => {
+    const res = await fetch(`${server.url}/api/profile`, { headers: { 'x-session-token': player.token } });
+    return (
+      (await res.json()) as {
+        profile: { chips: number; daily: { bonusSpins: number; adCredits: number; adClaimsToday: number } };
+      }
+    ).profile;
+  };
+
+  // Spin offer: one real rewarded advert, paid as soon as the client reports adViewed.
+  const spinStart = await post('/api/ads/start', { purpose: 'spin' });
+  assert.equal(spinStart.status, 200);
+  const spinSession = (await spinStart.json()) as {
+    sessionId: string;
+    mode: string;
+    ads: unknown[];
+    reward: number;
+  };
+  assert.equal(spinSession.mode, 'ads');
+  assert.deepEqual(spinSession.ads, []);
+  assert.equal(spinSession.reward, 0);
+  const spinDone = await post('/api/ads/complete', { sessionId: spinSession.sessionId, purpose: 'spin' });
+  assert.equal(spinDone.status, 200);
+  let p = await fetchProfile();
+  assert.equal(p.daily.bonusSpins, 1);
+  const spinAgain = await post('/api/ads/start', { purpose: 'spin' });
+  assert.equal(spinAgain.status, 429);
+  assert.equal(((await spinAgain.json()) as { code: string }).code, 'spin_ad_used');
+
+  // Chip offer: give one credit directly, then check that cancel frees the session.
+  await server.stop();
+  const db = new DatabaseSync(path.join(dataDir, 'ludo.sqlite'));
+  try {
+    const row = db.prepare('SELECT data FROM profiles WHERE id = ?').get(player.profile.id) as { data: string };
+    const data = JSON.parse(row.data);
+    data.daily.adCreditDay = new Date().toISOString().slice(0, 10);
+    data.daily.adCredits = 1;
+    db.prepare('UPDATE profiles SET data = ? WHERE id = ?').run(JSON.stringify(data), player.profile.id);
+  } finally {
+    db.close();
+  }
+  server = await startServer(env, { dataDir, port });
+
+  const chipStart = await post('/api/ads/start', { purpose: 'chips' });
+  assert.equal(chipStart.status, 200);
+  const firstChipSession = (await chipStart.json()) as {
+    sessionId: string;
+    mode: string;
+    ads: unknown[];
+    reward: number;
+  };
+  assert.equal(firstChipSession.mode, 'ads');
+  assert.deepEqual(firstChipSession.ads, []);
+  assert.equal(firstChipSession.reward, 100);
+  const cancelled = await post('/api/ads/cancel', { sessionId: firstChipSession.sessionId });
+  assert.equal(cancelled.status, 200);
+  const afterCancel = await post('/api/ads/complete', {
+    sessionId: firstChipSession.sessionId,
+    purpose: 'chips'
+  });
+  assert.equal(afterCancel.status, 400);
+  assert.equal(((await afterCancel.json()) as { code: string }).code, 'ad_expired');
+
+  const chipRetry = await post('/api/ads/start', { purpose: 'chips' });
+  assert.equal(chipRetry.status, 200);
+  const chipSession = (await chipRetry.json()) as { sessionId: string };
+  const chipDone = await post('/api/ads/complete', { sessionId: chipSession.sessionId, purpose: 'chips' });
+  assert.equal(chipDone.status, 200);
+  const chipBody = (await chipDone.json()) as {
+    reward: number;
+    profile: { chips: number; daily: { adCredits: number; adClaimsToday: number } };
+  };
+  assert.equal(chipBody.reward, 100);
+  assert.equal(chipBody.profile.chips, STARTING_CHIPS + 100);
+  assert.equal(chipBody.profile.daily.adCredits, 0);
+  assert.equal(chipBody.profile.daily.adClaimsToday, 1);
+});
+
+test('AdSense test mode is ignored in production and invalid IDs keep real adverts off', async (t) => {
+  const prod = await startServer({
+    NODE_ENV: 'production',
+    ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456',
+    ADSENSE_BANNER_SLOT_ID: '1234567890',
+    ADSENSE_REWARDED_ENABLED: '1',
+    ADSENSE_TEST_MODE: '1'
+  });
+  t.after(() => prod.stop());
+  const prodRes = await fetch(`${prod.url}/api/config`);
+  const prodConfig = (await prodRes.json()) as {
+    ads: { adsenseClientId: string; bannerSlotId: string; rewardedEnabled: boolean; testMode: boolean };
+  };
+  assert.equal(prodConfig.ads.adsenseClientId, 'ca-pub-1234567890123456');
+  assert.equal(prodConfig.ads.bannerSlotId, '1234567890');
+  assert.equal(prodConfig.ads.rewardedEnabled, true);
+  assert.equal(prodConfig.ads.testMode, false);
+  assert.ok((prodRes.headers.get('content-security-policy') ?? '').includes('googlesyndication.com'));
+
+  const invalid = await startServer({
+    ADSENSE_CLIENT_ID: 'ca-pub-123',
+    ADSENSE_BANNER_SLOT_ID: 'abc',
+    ADSENSE_REWARDED_ENABLED: '1'
+  });
+  t.after(() => invalid.stop());
+  const invalidRes = await fetch(`${invalid.url}/api/config`);
+  const invalidConfig = (await invalidRes.json()) as {
+    ads: { adsenseClientId: string; bannerSlotId: string; rewardedEnabled: boolean; testMode: boolean };
+  };
+  assert.deepEqual(invalidConfig.ads, {
+    adsenseClientId: '',
+    bannerSlotId: '',
+    rewardedEnabled: false,
+    testMode: false
+  });
+  const csp = invalidRes.headers.get('content-security-policy') ?? '';
+  assert.ok(csp.includes("script-src 'self'"));
+  assert.ok(!csp.includes('googlesyndication'));
+  assert.equal(invalidRes.headers.get('cross-origin-opener-policy'), 'same-origin');
+  assert.equal((await fetch(`${invalid.url}/ads.txt`)).status, 404);
+
+  const player = await createSession(invalid.url);
+  const start = await fetch(`${invalid.url}/api/ads/start`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-session-token': player.token },
+    body: JSON.stringify({ purpose: 'spin' })
+  });
+  assert.equal(start.status, 200);
+  const session = (await start.json()) as { mode: string; ads: unknown[] };
+  assert.equal(session.mode, 'bonus');
+  assert.equal(session.ads.length, 2);
+});
+
+test('a direct sponsor keeps the banner and falls back to a configured AdSense unit', async (t) => {
+  const server = await startServer({
+    LOBBY_AD_IMAGE: '/ads/sponsor.jpg',
+    LOBBY_AD_URL: 'https://sponsor.example/offer',
+    LOBBY_AD_ALT: 'Sponsor offer',
+    ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456',
+    ADSENSE_BANNER_SLOT_ID: '1234567890'
+  });
+  t.after(() => server.stop());
+  const res = await fetch(`${server.url}/api/config`);
+  const config = (await res.json()) as {
+    lobbyAd: { image: string; url: string; alt: string } | null;
+    ads: { adsenseClientId: string; bannerSlotId: string; rewardedEnabled: boolean; testMode: boolean };
+  };
+  assert.equal(config.lobbyAd?.image, '/ads/sponsor.jpg');
+  assert.equal(config.lobbyAd?.alt, 'Sponsor offer');
+  // The client shows the sponsor first and uses this unit if the sponsor image fails.
+  assert.equal(config.ads.adsenseClientId, 'ca-pub-1234567890123456');
+  assert.equal(config.ads.bannerSlotId, '1234567890');
+  assert.equal(config.ads.rewardedEnabled, false);
+  assert.ok((res.headers.get('content-security-policy') ?? '').includes('googlesyndication.com'));
+  assert.equal((await fetch(`${server.url}/ads.txt`)).status, 200);
+});
+
 test('quick match needs all four real players and never fills seats with bots', async (t) => {
   const server = await startServer();
   t.after(() => server.stop());

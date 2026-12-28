@@ -28,6 +28,7 @@ import {
 } from '../../shared/catalog';
 import type { GameMode, LobbyAdConfig, Profile, TableTier } from '../../shared/types';
 import { localeFor, useI18n } from '../i18n';
+import { adCopyMode, useAdsConfig } from '../lib/ads';
 import { PAYMENTS_ENABLED } from '../lib/features';
 import type { StoreTab, ToastTone } from '../types';
 import type { WheelShowMode } from '../components/WheelShow';
@@ -69,6 +70,7 @@ export function HomeScreen({
   onToast
 }: HomeScreenProps) {
   const { t, lang } = useI18n();
+  const rewardedMode = adCopyMode(useAdsConfig()) === 'ads';
   const chipAds = useChipAdReward({ onProfileChange, onToast });
   const [tierId, setTierId] = useState('fremont');
   const [mode, setMode] = useState<GameMode>('classic');
@@ -100,7 +102,11 @@ export function HomeScreen({
         ? t('Your extra wheel spin is ready.')
         : t('Your free wheel spin is ready.')
       : daily.adSpinAvailable
-        ? t('All free gifts used. Take a bonus break for one more spin.')
+        ? t(
+            rewardedMode
+              ? 'All free gifts used. Watch ads for one more spin.'
+              : 'All free gifts used. Take a bonus break for one more spin.'
+          )
         : t('All done for today. Come back tomorrow.');
   const wheelCtaMode: WheelShowMode | null = daily.wheelAvailable
     ? 'daily'
@@ -418,10 +424,16 @@ export function HomeScreen({
                     onClick={() => void chipAds.startAds()}
                   >
                     <Tv size={15} aria-hidden="true" />{' '}
-                    {t('Take a bonus break for +{chips} chips', { chips: formatChips(AD_REWARD_CHIPS) })}
+                    {rewardedMode
+                      ? t('Watch ads for +{chips} chips', { chips: formatChips(AD_REWARD_CHIPS) })
+                      : t('Take a bonus break for +{chips} chips', { chips: formatChips(AD_REWARD_CHIPS) })}
                   </button>
                 ) : profile.daily.adClaimsToday < AD_DAILY_LIMIT ? (
-                  <p className="inline-note">{t('Finish a paid game to unlock a bonus break.')}</p>
+                  <p className="inline-note">
+                    {rewardedMode
+                      ? t('Finish a paid game to earn an ad credit.')
+                      : t('Finish a paid game to unlock a bonus break.')}
+                  </p>
                 ) : null}
               </>
             ) : null}

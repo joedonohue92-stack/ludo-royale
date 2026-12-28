@@ -5,6 +5,7 @@ import { MAX_TIMEOUTS, formatChips, getTier } from '../shared/catalog';
 import { generateClientSeed } from '../shared/fair';
 import type {
   Ack,
+  AdsConfig,
   ChatMessage,
   FriendSummary,
   GameEndPayload,
@@ -18,6 +19,7 @@ import type {
   RoomClosedPayload,
   RoomState
 } from '../shared/types';
+import { setAdsConfig, syncRewardedAdSound } from './lib/ads';
 import { api, clearSavedToken, saveToken, savedToken } from './lib/api';
 import { PAYMENTS_ENABLED } from './lib/features';
 import { syncPush } from './lib/push';
@@ -201,6 +203,7 @@ export function App() {
     api<{
       supportEmail?: string;
       lobbyAd?: LobbyAdConfig | null;
+      ads?: AdsConfig | null;
       googleAuth?: boolean;
       microsoftAuth?: boolean;
       passwordResetEnabled?: boolean;
@@ -215,6 +218,7 @@ export function App() {
             ? { image: ad.image, url: ad.url, alt: typeof ad.alt === 'string' ? ad.alt : '' }
             : null
         );
+        setAdsConfig(res.ads);
         setGoogleAuth(res.googleAuth === true);
         setMicrosoftAuth(res.microsoftAuth === true);
         setPasswordResetEnabled(res.passwordResetEnabled === true);
@@ -229,6 +233,7 @@ export function App() {
   /* Settings: sound is stored on this device. */
   useEffect(() => {
     setSoundEnabled(soundOn);
+    syncRewardedAdSound(soundOn);
     try {
       localStorage.setItem('ludo_royale_sound', soundOn ? 'on' : 'off');
     } catch {

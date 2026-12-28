@@ -175,7 +175,12 @@ const rewards: Dict = {
   "Your Mega spins arrive as soon as payment is complete.":
     "পেমেন্ট সম্পূর্ণ হলেই আপনার মেগা স্পিন পৌঁছে যাবে।",
   "Prizes are {multiplier}× the daily wheel. Play chips only.":
-    "পুরস্কার দৈনিক চাকার {multiplier}×। শুধু খেলার চিপস।"
+    "পুরস্কার দৈনিক চাকার {multiplier}×। শুধু খেলার চিপস।",
+
+  // Real advert copy, used when rewarded adverts are on.
+  "No adverts are ready. Please try again.": "কোনো বিজ্ঞাপন প্রস্তুত নেই। আবার চেষ্টা করুন।",
+  "Could not start the adverts. Please try again.": "বিজ্ঞাপন শুরু করা যায়নি। আবার চেষ্টা করুন।",
+  "Watch a short advert to earn one more spin today.": "আজ আরও একটি স্পিন পেতে একটি ছোট বিজ্ঞাপন দেখুন।",
 };
 
 export default rewards;

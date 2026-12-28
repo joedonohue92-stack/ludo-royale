@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CalendarCheck, Check, Gem, ShieldCheck, Tv, Users } from 'lucide-react';
 import { AD_COUNT, AD_DAILY_LIMIT, AD_REWARD_CHIPS, formatChips } from '../../shared/catalog';
-import type { AdSlotInfo, AdStartResponse, Profile } from '../../shared/types';
+import type { AdMode, AdSlotInfo, AdStartResponse, Profile } from '../../shared/types';
 import { t as translateText, useI18n } from '../i18n';
+import { adCopyMode, getAdsConfig, runRewardedAd, useAdsConfig } from '../lib/ads';
 import { api } from '../lib/api';
 import { PAYMENTS_ENABLED } from '../lib/features';
 import { playSound } from '../lib/sound';
@@ -170,6 +171,8 @@ export function AdBreakPlayer({
 /**
  * Chip-ad state and UI shared by the Free Chips cards and the low-chips button.
  * One claim needs an ad credit from a finished paid game. Three claims a day at most.
+ * Real rewarded adverts run when the server enables them; otherwise the house
+ * bonus-break cards show.
  */
 export function useChipAdReward({
   onProfileChange,
@@ -189,10 +192,19 @@ export function useChipAdReward({
     reward: number;
     balance: number;
     remainingToday: number;
+    mode: AdMode;
   } | null>(null);
 
+  const cancelAd = useCallback(async (sessionId: string) => {
+    try {
+      await api('/api/ads/cancel', { method: 'POST', body: { sessionId } });
+    } catch {
+      // The unused session also expires on its own.
+    }
+  }, []);
+
   const finishAds = useCallback(
-    async (sessionId: string) => {
+    async (sessionId: string, mode: AdMode) => {
       try {
         const res = await api<{
           profile: Profile;
@@ -201,23 +213,60 @@ export function useChipAdReward({
           limit: number;
         }>('/api/ads/complete', { method: 'POST', body: { sessionId, purpose: 'chips' } });
         setAdSession(null);
+        setAdBusy(false);
         setAdResult({
           reward: res.reward,
           balance: res.profile.chips,
-          remainingToday: res.remainingToday
+          remainingToday: res.remainingToday,
+          mode
         });
         onProfileChange(res.profile);
         playSound('prize');
       } catch (error) {
         setAdSession(null);
+        setAdBusy(false);
         onToast(errorText(error), 'error');
       }
     },
     [onProfileChange, onToast]
   );
 
-  const startAds = async () => {
-    if (adBusy || adSession) return;
+  /** Start the rewarded advert in the same tap: Google needs a direct user action. */
+  const startRewardedChipAd = () => {
+    setAdBusy(true);
+    setAdResult(null);
+    const sessionPromise = api<AdStartResponse>('/api/ads/start', {
+      method: 'POST',
+      body: { purpose: 'chips' }
+    });
+    sessionPromise.catch(() => undefined);
+    runRewardedAd('chips', {
+      onViewed: () => {
+        void (async () => {
+          try {
+            const res = await sessionPromise;
+            if (res.mode !== 'ads') throw new Error('No adverts are ready. Please try again.');
+            await finishAds(res.sessionId, 'ads');
+          } catch (error) {
+            setAdBusy(false);
+            onToast(errorText(error), 'error');
+          }
+        })();
+      },
+      onDismissed: () => {
+        void sessionPromise.then((res) => cancelAd(res.sessionId)).catch(() => undefined);
+        setAdBusy(false);
+        onToast(translateText('The advert did not finish. Watch it to the end to get the reward.'), 'info');
+      },
+      onUnavailable: () => {
+        void sessionPromise.then((res) => cancelAd(res.sessionId)).catch(() => undefined);
+        setAdBusy(false);
+        onToast(translateText('No adverts are ready. Please try again.'), 'error');
+      }
+    });
+  };
+
+  const startBonusChipAd = async () => {
     setAdBusy(true);
     try {
       const res = await api<AdStartResponse>('/api/ads/start', { method: 'POST', body: { purpose: 'chips' } });
@@ -230,6 +279,12 @@ export function useChipAdReward({
     } finally {
       setAdBusy(false);
     }
+  };
+
+  const startAds = () => {
+    if (adBusy || adSession) return;
+    if (adCopyMode(getAdsConfig()) === 'ads') startRewardedChipAd();
+    else void startBonusChipAd();
   };
 
   const flow = (
@@ -245,7 +300,7 @@ export function useChipAdReward({
             </>
           }
           loadingText={t('Adding your {chips} chips…', { chips: formatChips(adSession.reward) })}
-          onComplete={finishAds}
+          onComplete={(sessionId) => finishAds(sessionId, 'bonus')}
         />
       ) : null}
 
@@ -264,17 +319,24 @@ export function useChipAdReward({
             <span className="success-check">
               <Check size={28} strokeWidth={3} />
             </span>
-            <span className="modal-kicker">{t('BONUS BREAKS COMPLETE')}</span>
+            <span className="modal-kicker">
+              {t(adResult.mode === 'ads' ? 'ADVERT COMPLETE' : 'BONUS BREAKS COMPLETE')}
+            </span>
             <h2>{t('+{chips} chips', { chips: formatChips(adResult.reward) })}</h2>
             <p className="checkout-success-copy">
               {t('Your balance is now')}{' '}
               <strong>{t('{chips} chips', { chips: formatChips(adResult.balance) })}</strong>.
             </p>
             <p className="fine-print center-fineprint">
-              {t('{left} of {total} bonus breaks left today.', {
-                left: adResult.remainingToday,
-                total: AD_DAILY_LIMIT
-              })}
+              {t(
+                adResult.mode === 'ads'
+                  ? '{left} of {total} ad rewards left today.'
+                  : '{left} of {total} bonus breaks left today.',
+                {
+                  left: adResult.remainingToday,
+                  total: AD_DAILY_LIMIT
+                }
+              )}
             </p>
             <button
               type="button"
@@ -306,29 +368,47 @@ export function AdRewardCard({
 }) {
   const headingId = useId();
   const { t } = useI18n();
+  const rewardedMode = adCopyMode(useAdsConfig()) === 'ads';
   const ads = useChipAdReward({ onProfileChange, onToast });
   const daily = profile.daily;
   const claimsLeft = Math.max(0, AD_DAILY_LIMIT - daily.adClaimsToday);
   const adLimitReached = claimsLeft <= 0;
   const noCredit = daily.adCredits <= 0;
   const adButtonLabel = ads.adBusy
-    ? t('Starting bonus break')
+    ? t(rewardedMode ? 'Starting ad' : 'Starting bonus break')
     : adLimitReached
-      ? t('Free Chips: daily bonus breaks used')
+      ? t(rewardedMode ? 'Free Chips: daily ad rewards used' : 'Free Chips: daily bonus breaks used')
       : noCredit
-        ? t('Free Chips: finish a paid game to unlock a bonus break')
-        : t('Free Chips: take a bonus break for {chips} chips', {
-            chips: formatChips(AD_REWARD_CHIPS)
-          });
+        ? t(
+            rewardedMode
+              ? 'Free Chips: finish a paid game to earn a credit'
+              : 'Free Chips: finish a paid game to unlock a bonus break'
+          )
+        : rewardedMode
+          ? t('Free Chips: watch an advert for {chips} chips', {
+              chips: formatChips(AD_REWARD_CHIPS)
+            })
+          : t('Free Chips: take a bonus break for {chips} chips', {
+              chips: formatChips(AD_REWARD_CHIPS)
+            });
   const offerLine = adLimitReached
-    ? t('Daily bonus breaks used. Come back tomorrow.')
+    ? t(rewardedMode ? 'Daily ad rewards used. Come back tomorrow.' : 'Daily bonus breaks used. Come back tomorrow.')
     : noCredit
-      ? t('Finish a paid game to unlock a bonus break.')
-      : t('Take {count} bonus breaks for +{chips} chips · {left} left today', {
-          count: AD_COUNT,
-          chips: formatChips(AD_REWARD_CHIPS),
-          left: Math.min(claimsLeft, daily.adCredits)
-        });
+      ? t(
+          rewardedMode
+            ? 'Finish a paid game to earn an ad credit.'
+            : 'Finish a paid game to unlock a bonus break.'
+        )
+      : rewardedMode
+        ? t('Watch an advert for +{chips} chips · {left} left today', {
+            chips: formatChips(AD_REWARD_CHIPS),
+            left: Math.min(claimsLeft, daily.adCredits)
+          })
+        : t('Take {count} bonus breaks for +{chips} chips · {left} left today', {
+            count: AD_COUNT,
+            chips: formatChips(AD_REWARD_CHIPS),
+            left: Math.min(claimsLeft, daily.adCredits)
+          });
 
   return (
     <>

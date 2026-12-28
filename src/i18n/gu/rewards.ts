@@ -175,7 +175,12 @@ const rewards: Dict = {
   "Your Mega spins arrive as soon as payment is complete.":
     "પેમેન્ટ પૂરું થતાં જ તમારા મેગા સ્પિન મળી જાય છે.",
   "Prizes are {multiplier}× the daily wheel. Play chips only.":
-    "ઇનામ દૈનિક ચક્ર કરતાં {multiplier}× છે. ફક્ત રમતની ચિપ્સ."
+    "ઇનામ દૈનિક ચક્ર કરતાં {multiplier}× છે. ફક્ત રમતની ચિપ્સ.",
+
+  // Real advert copy, used when rewarded adverts are on.
+  "No adverts are ready. Please try again.": "કોઈ જાહેરાત તૈયાર નથી. ફરી પ્રયાસ કરો.",
+  "Could not start the adverts. Please try again.": "જાહેરાત શરૂ થઈ શકી નથી. ફરી પ્રયાસ કરો.",
+  "Watch a short advert to earn one more spin today.": "આજે એક વધુ સ્પિન મેળવવા માટે એક ટૂંકી જાહેરાત જુઓ.",
 };
 
 export default rewards;

@@ -14,6 +14,21 @@ export interface LobbyAdConfig {
   alt: string;
 }
 
+/** Public advert switches from GET /api/config. Empty IDs and false mean no real adverts. */
+export interface AdsConfig {
+  /** Google AdSense client ID (ca-pub- followed by 16 digits), or empty. */
+  adsenseClientId: string;
+  /** Numeric AdSense display ad unit slot for the 320×50 banners, or empty. */
+  bannerSlotId: string;
+  /** True when real Google H5 Games rewarded adverts run for chips and extra spins. */
+  rewardedEnabled: boolean;
+  /** Adds Google's adBreak test mode (never on in production). */
+  testMode: boolean;
+}
+
+/** Real rewarded adverts or the house bonus-break cards. */
+export type AdMode = 'ads' | 'bonus';
+
 export interface TableTier {
   id: string;
   name: string;
@@ -309,6 +324,9 @@ export type AdPurpose = 'chips' | 'spin';
 export interface AdStartResponse {
   sessionId: string;
   purpose: AdPurpose;
+  /** 'ads' uses a real rewarded advert; 'bonus' shows the timed house cards. */
+  mode: AdMode;
+  /** Timed house cards in 'bonus' mode. Empty in 'ads' mode. */
   ads: AdSlotInfo[];
   /** Chips paid for a 'chips' session. A 'spin' session pays 0 chips. */
   reward: number;

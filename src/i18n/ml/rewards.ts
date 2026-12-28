@@ -175,7 +175,12 @@ const rewards: Dict = {
   "Your Mega spins arrive as soon as payment is complete.":
     "പേയ്മെന്റ് പൂർത്തിയാകുമ്പോൾ നിങ്ങളുടെ മെഗാ സ്പിനുകൾ ലഭിക്കും.",
   "Prizes are {multiplier}× the daily wheel. Play chips only.":
-    "സമ്മാനങ്ങൾ ഡെയിലി വീലിന്റെ {multiplier}× ആണ്. കളി ചിപ്സ് മാത്രം."
+    "സമ്മാനങ്ങൾ ഡെയിലി വീലിന്റെ {multiplier}× ആണ്. കളി ചിപ്സ് മാത്രം.",
+
+  // Real advert copy, used when rewarded adverts are on.
+  "No adverts are ready. Please try again.": "പരസ്യങ്ങൾ തയ്യാറല്ല. വീണ്ടും ശ്രമിക്കുക.",
+  "Could not start the adverts. Please try again.": "പരസ്യങ്ങൾ ആരംഭിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
+  "Watch a short advert to earn one more spin today.": "ഇന്ന് ഒരു സ്പിൻ കൂടി നേടാൻ ഒരു ചെറിയ പരസ്യം കാണുക.",
 };
 
 export default rewards;

@@ -122,6 +122,17 @@ const dict: Dict = {
   '{count} more players needed. The game starts when all 4 seats are filled.': 'Encore {count} joueur(s) requis. La partie commence quand les 4 places sont prises.',
   'All four seats are filled. Taking your entry…': 'Les quatre places sont prises. Prélèvement de votre entrée…',
   'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.': 'Partie rapide réunit 4 vrais joueurs. Les bots ne remplissent jamais une place de Partie rapide. Votre entrée est prélevée au début de la partie. Pour jouer contre des bots maintenant, annulez et choisissez Jouer contre les bots.',
+
+  // Real advert copy, used when rewarded adverts are on.
+  "Daily ad rewards used. Come back tomorrow.": "Récompenses publicitaires du jour épuisées. Revenez demain.",
+  "Free Chips: finish a paid game to earn a credit": "Jetons gratuits : terminez une partie payante pour gagner un crédit",
+  "Watch ads for +{chips} chips": "Regardez des publicités pour +{chips} jetons",
+  "Free Chips: daily ad rewards used": "Jetons gratuits : récompenses publicitaires du jour épuisées",
+  "Starting ad": "Démarrage de la publicité",
+  "{left} of {total} ad rewards left today.": "Il reste {left} récompenses publicitaires sur {total} aujourd’hui.",
+  "Watch an advert for +{chips} chips · {left} left today": "Regardez une publicité pour +{chips} jetons · {left} restantes aujourd’hui",
+  "Free Chips: watch an advert for {chips} chips": "Jetons gratuits : regardez une publicité pour {chips} jetons",
+  "ADVERT COMPLETE": "PUBLICITÉ TERMINÉE",
 };
 
 export default dict;

@@ -10,7 +10,8 @@ import {
   formatChips
 } from '../../shared/catalog';
 import { formatLocalPrice, savedCurrency } from '../../shared/currency';
-import type { AdSlotInfo, AdStartResponse, DailyReward, Profile } from '../../shared/types';
+import type { AdMode, AdSlotInfo, AdStartResponse, DailyReward, Profile } from '../../shared/types';
+import { adCopyMode, getAdsConfig, runRewardedAd, useAdsConfig } from '../lib/ads';
 import { api } from '../lib/api';
 import { PAYMENTS_ENABLED } from '../lib/features';
 import { useI18n } from '../i18n';
@@ -35,6 +36,7 @@ interface ClaimResponse {
 
 export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }: DailyRewardsProps) {
   const { t } = useI18n();
+  const rewardedMode = adCopyMode(useAdsConfig()) === 'ads';
   const daily = profile.daily;
   const alreadySpunIndex =
     daily.wheelClaimedToday && daily.lastWheelPrize !== null
@@ -50,7 +52,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
   const [coinRain, setCoinRain] = useState(0);
   const [spinAd, setSpinAd] = useState<{ sessionId: string; ads: AdSlotInfo[] } | null>(null);
   const [spinAdBusy, setSpinAdBusy] = useState(false);
-  const [spinAdWon, setSpinAdWon] = useState(false);
+  const [spinAdWon, setSpinAdWon] = useState<AdMode | null>(null);
   const rainTimer = useRef<number | null>(null);
   const megaPrice = formatLocalPrice(MEGA_SPIN_PACK.priceUsd, savedCurrency());
 
@@ -85,9 +87,54 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
     }
   };
 
-  /* Extra daily spin bonus break: two short cards, about 20 seconds in all. */
-  const startSpinAd = async () => {
-    if (spinAdBusy || spinAd) return;
+  const cancelSpinAd = useCallback(async (sessionId: string) => {
+    try {
+      await api('/api/ads/cancel', { method: 'POST', body: { sessionId } });
+    } catch {
+      // The unused session also expires on its own.
+    }
+  }, []);
+
+  /** Start the rewarded advert in the same tap: Google needs a direct user action. */
+  const startRewardedSpinAd = () => {
+    setSpinAdBusy(true);
+    setError('');
+    const sessionPromise = api<AdStartResponse>('/api/ads/start', {
+      method: 'POST',
+      body: { purpose: 'spin' }
+    });
+    sessionPromise.catch(() => undefined);
+    runRewardedAd('spin', {
+      onViewed: () => {
+        void (async () => {
+          try {
+            const res = await sessionPromise;
+            if (res.mode !== 'ads') throw new Error(t('No adverts are ready. Please try again.'));
+            await finishSpinAd(res.sessionId, 'ads');
+          } catch (adError) {
+            setSpinAdBusy(false);
+            setError(
+              adError instanceof Error
+                ? t(adError.message)
+                : t('Could not add your extra spin. Please try again.')
+            );
+          }
+        })();
+      },
+      onDismissed: () => {
+        void sessionPromise.then((res) => cancelSpinAd(res.sessionId)).catch(() => undefined);
+        setSpinAdBusy(false);
+        setError(t('The advert did not finish. Watch it to the end to get the reward.'));
+      },
+      onUnavailable: () => {
+        void sessionPromise.then((res) => cancelSpinAd(res.sessionId)).catch(() => undefined);
+        setSpinAdBusy(false);
+        setError(t('No adverts are ready. Please try again.'));
+      }
+    });
+  };
+
+  const startBonusSpinAd = async () => {
     setSpinAdBusy(true);
     setError('');
     try {
@@ -95,25 +142,38 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
       if (!res.ads[0]) throw new Error(t('No bonus breaks are ready. Please try again.'));
       setSpinAd({ sessionId: res.sessionId, ads: res.ads });
     } catch (adError) {
-      setError(adError instanceof Error ? t(adError.message) : t('Could not start the bonus breaks. Please try again.'));
+      setError(
+        adError instanceof Error
+          ? t(adError.message)
+          : t('Could not start the bonus breaks. Please try again.')
+      );
     } finally {
       setSpinAdBusy(false);
     }
   };
 
+  /* Extra daily spin advert: one real rewarded advert, or two short house cards. */
+  const startSpinAd = () => {
+    if (spinAdBusy || spinAd) return;
+    if (adCopyMode(getAdsConfig()) === 'ads') startRewardedSpinAd();
+    else void startBonusSpinAd();
+  };
+
   const finishSpinAd = useCallback(
-    async (sessionId: string) => {
+    async (sessionId: string, mode: AdMode) => {
       try {
         const res = await api<{ profile: Profile }>('/api/ads/complete', {
           method: 'POST',
           body: { sessionId, purpose: 'spin' }
         });
         setSpinAd(null);
+        setSpinAdBusy(false);
         onProfileChange(res.profile);
         playSound('prize');
-        setSpinAdWon(true);
+        setSpinAdWon(mode);
       } catch (adError) {
         setSpinAd(null);
+        setSpinAdBusy(false);
         setError(adError instanceof Error ? t(adError.message) : t('Could not add your extra spin. Please try again.'));
       }
     },
@@ -301,10 +361,12 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
                       ? t('Your extra spin is ready. Spin the wheel above.')
                       : t('Extra spin earned. It is yours after your free spin.')
                     : daily.adSpinAvailable
-                      ? t(
-                          'Take {count} short bonus breaks (about {seconds} seconds) to earn one more spin today.',
-                          { count: SPIN_AD_COUNT, seconds: SPIN_AD_ABOUT_SECONDS }
-                        )
+                      ? rewardedMode
+                        ? t('Watch a short advert to earn one more spin today.')
+                        : t(
+                            'Take {count} short bonus breaks (about {seconds} seconds) to earn one more spin today.',
+                            { count: SPIN_AD_COUNT, seconds: SPIN_AD_ABOUT_SECONDS }
+                          )
                       : t('Extra spin claimed today. Come back tomorrow.')}
                 </small>
               </div>
@@ -323,7 +385,8 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
                   onClick={() => void startSpinAd()}
                   disabled={spinAdBusy || Boolean(spinAd)}
                 >
-                  <Tv size={14} /> {spinAdBusy ? t('Starting…') : t('Take a bonus break')}
+                  <Tv size={14} />{' '}
+                  {spinAdBusy ? t('Starting…') : rewardedMode ? t('Watch an advert') : t('Take a bonus break')}
                 </button>
               ) : (
                 <span className="daily-adspin-done">
@@ -440,12 +503,12 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             </>
           }
           loadingText={t('Adding your extra spin…')}
-          onComplete={finishSpinAd}
+          onComplete={(sessionId) => finishSpinAd(sessionId, 'bonus')}
         />
       ) : null}
 
       {spinAdWon ? (
-        <Modal onClose={() => setSpinAdWon(false)} className="ad-modal" ariaLabel={t('Extra spin ready!')}>
+        <Modal onClose={() => setSpinAdWon(null)} className="ad-modal" ariaLabel={t('Extra spin ready!')}>
           <div className="checkout-success ad-success">
             <div className="success-confetti" aria-hidden="true">
               {Array.from({ length: 12 }).map((_, index) => (
@@ -455,7 +518,9 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             <span className="success-check">
               <Check size={28} strokeWidth={3} />
             </span>
-            <span className="modal-kicker">{t('BONUS BREAKS COMPLETE')}</span>
+            <span className="modal-kicker">
+              {t(spinAdWon === 'ads' ? 'ADVERT COMPLETE' : 'BONUS BREAKS COMPLETE')}
+            </span>
             <h2>{t('Extra spin ready!')}</h2>
             <p className="checkout-success-copy">
               {t('Spin the wheel again for another prize. The extra spin is good until the daily reset.')}
@@ -464,13 +529,13 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
               type="button"
               className="btn btn-gold btn-block btn-lg"
               onClick={() => {
-                setSpinAdWon(false);
+                setSpinAdWon(null);
                 onOpenWheel('daily');
               }}
             >
               {t('Spin the wheel')}
             </button>
-            <button type="button" className="btn btn-ghost btn-block" onClick={() => setSpinAdWon(false)}>
+            <button type="button" className="btn btn-ghost btn-block" onClick={() => setSpinAdWon(null)}>
               {t('Later')}
             </button>
           </div>

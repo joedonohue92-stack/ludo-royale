@@ -35,7 +35,10 @@ const common: Dict = {
   Yes: 'అవును',
   No: 'కాదు',
   On: 'ఆన్',
-  Off: 'ఆఫ్'
+  Off: 'ఆఫ్',
+
+  // Real advert label, used when rewarded adverts are on.
+  "Watch an advert": "ప్రకటన చూడండి",
 };
 
 export default common;

@@ -124,7 +124,18 @@ const dict: Dict = {
     'இன்னும் {count} வீரர்கள் தேவை. நான்கு இடங்களும் நிரம்பியதும் ஆட்டம் தொடங்கும்.',
   'All four seats are filled. Taking your entry…': 'நான்கு இடங்களும் நிரம்பின. உங்கள் நுழைவை எடுக்கிறது…',
   'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.':
-    'விரைவு ஆட்டம் 4 உண்மையான வீரர்களுக்கானது. விரைவு ஆட்ட இடத்தை பாட்கள் ஒருபோதும் நிரப்பாது. ஆட்டம் தொடங்கும்போது உங்கள் நுழைவு எடுக்கப்படும். இப்போது பாட்களுடன் விளையாட, ரத்து செய்து "பாட்களுடன் விளையாடு" என்பதைத் தேர்ந்தெடுக்கவும்.'
+    'விரைவு ஆட்டம் 4 உண்மையான வீரர்களுக்கானது. விரைவு ஆட்ட இடத்தை பாட்கள் ஒருபோதும் நிரப்பாது. ஆட்டம் தொடங்கும்போது உங்கள் நுழைவு எடுக்கப்படும். இப்போது பாட்களுடன் விளையாட, ரத்து செய்து "பாட்களுடன் விளையாடு" என்பதைத் தேர்ந்தெடுக்கவும்.',
+
+  // Real advert copy, used when rewarded adverts are on.
+  "Daily ad rewards used. Come back tomorrow.": "இன்றைய விளம்பர வெகுமதிகள் முடிந்தன. நாளை மீண்டும் வாருங்கள்.",
+  "Free Chips: finish a paid game to earn a credit": "இலவச சிப்ஸ்: கிரெடிட் பெற ஒரு கட்டண விளையாட்டை முடிக்கவும்",
+  "Watch ads for +{chips} chips": "விளம்பரங்களைப் பார்த்து +{chips} சிப்ஸ் பெறுங்கள்",
+  "Free Chips: daily ad rewards used": "இலவச சிப்ஸ்: இன்றைய விளம்பர வெகுமதிகள் முடிந்தன",
+  "Starting ad": "விளம்பரம் தொடங்குகிறது",
+  "{left} of {total} ad rewards left today.": "இன்று {total}-இல் {left} விளம்பர வெகுமதிகள் மீதம் உள்ளன.",
+  "Watch an advert for +{chips} chips · {left} left today": "ஒரு விளம்பரம் பார்த்து +{chips} சிப்ஸ் பெறுங்கள் · இன்று {left} மீதம்",
+  "Free Chips: watch an advert for {chips} chips": "இலவச சிப்ஸ்: {chips} சிப்ஸுக்கு ஒரு விளம்பரம் பாருங்கள்",
+  "ADVERT COMPLETE": "விளம்பரம் முடிந்தது",
 };
 
 export default dict;

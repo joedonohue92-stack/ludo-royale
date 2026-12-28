@@ -174,7 +174,12 @@ const rewards: Dict = {
   "Your Mega spins arrive as soon as payment is complete.":
     "Seus giros Mega chegam assim que o pagamento for concluído.",
   "Prizes are {multiplier}× the daily wheel. Play chips only.":
-    "Os prêmios são {multiplier}× os da roleta diária. Apenas fichas de jogo."
+    "Os prêmios são {multiplier}× os da roleta diária. Apenas fichas de jogo.",
+
+  // Real advert copy, used when rewarded adverts are on.
+  "No adverts are ready. Please try again.": "Nenhum anúncio está pronto. Tente de novo.",
+  "Could not start the adverts. Please try again.": "Não foi possível iniciar os anúncios. Tente de novo.",
+  "Watch a short advert to earn one more spin today.": "Assista a um anúncio curto para ganhar mais um giro hoje.",
 };
 
 export default rewards;

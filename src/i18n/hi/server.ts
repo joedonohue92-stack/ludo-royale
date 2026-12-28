@@ -171,6 +171,13 @@ const server: Dict = {
   '{name} was removed after {count} timeouts. A bot takes over.': '{name} {count} बार समय खत्म होने के बाद हटा दिए गए। एक बॉट ने सीट ले ली।',
   '{name} stayed offline. A bot takes over their seat.': '{name} ऑफ़लाइन रहे। एक बॉट ने उनकी सीट ले ली।',
   '{name} left. A bot takes over.': '{name} चले गए। एक बॉट ने सीट ले ली।',
+
+  // Real advert messages, used when rewarded adverts are on.
+  "Finish a paid game to earn an ad credit.": "विज्ञापन क्रेडिट पाने के लिए एक पेड गेम पूरा करें।",
+  "This ad session has ended. Please start again.": "यह विज्ञापन सत्र समाप्त हो गया है। कृपया फिर से शुरू करें।",
+  "Too many ad sessions. Please wait a moment.": "बहुत ज़्यादा विज्ञापन सत्र। कृपया एक पल रुकें।",
+  "You reached today’s ad reward limit. Come back tomorrow.": "आप आज की विज्ञापन इनाम सीमा तक पहुँच गए हैं। कल फिर आएँ।",
+  "The advert did not finish. Watch it to the end to get the reward.": "विज्ञापन पूरा नहीं हुआ। इनाम पाने के लिए इसे अंत तक देखें।",
 };
 
 export default server;

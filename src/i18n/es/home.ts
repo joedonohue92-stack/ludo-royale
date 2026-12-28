@@ -139,6 +139,9 @@ const dict: Dict = {
   '{home}/4 tokens home · {jumps} jump': '{home}/4 fichas en casa · {jumps} captura',
   '{home}/4 tokens home · {jumps} jumps': '{home}/4 fichas en casa · {jumps} capturas',
   OUT: 'FUERA',
+
+  // Real advert copy, used when rewarded adverts are on.
+  "All free gifts used. Watch ads for one more spin.": "Ya usaste todos los regalos gratis. Mira anuncios para un giro más.",
 };
 
 export default dict;

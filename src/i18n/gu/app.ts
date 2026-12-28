@@ -123,7 +123,18 @@ const dict: Dict = {
     '{count} વધુ ખેલાડીઓ જોઈએ. ચારેય સીટ ભરાય ત્યારે રમત શરૂ થાય છે.',
   'All four seats are filled. Taking your entry…': 'ચારેય સીટ ભરાઈ ગઈ છે. તમારી એન્ટ્રી લેવાઈ રહી છે…',
   'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.':
-    'ઝડપી મેચ 4 સાચા ખેલાડીઓ માટે છે. બોટ ક્યારેય ઝડપી મેચની સીટ ભરતા નથી. રમત શરૂ થાય ત્યારે તમારી એન્ટ્રી લેવાય છે. હમણાં બોટ સાથે રમવા માટે રદ કરો અને બોટ સાથે રમો પસંદ કરો.'
+    'ઝડપી મેચ 4 સાચા ખેલાડીઓ માટે છે. બોટ ક્યારેય ઝડપી મેચની સીટ ભરતા નથી. રમત શરૂ થાય ત્યારે તમારી એન્ટ્રી લેવાય છે. હમણાં બોટ સાથે રમવા માટે રદ કરો અને બોટ સાથે રમો પસંદ કરો.',
+
+  // Real advert copy, used when rewarded adverts are on.
+  "Daily ad rewards used. Come back tomorrow.": "આજનાં જાહેરાત ઇનામો વપરાઈ ગયાં. કાલે ફરી આવો.",
+  "Free Chips: finish a paid game to earn a credit": "મફત ચિપ્સ: ક્રેડિટ મેળવવા માટે એક પેઇડ ગેમ પૂરી કરો",
+  "Watch ads for +{chips} chips": "જાહેરાતો જોઈને +{chips} ચિપ્સ મેળવો",
+  "Free Chips: daily ad rewards used": "મફત ચિપ્સ: આજનાં જાહેરાત ઇનામો વપરાઈ ગયાં",
+  "Starting ad": "જાહેરાત શરૂ થઈ રહી છે",
+  "{left} of {total} ad rewards left today.": "આજે {total} માંથી {left} જાહેરાત ઇનામો બાકી.",
+  "Watch an advert for +{chips} chips · {left} left today": "એક જાહેરાત જોઈને +{chips} ચિપ્સ મેળવો · આજે {left} બાકી",
+  "Free Chips: watch an advert for {chips} chips": "મફત ચિપ્સ: {chips} ચિપ્સ માટે એક જાહેરાત જુઓ",
+  "ADVERT COMPLETE": "જાહેરાત પૂરી",
 };
 
 export default dict;

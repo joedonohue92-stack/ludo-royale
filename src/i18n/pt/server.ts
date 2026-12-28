@@ -167,6 +167,13 @@ const server: Dict = {
   '{name} was removed after {count} timeouts. A bot takes over.': '{name} foi removido após {count} tempos esgotados. Um bot assume.',
   '{name} stayed offline. A bot takes over their seat.': '{name} ficou offline. Um bot assume o lugar.',
   '{name} left. A bot takes over.': '{name} saiu. Um bot assume.',
+
+  // Real advert messages, used when rewarded adverts are on.
+  "Finish a paid game to earn an ad credit.": "Termine uma partida paga para ganhar um crédito de anúncio.",
+  "This ad session has ended. Please start again.": "Esta sessão de anúncios terminou. Comece de novo.",
+  "Too many ad sessions. Please wait a moment.": "Muitas sessões de anúncios. Aguarde um momento.",
+  "You reached today’s ad reward limit. Come back tomorrow.": "Você atingiu o limite de recompensas por anúncios de hoje. Volte amanhã.",
+  "The advert did not finish. Watch it to the end to get the reward.": "O anúncio não terminou. Assista até o fim para receber a recompensa.",
 };
 
 export default server;

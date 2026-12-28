@@ -56,9 +56,13 @@ npm run typecheck
 | `EMAIL_API_URL` | Resend API URL | Override for the email send endpoint (tests use a local capture server) |
 | `ADMIN_TOKEN` | – | Password for the `/admin` moderation console and for managing moderator accounts; admin routes stay off while it is empty and no moderators exist |
 | `SUPPORT_EMAIL` | – | Public support address shown in the app and on the legal pages |
-| `LOBBY_AD_IMAGE` | – | Lobby and in-game 320×50 advert image path under `/ads/` (for example `/ads/lobby.jpg`; use 640×100 px or larger at 6.4:1) |
-| `LOBBY_AD_URL` | – | `https://` landing page for the lobby and in-game adverts; both the image and URL must be set to turn them on |
-| `LOBBY_AD_ALT` | `Sponsored offer` | Alt text for the lobby and in-game advert image |
+| `LOBBY_AD_IMAGE` | – | Lobby and in-game 320×50 direct-sponsor image path under `/ads/` (for example `/ads/lobby.jpg`; use 640×100 px or larger at 6.4:1) |
+| `LOBBY_AD_URL` | – | `https://` landing page for the sponsor banner; both the image and URL must be set to turn it on |
+| `LOBBY_AD_ALT` | `Sponsored offer` | Alt text for the sponsor advert image |
+| `ADSENSE_CLIENT_ID` | – | Google AdSense client ID (`ca-pub-` followed by 16 digits); turns on real adverts with the two IDs below |
+| `ADSENSE_BANNER_SLOT_ID` | – | Numeric slot ID of a 320×50 AdSense display ad unit for the lobby and game-table banners |
+| `ADSENSE_REWARDED_ENABLED` | – | Set `1` after Google H5 Games Ads approval; makes Free Chips and extra-spin cards use one real rewarded advert instead of house bonus breaks |
+| `ADSENSE_TEST_MODE` | – | Set `1` for local checks to show Google's mock rewarded ads; ignored in production |
 | `BACKUP_DIR` | `data/backups` | Where backup files are written |
 | `BACKUP_KEEP` | `14` | Number of recent backups to keep |
 | `PUSH_ENABLED` | on | Set `0` to turn Web Push notifications off |
@@ -141,17 +145,35 @@ Moderation reports are stored in SQLite with status, handler and timestamp. Repo
 
 Public pages are served at `/privacy`, `/terms` and `/delete-account`. `/privacy` and `/terms` are linked from the legal modals in Profile. `/delete-account` is the public account deletion page for Google Play and for players without the app: the player enters the email address and password of an account, confirms, and the server erases the account with the same cleanup as in-app deletion (`POST /api/account/delete`, rate-limited). Guest accounts and Google/Microsoft accounts delete in the app (**Profile → Delete account**); the page explains this and shows the support contact for requests made without the app. Files live in `public/legal/` (`delete-account.html` and `delete-account.js`). Set `SUPPORT_EMAIL` to show a real contact address in the app and on the pages. The pages are clear starting templates; have a lawyer review them for your launch markets before you publish.
 
-## Lobby and in-game advert
+## Adverts
 
-The lobby and the game table each have one labelled 320×50 mobile banner slot. Both slots use the same sponsor advert. Without a sponsor advert they show the house promos inside the same reserved space.
+The lobby and the game table each have one 320×50 mobile banner slot. Both slots show a real advert when a direct sponsor or Google AdSense is set. They stay hidden when neither is set, so house promotions are never labelled as adverts.
 
-To go live with a direct-sold advert:
+The Free Chips and extra-spin reward cards have two modes:
+
+- **Real adverts (AdSense rewarded on):** one opt-in rewarded advert from Google H5 Games Ads. The button says **Watch an advert** and tells the player the reward first. The reward is granted only after Google reports that the advert was watched to the end. A dismissed or unavailable advert pays nothing. All copy uses advert wording in every language.
+- **House bonus breaks (default without real adverts):** two short house cards, labelled **Bonus break**, show real game features. No advert wording is used.
+
+### Direct-sold sponsor banner
 
 1. Add a 640×100 px (or 1280×200 px) JPG, PNG or WebP image under `public/ads/`. Keep the 6.4:1 ratio and keep key text away from the 8 px rounded corners. Use a file name without spaces.
-2. Set `LOBBY_AD_IMAGE` to its path (for example `/ads/lobby-acme.jpg`) and `LOBBY_AD_URL` to the sponsor's `https://` landing page. Set `LOBBY_AD_ALT` to a short description of the advert.
-3. Restart or deploy. Both banners open the link in a new tab with `rel="sponsored"` and fall back to the house promos if the image fails to load.
+2. Set `LOBBY_AD_IMAGE` to its path (for example `/ads/lobby-acme.jpg`), `LOBBY_AD_URL` to the sponsor's `https://` landing page and `LOBBY_AD_ALT` to a short description of the advert.
+3. Restart or deploy. Both banners open the link in a new tab with `rel="sponsored"`. If the image fails to load, an AdSense banner shows when one is configured; otherwise the slot hides.
 
-The image is served from this site and no third-party ad script runs. A third-party ad network needs its own account, ad IDs, script and CSP rules; connect it separately when you have them.
+The image is served from this site. A sponsor-only setup loads no third-party ad script. A direct sponsor takes the banner slot over the AdSense banner when both are set; if the sponsor image fails to load, an AdSense banner shows when one is configured. The rewarded cards stay as bonus breaks unless AdSense rewarded adverts are also on.
+
+### Google AdSense banner and rewarded adverts
+
+The code is ready for Google AdSense, but it stays off until you add your account details and an approved ad unit. If you use a third-party ad network, you must add its details and test the live adverts on phones.
+
+1. Create an AdSense account for your site domain and verify ownership. Check that AdSense and H5 Games Ads accept a casino-style play-chip game in your markets.
+2. Create a display ad unit sized 320×50. Copy the client ID (`ca-pub-` plus 16 digits) and the numeric unit slot ID.
+3. Apply for H5 Games Ads for the rewarded adverts. This is a separate application and approval is not guaranteed. Set `ADSENSE_REWARDED_ENABLED=1` only after approval. Without it, the reward cards stay as bonus breaks while the banner can still show real display adverts.
+4. Set `ADSENSE_CLIENT_ID`, `ADSENSE_BANNER_SLOT_ID` and (after approval) `ADSENSE_REWARDED_ENABLED=1` in the host environment, then restart or deploy. `GET /api/config` lists the active `ads` values. With AdSense on, `/ads.txt` serves your publisher line automatically.
+5. Set up a Google-certified consent message (CMP) in AdSense for visitors in the EEA, UK and Switzerland before serving ads there. Update the Privacy Policy if your lawyer asks for more.
+6. Test with real adverts on phones: banner fill and no fill, offline, rewarded completion, early dismiss, no advert available, all four placements, and the language picker.
+
+How the switch works: with no valid AdSense or sponsor settings, the banner is hidden, the CSP stays strict and `/ads.txt` returns 404. With valid AdSense settings, the ad script loads, the Content-Security-Policy in `server/index.ts` allows Google ad domains, and the privacy page covers ad-network data. Google changes its ad domains over time; if the browser console reports a blocked ad request, add the reported domain to the allowlist and retest. `ADSENSE_TEST_MODE=1` shows Google's mock rewarded ads for local UI checks only; production always ignores it.
 
 ## Backups, logs and restarts
 
@@ -199,6 +221,7 @@ Free plan limits:
 - **Sleep.** The service stops after 15 minutes with no traffic. The next visit takes about one minute while it starts again.
 - **Reminder workflow.** `.github/workflows/daily-reminder.yml` calls the service every hour, so the service stays awake and keeps its data between calls. This uses about 744 of Render's 750 free instance hours in a 31-day month. Disable the workflow in the Actions tab if you need those hours for other services; without it, the service sleeps and daily bonus reminders are not sent.
 - **No payments in v1.** The client hides the Coin Shop chip packs, the Vault and paid Mega Wheel offers behind the `PAYMENTS_ENABLED` switch in `src/lib/features.ts` (set to `false`). Test checkout is off in production (`TEST_PURCHASES_ENABLED`), so chip packs cannot be bought.
+- **No real adverts by default.** Without a direct sponsor or AdSense IDs, the lobby and game-table banners stay hidden and the reward cards use house bonus breaks (see Adverts). Set the advert environment variables to show real adverts.
 - **Sign-in.** Email sign-up works with no keys. Google and Microsoft sign-in stay off until their keys are added. Password reset and verification emails stay off until `RESEND_API_KEY` and `EMAIL_FROM` are set.
 - To keep data, move to a paid instance with a disk mounted at `/data` and set `DATA_DIR=/data` (see Storage).
 
@@ -211,6 +234,7 @@ Still open after the code changes in this repo:
 - **Real payments:** the v1 client hides the Coin Shop, chip packs, Vault promotions and paid Mega Wheel offers behind `PAYMENTS_ENABLED` (`false` in `src/lib/features.ts`). The screens, checkout dialogs, promotions and copy stay in the client, and the test-checkout and Vault code stays on the server for tests and later work. The app does not collect or store card data, and it must stay that way. Before you sell chips or spins, connect a payment provider to the kept payment screens, set `PAYMENTS_ENABLED = true` and follow these rules: on iOS and Android, sell digital chips and spins through Apple In-App Purchase and Google Play Billing, and verify each store receipt on the server (App Store Server API, Google Play Developer API) before you grant chips. On the web, use a provider's hosted checkout page (for example Stripe Checkout), so card numbers go straight to the provider and never touch this server. Grant chips only from a signature-verified webhook, once per provider transaction id (a unique index, as `idempotencyKey` does for the test checkout). Take prices and chip amounts only from the server catalog. Store only provider ids and amounts, never card numbers or CVC. Handle refunds and chargebacks by revoking chips. Add the provider's domains to the CSP only if embedded card fields need it. Keep `TEST_PURCHASES_ENABLED` unset; production ignores it. Test checkout shows fixed local price points for 23 currencies (for example $0.99, £0.99, €0.99, ₹99, ¥150) with a currency picker, in the style of app-store price tiers. Choose a provider that accepts play-chip sales in each market.
 - **Email verification:** built and ready when `RESEND_API_KEY`, `EMAIL_FROM` and `APP_URL` are set (see Email verification). Sign-up sends the verification link in the background, so a slow or down email provider never delays account creation. Sign-in does not wait for verification. A player can still register an address they do not own until they open the link, so offer features that need a trusted address only to verified emails. Accounts with a password are never merged with Google or Microsoft sign-in by email, so an unverified address cannot be used to take over an existing password account.
 - **Push notifications:** Web Push now works for the installed PWA. Notification text and UI strings are translated into every app language. A native store build needs APNs/FCM instead of Web Push. Set your own `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `VAPID_SUBJECT` so subscriptions survive a move between hosts.
+- **Real adverts:** the direct-sponsor and Google AdSense code is built (see Adverts and section 4 of `GO-LIVE.md`). To go live with real adverts, add the account IDs, set the environment variables, confirm `/api/config` and `/ads.txt`, and test live adverts on phones. Without them the banner hides and the reward cards stay as bonus breaks.
 - **Hosting setup:** paid always-on instance with a persistent disk mounted at `/data` and `DATA_DIR=/data`, domain, HTTPS, `TRUST_PROXY=1`, `ALLOWED_ORIGINS`, `APP_URL` (or `GOOGLE_REDIRECT_URI`), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` (plus optional `EMAIL_LOGO_URL`, `EMAIL_HERO_IMAGE_URL`, `EMAIL_FOOTER_LINE`), `ADMIN_TOKEN`, `SUPPORT_EMAIL`, backup timer with off-server copies, uptime alerts and log shipping are deployment steps.
 - **Multiple app instances:** move from single-node SQLite and in-memory live state to Postgres and a shared Socket.IO adapter (Redis) before running more than one server.
 - **Store packaging:** native wrapper/TWA, in-app purchase for digital chips, and store policy checks for casino-style and random paid items.

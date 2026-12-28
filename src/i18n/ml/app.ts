@@ -124,6 +124,17 @@ const dict: Dict = {
   '{count} more players needed. The game starts when all 4 seats are filled.': 'ഇനിയും {count} കളിക്കാർ വേണം. നാല് സീറ്റുകളും നിറയുമ്പോൾ ഗെയിം തുടങ്ങും.',
   'All four seats are filled. Taking your entry…': 'നാല് സീറ്റുകളും നിറഞ്ഞു. നിങ്ങളുടെ എൻട്രി എടുക്കുന്നു…',
   'Quick Match is for 4 real players. Bots never fill a Quick Match seat. Your entry is taken when the game starts. To play bots now, cancel and choose Play bots.': 'ക്വിക് മാച്ച് 4 യഥാർത്ഥ കളിക്കാർക്കുള്ളതാണ്. ക്വിക് മാച്ചിൽ ബോട്ടുകൾ ഒരിക്കലും സീറ്റ് നിറയ്ക്കില്ല. ഗെയിം തുടങ്ങുമ്പോൾ നിങ്ങളുടെ എൻട്രി എടുക്കും. ഇപ്പോൾ ബോട്ടുകളുമായി കളിക്കാൻ റദ്ദാക്കി ബോട്ടുകളുമായി കളിക്കുക തിരഞ്ഞെടുക്കുക.',
+
+  // Real advert copy, used when rewarded adverts are on.
+  "Daily ad rewards used. Come back tomorrow.": "ഇന്നത്തെ പരസ്യ ഇനാമങ്ങൾ തീർന്നു. നാളെ വീണ്ടും വരിക.",
+  "Free Chips: finish a paid game to earn a credit": "സൗജന്യ ചിപ്സ്: ക്രെഡിറ്റ് നേടാൻ ഒരു പെയ്ഡ് ഗെയിം പൂർത്തിയാക്കുക",
+  "Watch ads for +{chips} chips": "പരസ്യങ്ങൾ കണ്ട് +{chips} ചിപ്സ് നേടുക",
+  "Free Chips: daily ad rewards used": "സൗജന്യ ചിപ്സ്: ഇന്നത്തെ പരസ്യ ഇനാമങ്ങൾ തീർന്നു",
+  "Starting ad": "പരസ്യം ആരംഭിക്കുന്നു",
+  "{left} of {total} ad rewards left today.": "ഇന്ന് {total}-ൽ {left} പരസ്യ ഇനാമങ്ങൾ ബാക്കി.",
+  "Watch an advert for +{chips} chips · {left} left today": "ഒരു പരസ്യം കണ്ട് +{chips} ചിപ്സ് നേടുക · ഇന്ന് {left} ബാക്കി",
+  "Free Chips: watch an advert for {chips} chips": "സൗജന്യ ചിപ്സ്: {chips} ചിപ്സിനായി ഒരു പരസ്യം കാണുക",
+  "ADVERT COMPLETE": "പരസ്യം പൂർത്തിയായി",
 };
 
 export default dict;
