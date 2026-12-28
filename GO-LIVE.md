@@ -222,8 +222,9 @@ Open:
         create a 320×50 display unit and set `ADSENSE_BANNER_SLOT_ID`; apply for H5
         Games Ads (approval is not guaranteed) and set `ADSENSE_REWARDED_ENABLED=1`
         after approval. Set up a Google-certified consent message (CMP) for
-        EEA/UK/Switzerland visitors, pass the policy check for a casino-style play-chip
-        app in each target market, and check `/api/config` shows the `ads` values. **(you)**
+        EEA/UK/Switzerland visitors with the final game name, logo and privacy policy URL
+        (see section 5), pass the policy check for a casino-style play-chip app in each
+        target market, and check `/api/config` shows the `ads` values. **(you)**
 - [ ] **Live-ad check after IDs are set:** test in Chrome and Safari on phones: banner
       fill, no fill, offline, the first rewarded advert, the tap between the two adverts,
       the second rewarded advert, early close on either advert, no advert available,
@@ -266,6 +267,16 @@ Open:
 
 - [ ] **App name:** the App Store already has apps called "Ludo Royale". Pick a distinct
       name and do a trademark check. **(you — decision)**
+- [ ] **Logo, consent message and Privacy Policy (after the name is chosen):** **(you + me)**
+  - [ ] Create the game logo, a wide version for the consent message and the app icon
+        set. **(you — design; me — export and add the icons)**
+  - [ ] Add the name and logo to the AdSense consent message: open **Privacy & messaging →
+        European regulations → Manage → Edit**, set the site name, add the logo, set the
+        privacy policy URL to `https://<your-domain>/privacy`, then click **Publish**.
+        Keep the Logo toggle off if no logo has been uploaded yet. **(you)**
+  - [ ] Put the name and logo on the Privacy Policy page (`/privacy`, with `/terms` and
+        `/delete-account`) and in the app: UI text in all 13 languages, page title,
+        installed app name, share messages and emails. **(me; you — check)**
 - [ ] **Native shell** (for example Capacitor): bundled assets, API URL on a configurable
       HTTPS address, deep/invite links, native push (APNs/FCM) or push hidden in v1.
       Needs a Mac with Xcode, an Apple Developer account ($99/year), a Google Play
@@ -308,18 +319,20 @@ Open:
 
 ## 7. Suggested order
 
-1. Pick the name (trademark check).
-2. Decide v1 payments (recommended: no paid chips) and adverts: connect a direct sponsor
+1. Pick the name (trademark check), then create the logo.
+2. Update the app, Privacy Policy, Terms and AdSense consent message with the new name
+   and logo.
+3. Decide v1 payments (recommended: no paid chips) and adverts: connect a direct sponsor
    banner and/or Google AdSense + H5 Games Ads (code ready), or launch without real
    adverts (banner hidden, bonus breaks run).
-3. Paid host with disk, domain, environment variables, support email, backups.
-4. Email provider (Resend) and DNS records, then send one real verification email and one real reset email.
-5. Native shell, push / in-app purchase scope, TestFlight.
-6. Real-phone tests, legal review, store listing, submit.
+4. Paid host with disk, domain, environment variables, support email, backups.
+5. Email provider (Resend) and DNS records, then send one real verification email and one real reset email.
+6. Native shell, push / in-app purchase scope, TestFlight.
+7. Real-phone tests, legal review, store listing, submit.
 
 ## 8. Needs your decision
 
-- [ ] App name and trademark check.
+- [ ] App name and trademark check, then the logo.
 - [ ] v1 payments: stay without paid chips, or build Apple / Google / web payments.
 - [ ] Broke players under 100 chips: keep the wait, or add a free refill.
 - [ ] Vault and Mega Wheel for v1: retire, make earnable, or bring back with payments.
