@@ -47,6 +47,7 @@ import {
 import type { Profile, StoreItem } from '../../shared/types';
 import { validateDisplayName } from '../../shared/safety';
 import { api, clearSavedToken } from '../lib/api';
+import { PAYMENTS_ENABLED } from '../lib/features';
 import { disablePush, enablePush, getPushState, sendTestPush, syncPush, type PushUiState } from '../lib/push';
 import { localeFor, useI18n } from '../i18n';
 import { LanguagePicker } from '../components/LanguagePicker';
@@ -524,7 +525,12 @@ export function ProfileScreen({
 
   return (
     <div className="screen profile-screen">
-      <TopBar profile={profile} onProfile={() => undefined} showAvatar={false} />
+      <TopBar
+        profile={profile}
+        onChips={PAYMENTS_ENABLED ? () => onOpenStore('coins') : undefined}
+        onProfile={() => undefined}
+        showAvatar={false}
+      />
 
       <div className="screen-body profile-body">
         {suspended ? (
@@ -1031,7 +1037,9 @@ export function ProfileScreen({
             </span>
             <div className="setting-copy">
               <strong>{t('Terms of Use')}</strong>
-              <small>{t('Free-play rules and fair play.')}</small>
+              <small>
+                {t(PAYMENTS_ENABLED ? 'Free-play rules, fair play and purchase terms.' : 'Free-play rules and fair play.')}
+              </small>
             </div>
             <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
           </button>
@@ -1059,7 +1067,13 @@ export function ProfileScreen({
             </span>
             <div className="setting-copy">
               <strong>{t('Delete account')}</strong>
-              <small>{t('Erase your profile, stats, friends and sign-in details.')}</small>
+              <small>
+                {t(
+                  PAYMENTS_ENABLED
+                    ? 'Erase your profile, stats, friends, sign-in details and purchase history.'
+                    : 'Erase your profile, stats, friends and sign-in details.'
+                )}
+              </small>
             </div>
             <ChevronRight size={17} className="setting-chevron" aria-hidden="true" />
           </button>
@@ -1097,7 +1111,11 @@ export function ProfileScreen({
             {legalOpen === 'privacy' ? (
               <>
                 <p>
-                  {t('Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status and dice fairness history.')}
+                  {t(
+                    PAYMENTS_ENABLED
+                      ? 'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status, dice fairness history and purchase records.'
+                      : 'Ludo Royale uses a guest account stored on this device, or an account with an email address that you choose to add. We keep a random account ID, your display name, game stats, friends, blocked players, chips, cosmetics, daily reward status and dice fairness history.'
+                  )}
                 </p>
                 <p>
                   {t('If you add an email or use Google or Microsoft sign-in, we also keep your email address and either a one-way hash of your password or your Google or Microsoft account ID. We also keep table chat while a game is open, and moderation reports for safety. We do not collect your real name, phone number or card details.')}
@@ -1126,7 +1144,11 @@ export function ProfileScreen({
             ) : (
               <>
                 <p>
-                  {t('Ludo Royale is a free-play, play-chips-only game. Chips and cosmetics have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.')}
+                  {t(
+                    PAYMENTS_ENABLED
+                      ? 'Ludo Royale is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.'
+                      : 'Ludo Royale is a free-play, play-chips-only game. Chips and cosmetics have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.'
+                  )}
                 </p>
                 <p>
                   {t('Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.')}
@@ -1134,6 +1156,11 @@ export function ProfileScreen({
                 <p>
                   {t('Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.')}
                 </p>
+                {PAYMENTS_ENABLED ? (
+                  <p>
+                    {t('Chip pack prices and the payment method are shown before you pay. Purchases of chips and cosmetics are final, except where the law requires a refund. Cosmetics have no cash value.')}
+                  </p>
+                ) : null}
                 {supportEmail ? (
                   <p>
                     {t('We may suspend accounts that break these rules. A suspended player cannot join tables or use chat. Questions can be sent to')}{' '}
@@ -1169,7 +1196,11 @@ export function ProfileScreen({
           <span className="modal-kicker">{t('DELETE ACCOUNT')}</span>
           <h2>{t('Delete this account?')}</h2>
           <p className="confirm-desc">
-            {t('This erases your profile, stats, chips, cosmetics, friends, blocked list and sign-in details. It cannot be undone. Any game you are in will hand your seat to a bot.')}
+            {t(
+              PAYMENTS_ENABLED
+                ? 'This erases your profile, stats, chips, cosmetics, friends, blocked list, sign-in details and purchase history. It cannot be undone. Any game or room you are in will hand your seat to a bot.'
+                : 'This erases your profile, stats, chips, cosmetics, friends, blocked list and sign-in details. It cannot be undone. Any game you are in will hand your seat to a bot.'
+            )}
           </p>
           {deleteError ? (
             <p className="form-error" role="alert">

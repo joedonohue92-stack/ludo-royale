@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Check, Crown, Gift, Sparkles, Tv } from 'lucide-react';
+import { Check, Crown, Gem, Gift, Sparkles, Tv } from 'lucide-react';
 import { AD_COUNT, AD_DAILY_LIMIT, AD_REWARD_CHIPS, formatChips } from '../../shared/catalog';
 import type { AdSlotInfo, AdStartResponse, Profile } from '../../shared/types';
 import { t as translateText, useI18n } from '../i18n';
 import { api } from '../lib/api';
+import { PAYMENTS_ENABLED } from '../lib/features';
 import { playSound } from '../lib/sound';
 import type { ToastTone } from '../types';
 import { ChipIcon, Modal } from './ui';
@@ -16,6 +17,17 @@ const AD_CREATIVES = [
     accent: '#e9bd6d',
     icon: Crown
   },
+  ...(PAYMENTS_ENABLED
+    ? [
+        {
+          brand: 'Vault & Co.',
+          title: 'Shine brighter',
+          text: 'The Diamond collection drops this weekend.',
+          accent: '#8fe2ff',
+          icon: Gem
+        }
+      ]
+    : []),
   {
     brand: 'Royal Rewards',
     title: 'Double XP weekend',

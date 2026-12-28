@@ -28,7 +28,8 @@ import {
 } from '../../shared/catalog';
 import type { GameMode, LobbyAdConfig, Profile, TableTier } from '../../shared/types';
 import { localeFor, useI18n } from '../i18n';
-import type { ToastTone } from '../types';
+import { PAYMENTS_ENABLED } from '../lib/features';
+import type { StoreTab, ToastTone } from '../types';
 import type { WheelShowMode } from '../components/WheelShow';
 import { AdRewardCard, useChipAdReward } from '../components/AdReward';
 import { AdSlot, ChipIcon, Dice, Modal, TopBar } from '../components/ui';
@@ -46,6 +47,7 @@ interface HomeScreenProps {
   onLocal: (tierId: string, humans: number, fillBots: boolean, mode: GameMode) => void;
   onCreateRoom: (tierId: string, mode: GameMode) => void;
   onJoinRoom: (code: string) => void;
+  onOpenStore: (tab: StoreTab) => void;
   onOpenProfile: () => void;
   onToast: (text: string, tone?: ToastTone) => void;
 }
@@ -62,6 +64,7 @@ export function HomeScreen({
   onLocal,
   onCreateRoom,
   onJoinRoom,
+  onOpenStore,
   onOpenProfile,
   onToast
 }: HomeScreenProps) {
@@ -123,7 +126,11 @@ export function HomeScreen({
 
   return (
     <div className="screen lobby-screen">
-      <TopBar profile={profile} onProfile={onOpenProfile} />
+      <TopBar
+        profile={profile}
+        onChips={PAYMENTS_ENABLED ? () => onOpenStore('coins') : undefined}
+        onProfile={onOpenProfile}
+      />
 
       <div className="screen-body lobby-body">
         <AdSlot ad={lobbyAd ?? null} />
@@ -397,7 +404,11 @@ export function HomeScreen({
             ) : isBroke ? (
               <>
                 <p className="inline-note inline-note-warn">
-                  {t('Not enough chips for this table.')}
+                  {t(
+                    PAYMENTS_ENABLED
+                      ? 'Not enough chips for this table. Tap your balance to top up.'
+                      : 'Not enough chips for this table.'
+                  )}
                 </p>
                 {profile.daily.adChipAvailable ? (
                   <button

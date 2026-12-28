@@ -100,12 +100,13 @@ Open:
       Sign in with Apple (App Store rule 4.8). **(you — decision + keys; me — Apple sign-in)**
 - [ ] **Protect the accounts around the app:** two-step login for GitHub, Render and
       Resend. Long random `ADMIN_TOKEN`. Keep keys out of files and chat. **(you)**
-- [x] **Dependency check (28 Dec):** `npm audit --omit=dev` shows 0 production
-      vulnerabilities, CI and Render run Node 24, and `package-lock.json` is pinned with
-      `npm ci`. **(me)**
-- [ ] **Before launch:** the full `npm audit` lists 4 dev-only findings (`sharp` used by
-      the icon script; `glob`/`minimatch` under `workbox-build`). Upgrade or replace those
-      build tools. They do not ship to players. **(me)**
+- [x] **Dependency check (28 Dec):** the full `npm audit` shows 0 vulnerabilities, and
+      `npm audit --omit=dev` shows 0 production vulnerabilities. CI and Render run Node 24,
+      and `package-lock.json` is pinned with `npm ci`. **(me)**
+- [x] **Dev-only dependency findings (28 Dec):** upgraded `sharp` to 0.35.6 for the icon
+      script (`npm run icons` passes), and added an npm `override` so `glob` 14.0.9 is used
+      under `workbox-build` with patched `minimatch` 11.0.28 (`npm run build` passes). The
+      four old findings are gone. These build tools do not ship to players. **(me)**
 - [ ] **[later] Player two-factor login**, shared rate-limit store for more than one
       server. Note: the session token is in browser `localStorage`, so review the CSP
       before adding any third-party script.
@@ -124,12 +125,15 @@ without payments, and tell me what still needs my decision" (27 Dec); audits (24
 Done:
 
 - [x] **v1 without payments:** the Coin Shop tab, chip packs, Vault header, ribbons,
-      locked Vault items and links, and paid Mega Wheel offers are hidden in the client.
-      Earned Mega spins still work. The chip balance is display-only. The shop shows only
-      Boards, Dice and Avatars. The unused Coin Shop client screen was removed from the
-      source tree on 28 Dec.
+      locked Vault items and links, and paid Mega Wheel offers are hidden by the
+      `PAYMENTS_ENABLED` switch in `src/lib/features.ts` (set to `false`). Earned Mega
+      spins still work. The chip balance is display-only. The shop shows only Boards,
+      Dice and Avatars. The Coin Shop screen, its checkout dialog, the Vault promotions
+      and the payment copy stay in the client behind the switch, so payments can be
+      turned back on later.
 - [x] Test checkout is off in production (`testCheckout: false`). No "test checkout" text
-      is left in the app. Test-checkout and Vault code stay on the server for tests only.
+      is left in the app. Test-checkout and Vault code stay on the server. With
+      `PAYMENTS_ENABLED` off, no client screen calls them. **(me)**
 - [x] The app never collects, sends or stores card numbers, CVC or bank details. It is
       play chips only; chips have no cash value and cannot be cashed out.
 
@@ -144,8 +148,10 @@ Open:
         the provider and never touch this server. Grant chips only from a
         signature-verified webhook, once per transaction id. Store only provider ids and
         amounts. Refunds and chargebacks revoke chips. **(me + you)**
-  - [ ] Restore the payment screens (Coin Shop packs, Vault, paid Mega Wheel) and add
-        Mega spin odds where needed. Keep `TEST_PURCHASES_ENABLED` unset. **(me)**
+  - [ ] Connect the payment provider to the kept payment screens, then set
+        `PAYMENTS_ENABLED = true` in `src/lib/features.ts` to bring back the Coin Shop,
+        chip packs, Vault and paid Mega Wheel offers. Add Mega spin odds where needed.
+        Keep `TEST_PURCHASES_ENABLED` unset. **(me)**
 - [ ] **Check the provider and stores** accept play-chip sales in each market. Paid
       random Mega spins count as loot boxes. **(you)**
 - [ ] **Open decisions from 27 Dec:**
@@ -153,7 +159,8 @@ Open:
         first daily Play bots win or ad credits. Keep this, or add a free refill? **(you)**
   - [ ] Vault and Mega Wheel: retire for v1, make earnable later, or bring back with
         payments? **(you)**
-  - [ ] Keep or remove the leftover backend Vault / test-checkout code? **(you)**
+  - [x] Keep the Coin Shop, Vault and test-checkout code in place so purchases can be
+        turned on when payments are ready. **(you — decided 28 Dec)**
 
 ## 4. Adverts and earning money
 
@@ -275,7 +282,6 @@ Open:
 - [ ] v1 payments: stay without paid chips, or build Apple / Google / web payments.
 - [ ] Broke players under 100 chips: keep the wait, or add a free refill.
 - [ ] Vault and Mega Wheel for v1: retire, make earnable, or bring back with payments.
-- [ ] Leftover backend Vault / test-checkout code: keep or remove.
 - [ ] Adverts: real ad network, direct sponsor, or relabel the fictional ads.
 - [ ] Google / Microsoft sign-in: keep off, or turn on (needs keys; iOS then needs Apple sign-in).
 - [ ] Age gate and casino wording: keep 18+, or change for a younger audience.
@@ -284,6 +290,7 @@ Open:
 
 ## 9. Already answered (no action)
 
+- [x] Keep the Coin Shop, Vault and purchase code in place until payments are ready (28 Dec).
 - [x] Google Play Games / App Store sign-in is not required (27 Dec).
 - [x] FreeBuff has no rights over the game (26 Dec).
 - [x] Data is safe to move hosts with SQLite; Postgres is only needed for several servers (27 Dec).

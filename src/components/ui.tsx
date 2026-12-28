@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom';
 import {
   Crown,
   Dices,
+  Gem,
   House,
+  Plus,
   ShoppingBag,
   Sparkles,
   UserRound,
@@ -12,6 +14,7 @@ import {
 import { avatarImage } from '../../shared/catalog';
 import type { LobbyAdConfig, Profile } from '../../shared/types';
 import { useI18n } from '../i18n';
+import { PAYMENTS_ENABLED } from '../lib/features';
 
 /* --------------------------------- Brand --------------------------------- */
 
@@ -171,6 +174,16 @@ const ADS = [
     text: '+20% XP at the Jackpot table',
     color: '#f6cf87'
   },
+  ...(PAYMENTS_ENABLED
+    ? [
+        {
+          icon: Gem,
+          title: 'New in the Vault',
+          text: 'The Diamond Empire board is here',
+          color: '#9fe6ff'
+        }
+      ]
+    : []),
   {
     icon: Users,
     title: 'Bring the crew',
@@ -337,10 +350,13 @@ export function Modal({
 
 export function TopBar({
   profile,
+  onChips,
   onProfile,
   showAvatar = true
 }: {
   profile: Profile;
+  /** Opens the Coin Shop. Only passed while payments are switched on. */
+  onChips?: () => void;
   onProfile: () => void;
   showAvatar?: boolean;
 }) {
@@ -349,13 +365,30 @@ export function TopBar({
     <header className="topbar">
       <BrandMark />
       <div className="topbar-right">
-        <div
-          className="chip-pill"
-          aria-label={t('{chips} chips', { chips: profile.chips.toLocaleString('en-US') })}
-        >
-          <ChipIcon size={18} />
-          <span className="chip-pill-num">{profile.chips.toLocaleString('en-US')}</span>
-        </div>
+        {onChips ? (
+          <button
+            type="button"
+            className="chip-pill"
+            onClick={onChips}
+            aria-label={t('{chips} chips. Open the Coin Shop.', {
+              chips: profile.chips.toLocaleString('en-US')
+            })}
+          >
+            <ChipIcon size={18} />
+            <span className="chip-pill-num">{profile.chips.toLocaleString('en-US')}</span>
+            <span className="chip-pill-plus" aria-hidden="true">
+              <Plus size={13} strokeWidth={2.8} />
+            </span>
+          </button>
+        ) : (
+          <div
+            className="chip-pill"
+            aria-label={t('{chips} chips', { chips: profile.chips.toLocaleString('en-US') })}
+          >
+            <ChipIcon size={18} />
+            <span className="chip-pill-num">{profile.chips.toLocaleString('en-US')}</span>
+          </div>
+        )}
         {showAvatar ? (
           <button
             type="button"

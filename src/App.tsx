@@ -19,6 +19,7 @@ import type {
   RoomState
 } from '../shared/types';
 import { api, clearSavedToken, saveToken, savedToken } from './lib/api';
+import { PAYMENTS_ENABLED } from './lib/features';
 import { syncPush } from './lib/push';
 import { playSound, setSoundEnabled } from './lib/sound';
 import { serverNow, syncServerClock, useCountdown } from './lib/useCountdown';
@@ -142,7 +143,7 @@ export function App() {
   const [connected, setConnected] = useState(false);
   const [onlineCount, setOnlineCount] = useState<number | null>(null);
   const [screen, setScreen] = useState<Screen>('home');
-  const [storeTab, setStoreTab] = useState<StoreTab>('boards');
+  const [storeTab, setStoreTab] = useState<StoreTab>(PAYMENTS_ENABLED ? 'coins' : 'boards');
   const [game, setGame] = useState<GameState | null>(null);
   const [chat, setChat] = useState<ChatMessage[]>([]);
   const [endData, setEndData] = useState<GameEndPayload | null>(null);
@@ -1365,6 +1366,7 @@ export function App() {
           onProfileChange={setProfile}
           onToast={showToast}
           onOpenProfile={() => setScreen('profile')}
+          onOpenWheel={openWheel}
         />
       ) : screen === 'profile' ? (
         <ProfileScreen
@@ -1400,6 +1402,7 @@ export function App() {
           onLocal={handleLocalStart}
           onCreateRoom={handleCreateRoom}
           onJoinRoom={handleJoinRoom}
+          onOpenStore={openStore}
           onOpenProfile={() => setScreen('profile')}
           onToast={showToast}
         />
