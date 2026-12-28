@@ -126,13 +126,16 @@ const dict: Dict = {
   // Real advert copy, used when rewarded adverts are on.
   "Daily ad rewards used. Come back tomorrow.": "Recompensas de anúncios de hoje esgotadas. Volte amanhã.",
   "Free Chips: finish a paid game to earn a credit": "Fichas grátis: termine uma partida paga para ganhar um crédito",
-  "Watch ads for +{chips} chips": "Assista anúncios e ganhe +{chips} fichas",
+  "Watch 2 adverts for +{chips} chips": "Assista a 2 anúncios e ganhe +{chips} fichas",
   "Free Chips: daily ad rewards used": "Fichas grátis: recompensas de anúncios de hoje esgotadas",
   "Starting ad": "Iniciando anúncio",
   "{left} of {total} ad rewards left today.": "Restam {left} de {total} recompensas de anúncios hoje.",
-  "Watch an advert for +{chips} chips · {left} left today": "Assista a um anúncio e ganhe +{chips} fichas · {left} restantes hoje",
-  "Free Chips: watch an advert for {chips} chips": "Fichas grátis: assista a um anúncio e ganhe {chips} fichas",
-  "ADVERT COMPLETE": "ANÚNCIO CONCLUÍDO",
+  "Watch 2 adverts for +{chips} chips · {left} left today": "Assista a 2 anúncios e ganhe +{chips} fichas · {left} restantes hoje",
+  "Free Chips: watch 2 adverts for {chips} chips": "Fichas grátis: assista a 2 anúncios e ganhe {chips} fichas",
+  "ADVERTS COMPLETE": "ANÚNCIOS CONCLUÍDOS",
+  "ADVERT {n} OF {total} COMPLETE": "ANÚNCIO {n} DE {total} CONCLUÍDO",
+  "Watch one more advert to get your reward.": "Assista a mais um anúncio para receber sua recompensa.",
+  "Watch advert {n} of {total}": "Assistir ao anúncio {n} de {total}",
 };
 
 export default dict;

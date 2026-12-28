@@ -141,7 +141,7 @@ const dict: Dict = {
   OUT: 'ÉLIMINÉ',
 
   // Real advert copy, used when rewarded adverts are on.
-  "All free gifts used. Watch ads for one more spin.": "Tous les cadeaux gratuits sont utilisés. Regardez des publicités pour un tour de plus.",
+  "All free gifts used. Watch 2 adverts for one more spin.": "Tous les cadeaux gratuits sont utilisés. Regardez 2 publicités pour un tour de plus.",
 };
 
 export default dict;

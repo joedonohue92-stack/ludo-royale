@@ -104,7 +104,7 @@ export function HomeScreen({
       : daily.adSpinAvailable
         ? t(
             rewardedMode
-              ? 'All free gifts used. Watch ads for one more spin.'
+              ? 'All free gifts used. Watch 2 adverts for one more spin.'
               : 'All free gifts used. Take a bonus break for one more spin.'
           )
         : t('All done for today. Come back tomorrow.');
@@ -425,7 +425,7 @@ export function HomeScreen({
                   >
                     <Tv size={15} aria-hidden="true" />{' '}
                     {rewardedMode
-                      ? t('Watch ads for +{chips} chips', { chips: formatChips(AD_REWARD_CHIPS) })
+                      ? t('Watch 2 adverts for +{chips} chips', { chips: formatChips(AD_REWARD_CHIPS) })
                       : t('Take a bonus break for +{chips} chips', { chips: formatChips(AD_REWARD_CHIPS) })}
                   </button>
                 ) : profile.daily.adClaimsToday < AD_DAILY_LIMIT ? (

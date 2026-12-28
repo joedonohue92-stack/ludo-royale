@@ -143,7 +143,7 @@ const dict: Dict = {
   OUT: 'പുറത്ത്',
 
   // Real advert copy, used when rewarded adverts are on.
-  "All free gifts used. Watch ads for one more spin.": "എല്ലാ സൗജന്യ സമ്മാനങ്ങളും ഉപയോഗിച്ചു. ഒരു സ്പിൻ കൂടി ലഭിക്കാൻ പരസ്യങ്ങൾ കാണുക.",
+  "All free gifts used. Watch 2 adverts for one more spin.": "എല്ലാ സൗജന്യ സമ്മാനങ്ങളും ഉപയോഗിച്ചു. ഒരു സ്പിൻ കൂടി ലഭിക്കാൻ 2 പരസ്യങ്ങൾ കാണുക.",
 };
 
 export default dict;

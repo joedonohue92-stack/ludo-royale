@@ -129,13 +129,16 @@ const dict: Dict = {
   // Real advert copy, used when rewarded adverts are on.
   "Daily ad rewards used. Come back tomorrow.": "இன்றைய விளம்பர வெகுமதிகள் முடிந்தன. நாளை மீண்டும் வாருங்கள்.",
   "Free Chips: finish a paid game to earn a credit": "இலவச சிப்ஸ்: கிரெடிட் பெற ஒரு கட்டண விளையாட்டை முடிக்கவும்",
-  "Watch ads for +{chips} chips": "விளம்பரங்களைப் பார்த்து +{chips} சிப்ஸ் பெறுங்கள்",
+  "Watch 2 adverts for +{chips} chips": "2 விளம்பரங்களைப் பார்த்து +{chips} சிப்ஸ் பெறுங்கள்",
   "Free Chips: daily ad rewards used": "இலவச சிப்ஸ்: இன்றைய விளம்பர வெகுமதிகள் முடிந்தன",
   "Starting ad": "விளம்பரம் தொடங்குகிறது",
   "{left} of {total} ad rewards left today.": "இன்று {total}-இல் {left} விளம்பர வெகுமதிகள் மீதம் உள்ளன.",
-  "Watch an advert for +{chips} chips · {left} left today": "ஒரு விளம்பரம் பார்த்து +{chips} சிப்ஸ் பெறுங்கள் · இன்று {left} மீதம்",
-  "Free Chips: watch an advert for {chips} chips": "இலவச சிப்ஸ்: {chips} சிப்ஸுக்கு ஒரு விளம்பரம் பாருங்கள்",
-  "ADVERT COMPLETE": "விளம்பரம் முடிந்தது",
+  "Watch 2 adverts for +{chips} chips · {left} left today": "2 விளம்பரங்களைப் பார்த்து +{chips} சிப்ஸ் பெறுங்கள் · இன்று {left} மீதம்",
+  "Free Chips: watch 2 adverts for {chips} chips": "இலவச சிப்ஸ்: {chips} சிப்ஸுக்கு 2 விளம்பரங்களைப் பாருங்கள்",
+  "ADVERTS COMPLETE": "விளம்பரங்கள் முடிந்தன",
+  "ADVERT {n} OF {total} COMPLETE": "விளம்பரம் {n}/{total} முடிந்தது",
+  "Watch one more advert to get your reward.": "வெகுமதி பெற மேலும் ஒரு விளம்பரத்தைப் பாருங்கள்.",
+  "Watch advert {n} of {total}": "விளம்பரம் {n}/{total} பாருங்கள்",
 };
 
 export default dict;

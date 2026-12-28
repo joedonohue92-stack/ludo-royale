@@ -127,13 +127,16 @@ const dict: Dict = {
   // Real advert copy, used when rewarded adverts are on.
   "Daily ad rewards used. Come back tomorrow.": "ಇಂದಿನ ಜಾಹೀರಾತು ರಿವಾರ್ಡ್‌ಗಳು ಮುಗಿದಿವೆ. ನಾಳೆ ಮತ್ತೆ ಬನ್ನಿ.",
   "Free Chips: finish a paid game to earn a credit": "ಉಚಿತ ಚಿಪ್ಸ್: ಕ್ರೆಡಿಟ್ ಪಡೆಯಲು ಒಂದು ಪೇಡ್ ಗೇಮ್ ಮುಗಿಸಿ",
-  "Watch ads for +{chips} chips": "ಜಾಹೀರಾತು ನೋಡಿ +{chips} ಚಿಪ್ಸ್ ಪಡೆಯಿರಿ",
+  "Watch 2 adverts for +{chips} chips": "2 ಜಾಹೀರಾತುಗಳನ್ನು ನೋಡಿ +{chips} ಚಿಪ್ಸ್ ಪಡೆಯಿರಿ",
   "Free Chips: daily ad rewards used": "ಉಚಿತ ಚಿಪ್ಸ್: ಇಂದಿನ ಜಾಹೀರಾತು ರಿವಾರ್ಡ್‌ಗಳು ಮುಗಿದಿವೆ",
   "Starting ad": "ಜಾಹೀರಾತು ಪ್ರಾರಂಭವಾಗುತ್ತಿದೆ",
   "{left} of {total} ad rewards left today.": "ಇಂದು ಇನ್ನೂ {left}/{total} ಜಾಹೀರಾತು ರಿವಾರ್ಡ್‌ಗಳು ಬಾಕಿ ಇವೆ.",
-  "Watch an advert for +{chips} chips · {left} left today": "ಒಂದು ಜಾಹೀರಾತು ನೋಡಿ +{chips} ಚಿಪ್ಸ್ ಪಡೆಯಿರಿ · ಇಂದು {left} ಬಾಕಿ",
-  "Free Chips: watch an advert for {chips} chips": "ಉಚಿತ ಚಿಪ್ಸ್: {chips} ಚಿಪ್ಸ್‌ಗಾಗಿ ಒಂದು ಜಾಹೀರಾತು ನೋಡಿ",
-  "ADVERT COMPLETE": "ಜಾಹೀರಾತು ಪೂರ್ಣ",
+  "Watch 2 adverts for +{chips} chips · {left} left today": "2 ಜಾಹೀರಾತುಗಳನ್ನು ನೋಡಿ +{chips} ಚಿಪ್ಸ್ ಪಡೆಯಿರಿ · ಇಂದು {left} ಬಾಕಿ",
+  "Free Chips: watch 2 adverts for {chips} chips": "ಉಚಿತ ಚಿಪ್ಸ್: {chips} ಚಿಪ್ಸ್‌ಗಾಗಿ 2 ಜಾಹೀರಾತುಗಳನ್ನು ನೋಡಿ",
+  "ADVERTS COMPLETE": "ಜಾಹೀರಾತುಗಳು ಪೂರ್ಣ",
+  "ADVERT {n} OF {total} COMPLETE": "ಜಾಹೀರಾತು {n}/{total} ಪೂರ್ಣ",
+  "Watch one more advert to get your reward.": "ರಿವಾರ್ಡ್ ಪಡೆಯಲು ಇನ್ನೊಂದು ಜಾಹೀರಾತನ್ನು ನೋಡಿ.",
+  "Watch advert {n} of {total}": "ಜಾಹೀರಾತು {n}/{total} ನೋಡಿ",
 };
 
 export default dict;

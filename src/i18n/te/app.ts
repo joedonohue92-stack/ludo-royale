@@ -128,13 +128,16 @@ const dict: Dict = {
   // Real advert copy, used when rewarded adverts are on.
   "Daily ad rewards used. Come back tomorrow.": "ఈ రోజు యాడ్ రివార్డ్స్ అయిపోయాయి. రేపు మళ్లీ రండి.",
   "Free Chips: finish a paid game to earn a credit": "ఉచిత చిప్స్: క్రెడిట్ పొందడానికి ఒక పెయిడ్ గేమ్ పూర్తి చేయండి",
-  "Watch ads for +{chips} chips": "యాడ్స్ చూసి +{chips} చిప్స్ పొందండి",
+  "Watch 2 adverts for +{chips} chips": "2 ప్రకటనలు చూసి +{chips} చిప్స్ పొందండి",
   "Free Chips: daily ad rewards used": "ఉచిత చిప్స్: ఈ రోజు యాడ్ రివార్డ్స్ అయిపోయాయి",
   "Starting ad": "యాడ్ ప్రారంభమవుతోంది",
   "{left} of {total} ad rewards left today.": "ఈ రోజు {total} యాడ్ రివార్డ్స్‌లో {left} మిగిలాయి.",
-  "Watch an advert for +{chips} chips · {left} left today": "ఒక ప్రకటన చూసి +{chips} చిప్స్ పొందండి · ఈ రోజు {left} మిగిలాయి",
-  "Free Chips: watch an advert for {chips} chips": "ఉచిత చిప్స్: {chips} చిప్స్ కోసం ఒక ప్రకటన చూడండి",
-  "ADVERT COMPLETE": "ప్రకటన పూర్తయింది",
+  "Watch 2 adverts for +{chips} chips · {left} left today": "2 ప్రకటనలు చూసి +{chips} చిప్స్ పొందండి · ఈ రోజు {left} మిగిలాయి",
+  "Free Chips: watch 2 adverts for {chips} chips": "ఉచిత చిప్స్: {chips} చిప్స్ కోసం 2 ప్రకటనలు చూడండి",
+  "ADVERTS COMPLETE": "ప్రకటనలు పూర్తయ్యాయి",
+  "ADVERT {n} OF {total} COMPLETE": "ప్రకటన {n}/{total} పూర్తయింది",
+  "Watch one more advert to get your reward.": "రివార్డ్ పొందడానికి మరో ప్రకటన చూడండి.",
+  "Watch advert {n} of {total}": "ప్రకటన {n}/{total} చూడండి",
 };
 
 export default dict;

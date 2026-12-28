@@ -5,6 +5,7 @@ import {
   DAILY_LOGIN_REWARDS,
   DAILY_WHEEL_SEGMENTS,
   MEGA_SPIN_PACK,
+  REWARDED_AD_COUNT,
   SPIN_AD_ABOUT_SECONDS,
   SPIN_AD_COUNT,
   formatChips
@@ -53,6 +54,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
   const [spinAd, setSpinAd] = useState<{ sessionId: string; ads: AdSlotInfo[] } | null>(null);
   const [spinAdBusy, setSpinAdBusy] = useState(false);
   const [spinAdWon, setSpinAdWon] = useState<AdMode | null>(null);
+  const [spinNextAd, setSpinNextAd] = useState<{ sessionId: string; watched: number } | null>(null);
   const rainTimer = useRef<number | null>(null);
   const megaPrice = formatLocalPrice(MEGA_SPIN_PACK.priceUsd, savedCurrency());
 
@@ -95,23 +97,41 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
     }
   }, []);
 
-  /** Start the rewarded advert in the same tap: Google needs a direct user action. */
-  const startRewardedSpinAd = () => {
-    setSpinAdBusy(true);
-    setError('');
-    const sessionPromise = api<AdStartResponse>('/api/ads/start', {
-      method: 'POST',
-      body: { purpose: 'spin' }
-    });
-    sessionPromise.catch(() => undefined);
+  /** Free a started session when an advert is dismissed or cannot show. */
+  const cancelPendingSpin = (sessionId?: string, sessionPromise?: Promise<AdStartResponse>) => {
+    if (sessionId) void cancelSpinAd(sessionId);
+    else if (sessionPromise) {
+      void sessionPromise.then((res) => cancelSpinAd(res.sessionId)).catch(() => undefined);
+    }
+  };
+
+  /**
+   * Show one real rewarded advert. Two full adverts are needed for one reward,
+   * and each advert starts from its own tap so Google sees a direct user action.
+   */
+  const showRewardedSpinAd = (
+    step: number,
+    current?: { sessionId: string },
+    start?: Promise<AdStartResponse>
+  ) => {
     runRewardedAd('spin', {
       onViewed: () => {
         void (async () => {
           try {
-            const res = await sessionPromise;
-            if (res.mode !== 'ads') throw new Error(t('No adverts are ready. Please try again.'));
-            await finishSpinAd(res.sessionId, 'ads');
+            let sessionId = current?.sessionId;
+            if (!sessionId) {
+              const res = await start!;
+              if (res.mode !== 'ads') throw new Error(t('No adverts are ready. Please try again.'));
+              sessionId = res.sessionId;
+            }
+            if (step + 1 < REWARDED_AD_COUNT) {
+              setSpinNextAd({ sessionId, watched: step + 1 });
+              return;
+            }
+            await finishSpinAd(sessionId, 'ads');
           } catch (adError) {
+            cancelPendingSpin(current?.sessionId, start);
+            setSpinNextAd(null);
             setSpinAdBusy(false);
             setError(
               adError instanceof Error
@@ -122,16 +142,39 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
         })();
       },
       onDismissed: () => {
-        void sessionPromise.then((res) => cancelSpinAd(res.sessionId)).catch(() => undefined);
+        cancelPendingSpin(current?.sessionId, start);
+        setSpinNextAd(null);
         setSpinAdBusy(false);
         setError(t('The advert did not finish. Watch it to the end to get the reward.'));
       },
       onUnavailable: () => {
-        void sessionPromise.then((res) => cancelSpinAd(res.sessionId)).catch(() => undefined);
+        cancelPendingSpin(current?.sessionId, start);
+        setSpinNextAd(null);
         setSpinAdBusy(false);
         setError(t('No adverts are ready. Please try again.'));
       }
     });
+  };
+
+  /** Start the first rewarded advert in the same tap: Google needs a direct user action. */
+  const startRewardedSpinAd = () => {
+    setSpinAdBusy(true);
+    setError('');
+    setSpinNextAd(null);
+    const sessionPromise = api<AdStartResponse>('/api/ads/start', {
+      method: 'POST',
+      body: { purpose: 'spin' }
+    });
+    sessionPromise.catch(() => undefined);
+    showRewardedSpinAd(0, undefined, sessionPromise);
+  };
+
+  /** The second advert also starts from a tap, as Google requires for rewarded adverts. */
+  const continueRewardedSpinAd = () => {
+    if (!spinNextAd) return;
+    const current = { sessionId: spinNextAd.sessionId };
+    setSpinNextAd(null);
+    showRewardedSpinAd(spinNextAd.watched, current);
   };
 
   const startBonusSpinAd = async () => {
@@ -152,7 +195,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
     }
   };
 
-  /* Extra daily spin advert: one real rewarded advert, or two short house cards. */
+  /* Extra daily spin advert: two real rewarded adverts, or two short house cards. */
   const startSpinAd = () => {
     if (spinAdBusy || spinAd) return;
     if (adCopyMode(getAdsConfig()) === 'ads') startRewardedSpinAd();
@@ -164,7 +207,11 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
       try {
         const res = await api<{ profile: Profile }>('/api/ads/complete', {
           method: 'POST',
-          body: { sessionId, purpose: 'spin' }
+          body: {
+            sessionId,
+            purpose: 'spin',
+            advertsWatched: mode === 'ads' ? REWARDED_AD_COUNT : 0
+          }
         });
         setSpinAd(null);
         setSpinAdBusy(false);
@@ -362,7 +409,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
                       : t('Extra spin earned. It is yours after your free spin.')
                     : daily.adSpinAvailable
                       ? rewardedMode
-                        ? t('Watch a short advert to earn one more spin today.')
+                        ? t('Watch 2 short adverts to earn one more spin today.')
                         : t(
                             'Take {count} short bonus breaks (about {seconds} seconds) to earn one more spin today.',
                             { count: SPIN_AD_COUNT, seconds: SPIN_AD_ABOUT_SECONDS }
@@ -386,7 +433,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
                   disabled={spinAdBusy || Boolean(spinAd)}
                 >
                   <Tv size={14} />{' '}
-                  {spinAdBusy ? t('Starting…') : rewardedMode ? t('Watch an advert') : t('Take a bonus break')}
+                  {spinAdBusy ? t('Starting…') : rewardedMode ? t('Watch 2 adverts') : t('Take a bonus break')}
                 </button>
               ) : (
                 <span className="daily-adspin-done">
@@ -507,6 +554,38 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
         />
       ) : null}
 
+      {spinNextAd ? (
+        <Modal
+          dismissable={false}
+          className="ad-modal"
+          ariaLabel={t('ADVERT {n} OF {total} COMPLETE', {
+            n: spinNextAd.watched,
+            total: REWARDED_AD_COUNT
+          })}
+        >
+          <div className="ad-loading ad-next-ad" role="status">
+            <span className="modal-kicker">
+              {t('ADVERT {n} OF {total} COMPLETE', {
+                n: spinNextAd.watched,
+                total: REWARDED_AD_COUNT
+              })}
+            </span>
+            <h2>{t('Extra daily spin')}</h2>
+            <p>{t('Watch one more advert to get your reward.')}</p>
+            <button
+              type="button"
+              className="btn btn-gold btn-block btn-lg"
+              onClick={continueRewardedSpinAd}
+            >
+              {t('Watch advert {n} of {total}', {
+                n: spinNextAd.watched + 1,
+                total: REWARDED_AD_COUNT
+              })}
+            </button>
+          </div>
+        </Modal>
+      ) : null}
+
       {spinAdWon ? (
         <Modal onClose={() => setSpinAdWon(null)} className="ad-modal" ariaLabel={t('Extra spin ready!')}>
           <div className="checkout-success ad-success">
@@ -519,7 +598,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
               <Check size={28} strokeWidth={3} />
             </span>
             <span className="modal-kicker">
-              {t(spinAdWon === 'ads' ? 'ADVERT COMPLETE' : 'BONUS BREAKS COMPLETE')}
+              {t(spinAdWon === 'ads' ? 'ADVERTS COMPLETE' : 'BONUS BREAKS COMPLETE')}
             </span>
             <h2>{t('Extra spin ready!')}</h2>
             <p className="checkout-success-copy">

@@ -20,6 +20,7 @@ import {
   MAX_TIMEOUTS,
   QUICK_MATCH_PLAYERS,
   QUICK_PHRASES,
+  REWARDED_AD_COUNT,
   SPIN_AD_COUNT,
   SPIN_AD_MAX_SECONDS,
   SPIN_AD_MIN_SECONDS,
@@ -1111,6 +1112,8 @@ function adMessages(mode: AdMode = REWARDED_ADS_ENABLED ? 'ads' : 'bonus'): AdMe
 
 const adSessions = new Map<string, AdSession>();
 const AD_SESSION_GRACE_MS = 3 * 60 * 1000;
+/** Real rewarded advert sessions allow time for two adverts and the tap between them. */
+const AD_REWARDED_SESSION_TTL_MS = 10 * 60 * 1000;
 /** Small allowance for client timer drift, in favour of the player. */
 const AD_EARLY_TOLERANCE_MS = 1500;
 /** Advert lengths in milliseconds. Tests shorten them with these env values. */
@@ -1187,8 +1190,8 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
     return;
   }
   pruneAdSessions(now);
-  // Real rewarded adverts show one advert. House bonus breaks keep their timed cards.
-  const count = mode === 'ads' ? 1 : purpose === 'spin' ? SPIN_AD_COUNT : AD_COUNT;
+  // Real rewarded advert rewards need two full adverts. House bonus breaks keep their timed cards.
+  const count = purpose === 'spin' ? SPIN_AD_COUNT : AD_COUNT;
   const minMs = purpose === 'spin' ? SPIN_AD_MIN_MS : AD_MIN_MS;
   const maxMs = purpose === 'spin' ? SPIN_AD_MAX_MS : AD_MAX_MS;
   const durationsMs =
@@ -1202,7 +1205,7 @@ app.post('/api/ads/start', requireAuth, (req, res) => {
     durationsMs,
     totalMs,
     startedAt: now,
-    expiresAt: now + totalMs + AD_SESSION_GRACE_MS
+    expiresAt: now + (mode === 'ads' ? AD_REWARDED_SESSION_TTL_MS : totalMs + AD_SESSION_GRACE_MS)
   });
   const ads = durationsMs.map((ms, index) => ({ index: index + 1, seconds: ms / 1000 }));
   res.json({
@@ -1231,6 +1234,8 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
   }
   const text = adMessages(session.mode);
   const today = utcDayKey(now);
+  const advertsWatched = Number(req.body?.advertsWatched ?? 0);
+  const watchedAllAdverts = Number.isInteger(advertsWatched) && advertsWatched >= REWARDED_AD_COUNT;
   if (session.purpose === 'spin') {
     if (spinAdRemainingToday(record) <= 0) {
       adSessions.delete(sessionId);
@@ -1240,7 +1245,7 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
       });
       return;
     }
-    if (session.mode === 'bonus' && now - session.startedAt + AD_EARLY_TOLERANCE_MS < session.totalMs) {
+    if (session.mode === 'ads' ? !watchedAllAdverts : now - session.startedAt + AD_EARLY_TOLERANCE_MS < session.totalMs) {
       res.status(400).json({ error: text.incomplete, code: 'ad_incomplete' });
       return;
     }
@@ -1274,7 +1279,12 @@ app.post('/api/ads/complete', requireAuth, (req, res) => {
     res.status(429).json({ error: text.credit, code: 'ad_credit_required' });
     return;
   }
-  if (now - session.startedAt + AD_EARLY_TOLERANCE_MS < session.totalMs) {
+  if (session.mode === 'ads') {
+    if (!watchedAllAdverts) {
+      res.status(400).json({ error: text.incomplete, code: 'ad_incomplete' });
+      return;
+    }
+  } else if (now - session.startedAt + AD_EARLY_TOLERANCE_MS < session.totalMs) {
     res.status(400).json({
       error: 'The bonus breaks did not finish. Keep both open to the end.',
       code: 'ad_incomplete'

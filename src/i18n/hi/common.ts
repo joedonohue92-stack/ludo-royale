@@ -38,7 +38,7 @@ const common: Dict = {
   Off: 'बंद',
 
   // Real advert label, used when rewarded adverts are on.
-  "Watch an advert": "विज्ञापन देखें",
+  "Watch 2 adverts": "2 विज्ञापन देखें",
 };
 
 export default common;

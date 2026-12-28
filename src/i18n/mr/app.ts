@@ -127,13 +127,16 @@ const dict: Dict = {
   // Real advert copy, used when rewarded adverts are on.
   "Daily ad rewards used. Come back tomorrow.": "आजची जाहिरात इनामे संपली. उद्या पुन्हा या.",
   "Free Chips: finish a paid game to earn a credit": "मोफत चिप्स: क्रेडिट मिळवण्यासाठी एक सशुल्क खेळ पूर्ण करा",
-  "Watch ads for +{chips} chips": "जाहिराती पाहून +{chips} चिप्स मिळवा",
+  "Watch 2 adverts for +{chips} chips": "२ जाहिराती पाहून +{chips} चिप्स मिळवा",
   "Free Chips: daily ad rewards used": "मोफत चिप्स: आजची जाहिरात इनामे संपली",
   "Starting ad": "जाहिरात सुरू होत आहे",
   "{left} of {total} ad rewards left today.": "आज {total} पैकी {left} जाहिरात इनामे शिल्लक आहेत.",
-  "Watch an advert for +{chips} chips · {left} left today": "एक जाहिरात पाहून +{chips} चिप्स मिळवा · आज {left} शिल्लक",
-  "Free Chips: watch an advert for {chips} chips": "मोफत चिप्स: {chips} चिप्ससाठी एक जाहिरात पाहा",
-  "ADVERT COMPLETE": "जाहिरात पूर्ण",
+  "Watch 2 adverts for +{chips} chips · {left} left today": "२ जाहिराती पाहून +{chips} चिप्स मिळवा · आज {left} शिल्लक",
+  "Free Chips: watch 2 adverts for {chips} chips": "मोफत चिप्स: {chips} चिप्ससाठी २ जाहिराती पाहा",
+  "ADVERTS COMPLETE": "जाहिराती पूर्ण",
+  "ADVERT {n} OF {total} COMPLETE": "जाहिरात {n}/{total} पूर्ण",
+  "Watch one more advert to get your reward.": "इनाम मिळवण्यासाठी आणखी एक जाहिरात पाहा.",
+  "Watch advert {n} of {total}": "जाहिरात {n}/{total} पाहा",
 };
 
 export default dict;

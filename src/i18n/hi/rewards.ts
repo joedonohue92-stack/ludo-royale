@@ -180,7 +180,7 @@ const rewards: Dict = {
   // Real advert copy, used when rewarded adverts are on.
   "No adverts are ready. Please try again.": "कोई विज्ञापन तैयार नहीं है। फिर से कोशिश करें।",
   "Could not start the adverts. Please try again.": "विज्ञापन शुरू नहीं हो सके। फिर से कोशिश करें।",
-  "Watch a short advert to earn one more spin today.": "आज एक और स्पिन पाने के लिए एक छोटा विज्ञापन देखें।",
+  "Watch 2 short adverts to earn one more spin today.": "आज एक और स्पिन पाने के लिए 2 छोटे विज्ञापन देखें।",
 };
 
 export default rewards;

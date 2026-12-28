@@ -126,13 +126,16 @@ const dict: Dict = {
   // Real advert copy, used when rewarded adverts are on.
   "Daily ad rewards used. Come back tomorrow.": "Recompensas de anuncios de hoy agotadas. Vuelve mañana.",
   "Free Chips: finish a paid game to earn a credit": "Fichas gratis: termina una partida de pago para ganar un crédito",
-  "Watch ads for +{chips} chips": "Mira anuncios por +{chips} fichas",
+  "Watch 2 adverts for +{chips} chips": "Mira 2 anuncios por +{chips} fichas",
   "Free Chips: daily ad rewards used": "Fichas gratis: recompensas de anuncios de hoy agotadas",
   "Starting ad": "Iniciando anuncio",
   "{left} of {total} ad rewards left today.": "Te quedan {left} de {total} recompensas de anuncios hoy.",
-  "Watch an advert for +{chips} chips · {left} left today": "Mira un anuncio por +{chips} fichas · quedan {left} hoy",
-  "Free Chips: watch an advert for {chips} chips": "Fichas gratis: mira un anuncio por {chips} fichas",
-  "ADVERT COMPLETE": "ANUNCIO COMPLETADO",
+  "Watch 2 adverts for +{chips} chips · {left} left today": "Mira 2 anuncios por +{chips} fichas · quedan {left} hoy",
+  "Free Chips: watch 2 adverts for {chips} chips": "Fichas gratis: mira 2 anuncios por {chips} fichas",
+  "ADVERTS COMPLETE": "ANUNCIOS COMPLETADOS",
+  "ADVERT {n} OF {total} COMPLETE": "ANUNCIO {n} DE {total} COMPLETADO",
+  "Watch one more advert to get your reward.": "Mira un anuncio más para recibir tu recompensa.",
+  "Watch advert {n} of {total}": "Ver anuncio {n} de {total}",
 };
 
 export default dict;

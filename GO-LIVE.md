@@ -188,18 +188,21 @@ Done:
 - [x] **Google AdSense is built behind switches (28 Dec).** With
       `ADSENSE_CLIENT_ID` and `ADSENSE_BANNER_SLOT_ID`, both banners show real 320×50
       display adverts. With `ADSENSE_REWARDED_ENABLED=1`, Free Chips and the extra spin
-      use one real opt-in rewarded advert (H5 Games Ad Placement API): the reward is paid
-      only after Google reports the advert was watched to the end; a dismissed or
-      unavailable advert pays nothing. When AdSense rewarded is off, the cards stay as
-      house bonus breaks. All 13 languages have both advert and bonus-break copy.
-      `/ads.txt` is served when AdSense is active; CSP/COOP allow Google ad domains only
-      while AdSense is active; `/api/config` reports `ads`. Privacy Policy and Terms now
-      cover ad-network data, cookies and consent. Typecheck, build, i18n tests and the
-      new server advert test pass. **(me)**
+      use two real opt-in rewarded adverts (H5 Games Ad Placement API): the player taps
+      for each advert, because Google requires a separate opt-in tap for every rewarded
+      advert and blocks a second advert started inside an ad callback. The reward is paid
+      only after both adverts are reported watched to the end; an early close, a skipped
+      second advert or an unavailable advert pays nothing. The app has no skip button;
+      Google's advert window has its own close control, which the app cannot remove.
+      When AdSense rewarded is off, the cards stay as house bonus breaks. All 13 languages
+      have both advert and bonus-break copy. `/ads.txt` is served when AdSense is active;
+      CSP/COOP allow Google ad domains only while AdSense is active; `/api/config`
+      reports `ads`. Privacy Policy and Terms now cover ad-network data, cookies and
+      consent. Typecheck, build, i18n tests and the new server advert test pass. **(me)**
 - [x] "Free Chips" reward: take 2 short house bonus breaks (about 20–30 seconds each),
-      or in real-ad mode watch one rewarded advert, for 100 chips. One claim needs a
+      or in real-ad mode watch two rewarded adverts, for 100 chips. One claim needs a
       credit from a finished paid game. Three claims a day at most. The extra-spin offer
-      gives one extra daily spin (2 house cards, or one rewarded advert in real-ad mode).
+      gives one extra daily spin (2 house cards, or two rewarded adverts in real-ad mode).
 - [x] Economy: 500 starting chips, login calendar, daily wheel, level-up chips, low-chip
       reward button.
 
@@ -219,7 +222,8 @@ Open:
         `ADSENSE_REWARDED_ENABLED=1` in Render. Check `/api/config` shows the `ads`
         values and `/ads.txt` shows your publisher line. **(you)**
 - [ ] **Live-ad check after IDs are set:** test in Chrome and Safari on phones: banner
-      fill, no fill, offline, rewarded completion, early dismiss, no advert available,
+      fill, no fill, offline, the first rewarded advert, the tap between the two adverts,
+      the second rewarded advert, early close on either advert, no advert available,
       all placements and languages. Check the console for CSP-blocked Google domains and
       add any new domain to the allowlist in `server/index.ts`. `ADSENSE_TEST_MODE=1`
       shows Google mock rewarded ads for local checks only. Have the updated Privacy

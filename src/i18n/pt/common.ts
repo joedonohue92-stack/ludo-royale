@@ -38,7 +38,7 @@ const common: Dict = {
   Off: 'Desligado',
 
   // Real advert label, used when rewarded adverts are on.
-  "Watch an advert": "Assistir a um anúncio",
+  "Watch 2 adverts": "Assistir a 2 anúncios",
 };
 
 export default common;

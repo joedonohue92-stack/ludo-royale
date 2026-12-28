@@ -61,7 +61,7 @@ npm run typecheck
 | `LOBBY_AD_ALT` | `Sponsored offer` | Alt text for the sponsor advert image |
 | `ADSENSE_CLIENT_ID` | – | Google AdSense client ID (`ca-pub-` followed by 16 digits); turns on real adverts with the two IDs below |
 | `ADSENSE_BANNER_SLOT_ID` | – | Numeric slot ID of a 320×50 AdSense display ad unit for the lobby and game-table banners |
-| `ADSENSE_REWARDED_ENABLED` | – | Set `1` after Google H5 Games Ads approval; makes Free Chips and extra-spin cards use one real rewarded advert instead of house bonus breaks |
+| `ADSENSE_REWARDED_ENABLED` | – | Set `1` after Google H5 Games Ads approval; makes Free Chips and extra-spin cards use two full real rewarded adverts instead of house bonus breaks |
 | `ADSENSE_TEST_MODE` | – | Set `1` for local checks to show Google's mock rewarded ads; ignored in production |
 | `BACKUP_DIR` | `data/backups` | Where backup files are written |
 | `BACKUP_KEEP` | `14` | Number of recent backups to keep |
@@ -151,7 +151,7 @@ The lobby and the game table each have one 320×50 mobile banner slot. Both slot
 
 The Free Chips and extra-spin reward cards have two modes:
 
-- **Real adverts (AdSense rewarded on):** one opt-in rewarded advert from Google H5 Games Ads. The button says **Watch an advert** and tells the player the reward first. The reward is granted only after Google reports that the advert was watched to the end. A dismissed or unavailable advert pays nothing. All copy uses advert wording in every language.
+- **Real adverts (AdSense rewarded on):** two opt-in rewarded adverts from Google H5 Games Ads. The button says **Watch 2 adverts** and tells the player the reward first. After the first advert, a prompt with a **Watch advert 2 of 2** button starts the second advert. Each advert needs its own tap because Google requires a separate opt-in for every rewarded advert and blocks an advert started inside another advert's callback. The reward is granted only after both adverts are watched to the end. An early close, a skipped second advert or an unavailable advert pays nothing. The app has no skip button; Google's advert window has its own close control, which the app cannot remove. All copy uses advert wording in every language.
 - **House bonus breaks (default without real adverts):** two short house cards, labelled **Bonus break**, show real game features. No advert wording is used.
 
 ### Direct-sold sponsor banner
@@ -171,7 +171,7 @@ The code is ready for Google AdSense, but it stays off until you add your accoun
 3. Apply for H5 Games Ads for the rewarded adverts. This is a separate application and approval is not guaranteed. Set `ADSENSE_REWARDED_ENABLED=1` only after approval. Without it, the reward cards stay as bonus breaks while the banner can still show real display adverts.
 4. Set `ADSENSE_CLIENT_ID`, `ADSENSE_BANNER_SLOT_ID` and (after approval) `ADSENSE_REWARDED_ENABLED=1` in the host environment, then restart or deploy. `GET /api/config` lists the active `ads` values. With AdSense on, `/ads.txt` serves your publisher line automatically.
 5. Set up a Google-certified consent message (CMP) in AdSense for visitors in the EEA, UK and Switzerland before serving ads there. Update the Privacy Policy if your lawyer asks for more.
-6. Test with real adverts on phones: banner fill and no fill, offline, rewarded completion, early dismiss, no advert available, all four placements, and the language picker.
+6. Test with real adverts on phones: banner fill and no fill, offline, the first and second rewarded adverts with the tap between them, early close on either advert, no advert available, all four placements, and the language picker.
 
 How the switch works: with no valid AdSense or sponsor settings, the banner is hidden, the CSP stays strict and `/ads.txt` returns 404. With valid AdSense settings, the ad script loads, the Content-Security-Policy in `server/index.ts` allows Google ad domains, and the privacy page covers ad-network data. Google changes its ad domains over time; if the browser console reports a blocked ad request, add the reported domain to the allowlist and retest. `ADSENSE_TEST_MODE=1` shows Google's mock rewarded ads for local UI checks only; production always ignores it.
 

@@ -1078,7 +1078,7 @@ test('real AdSense adverts switch the rewarded flow, CSP and ads.txt, and cancel
     ).profile;
   };
 
-  // Spin offer: one real rewarded advert, paid as soon as the client reports adViewed.
+  // Spin offer: two full real rewarded adverts, paid only after both are reported watched.
   const spinStart = await post('/api/ads/start', { purpose: 'spin' });
   assert.equal(spinStart.status, 200);
   const spinSession = (await spinStart.json()) as {
@@ -1090,9 +1090,22 @@ test('real AdSense adverts switch the rewarded flow, CSP and ads.txt, and cancel
   assert.equal(spinSession.mode, 'ads');
   assert.deepEqual(spinSession.ads, []);
   assert.equal(spinSession.reward, 0);
-  const spinDone = await post('/api/ads/complete', { sessionId: spinSession.sessionId, purpose: 'spin' });
-  assert.equal(spinDone.status, 200);
+  const spinEarly = await post('/api/ads/complete', {
+    sessionId: spinSession.sessionId,
+    purpose: 'spin',
+    advertsWatched: 1
+  });
+  assert.equal(spinEarly.status, 400);
+  assert.equal(((await spinEarly.json()) as { code: string }).code, 'ad_incomplete');
   let p = await fetchProfile();
+  assert.equal(p.daily.bonusSpins, 0);
+  const spinDone = await post('/api/ads/complete', {
+    sessionId: spinSession.sessionId,
+    purpose: 'spin',
+    advertsWatched: 2
+  });
+  assert.equal(spinDone.status, 200);
+  p = await fetchProfile();
   assert.equal(p.daily.bonusSpins, 1);
   const spinAgain = await post('/api/ads/start', { purpose: 'spin' });
   assert.equal(spinAgain.status, 429);
@@ -1135,7 +1148,18 @@ test('real AdSense adverts switch the rewarded flow, CSP and ads.txt, and cancel
   const chipRetry = await post('/api/ads/start', { purpose: 'chips' });
   assert.equal(chipRetry.status, 200);
   const chipSession = (await chipRetry.json()) as { sessionId: string };
-  const chipDone = await post('/api/ads/complete', { sessionId: chipSession.sessionId, purpose: 'chips' });
+  const chipEarly = await post('/api/ads/complete', {
+    sessionId: chipSession.sessionId,
+    purpose: 'chips',
+    advertsWatched: 1
+  });
+  assert.equal(chipEarly.status, 400);
+  assert.equal(((await chipEarly.json()) as { code: string }).code, 'ad_incomplete');
+  const chipDone = await post('/api/ads/complete', {
+    sessionId: chipSession.sessionId,
+    purpose: 'chips',
+    advertsWatched: 2
+  });
   assert.equal(chipDone.status, 200);
   const chipBody = (await chipDone.json()) as {
     reward: number;

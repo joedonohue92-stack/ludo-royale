@@ -179,7 +179,7 @@ const dict: Dict = {
   // Real advert copy, used when rewarded adverts are on.
   "No adverts are ready. Please try again.": "Aucune publicité n’est prête. Réessayez.",
   "Could not start the adverts. Please try again.": "Impossible de lancer les publicités. Réessayez.",
-  "Watch a short advert to earn one more spin today.": "Regardez une courte publicité pour gagner un tour de plus aujourd’hui.",
+  "Watch 2 short adverts to earn one more spin today.": "Regardez 2 courtes publicités pour gagner un tour de plus aujourd’hui.",
 };
 
 export default dict;

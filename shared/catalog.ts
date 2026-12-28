@@ -217,7 +217,7 @@ export const CHIP_PACKS: ChipPack[] = [
 ];
 
 /**
- * Two full demo ads (20–30 seconds each) pay 100 chips: one Flamingo entry.
+ * Two full bonus-break cards (20–30 seconds each) pay 100 chips: one Flamingo entry.
  * A finished paid game earns one ad credit. A player can claim up to three times a day.
  */
 export const AD_COUNT = 2;
@@ -225,6 +225,8 @@ export const AD_MIN_SECONDS = 20;
 export const AD_MAX_SECONDS = 30;
 export const AD_DAILY_LIMIT = 3;
 export const AD_REWARD_CHIPS = 100;
+/** Real rewarded advert offers need two full adverts for each reward. */
+export const REWARDED_AD_COUNT = 2;
 
 /** Extra daily spin advert: two short ads that take about 20 seconds in all. */
 export const SPIN_AD_COUNT = 2;

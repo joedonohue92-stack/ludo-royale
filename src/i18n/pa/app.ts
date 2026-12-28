@@ -128,13 +128,16 @@ const dict: Dict = {
   // Real advert copy, used when rewarded adverts are on.
   "Daily ad rewards used. Come back tomorrow.": "ਅੱਜ ਦੇ ਇਸ਼ਤਿਹਾਰ ਇਨਾਮ ਵਰਤੇ ਜਾ ਚੁੱਕੇ ਹਨ। ਕੱਲ੍ਹ ਦੁਬਾਰਾ ਆਓ।",
   "Free Chips: finish a paid game to earn a credit": "ਮੁਫ਼ਤ ਚਿਪਸ: ਕ੍ਰੈਡਿਟ ਲੈਣ ਲਈ ਇੱਕ ਪੇਡ ਗੇਮ ਪੂਰੀ ਕਰੋ",
-  "Watch ads for +{chips} chips": "ਇਸ਼ਤਿਹਾਰ ਦੇਖ ਕੇ +{chips} ਚਿਪਸ ਲਓ",
+  "Watch 2 adverts for +{chips} chips": "2 ਇਸ਼ਤਿਹਾਰ ਦੇਖ ਕੇ +{chips} ਚਿਪਸ ਲਓ",
   "Free Chips: daily ad rewards used": "ਮੁਫ਼ਤ ਚਿਪਸ: ਅੱਜ ਦੇ ਇਸ਼ਤਿਹਾਰ ਇਨਾਮ ਵਰਤੇ ਜਾ ਚੁੱਕੇ ਹਨ",
   "Starting ad": "ਇਸ਼ਤਿਹਾਰ ਸ਼ੁਰੂ ਹੋ ਰਿਹਾ ਹੈ",
   "{left} of {total} ad rewards left today.": "ਅੱਜ ਦੇ {total} ਵਿੱਚੋਂ {left} ਇਸ਼ਤਿਹਾਰ ਇਨਾਮ ਬਾਕੀ ਹਨ।",
-  "Watch an advert for +{chips} chips · {left} left today": "ਇੱਕ ਇਸ਼ਤਿਹਾਰ ਦੇਖ ਕੇ +{chips} ਚਿਪਸ ਲਓ · ਅੱਜ {left} ਬਾਕੀ",
-  "Free Chips: watch an advert for {chips} chips": "ਮੁਫ਼ਤ ਚਿਪਸ: {chips} ਚਿਪਸ ਲਈ ਇੱਕ ਇਸ਼ਤਿਹਾਰ ਦੇਖੋ",
-  "ADVERT COMPLETE": "ਇਸ਼ਤਿਹਾਰ ਪੂਰਾ ਹੋਇਆ",
+  "Watch 2 adverts for +{chips} chips · {left} left today": "2 ਇਸ਼ਤਿਹਾਰ ਦੇਖ ਕੇ +{chips} ਚਿਪਸ ਲਓ · ਅੱਜ {left} ਬਾਕੀ",
+  "Free Chips: watch 2 adverts for {chips} chips": "ਮੁਫ਼ਤ ਚਿਪਸ: {chips} ਚਿਪਸ ਲਈ 2 ਇਸ਼ਤਿਹਾਰ ਦੇਖੋ",
+  "ADVERTS COMPLETE": "ਇਸ਼ਤਿਹਾਰ ਪੂਰੇ ਹੋਏ",
+  "ADVERT {n} OF {total} COMPLETE": "ਇਸ਼ਤਿਹਾਰ {n}/{total} ਪੂਰਾ",
+  "Watch one more advert to get your reward.": "ਇਨਾਮ ਲੈਣ ਲਈ ਇੱਕ ਹੋਰ ਇਸ਼ਤਿਹਾਰ ਦੇਖੋ।",
+  "Watch advert {n} of {total}": "ਇਸ਼ਤਿਹਾਰ {n}/{total} ਦੇਖੋ",
 };
 
 export default dict;

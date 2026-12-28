@@ -128,13 +128,16 @@ const dict: Dict = {
   // Real advert copy, used when rewarded adverts are on.
   "Daily ad rewards used. Come back tomorrow.": "ഇന്നത്തെ പരസ്യ ഇനാമങ്ങൾ തീർന്നു. നാളെ വീണ്ടും വരിക.",
   "Free Chips: finish a paid game to earn a credit": "സൗജന്യ ചിപ്സ്: ക്രെഡിറ്റ് നേടാൻ ഒരു പെയ്ഡ് ഗെയിം പൂർത്തിയാക്കുക",
-  "Watch ads for +{chips} chips": "പരസ്യങ്ങൾ കണ്ട് +{chips} ചിപ്സ് നേടുക",
+  "Watch 2 adverts for +{chips} chips": "2 പരസ്യങ്ങൾ കണ്ട് +{chips} ചിപ്സ് നേടുക",
   "Free Chips: daily ad rewards used": "സൗജന്യ ചിപ്സ്: ഇന്നത്തെ പരസ്യ ഇനാമങ്ങൾ തീർന്നു",
   "Starting ad": "പരസ്യം ആരംഭിക്കുന്നു",
   "{left} of {total} ad rewards left today.": "ഇന്ന് {total}-ൽ {left} പരസ്യ ഇനാമങ്ങൾ ബാക്കി.",
-  "Watch an advert for +{chips} chips · {left} left today": "ഒരു പരസ്യം കണ്ട് +{chips} ചിപ്സ് നേടുക · ഇന്ന് {left} ബാക്കി",
-  "Free Chips: watch an advert for {chips} chips": "സൗജന്യ ചിപ്സ്: {chips} ചിപ്സിനായി ഒരു പരസ്യം കാണുക",
-  "ADVERT COMPLETE": "പരസ്യം പൂർത്തിയായി",
+  "Watch 2 adverts for +{chips} chips · {left} left today": "2 പരസ്യങ്ങൾ കണ്ട് +{chips} ചിപ്സ് നേടുക · ഇന്ന് {left} ബാക്കി",
+  "Free Chips: watch 2 adverts for {chips} chips": "സൗജന്യ ചിപ്സ്: {chips} ചിപ്സിനായി 2 പരസ്യങ്ങൾ കാണുക",
+  "ADVERTS COMPLETE": "പരസ്യങ്ങൾ പൂർത്തിയായി",
+  "ADVERT {n} OF {total} COMPLETE": "പരസ്യം {n}/{total} പൂർത്തിയായി",
+  "Watch one more advert to get your reward.": "ഇനാം നേടാൻ ഒരു പരസ്യം കൂടി കാണുക.",
+  "Watch advert {n} of {total}": "പരസ്യം {n}/{total} കാണുക",
 };
 
 export default dict;

@@ -145,7 +145,7 @@ const dict: Dict = {
   OUT: 'बाहेर',
 
   // Real advert copy, used when rewarded adverts are on.
-  "All free gifts used. Watch ads for one more spin.": "सर्व मोफत भेटवस्तू वापरल्या. आणखी एका स्पिनसाठी जाहिराती पाहा.",
+  "All free gifts used. Watch 2 adverts for one more spin.": "सर्व मोफत भेटवस्तू वापरल्या. आणखी एका स्पिनसाठी २ जाहिराती पाहा.",
 };
 
 export default dict;

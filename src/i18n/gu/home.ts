@@ -145,7 +145,7 @@ const dict: Dict = {
   OUT: 'બહાર',
 
   // Real advert copy, used when rewarded adverts are on.
-  "All free gifts used. Watch ads for one more spin.": "બધી મફત ભેટો વપરાઈ ગઈ. એક વધુ સ્પિન માટે જાહેરાતો જુઓ.",
+  "All free gifts used. Watch 2 adverts for one more spin.": "બધી મફત ભેટો વપરાઈ ગઈ. એક વધુ સ્પિન માટે 2 જાહેરાતો જુઓ.",
 };
 
 export default dict;
