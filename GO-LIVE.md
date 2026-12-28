@@ -33,8 +33,36 @@ Open:
 - [ ] **Paid always-on host with a persistent disk.** Upgrade the Render service (or use
       another host), mount the disk at `/data`, set `DATA_DIR=/data`. Until then every
       deploy or restart wipes all players and accounts. **(you)**
-- [ ] **Domain and HTTPS**, then set `APP_URL` (and `ALLOWED_ORIGINS` if the app is opened
-      from another web origin). **(you + me)**
+- [ ] **Own domain and HTTPS.** The app works on the Render address, but a custom
+      domain is recommended before launch and store release. No server data moves: the
+      new domain points to the same Render service and database. **(you + me)**
+  - [ ] Buy a domain from a seller such as Cloudflare or Namecheap. **(you)**
+  - [ ] In Render, open the service, go to **Settings → Custom Domains**, and add the
+        domain. **(you)**
+  - [ ] At the domain seller, add the DNS records Render shows. These settings point
+        the domain to Render. Wait from a few minutes to a few hours for the domain to
+        verify and Render to add HTTPS. **(you)**
+  - [ ] In Render, set `APP_URL` to `https://<your-domain>` in Environment and deploy.
+        This sets email links and sign-in callback links. Add the old origin to
+        `ALLOWED_ORIGINS` only if the app is opened from another web origin. **(you)**
+  - [ ] In GitHub, go to **Settings → Secrets and variables → Actions → Variables** and
+        set `APP_URL` to the new address, so the hourly reminder calls the new domain.
+        **(you)**
+  - [ ] Google / Microsoft sign-in (when turned on): in each console, add
+        `https://<your-domain>/api/auth/google/callback` and
+        `https://<your-domain>/api/auth/microsoft/callback`. Keep the old callback
+        addresses while the old address works. **(you + me)**
+  - [ ] Email (Resend, when turned on): add and verify the new domain at Resend, then
+        set `EMAIL_FROM` to a sender address on it. **(you)**
+  - [ ] AdSense: add the new domain as a new site, check `/ads.txt` on it (the app
+        serves it when `ADSENSE_CLIENT_ID` is set), verify it, and click **Request
+        review**. Update the site address in the consent message and the privacy policy
+        URL (section 5). Keep the old site; do not remove it. The new domain needs its
+        own review, which can take days to a few weeks. **(you)**
+  - [ ] Decide whether the old `onrender.com` address stays on beside the new one. It
+        can keep working; turn it off only when you are ready. Guest accounts and
+        installed apps stay tied to the old address, so move before players arrive.
+        **(you)**
 - [ ] **Backups:** run `npm run backup` on a timer, copy backup files off the server, set
       `BACKUP_KEEP`. **(you)**
 - [ ] **Test a restore once** before launch: `npm run restore -- data/backups/<file>`. **(you + me)**
@@ -42,7 +70,7 @@ Open:
 - [ ] **Set your own push keys:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`,
       so saved push subscriptions survive a host move. **(you)**
 - [ ] **Optional reminder lock:** set `CRON_SECRET` in Render and as a GitHub Actions
-      secret. Set the repository variable `APP_URL` if the site address changes. **(you)**
+      secret. **(you)**
 - [ ] **[later] Postgres + shared Socket.IO adapter (Redis)** before running more than one
       server instance. One server with a disk does not need this.
 
@@ -325,7 +353,8 @@ Open:
 3. Decide v1 payments (recommended: no paid chips) and adverts: connect a direct sponsor
    banner and/or Google AdSense + H5 Games Ads (code ready), or launch without real
    adverts (banner hidden, bonus breaks run).
-4. Paid host with disk, domain, environment variables, support email, backups.
+4. Paid host with disk, own domain (follow the steps in section 1), environment variables,
+   support email, backups.
 5. Email provider (Resend) and DNS records, then send one real verification email and one real reset email.
 6. Native shell, push / in-app purchase scope, TestFlight.
 7. Real-phone tests, legal review, store listing, submit.
