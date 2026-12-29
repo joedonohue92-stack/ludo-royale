@@ -9,7 +9,6 @@ import {
   Copy,
   Crosshair,
   Download,
-  ExternalLink,
   Eye,
   EyeOff,
   FileText,
@@ -1136,8 +1135,8 @@ export function ProfileScreen({
                   {t('This is a play-chips-only game.')}
                 </p>
                 <p>
-                  <a className="legal-page-link" href="/privacy" target="_blank" rel="noopener noreferrer">
-                    {t('Open the full Privacy Policy')} <ExternalLink size={12} />
+                  <a className="legal-page-link" href="/privacy">
+                    {t('Open the full Privacy Policy')}
                   </a>
                 </p>
               </>
@@ -1171,8 +1170,8 @@ export function ProfileScreen({
                   </p>
                 ) : null}
                 <p>
-                  <a className="legal-page-link" href="/terms" target="_blank" rel="noopener noreferrer">
-                    {t('Open the full Terms of Use')} <ExternalLink size={12} />
+                  <a className="legal-page-link" href="/terms">
+                    {t('Open the full Terms of Use')}
                   </a>
                 </p>
               </>
