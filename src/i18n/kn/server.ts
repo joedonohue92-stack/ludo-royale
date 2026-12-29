@@ -107,8 +107,7 @@ const server: Dict = {
   'This item cannot be bought with chips.': 'ಈ ಐಟಂ ಅನ್ನು ಚಿಪ್ಸ್‌ನಿಂದ ಖರೀದಿಸಲಾಗದು.',
   'That item is not in the store.': 'ಆ ಐಟಂ ಅಂಗಡಿಯಲ್ಲಿಲ್ಲ.',
   'That item cannot go in this slot.': 'ಆ ಐಟಂ ಈ ಸ್ಲಾಟ್‌ಗೆ ಹೋಗುವುದಿಲ್ಲ.',
-  'The Vault opens after any chip purchase. Buy a chip pack to unlock it.':
-    'ಯಾವುದೇ ಚಿಪ್ ಖರೀದಿಯ ನಂತರ ವಾಲ್ಟ್ ತೆರೆಯುತ್ತದೆ. ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಚಿಪ್ ಪ್ಯಾಕ್ ಖರೀದಿಸಿ.',
+  'The Lotus Garden opens after any chip purchase. Buy a chip pack to unlock it.':'ಯಾವುದೇ ಚಿಪ್ ಖರೀದಿಯ ನಂತರ ಕಮಲ ಉದ್ಯಾನ ತೆರೆಯುತ್ತದೆ. ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಚಿಪ್ ಪ್ಯಾಕ್ ಖರೀದಿಸಿ.',
   'There are no free seats.': 'ಯಾವುದೇ ಖಾಲಿ ಸೀಟುಗಳಿಲ್ಲ.',
   'You were not in that private game.': 'ನೀವು ಆ ಪ್ರೈವೇಟ್ ಆಟದಲ್ಲಿರಲಿಲ್ಲ.',
   'That private game is no longer open for a rematch.':
@@ -139,7 +138,7 @@ const server: Dict = {
   'You were offline too long and a bot took over your seat.': 'ನೀವು ತುಂಬಾ ಹೊತ್ತು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ ಮತ್ತು ಒಂದು ಬಾಟ್ ನಿಮ್ಮ ಸೀಟನ್ನು ವಹಿಸಿಕೊಂಡಿದೆ.',
   'You left the game. A bot took over your seat.': 'ನೀವು ಆಟವನ್ನು ಬಿಟ್ಟುಬಿಟ್ಟಿರಿ. ಒಂದು ಬಾಟ್ ನಿಮ್ಮ ಸೀಟನ್ನು ವಹಿಸಿಕೊಂಡಿದೆ.',
   'You timed out {count} times and a bot took over your seat.': 'ನಿಮ್ಮ ಟೈಮ್‌ಔಟ್ {count} ಬಾರಿ ಆಯಿತು ಮತ್ತು ಒಂದು ಬಾಟ್ ನಿಮ್ಮ ಸೀಟನ್ನು ವಹಿಸಿಕೊಂಡಿದೆ.',
-  '{message} Your entry stayed in the pot.': '{message} ನಿಮ್ಮ ಎಂಟ್ರಿ ಪಾಟ್‌ನಲ್ಲೇ ಉಳಿಯಿತು.',
+  '{message} Your entry stayed in the prize pool.': '{message} ನಿಮ್ಮ ಎಂಟ್ರಿ ಬಹುಮಾನ ನಿಧಿಯಲ್ಲೇ ಉಳಿಯಿತು.',
   'Reach level {level} to play at the {tier}.': '{tier} ನಲ್ಲಿ ಆಡಲು ಮಟ್ಟ {level} ತಲುಪಿ.',
   'Not enough chips. This emoji costs {cost} chips.': 'ಸಾಕಷ್ಟು ಚಿಪ್ಸ್ ಇಲ್ಲ. ಈ ಎಮೋಜಿಯ ಬೆಲೆ {cost} ಚಿಪ್ಸ್.',
   'This email uses {provider} sign-in. Continue with {provider} instead.': 'ಈ ಇಮೇಲ್ {provider} ಸೈನ್-ಇನ್ ಬಳಸುತ್ತದೆ. ಬದಲಿಗೆ {provider} ಜೊತೆ ಮುಂದುವರಿಸಿ.',

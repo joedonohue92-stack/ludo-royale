@@ -18,6 +18,8 @@ import { Board } from '../components/Board';
 import { CoinShopScreen } from './CoinShopScreen';
 import type { WheelShowMode } from '../components/WheelShow';
 
+const raritySlug = (rarity: string) => rarity.toLowerCase().replace(/\s+/g, '-');
+
 interface StoreScreenProps {
   profile: Profile;
   tab: StoreTab;
@@ -234,7 +236,7 @@ export function StoreScreen({
     }
     if (PAYMENTS_ENABLED && item.vaultOnly && !profile.vaultUnlocked) {
       onTabChange('coins');
-      onToast(t('Buy any chip pack to open the Vault collection.'), 'info');
+      onToast(t('Buy any chip pack to open the Lotus Garden collection.'), 'info');
       return;
     }
     if (item.unlockLevel) {
@@ -287,7 +289,7 @@ export function StoreScreen({
       return (
         <button type="button" className="btn item-action action-vault" onClick={() => handleItemClick(item)}>
           <Gem size={15} />
-          <span>{t('Unlock Vault')}</span>
+          <span>{t('Unlock Lotus Garden')}</span>
         </button>
       );
     }
@@ -334,7 +336,7 @@ export function StoreScreen({
           </div>
           {PAYMENTS_ENABLED ? (
             <span className={`vault-chip ${profile.vaultUnlocked ? 'vault-chip-open' : ''}`}>
-              <Gem size={12} /> {profile.vaultUnlocked ? t('Vault open') : t('Vault locked')}
+              <Gem size={12} /> {profile.vaultUnlocked ? t('Lotus Garden open') : t('Lotus Garden locked')}
             </span>
           ) : null}
         </div>
@@ -382,7 +384,7 @@ export function StoreScreen({
                 return (
                   <article
                     key={item.id}
-                    className={`item-card rarity-${item.rarity.toLowerCase()} ${
+                    className={`item-card rarity-${raritySlug(item.rarity)} ${
                       equipped ? 'item-equipped' : ''
                     } ${lockedLook ? 'item-locked' : ''}`}
                   >
@@ -398,7 +400,7 @@ export function StoreScreen({
                           <Eye size={12} /> {t('Preview')}
                         </span>
                       </button>
-                      <span className={`rarity-tag rarity-tag-${item.rarity.toLowerCase()}`}>{t(item.rarity)}</span>
+                      <span className={`rarity-tag rarity-tag-${raritySlug(item.rarity)}`}>{t(item.rarity)}</span>
                       {PAYMENTS_ENABLED && item.vaultOnly ? (
                         <span className="vault-ribbon">
                           <Gem size={11} /> {t('Limited')}
@@ -421,7 +423,7 @@ export function StoreScreen({
             </div>
             {PAYMENTS_ENABLED && !profile.vaultUnlocked ? (
               <button type="button" className="vault-inline-link" onClick={() => handleVaultTeaser(onTabChange, onToast)}>
-                <Gem size={14} /> {t('How do I open the Vault?')}
+                <Gem size={14} /> {t('How do I open the Lotus Garden?')}
               </button>
             ) : null}
           </div>
@@ -469,7 +471,7 @@ export function StoreScreen({
                           : previewItem.unlockLevel
                             ? t('Unlocks at level {level}', { level: previewItem.unlockLevel })
                             : vaultClosed
-                              ? t('Vault pack needed')
+                              ? t('Lotus Garden pack needed')
                               : t('{chips} chips', { chips: formatChips(previewItem.priceChips) })}
                     </span>
                   </div>
@@ -492,7 +494,7 @@ export function StoreScreen({
                   </button>
                 ) : vaultClosed ? (
                   <button type="button" className="btn btn-gold btn-block btn-lg" onClick={closeThenAct}>
-                    <Gem size={16} /> {t('Unlock the Vault')}
+                    <Gem size={16} /> {t('Unlock the Lotus Garden')}
                   </button>
                 ) : previewItem.unlockLevel ? (
                   <button type="button" className="btn btn-secondary btn-block" disabled>
@@ -580,6 +582,6 @@ export function StoreScreen({
 }
 
 function handleVaultTeaser(onTabChange: (tab: StoreTab) => void, onToast: (text: string, tone?: ToastTone) => void) {
-  onToast(t('The Vault opens after any chip purchase. Vault access cannot be earned by playing.'), 'info');
+  onToast(t('The Lotus Garden opens after any chip purchase. Lotus Garden access cannot be earned by playing.'), 'info');
   onTabChange('coins');
 }

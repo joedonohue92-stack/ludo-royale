@@ -3,28 +3,21 @@ import type { Dict } from '../types';
 /** Catalog names and descriptions, text safety messages and fair-dice errors (Telugu). */
 const dict: Dict = {
   // Tables
-  Flamingo: 'ఫ్లెమింగో',
-  'Lucky 7': 'లక్కీ 7',
-  Jackpot: 'జాక్‌పాట్',
-  'High Roller': 'హై రోలర్',
-  'Royal Flush': 'రాయల్ ఫ్లష్',
-  'Vegas Legend': 'వేగాస్ లెజెండ్',
+  'Lotus bloom': 'కమల పువ్వు',
+  'Lotus': 'కమలం',
+  'High Bloom': 'హై బ్లూమ్',
+  'Thousand Petals': 'వెయ్యి రేకులు',
 
   // Chip packs
-  'Lucky Pair': 'లక్కీ పెయిర్',
-  'A quick top-up for the Flamingo table.': 'ఫ్లెమింగో టేబుల్ కోసం త్వరిత టాప్-అప్.',
-  'Lucky Stack': 'లక్కీ స్టాక్',
+  'Seed': 'విత్తనం',
+  'A quick top-up for the Petal table.': 'రేకు టేబుల్ కోసం త్వరిత టాప్-అప్.',
   'Room for a few big nights.': 'కొన్ని పెద్ద రాత్రులకు సరిపోతుంది.',
-  'Velvet Hand': 'వెల్వెట్ హ్యాండ్',
-  'A warm seat at the Lucky 7 table.': 'లక్కీ 7 టేబుల్‌లో ఒక స్నేహపూర్వక సీటు.',
+  'Chips for Bud and Bloom tables.': 'మొగ్గ మరియు పువ్వు టేబుల్స్ కోసం చిప్స్.',
   Popular: 'పాపులర్',
-  'Gold Rush': 'గోల్డ్ రష్',
-  'Chips for Jackpot and above.': 'జాక్‌పాట్ లేదా అంతకంటే పై టేబుల్స్ కోసం చిప్స్.',
-  'Royal Vault': 'రాయల్ వాల్ట్',
-  'Opens the Vault collection for good.': 'వాల్ట్ కలెక్షన్‌ను శాశ్వతంగా తెరుస్తుంది.',
-  'High-Roller Chest': 'హై-రోలర్ ఛెస్ట్',
+  'Chips for Blue Lotus and above.': 'నీల కమలం లేదా అంతకంటే పై టేబుల్స్ కోసం చిప్స్.',
+  'Opens the Lotus Garden collection for good.': 'కమలవనం కలెక్షన్‌ను శాశ్వతంగా తెరుస్తుంది.',
   'Serious chips for serious style.': 'పెద్ద స్టైల్ కోసం పెద్ద చిప్స్.',
-  'The biggest stack in the house.': 'ఇంటిలోనే అతిపెద్ద స్టాక్.',
+  'The largest chip pack.': 'అతిపెద్ద చిప్ ప్యాక్.',
   'Best value': 'ఉత్తమ విలువ',
   '3 Mega Spins': '3 మెగా స్పిన్స్',
 
@@ -33,21 +26,21 @@ const dict: Dict = {
   Classic: 'క్లాసిక్',
   Rare: 'అరుదైనది',
   Epic: 'ఎపిక్',
-  Vault: 'వాల్ట్',
+  'Lotus Garden': 'కమలవనం',
 
   // Avatars
-  'Lucky Ace': 'లక్కీ ఏస్',
-  'The house table’s favourite host.': 'హౌస్ టేబుల్‌కు ఇష్టమైన హోస్ట్.',
+  'Lucky Petal': 'లక్కీ రేకు',
+  'A lucky charm for the table.': 'టేబుల్ కోసం ఒక అదృష్ట చిహ్నం.',
   'Golden Tycoon': 'గోల్డెన్ టైకూన్',
   'Old money. New tricks.': 'పాత డబ్బు. కొత్త ఎత్తుగడలు.',
   'Never bluffs. Rarely loses.': 'ఎప్పుడూ బ్లఫ్ చేయరు. అరుదుగా ఓడతారు.',
-  'Velvet VIP': 'వెల్వెట్ VIP',
+  'Velvet Lotus': 'వెల్వెట్ కమలం',
   'A level 3 reward for the chosen few.': 'ఎంపిక చేసిన కొందరికి స్థాయి 3 రివార్డ్.',
   'Mr. Lucky': 'మిస్టర్ లక్కీ',
   'Tips his hat at level 5.': 'స్థాయి 5 వద్ద టోపీ తీసి పలకరిస్తారు.',
   'Diamond Duchess': 'డైమండ్ డచెస్',
-  'A Vault-exclusive portrait in ivory and ice.': 'ఐవరీ, ఐస్ రంగుల్లో వాల్ట్ ప్రత్యేక పోర్ట్రెయిట్.',
-  'Roulette Rose': 'రూలెట్ రోజ్',
+  'A Lotus Garden-exclusive portrait in ivory and ice.': 'ఐవరీ, ఐస్ రంగుల్లో కమలవనం ప్రత్యేక పోర్ట్రెయిట్.',
+  'Lotus Rose': 'లోటస్ రోజ్',
   'A lucky rose from Paris.': 'పారిస్ నుంచి వచ్చిన అదృష్ట గులాబీ.',
   'Rani of Hearts': 'రాణి ఆఫ్ హార్ట్స్',
   'A queen of hearts in silk and gold.': 'పట్టు, బంగారంలో హృదయాల రాణి.',
@@ -67,7 +60,7 @@ const dict: Dict = {
   'A smiling charro in gold and red.': 'బంగారం, ఎరుపు రంగుల్లో నవ్వుతున్న అశ్వారోహి.',
 
   // Dice
-  'Casino Ivory': 'క్యాసినో ఐవరీ',
+  'Lotus Ivory': 'లోటస్ ఐవరీ',
   'The classic die every table knows.': 'ప్రతి టేబుల్‌కు తెలిసిన క్లాసిక్ పాచిక.',
   'Ruby Pips': 'రూబీ పిప్స్',
   'Deep red lacquer with warm gold pips.': 'వెచ్చని బంగారు చుక్కలతో ముదురు ఎరుపు లక్కర్.',
@@ -76,12 +69,12 @@ const dict: Dict = {
   'Neon Nights': 'నియాన్ నైట్స్',
   'Level 4 unlock. Electric cyan on midnight.': 'స్థాయి 4లో తెరుచుకుంటుంది. అర్ధరాత్రి నేపథ్యంలో విద్యుత్ సియాన్.',
   'Celestial Roll': 'సెలెస్టియల్ రోల్',
-  'A Vault-exclusive die cut from the night sky.': 'రాత్రి ఆకాశం నుండి చెక్కిన వాల్ట్ ప్రత్యేక పాచిక.',
+  'A Lotus Garden-exclusive die cut from the night sky.': 'రాత్రి ఆకాశం నుండి చెక్కిన కమలవనం ప్రత్యేక పాచిక.',
 
   // Boards
   'Emerald Classic': 'ఎమరాల్డ్ క్లాసిక్',
-  'The house table. Green felt, ivory squares, brass rail and classic pawns.':
-    'హౌస్ టేబుల్. ఆకుపచ్చ ఫెల్ట్, ఐవరీ చతురస్రాలు, ఇత్తడి రైలు, క్లాసిక్ పావులు.',
+  'The classic table. Green felt, ivory squares, brass rail and classic pawns.':
+    'క్లాసిక్ టేబుల్. ఆకుపచ్చ ఫెల్ట్, ఐవరీ చతురస్రాలు, ఇత్తడి రైలు, క్లాసిక్ పావులు.',
   'Royal Velvet': 'రాయల్ వెల్వెట్',
   'Level 2 unlock. A burgundy velvet palace with pink damask squares and chess-style court pieces.':
     'స్థాయి 2లో తెరుచుకుంటుంది. గులాబీ డమాస్క్ చతురస్రాలు, చెస్-శైలి కోర్ట్ ముక్కలతో బర్గండీ వెల్వెట్ భవనం.',
@@ -92,8 +85,8 @@ const dict: Dict = {
   'A neon nightclub table. Electric cyan grid, hot pink glow and glowing orb pieces.':
     'నియాన్ నైట్‌క్లబ్ టేబుల్. విద్యుత్ సియాన్ గ్రిడ్, హాట్ పింక్ కాంతి, మెరిసే ఆర్బ్ ముక్కలు.',
   'Diamond Empire': 'డైమండ్ ఎంపైర్',
-  'Vault-exclusive. An icy crystal palace of glacier blue, pearl and amethyst with crystal shard pieces.':
-    'వాల్ట్ ప్రత్యేకం. గ్లేసియర్ బ్లూ, ముత్యం, అమెథిస్ట్ రంగుల్లో మంచు స్ఫటిక భవనం, స్ఫటిక శకలం ముక్కలతో.',
+  'Lotus Garden-exclusive. An icy crystal palace of glacier blue, pearl and amethyst with crystal shard pieces.':
+    'కమలవనం ప్రత్యేకం. గ్లేసియర్ బ్లూ, ముత్యం, అమెథిస్ట్ రంగుల్లో మంచు స్ఫటిక భవనం, స్ఫటిక శకలం ముక్కలతో.',
 
   // Table emoji labels
   Laugh: 'నవ్వు',
@@ -109,7 +102,7 @@ const dict: Dict = {
   'Roll it': 'రోల్ చేయండి',
   'Wild card': 'వైల్డ్ కార్డ్',
   'Big win': 'పెద్ద గెలుపు',
-  'High roller': 'హై రోలర్',
+  'Top bloom': 'ఉత్తమ పువ్వు',
   Diamond: 'డైమండ్',
   Cheers: 'చీర్స్',
   Party: 'పార్టీ',

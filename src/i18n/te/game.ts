@@ -58,7 +58,7 @@ const dict: Dict = {
   'Leave game': 'ఆట నుండి బయటకు',
   'Ludo Table': 'లూడో టేబుల్',
   'Private game · Free · No rewards': 'ప్రైవేట్ గేమ్ · ఉచితం · రివార్డ్‌లు లేవు',
-  'Pot {pot} · Entry {entry}': 'పాట్ {pot} · ఎంట్రీ {entry}',
+  'Prize {prize} · Entry {entry}': 'బహుమతి {prize} · ఎంట్రీ {entry}',
   'Turn sound off': 'శబ్దం ఆఫ్ చేయండి',
   'Turn sound on': 'శబ్దం ఆన్ చేయండి',
   'Dice fairness': 'పాచికల న్యాయత్వం',
@@ -97,8 +97,8 @@ const dict: Dict = {
     'మీరు ఇప్పటికే మీ నాలుగు గుట్లను ఇంటికి చేర్చారు. మీకు మొదటి స్థానం ఉంటుంది, ఆట ముగిసినప్పుడు బహుమతి ఇవ్వబడుతుంది.',
   'A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.':
     'ఒక బాట్ మీ వంతులు పూర్తి చేస్తుంది. ప్రైవేట్ ఆటలు ఉచితం కాబట్టి మీ చిప్స్, XP, గణాంకాలు మారవు.',
-  'Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
-    'మీ ఎంట్రీ ఫీజు పాట్‌లో ఉండిపోతుంది. బాట్ మీ వంతులు పూర్తి చేస్తుంది, ఇది ఓటమిగా లెక్కించబడుతుంది, మీకు గెలుపు డబ్బు లేదా XP రాదు.',
+  'Your entry fee stays in the prize pool. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
+    'మీ ఎంట్రీ ఫీజు బహుమతి నిధిలో ఉండిపోతుంది. బాట్ మీ వంతులు పూర్తి చేస్తుంది, ఇది ఓటమిగా లెక్కించబడుతుంది, మీకు గెలుపు డబ్బు లేదా XP రాదు.',
   Stay: 'ఉండండి',
   'Leave table': 'టేబుల్ నుండి బయటకు',
   'Forfeit & leave': 'వదిలి బయటకు వెళ్లండి',
@@ -160,14 +160,14 @@ const dict: Dict = {
   '{name} took first place.': '{name} మొదటి స్థానం సాధించారు.',
   'The winner': 'విజేత',
   'Private game · Free play · No rewards': 'ప్రైవేట్ గేమ్ · ఉచిత ఆట · రివార్డ్‌లు లేవు',
-  'Entry {entry} · Pot {pot}': 'ఎంట్రీ {entry} · పాట్ {pot}',
+  'Entry {entry} · Prize {prize}': 'ఎంట్రీ {entry} · బహుమతి {prize}',
   'Private games are free play. No chips or XP change hands. Play again brings this table back to a free room.':
     'ప్రైవేట్ ఆటలు ఉచితం. చిప్స్ లేదా XP మారవు. మళ్లీ ఆడండి ఈ టేబుల్‌ను ఉచిత రూమ్‌గా తిరిగి తెస్తుంది.',
   CHIPS: 'చిప్స్',
   'Balance {balance}': 'బ్యాలెన్స్ {balance}',
   'XP EARNED': 'సంపాదించిన XP',
   'Second place: your {amount} chip entry is back.': 'రెండో స్థానం: మీ {amount} చిప్స్ ఎంట్రీ తిరిగి వచ్చింది.',
-  'The winner takes the rest of the pot.': 'మిగిలిన పాట్‌ను విజేత తీసుకుంటారు.',
+  'The winner takes the rest of the prize pool.': 'మిగిలిన బహుమతి నిధిని విజేత తీసుకుంటారు.',
   'Level up! You reached level {level}.': 'లెవెల్ అప్! మీరు లెవెల్ {level} కి చేరారు.',
   '+{amount} chips bonus.': '+{amount} చిప్స్ బోనస్.',
   'New unlocks: {names}.': 'కొత్త అన్‌లాక్‌లు: {names}.',

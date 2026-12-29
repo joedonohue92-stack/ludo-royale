@@ -6,7 +6,7 @@ import '@fontsource/nunito-sans/600.css';
 import '@fontsource/nunito-sans/700.css';
 import '@fontsource/nunito-sans/800.css';
 import './index.css';
-import './vegas.css';
+import './lotus.css';
 import { App } from './App';
 import { ensureLang, getLang } from './i18n';
 import { TOKEN_STORAGE_KEY } from './lib/api';

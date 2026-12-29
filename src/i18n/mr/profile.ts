@@ -16,10 +16,10 @@ const dict: Dict = {
     '6, कॅप्चर किंवा गोटी घरी पोहोचल्यास आणखी एक फेक मिळते. सलग तीन 6 आले तर वारी पुढे जाते.',
   'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
     'तुम्हाला फासा टाकण्यासाठी 10 सेकंद आणि चाल निवडण्यासाठी 10 सेकंद मिळतात. वेळ संपल्यास खेळ तुमच्यावतीने चाल करतो. {max} टाइमआउटनंतर, पुढच्या टाइमआउटने तुम्ही खेळाबाहेर होता आणि बॉट तुमची जागा घेतो. पास अँड प्ले आणि जिथे एकच माणूस व बॉट असतात तिथे पाळीचा टाइमर नसतो.',
-  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
-    'तुमचे कनेक्शन तुटल्यास, ऑटो-प्ले तुमच्या वाऱ्या खेळतो आणि तुम्ही परत सामील होण्यासाठी सुमारे 90 सेकंद तुमची जागा राखून ठेवली जाते. वेळेत परत न आल्यास, बॉट तुमची जागा घेतो आणि तुमची एंट्री पॉटमध्येच राहते.',
-  'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':
-    'सर्व चार गोट्या पहिल्या घरी पोहोचवणारा खेळाडू पहिले स्थान आणि पॉट जिंकतो. दुसरा खेळाडू पूर्ण करेपर्यंत खेळ चालू राहतो; दुसऱ्या स्थानावरच्या खेळाडूला त्याची एंट्री फी परत मिळते.',
+  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the prize pool.':
+    'तुमचे कनेक्शन तुटल्यास, ऑटो-प्ले तुमच्या वाऱ्या खेळतो आणि तुम्ही परत सामील होण्यासाठी सुमारे 90 सेकंद तुमची जागा राखून ठेवली जाते. वेळेत परत न आल्यास, बॉट तुमची जागा घेतो आणि तुमची एंट्री बक्षीस निधीतच राहते.',
+  'The first player to bring all four tokens home takes first place and the prize. Play goes on until a second player finishes; second place gets their entry fee back.':
+    'सर्व चार गोट्या पहिल्या घरी पोहोचवणारा खेळाडू पहिले स्थान आणि बक्षीस जिंकतो. दुसरा खेळाडू पूर्ण करेपर्यंत खेळ चालू राहतो; दुसऱ्या स्थानावरच्या खेळाडूला त्याची एंट्री फी परत मिळते.',
 
   '{name} removed from friends.': 'मित्रांमधून {name} ला काढले.',
   'Could not remove friend.': 'मित्र काढता आला नाही.',
@@ -172,10 +172,10 @@ const dict: Dict = {
   'This is a play-chips-only game.':
     'हे फक्त खेळाच्या चिप्सचा खेळ आहे.',
   'Open the full Privacy Policy': 'संपूर्ण गोपनीयता धोरण उघडा',
-  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Lotus हा मोफत, फक्त खेळाच्या चिप्सचा खेळ आहे. चिप्स, कॉस्मेटिक वस्तू आणि व्हॉल्ट आयटम यांना रोख मूल्य नाही आणि ते पैशात बदलता येत नाहीत. तुम्ही पाहुणे म्हणून खेळू शकता किंवा तुमची प्रगती ठेवण्यासाठी ईमेल, Google साइन-इन किंवा Microsoft साइन-इन जोडू शकता.',
-  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
-    'निष्पक्ष खेळा. बॉट, स्क्रिप्ट, टेबलचा गैरफायदा घेण्यासाठी एकापेक्षा जास्त खाती किंवा अपमानकारक चॅट वापरू नका. नियम मोडणाऱ्या खेळाडूंना आम्ही काढून टाकू शकतो. टाइमआउट आणि कनेक्शन तुटणे खेळाच्या नियमांतर्गत येते: वारंवार टाइमआउट झाल्यावर किंवा पुन्हा कनेक्ट होण्याची मुदत संपल्यावर, बॉट जागा पूर्ण करतो आणि एंट्री पॉटमध्येच राहते.',
+  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Lotus Garden items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Lotus हा मोफत, फक्त खेळाच्या चिप्सचा खेळ आहे. चिप्स, कॉस्मेटिक वस्तू आणि कमळवाटिका आयटम यांना रोख मूल्य नाही आणि ते पैशात बदलता येत नाहीत. तुम्ही पाहुणे म्हणून खेळू शकता किंवा तुमची प्रगती ठेवण्यासाठी ईमेल, Google साइन-इन किंवा Microsoft साइन-इन जोडू शकता.',
+  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the prize pool.':
+    'निष्पक्ष खेळा. बॉट, स्क्रिप्ट, टेबलचा गैरफायदा घेण्यासाठी एकापेक्षा जास्त खाती किंवा अपमानकारक चॅट वापरू नका. नियम मोडणाऱ्या खेळाडूंना आम्ही काढून टाकू शकतो. टाइमआउट आणि कनेक्शन तुटणे खेळाच्या नियमांतर्गत येते: वारंवार टाइमआउट झाल्यावर किंवा पुन्हा कनेक्ट होण्याची मुदत संपल्यावर, बॉट जागा पूर्ण करतो आणि एंट्री बक्षीस निधीतच राहते.',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
     'फास्याच्या फेकी साठवलेल्या सर्व्हर सीड आणि सार्वजनिक क्लायंट सीडवर आधारित असतात. तुम्ही मागील प्रत्येक फेक फास्याची निष्पक्षता मध्ये पडताळू शकता. हा खेळ जसाच्या तसा दिला आहे; अखंड सेवा किंवा कोणत्याही विशिष्ट निकालाची हमी नाही.',
   'Chip pack prices and the payment method are shown before you pay. Purchases of chips and cosmetics are final, except where the law requires a refund. Cosmetics have no cash value.':

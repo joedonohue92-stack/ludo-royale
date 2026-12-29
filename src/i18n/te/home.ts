@@ -22,7 +22,7 @@ const dict: Dict = {
   'Spin the wheel': 'చక్రం తిప్పండి',
   'Spin the Mega Wheel · {count} left': 'మెగా వీల్ తిప్పండి · {count} మిగిలాయి',
   'Pick a table': 'టేబుల్ ఎంచుకోండి',
-  '1st takes the pot · 2nd gets entry back': 'మొదటి వారికి పాట్ · రెండో వారికి ఎంట్రీ వాపసు',
+  '1st takes the prize · 2nd gets entry back': 'మొదటి వారికి బహుమతి · రెండో వారికి ఎంట్రీ వాపసు',
   'Table tiers': 'టేబుల్ స్థాయులు',
   '{table}, {chips} chips to enter': '{table}, ప్రవేశానికి {chips} చిప్స్',
   '{table}, {chips} chips to enter, locked until level {level}':
@@ -33,7 +33,7 @@ const dict: Dict = {
   '{chips} chips': '{chips} చిప్స్',
   'Only real player entries add chips. Bots play for fun.':
     'నిజమైన ఆటగాళ్ల ఎంట్రీలు మాత్రమే చిప్స్ జోడిస్తాయి. బాట్స్ వినోదం కోసం ఆడతాయి.',
-  'Pot up to {amount}': '{amount} వరకు పాట్',
+  'Prize up to {amount}': '{amount} వరకు బహుమతి',
   'Quick Match': 'క్విక్ మ్యాచ్',
   'Needs 2+ players · bots fill spare seats': '2+ ఆటగాళ్లు కావాలి · ఖాళీ సీట్లను బాట్స్ భర్తీ చేస్తాయి',
   'Play bots': 'బాట్స్‌తో ఆడండి',
@@ -72,8 +72,8 @@ const dict: Dict = {
   '{item} portrait': '{item} పోర్ట్రెయిట్',
   '{item} equipped.': '{item} పెట్టుకున్నారు.',
   '{item} is yours and equipped.': '{item} ఇప్పుడు మీదే, పెట్టుకున్నారు.',
-  'Buy any chip pack to open the Vault collection.':
-    'వాల్ట్ కలెక్షన్ తెరవడానికి ఏదైనా చిప్ ప్యాక్ కొనండి.',
+  'Buy any chip pack to open the Lotus Garden collection.':
+    'కమలవనం కలెక్షన్ తెరవడానికి ఏదైనా చిప్ ప్యాక్ కొనండి.',
   'Reach level {level} to unlock {item}.': '{item} తెరవడానికి స్థాయి {level} చేరుకోండి.',
   'Not enough chips.': 'చిప్స్ సరిపోవు.',
   'Not enough chips. Pick a chip pack to top up your stack.':
@@ -81,26 +81,26 @@ const dict: Dict = {
   Equipped: 'పెట్టుకున్నారు',
   'Working…': 'జరుగుతోంది…',
   Equip: 'పెట్టుకోండి',
-  'Unlock Vault': 'వాల్ట్ తెరవండి',
+  'Unlock Lotus Garden': 'కమలవనం తెరవండి',
   'THE BOUTIQUE': 'బొటీక్',
   'Style your table.': 'మీ టేబుల్‌కు స్టైల్ ఇవ్వండి.',
-  'Vault open': 'వాల్ట్ తెరిచి ఉంది',
-  'Vault locked': 'వాల్ట్ లాక్‌గా ఉంది',
+  'Lotus Garden open': 'కమలవనం తెరిచి ఉంది',
+  'Lotus Garden locked': 'కమలవనం లాక్‌గా ఉంది',
   'Shop sections': 'షాప్ విభాగాలు',
   'Preview {item} in full': '{item} పూర్తిగా చూడండి',
   Preview: 'ప్రివ్యూ',
   Limited: 'పరిమితం',
-  'How do I open the Vault?': 'వాల్ట్ ఎలా తెరవాలి?',
+  'How do I open the Lotus Garden?': 'కమలవనం ఎలా తెరవాలి?',
   'Close preview': 'ప్రివ్యూ మూసివేయండి',
   'FULL PREVIEW': 'పూర్తి ప్రివ్యూ',
   Board: 'బోర్డ్',
   Avatar: 'అవతార్',
   Status: 'స్థితి',
   Owned: 'మీ వద్ద ఉంది',
-  'Vault pack needed': 'వాల్ట్ ప్యాక్ కావాలి',
+  'Lotus Garden pack needed': 'కమలవనం ప్యాక్ కావాలి',
   'Your balance': 'మీ బ్యాలెన్స్',
   'Equip now': 'ఇప్పుడే పెట్టుకోండి',
-  'Unlock the Vault': 'వాల్ట్ తెరవండి',
+  'Unlock the Lotus Garden': 'కమలవనం తెరవండి',
   'Reach level {level} to unlock': 'తెరవడానికి స్థాయి {level} చేరుకోండి',
   'Unlock for {chips} chips': '{chips} చిప్స్‌తో తెరవండి',
   'Back to shop': 'షాప్‌కు తిరిగి వెళ్లండి',
@@ -109,11 +109,11 @@ const dict: Dict = {
   'Balance after': 'తర్వాత బ్యాలెన్స్',
   'Unlocking…': 'తెరుస్తున్నాం…',
   'Not now': 'ఇప్పుడు కాదు',
-  'The Vault opens after any chip purchase. Vault access cannot be earned by playing.':
-    'ఏదైనా చిప్ కొనుగోలు తర్వాత వాల్ట్ తెరుచుకుంటుంది. ఆడి వాల్ట్ యాక్సెస్ సంపాదించలేరు.',
-  'Four real players. Winner takes the pot. Second place gets their entry back.':
-    'నలుగురు నిజమైన ఆటగాళ్లు. విజేత పాట్ మొత్తం తీసుకుంటారు. రెండో స్థానం వారికి ఎంట్రీ తిరిగి ఇస్తారు.',
-  'Pot {amount}': 'పాట్ {amount}',
+  'The Lotus Garden opens after any chip purchase. Lotus Garden access cannot be earned by playing.':
+    'ఏదైనా చిప్ కొనుగోలు తర్వాత కమలవనం తెరుచుకుంటుంది. ఆడి కమలవనం యాక్సెస్ సంపాదించలేరు.',
+  'Four real players. Winner takes the prize. Second place gets their entry back.':
+    'నలుగురు నిజమైన ఆటగాళ్లు. విజేత బహుమతి తీసుకుంటారు. రెండో స్థానం వారికి ఎంట్రీ తిరిగి ఇస్తారు.',
+  'Prize {amount}': 'బహుమతి {amount}',
   'Needs 4 players · no bots': '4 ఆటగాళ్లు కావాలి · బాట్స్ లేవు',
   'Pass and play on this phone': 'ఈ ఫోన్‌లోనే పాస్ అండ్ ప్లే',
   'Vs bots is free: your first win today pays {chips} chips.':

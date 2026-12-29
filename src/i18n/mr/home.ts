@@ -22,7 +22,7 @@ const dict: Dict = {
   'Spin the wheel': 'चाक फिरवा',
   'Spin the Mega Wheel · {count} left': 'मेगा व्हील फिरवा · {count} शिल्लक',
   'Pick a table': 'टेबल निवडा',
-  '1st takes the pot · 2nd gets entry back': 'पहिल्याला पॉट · दुसऱ्याला एंट्री परत',
+  '1st takes the prize · 2nd gets entry back': 'पहिल्याला बक्षीस · दुसऱ्याला एंट्री परत',
   'Table tiers': 'टेबल श्रेणी',
   '{table}, {chips} chips to enter': '{table}, प्रवेशासाठी {chips} चिप्स',
   '{table}, {chips} chips to enter, locked until level {level}':
@@ -33,7 +33,7 @@ const dict: Dict = {
   '{chips} chips': '{chips} चिप्स',
   'Only real player entries add chips. Bots play for fun.':
     'फक्त खऱ्या खेळाडूंच्या एंट्रीतून चिप्स जमा होतात. बॉट मजेसाठी खेळतात.',
-  'Pot up to {amount}': '{amount} पर्यंत पॉट',
+  'Prize up to {amount}': '{amount} पर्यंत बक्षीस',
   'Quick Match': 'क्विक मॅच',
   'Needs 2+ players · bots fill spare seats': '२+ खेळाडू लागतात · रिक्त जागा बॉट भरतात',
   'Play bots': 'बॉटसोबत खेळा',
@@ -72,8 +72,8 @@ const dict: Dict = {
   '{item} portrait': '{item} व्यक्तिचित्र',
   '{item} equipped.': '{item} लावले.',
   '{item} is yours and equipped.': '{item} आता तुमचे झाले आणि लावले आहे.',
-  'Buy any chip pack to open the Vault collection.':
-    'व्हॉल्ट कलेक्शन उघडण्यासाठी कोणताही चिप पॅक खरेदी करा.',
+  'Buy any chip pack to open the Lotus Garden collection.':
+    'कमळवाटिका कलेक्शन उघडण्यासाठी कोणताही चिप पॅक खरेदी करा.',
   'Reach level {level} to unlock {item}.': '{item} अनलॉक करण्यासाठी स्तर {level} गाठा.',
   'Not enough chips.': 'पुरेशी चिप्स नाहीत.',
   'Not enough chips. Pick a chip pack to top up your stack.':
@@ -81,26 +81,26 @@ const dict: Dict = {
   Equipped: 'लावलेले',
   'Working…': 'प्रक्रिया सुरू आहे…',
   Equip: 'लावा',
-  'Unlock Vault': 'व्हॉल्ट उघडा',
+  'Unlock Lotus Garden': 'कमळवाटिका उघडा',
   'THE BOUTIQUE': 'बुटीक',
   'Style your table.': 'तुमच्या टेबलला स्टाइल द्या.',
-  'Vault open': 'व्हॉल्ट उघडे',
-  'Vault locked': 'व्हॉल्ट बंद',
+  'Lotus Garden open': 'कमळवाटिका उघडी आहे',
+  'Lotus Garden locked': 'कमळवाटिका बंद आहे',
   'Shop sections': 'दुकान विभाग',
   'Preview {item} in full': '{item} मोठ्याने पाहा',
   Preview: 'पूर्वावलोकन',
   Limited: 'मर्यादित',
-  'How do I open the Vault?': 'व्हॉल्ट कसा उघडायचा?',
+  'How do I open the Lotus Garden?': 'कमळवाटिका कशी उघडायची?',
   'Close preview': 'पूर्वावलोकन बंद करा',
   'FULL PREVIEW': 'संपूर्ण पूर्वावलोकन',
   Board: 'बोर्ड',
   Avatar: 'अवतार',
   Status: 'स्थिती',
   Owned: 'तुमच्याकडे आहे',
-  'Vault pack needed': 'व्हॉल्ट पॅक लागतो',
+  'Lotus Garden pack needed': 'कमळवाटिका पॅक लागतो',
   'Your balance': 'तुमची शिल्लक',
   'Equip now': 'आता लावा',
-  'Unlock the Vault': 'व्हॉल्ट उघडा',
+  'Unlock the Lotus Garden': 'कमळवाटिका उघडा',
   'Reach level {level} to unlock': 'अनलॉक करण्यासाठी स्तर {level} गाठा',
   'Unlock for {chips} chips': '{chips} चिप्समध्ये अनलॉक करा',
   'Back to shop': 'दुकानात परत',
@@ -109,11 +109,11 @@ const dict: Dict = {
   'Balance after': 'नंतरची शिल्लक',
   'Unlocking…': 'अनलॉक होत आहे…',
   'Not now': 'आता नाही',
-  'The Vault opens after any chip purchase. Vault access cannot be earned by playing.':
-    'कोणतीही चिप खरेदी केल्यावर व्हॉल्ट उघडतो. खेळून व्हॉल्टचा प्रवेश मिळत नाही.',
-  'Four real players. Winner takes the pot. Second place gets their entry back.':
-    'चार खरे खेळाडू. विजेता पॉट घेतो. दुसऱ्या स्थानाला एंट्री परत मिळते.',
-  'Pot {amount}': 'पॉट {amount}',
+  'The Lotus Garden opens after any chip purchase. Lotus Garden access cannot be earned by playing.':
+    'कोणतीही चिप खरेदी केल्यावर कमळवाटिका उघडते. खेळून कमळवाटिकेचा प्रवेश मिळत नाही.',
+  'Four real players. Winner takes the prize. Second place gets their entry back.':
+    'चार खरे खेळाडू. विजेता बक्षीस घेतो. दुसऱ्या स्थानाला एंट्री परत मिळते.',
+  'Prize {amount}': 'बक्षीस {amount}',
   'Needs 4 players · no bots': '४ खेळाडू लागतात · बॉट नाहीत',
   'Pass and play on this phone': 'याच फोनवर पाळीपाळीने खेळा',
   'Vs bots is free: your first win today pays {chips} chips.':

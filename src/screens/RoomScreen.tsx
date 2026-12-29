@@ -191,7 +191,7 @@ export function RoomScreen({
           </p>
         </section>
 
-        <div className="room-stakes-row">
+        <div className="room-prize-row">
           <div className="room-stat">
             <small>{t('ENTRY')}</small>
             <strong>{t('Free')}</strong>

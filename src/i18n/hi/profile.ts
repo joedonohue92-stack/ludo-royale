@@ -16,10 +16,10 @@ const dict: Dict = {
     '6, किसी गोटी को काटना, या घर पहुँचने पर एक और बारी मिलती है। लगातार तीन 6 आने पर बारी अगले खिलाड़ी को मिलती है।',
   'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
     'आपको पासा फेंकने के लिए 10 सेकंड और चाल चुनने के लिए 10 सेकंड मिलते हैं। समय खत्म होने पर खेल आपके लिए कदम उठाता है। {max} बार समय खत्म होने के बाद, अगली बार आपको खेल से हटा दिया जाता है और एक बॉट आपकी जगह लेता है। पास एंड प्ले और जिन मेज़ों पर एक ही इंसान और बॉट हों, वहाँ बारी का कोई टाइमर नहीं होता।',
-  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
-    'अगर आपका कनेक्शन टूट जाए, तो ऑटो-प्ले आपकी बारियाँ निभाता है और आपकी सीट लगभग 90 सेकंड तक सुरक्षित रहती है ताकि आप लौट सकें। समय पर वापस न आने पर एक बॉट आपकी सीट ले लेता है और आपकी एंट्री पॉट में रहती है।',
-  'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':
-    'जो खिलाड़ी सबसे पहले अपनी चारों गोटियाँ घर पहुँचाता है, वह पहला स्थान और पॉट जीतता है। खेल तब तक चलता है जब तक दूसरा खिलाड़ी भी पूरा न कर ले; दूसरे स्थान वाले को उसकी एंट्री फ़ीस वापस मिलती है।',
+  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the prize pool.':
+    'अगर आपका कनेक्शन टूट जाए, तो ऑटो-प्ले आपकी बारियाँ निभाता है और आपकी सीट लगभग 90 सेकंड तक सुरक्षित रहती है ताकि आप लौट सकें। समय पर वापस न आने पर एक बॉट आपकी सीट ले लेता है और आपकी एंट्री इनाम राशि में रहती है।',
+  'The first player to bring all four tokens home takes first place and the prize. Play goes on until a second player finishes; second place gets their entry fee back.':
+    'जो खिलाड़ी सबसे पहले अपनी चारों गोटियाँ घर पहुँचाता है, वह पहला स्थान और इनाम जीतता है। खेल तब तक चलता है जब तक दूसरा खिलाड़ी भी पूरा न कर ले; दूसरे स्थान वाले को उसकी एंट्री फ़ीस वापस मिलती है।',
 
   '{name} removed from friends.': '{name} को दोस्तों से हटा दिया गया।',
   'Could not remove friend.': 'दोस्त को हटाया नहीं जा सका।',
@@ -171,10 +171,10 @@ const dict: Dict = {
   'the support contact listed in the app': 'ऐप में दिया गया सपोर्ट संपर्क',
   'This is a play-chips-only game.': 'यह केवल चिप्स वाला खेल है।',
   'Open the full Privacy Policy': 'पूरी गोपनीयता नीति खोलें',
-  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Lotus एक मुफ़्त, केवल चिप्स वाला खेल है। चिप्स, कॉस्मेटिक आइटम और वॉल्ट आइटम का कोई नकद मूल्य नहीं है और उन्हें पैसे में नहीं बदला जा सकता। आप मेहमान के रूप में खेल सकते हैं या ईमेल, Google साइन-इन या Microsoft साइन-इन जोड़कर अपनी प्रगति सुरक्षित रख सकते हैं।',
-  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
-    'निष्पक्ष खेलें। बॉट, स्क्रिप्ट, टेबल का फ़ायदा उठाने के लिए कई खाते, या गलत चैट का उपयोग न करें। नियम तोड़ने वाले खिलाड़ियों को हम हटा सकते हैं। समय खत्म होने और डिस्कनेक्ट पर खेल के नियम लागू होते हैं: बार-बार समय खत्म होने पर, या रीकनेक्ट समय खत्म होने पर, एक बॉट सीट पूरी करता है और एंट्री पॉट में रहती है।',
+  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Lotus Garden items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Lotus एक मुफ़्त, केवल चिप्स वाला खेल है। चिप्स, कॉस्मेटिक आइटम और कमल उद्यान आइटम का कोई नकद मूल्य नहीं है और उन्हें पैसे में नहीं बदला जा सकता। आप मेहमान के रूप में खेल सकते हैं या ईमेल, Google साइन-इन या Microsoft साइन-इन जोड़कर अपनी प्रगति सुरक्षित रख सकते हैं।',
+  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the prize pool.':
+    'निष्पक्ष खेलें। बॉट, स्क्रिप्ट, टेबल का फ़ायदा उठाने के लिए कई खाते, या गलत चैट का उपयोग न करें। नियम तोड़ने वाले खिलाड़ियों को हम हटा सकते हैं। समय खत्म होने और डिस्कनेक्ट पर खेल के नियम लागू होते हैं: बार-बार समय खत्म होने पर, या रीकनेक्ट समय खत्म होने पर, एक बॉट सीट पूरी करता है और एंट्री इनाम राशि में रहती है।',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
     'पासे की रोल में सर्वर का पहले से तय सीड और सार्वजनिक क्लाइंट सीड होता है। आप पिछली हर रोल को पासे की निष्पक्षता में जाँच सकते हैं। खेल जैसा है वैसा दिया गया है, बिना किसी रुकावट या किसी खास नतीजे की गारंटी के।',
   'Chip pack prices and the payment method are shown before you pay. Purchases of chips and cosmetics are final, except where the law requires a refund. Cosmetics have no cash value.':

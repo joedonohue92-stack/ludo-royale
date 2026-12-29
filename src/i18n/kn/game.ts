@@ -58,7 +58,7 @@ const dict: Dict = {
   "Leave game": "ಆಟದಿಂದ ನಿರ್ಗಮಿಸಿ",
   "Ludo Table": "ಲುಡೋ ಟೇಬಲ್",
   "Private game · Free · No rewards": "ಖಾಸಗಿ ಆಟ · ಉಚಿತ · ಇನಾಮು ಇಲ್ಲ",
-  "Pot {pot} · Entry {entry}": "ಪಾಟ್ {pot} · ಎಂಟ್ರಿ {entry}",
+  'Prize {prize} · Entry {entry}': "ಬಹುಮಾನ {prize} · ಎಂಟ್ರಿ {entry}",
   "Turn sound off": "ಧ್ವನಿ ಆಫ್ ಮಾಡಿ",
   "Turn sound on": "ಧ್ವನಿ ಆನ್ ಮಾಡಿ",
   "Dice fairness": "ದಾಳ ನ್ಯಾಯೋಚಿತತೆ",
@@ -97,8 +97,7 @@ const dict: Dict = {
     "ನೀವು ಈಗಾಗಲೇ ನಾಲ್ಕೂ ಗೊಟ್ಟಿಗಳನ್ನು ಮನೆಗೆ ತಲುಪಿಸಿದ್ದೀರಿ. ನಿಮ್ಮ ಮೊದಲ ಸ್ಥಾನ ಉಳಿಯುತ್ತದೆ, ಮತ್ತು ಆಟ ಮುಗಿದಾಗ ನಿಮ್ಮ ಬಹುಮಾನ ಸಿಗುತ್ತದೆ.",
   "A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.":
     "ಬಾಟ್ ನಿಮ್ಮ ಬಾರಿಗಳನ್ನು ಮುಗಿಸುತ್ತದೆ. ಖಾಸಗಿ ಆಟಗಳು ಉಚಿತ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಚಿಪ್ಸ್, XP ಮತ್ತು ಅಂಕಿಅಂಶಗಳು ಬದಲಾಗುವುದಿಲ್ಲ.",
-  "Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.":
-    "ನಿಮ್ಮ ಎಂಟ್ರಿ ಫೀ ಪಾಟ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ. ಬಾಟ್ ನಿಮ್ಮ ಬಾರಿಗಳನ್ನು ಮುಗಿಸುತ್ತದೆ, ಇದು ಸೋಲು ಎಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ನಿಮಗೆ ಗೆಲುವು ಅಥವಾ XP ಸಿಗುವುದಿಲ್ಲ.",
+  'Your entry fee stays in the prize pool. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':"ನಿಮ್ಮ ಎಂಟ್ರಿ ಫೀ ಬಹುಮಾನ ನಿಧಿಯಲ್ಲೇ ಉಳಿಯುತ್ತದೆ. ಬಾಟ್ ನಿಮ್ಮ ಬಾರಿಗಳನ್ನು ಮುಗಿಸುತ್ತದೆ, ಇದು ಸೋಲು ಎಂದು ಪರಿಗಣಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ನಿಮಗೆ ಗೆಲುವು ಅಥವಾ XP ಸಿಗುವುದಿಲ್ಲ.",
   Stay: "ಇರಲಿ",
   "Leave table": "ಟೇಬಲ್ ಬಿಡಿ",
   "Forfeit & leave": "ಬಿಟ್ಟು ಹೊರಡಿ",
@@ -160,7 +159,7 @@ const dict: Dict = {
   "{name} took first place.": "{name} ಮೊದಲ ಸ್ಥಾನ ಗಳಿಸಿದರು.",
   "The winner": "ವಿಜೇತ",
   "Private game · Free play · No rewards": "ಖಾಸಗಿ ಆಟ · ಉಚಿತ ಆಟ · ಇನಾಮು ಇಲ್ಲ",
-  "Entry {entry} · Pot {pot}": "ಎಂಟ್ರಿ {entry} · ಪಾಟ್ {pot}",
+  'Entry {entry} · Prize {prize}': "ಎಂಟ್ರಿ {entry} · ಬಹುಮಾನ {prize}",
   "Private games are free play. No chips or XP change hands. Play again brings this table back to a free room.":
     "ಖಾಸಗಿ ಆಟಗಳು ಉಚಿತ ಆಟ. ಚಿಪ್ಸ್ ಅಥವಾ XP ಬದಲಾಗುವುದಿಲ್ಲ. ಮತ್ತೆ ಆಡಿ ಈ ಟೇಬಲ್ ಅನ್ನು ಉಚಿತ ರೂಮ್‌ಗೆ ಹಿಂತಿರುಗಿಸುತ್ತದೆ.",
   CHIPS: "ಚಿಪ್ಸ್",
@@ -168,7 +167,7 @@ const dict: Dict = {
   "XP EARNED": "ಗಳಿಸಿದ XP",
   "Second place: your {amount} chip entry is back.":
     "ಎರಡನೇ ಸ್ಥಾನ: ನಿಮ್ಮ {amount} ಚಿಪ್ಸ್ ಎಂಟ್ರಿ ವಾಪಸ್ ಸಿಕ್ಕಿದೆ.",
-  "The winner takes the rest of the pot.": "ಉಳಿದ ಪಾಟ್ ವಿಜೇತರಿಗೆ ಸಿಗುತ್ತದೆ.",
+  'The winner takes the rest of the prize pool.': "ಉಳಿದ ಬಹುಮಾನ ನಿಧಿ ವಿಜೇತರಿಗೆ ಸಿಗುತ್ತದೆ.",
   "Level up! You reached level {level}.": "ಲೆವೆಲ್ ಅಪ್! ನೀವು ಲೆವೆಲ್ {level} ತಲುಪಿದ್ದೀರಿ.",
   "+{amount} chips bonus.": "+{amount} ಚಿಪ್ಸ್ ಬೋನಸ್.",
   "New unlocks: {names}.": "ಹೊಸ ಅನ್‌ಲಾಕ್‌ಗಳು: {names}.",

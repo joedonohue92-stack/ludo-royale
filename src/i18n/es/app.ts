@@ -39,7 +39,7 @@ const dict: Dict = {
   'LV {level}': 'NV {level}',
 
   'Main navigation': 'Navegación principal',
-  'New in the Vault': 'Nuevo en la Bóveda',
+  'New in the Lotus Garden': 'Nuevo en el Jardín de Loto',
 
   'Not connected. Please wait a moment.': 'Sin conexión. Espera un momento.',
 
@@ -68,7 +68,7 @@ const dict: Dict = {
     'Tiempo agotado {count} de {max}. Te quedan {left} antes de que te saquen.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':
     'Tiempo agotado {max} de {max}. El próximo tiempo agotado te saca de la partida.',
-  'Vault & Co.': 'Bóveda & Cía.',
+  'Lotus & Co.': 'Jardín de Loto & Cía.',
   'Waiting for another player to join. A match needs at least 2 real players.':
     'Esperando a que se una otro jugador. Una partida necesita al menos 2 jugadores reales.',
   'Waiting for players…': 'Esperando jugadores…',

@@ -101,7 +101,7 @@ const rewards: Dict = {
   'Prizes are {multiplier}× the daily wheel, from {min} to {max} chips. Play chips only.':
     'பரிசுகள் தினசரி சக்கரத்தை விட {multiplier}× பெரியவை, {min} முதல் {max} சிப்ஸ் வரை. விளையாட்டு சிப்ஸ் மட்டும்.',
   'MEGA WHEEL · PRIZES ×{multiplier}': 'மெகா வீல் · பரிசுகள் ×{multiplier}',
-  'DAILY JACKPOT SPIN': 'தினசரி ஜாக்பாட் ஸ்பின்',
+  'DAILY LOTUS SPIN': 'தினசரி தாமரை ஸ்பின்',
   'The Golden Wheel': 'தங்க சக்கரம்',
   'MEGA ×{multiplier}': 'மெகா ×{multiplier}',
   'Unlimited Mega spins.': 'வரம்பற்ற மெகா ஸ்பின்கள்.',
@@ -123,8 +123,8 @@ const rewards: Dict = {
     '{price}க்கு {name} பெறுங்கள். ஒவ்வொரு பரிசும் {multiplier} மடங்கு பெரியது.',
   'COIN SHOP': 'சிப் கடை',
   'Top up your stack.': 'உங்கள் சிப்ஸை நிரப்புங்கள்.',
-  'Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Vault collection for good.':
-    'சலுகைகள் {min} முதல் {max} சிப்ஸ் வரை. டேபிள் நுழைவு மற்றும் புட்டீக் அன்லாக்குகளுக்கு சிப்ஸைப் பயன்படுத்துங்கள். உங்கள் முதல் பேக் வால்ட் தொகுப்பை நிரந்தரமாகத் திறக்கும்.',
+  'Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Lotus Garden collection for good.':
+    'சலுகைகள் {min} முதல் {max} சிப்ஸ் வரை. டேபிள் நுழைவு மற்றும் புட்டீக் அன்லாக்குகளுக்கு சிப்ஸைப் பயன்படுத்துங்கள். உங்கள் முதல் பேக் தாமரைத் தோட்டத் தொகுப்பை நிரந்தரமாகத் திறக்கும்.',
   'Every prize is {multiplier}× bigger: {min} to {max} chips a spin.':
     'ஒவ்வொரு பரிசும் {multiplier}× பெரியது: ஒரு ஸ்பினுக்கு {min} முதல் {max} சிப்ஸ்.',
   'Unlimited Mega spins': 'வரம்பற்ற மெகா ஸ்பின்கள்',
@@ -140,9 +140,9 @@ const rewards: Dict = {
   '{xp} XP to level {level} (+{chips} chips)': 'லெவல் {level}க்கு {xp} XP (+{chips} சிப்ஸ்)',
   '{name}: {chips} chips for {price}.': '{name}: {price}க்கு {chips} சிப்ஸ்.',
   'Buy · {price}': 'வாங்க · {price}',
-  'The Vault collection': 'வால்ட் தொகுப்பு',
-  'Vault access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.':
-    'எந்த சிப் வாங்கினாலும் வால்ட் அணுகல் திறக்கும். விளையாடி இதைப் பெற முடியாது. திறந்த பிறகு, சிறப்பு பலகைகள், பகடைகள் மற்றும் உருவப்படங்களை சிப்ஸால் அன்லாக் செய்யலாம்.',
+  'The Lotus Garden collection': 'தாமரைத் தோட்டத் தொகுப்பு',
+  'Lotus Garden access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.':
+    'எந்த சிப் வாங்கினாலும் தாமரைத் தோட்ட அணுகல் திறக்கும். விளையாடி இதைப் பெற முடியாது. திறந்த பிறகு, சிறப்பு பலகைகள், பகடைகள் மற்றும் உருவப்படங்களை சிப்ஸால் அன்லாக் செய்யலாம்.',
   'Chips have no cash value.': 'சிப்ஸுக்கு பண மதிப்பு இல்லை.',
   'Chip packs are not on sale right now. Chips you earn from play still work at every table.':
     'சிப் பேக்குகள் இப்போது விற்பனையில் இல்லை. விளையாடி நீங்கள் பெறும் சிப்ஸ் எல்லா டேபிள்களிலும் வேலை செய்யும்.',
@@ -154,18 +154,18 @@ const rewards: Dict = {
   '+{chips} chips': '+{chips} சிப்ஸ்',
   'Your balance is now': 'உங்கள் இருப்பு இப்போது',
   '{chips} chips': '{chips} சிப்ஸ்',
-  'Vault unlocked.': 'வால்ட் திறக்கப்பட்டது.',
+  'Lotus Garden unlocked.': 'தாமரைத் தோட்டம் திறக்கப்பட்டது.',
   'Exclusive boards, dice and portraits are now open to buy.':
     'சிறப்பு பலகைகள், பகடைகள் மற்றும் உருவப்படங்களை இப்போது வாங்கலாம்.',
-  'Explore the Vault': 'வால்ட்டைப் பாருங்கள்',
+  'Explore the Lotus Garden': 'தாமரைத் தோட்டத்தைப் பாருங்கள்',
   'Close checkout': 'கட்டணத்தை மூடு',
   Pack: 'பேக்',
   Total: 'மொத்தம்',
   'Included free': 'இலவசமாகச் சேர்த்தது',
-  'Vault access': 'வால்ட் அணுகல்',
+  'Lotus Garden access': 'தாமரைத் தோட்ட அணுகல்',
   'Secure checkout.': 'பாதுகாப்பான கட்டணம்.',
-  'Your chips and Vault access arrive as soon as payment is complete.':
-    'கட்டணம் முடிந்ததும் உங்கள் சிப்ஸும் வால்ட் அணுகலும் உடனே வந்துவிடும்.',
+  'Your chips and Lotus Garden access arrive as soon as payment is complete.':
+    'கட்டணம் முடிந்ததும் உங்கள் சிப்ஸும் தாமரைத் தோட்ட அணுகலும் உடனே வந்துவிடும்.',
   'Pay {price}': '{price} செலுத்துங்கள்',
   'Mega spins': 'மெகா ஸ்பின்கள்',
   Offer: 'சலுகை',

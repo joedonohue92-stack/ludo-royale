@@ -22,7 +22,7 @@ const dict: Dict = {
   'Spin the wheel': 'சக்கரத்தைச் சுற்று',
   'Spin the Mega Wheel · {count} left': 'மெகா சக்கரத்தைச் சுற்று · {count} மீதம்',
   'Pick a table': 'ஒரு டேபிளைத் தேர்ந்தெடுக்கவும்',
-  '1st takes the pot · 2nd gets entry back': '1வது பாட் பரிசை வெல்வார் · 2வது நுழைவுக் கட்டணம் திரும்பக் கிடைக்கும்',
+  '1st takes the prize · 2nd gets entry back': '1வது பரிசை வெல்வார் · 2வது நுழைவுக் கட்டணம் திரும்பக் கிடைக்கும்',
   'Table tiers': 'டேபிள் நிலைகள்',
   '{table}, {chips} chips to enter': '{table}, நுழைய {chips} சிப்ஸ்',
   '{table}, {chips} chips to enter, locked until level {level}':
@@ -33,7 +33,7 @@ const dict: Dict = {
   '{chips} chips': '{chips} சிப்ஸ்',
   'Only real player entries add chips. Bots play for fun.':
     'உண்மையான வீரர்களின் நுழைவுக் கட்டணம் மட்டுமே சிப்ஸைச் சேர்க்கும். பாட்கள் வேடிக்கைக்காக விளையாடும்.',
-  'Pot up to {amount}': '{amount} வரை பாட்',
+  'Prize up to {amount}': '{amount} வரை பரிசு',
   'Quick Match': 'விரைவு ஆட்டம்',
   'Needs 2+ players · bots fill spare seats': '2+ வீரர்கள் தேவை · காலி இடங்களை பாட்கள் நிரப்பும்',
   'Play bots': 'பாட்களுடன் விளையாடு',
@@ -72,8 +72,8 @@ const dict: Dict = {
   '{item} portrait': '{item} படம்',
   '{item} equipped.': '{item} பொருத்தப்பட்டது.',
   '{item} is yours and equipped.': '{item} இப்போது உங்களுடையது, பொருத்தப்பட்டது.',
-  'Buy any chip pack to open the Vault collection.':
-    'வால்ட் தொகுப்பைத் திறக்க ஏதேனும் சிப் பேக்கை வாங்கவும்.',
+  'Buy any chip pack to open the Lotus Garden collection.':
+    'தாமரைத் தோட்டத் தொகுப்பைத் திறக்க ஏதேனும் சிப் பேக்கை வாங்கவும்.',
   'Reach level {level} to unlock {item}.': '{item} ஐத் திறக்க நிலை {level} ஐ எட்டவும்.',
   'Not enough chips.': 'போதுமான சிப்ஸ் இல்லை.',
   'Not enough chips. Pick a chip pack to top up your stack.':
@@ -81,26 +81,26 @@ const dict: Dict = {
   Equipped: 'பொருத்தப்பட்டது',
   'Working…': 'நடந்து கொண்டிருக்கிறது…',
   Equip: 'பொருத்து',
-  'Unlock Vault': 'வால்ட்டைத் திற',
+  'Unlock Lotus Garden': 'தாமரைத் தோட்டத்தைத் திற',
   'THE BOUTIQUE': 'புட்டிக்',
   'Style your table.': 'உங்கள் டேபிளுக்கு பாணி சேர்க்கவும்.',
-  'Vault open': 'வால்ட் திறந்துள்ளது',
-  'Vault locked': 'வால்ட் பூட்டப்பட்டுள்ளது',
+  'Lotus Garden open': 'தாமரைத் தோட்டம் திறந்துள்ளது',
+  'Lotus Garden locked': 'தாமரைத் தோட்டம் பூட்டப்பட்டுள்ளது',
   'Shop sections': 'கடை பிரிவுகள்',
   'Preview {item} in full': '{item} ஐ முழு அளவில் பார்',
   Preview: 'முன்னோட்டம்',
   Limited: 'வரையறுக்கப்பட்டது',
-  'How do I open the Vault?': 'வால்ட்டை எப்படித் திறப்பது?',
+  'How do I open the Lotus Garden?': 'தாமரைத் தோட்டத்தை எப்படித் திறப்பது?',
   'Close preview': 'முன்னோட்டத்தை மூடு',
   'FULL PREVIEW': 'முழு முன்னோட்டம்',
   Board: 'போர்டு',
   Avatar: 'அவதார்',
   Status: 'நிலை',
   Owned: 'உங்களிடம் உள்ளது',
-  'Vault pack needed': 'வால்ட் திறப்பு தேவை',
+  'Lotus Garden pack needed': 'தாமரைத் தோட்டத் திறப்பு தேவை',
   'Your balance': 'உங்கள் இருப்பு',
   'Equip now': 'இப்போது பொருத்து',
-  'Unlock the Vault': 'வால்ட்டைத் திறக்கவும்',
+  'Unlock the Lotus Garden': 'தாமரைத் தோட்டத்தைத் திறக்கவும்',
   'Reach level {level} to unlock': 'திறக்க நிலை {level} ஐ எட்டவும்',
   'Unlock for {chips} chips': '{chips} சிப்ஸுக்கு திறக்கவும்',
   'Back to shop': 'கடைக்குத் திரும்பு',
@@ -109,11 +109,11 @@ const dict: Dict = {
   'Balance after': 'பிறகு இருப்பு',
   'Unlocking…': 'திறக்கிறது…',
   'Not now': 'இப்போது வேண்டாம்',
-  'The Vault opens after any chip purchase. Vault access cannot be earned by playing.':
-    'எந்த சிப் வாங்கினாலும் வால்ட் திறக்கும். விளையாடுவதன் மூலம் வால்ட் அணுகலைப் பெற முடியாது.',
-  'Four real players. Winner takes the pot. Second place gets their entry back.':
-    'நான்கு உண்மையான வீரர்கள். வெற்றியாளர் பாட்டை எடுத்துக்கொள்வார். இரண்டாம் இடம் பெறுபவருக்கு நுழைவுக் கட்டணம் திரும்பக் கிடைக்கும்.',
-  'Pot {amount}': 'பாட் {amount}',
+  'The Lotus Garden opens after any chip purchase. Lotus Garden access cannot be earned by playing.':
+    'எந்த சிப் வாங்கினாலும் தாமரைத் தோட்டம் திறக்கும். விளையாடுவதன் மூலம் தாமரைத் தோட்ட அணுகலைப் பெற முடியாது.',
+  'Four real players. Winner takes the prize. Second place gets their entry back.':
+    'நான்கு உண்மையான வீரர்கள். வெற்றியாளர் பரிசை எடுத்துக்கொள்வார். இரண்டாம் இடம் பெறுபவருக்கு நுழைவுக் கட்டணம் திரும்பக் கிடைக்கும்.',
+  'Prize {amount}': 'பரிசு {amount}',
   'Needs 4 players · no bots': '4 வீரர்கள் தேவை · பாட்கள் இல்லை',
   'Pass and play on this phone': 'இந்த போனிலேயே பாஸ் அண்ட் பிளே',
   'Vs bots is free: your first win today pays {chips} chips.':

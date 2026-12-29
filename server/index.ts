@@ -858,7 +858,7 @@ app.post('/api/store/buy', requireAuth, (req, res) => {
   }
   if (item.vaultOnly && !record.vaultUnlocked) {
     res.status(403).json({
-      error: 'The Vault opens after any chip purchase. Buy a chip pack to unlock it.',
+      error: 'The Lotus Garden opens after any chip purchase. Buy a chip pack to unlock it.',
       code: 'vault_locked'
     });
     return;
@@ -3047,14 +3047,14 @@ function makeRuntime(
   const isPrivate = Boolean(opts.isPrivate);
   const isSolo = Boolean(opts.solo);
   const isLocal = Boolean(opts.local);
-  // Private rooms, pass and play and solo bot games have no entry fee and no pot.
+  // Private rooms, pass and play and solo bot games have no entry fee and no prize pool.
   const freeTable = isPrivate || isSolo || isLocal;
   const state: GameState = {
     id: `g_${crypto.randomUUID()}`,
     roomCode: opts.roomCode,
     tierId: tier.id,
     entry: freeTable ? 0 : tier.entry,
-    // Only human entries go into the pot. Bots play for fun and never mint chips.
+    // Only human entries go into the prize pool. Bots play for fun and never mint chips.
     pot: freeTable ? 0 : tier.entry * Math.max(1, opts.humanIds.length),
     players: ordered,
     turnColor: ordered[0].color,
@@ -3610,7 +3610,7 @@ function passTurn(game: GameRuntime, message = 'Turn over — next player up.'):
 
 /**
  * A player brought all four tokens home. The first one takes first place and
- * the pot; the game plays on until a second player finishes (second place),
+ * the prize pool; the game plays on until a second player finishes (second place),
  * unless only one player or no human is left in the race.
  */
 function playerFinished(game: GameRuntime, player: GamePlayer): void {
@@ -3675,7 +3675,7 @@ function finishGame(game: GameRuntime): void {
     won: p.id === state.winnerId
   }));
 
-  // Second place gets the entry fee back out of the pot. Bots, solo games and private rooms get nothing.
+  // Second place gets the entry fee back out of the prize pool. Bots, solo games and private rooms get nothing.
   const secondStanding = standings.find((s) => s.placement === 2);
   const second = secondStanding ? state.players.find((p) => p.id === secondStanding.playerId) : undefined;
   const secondRefund = !state.private && !state.solo && second && !second.isBot ? state.entry : 0;
@@ -3781,7 +3781,7 @@ function finishGame(game: GameRuntime): void {
     let refund = 0;
 
     if (won) {
-      // The winner takes the pot minus the entry fee paid back to second place.
+      // The winner takes the prize pool minus the entry fee paid back to second place.
       const prize = Math.max(0, state.pot - secondRefund);
       record.chips += prize;
       record.stats.wins += 1;
@@ -3908,7 +3908,7 @@ function removeHumanFromGame(
   game.humanIds = game.humanIds.filter((id) => id !== profileId);
   profileGames.delete(profileId);
 
-  // Settle the abandoned seat: one loss, no XP, and the entry stays in the pot.
+  // Settle the abandoned seat: one loss, no XP, and the entry stays in the prize pool.
   // Private rooms are casual: no stats change and no chips are lost.
   const isPrivateGame = state.private;
   lockFairClientSeed(game);
@@ -3944,7 +3944,7 @@ function removeHumanFromGame(
   }
   if (getRecord(profileId)) sendProfile(profileId);
 
-  const entryNote = isPrivateGame || state.solo ? '' : ' Your entry stayed in the pot.';
+  const entryNote = isPrivateGame || state.solo ? '' : ' Your entry stayed in the prize pool.';
   const notice: GameRemovedPayload = {
     reason,
     gameId: state.id,
@@ -4416,7 +4416,7 @@ function startQuickMatch(tierId: string, mode: GameMode): void {
   }
 
   queues.delete(key);
-  // Every seat holds a real player, so the pot is the full four entries.
+  // Every seat holds a real player, so the prize pool is the full four entries.
   const humans = valid.slice(0, QUICK_MATCH_PLAYERS);
   const players: GamePlayer[] = humans.map(({ record }, index) => humanPlayer(record, CLOCKWISE[index]));
   transaction(() => {
@@ -4761,7 +4761,7 @@ io.on('connection', (socket) => {
     if (!tier) return respond(ack, { ok: false, error: 'This room has an unknown table.' });
 
     // Host choice: fill every open seat with a bot so a private table can start
-    // with 2, 3 or 4 people. Bots make no stake and win nothing.
+    // with 2, 3 or 4 people. Bots pay no entry and win nothing.
     if (room.state.fillBots) {
       const usedNames = new Set(room.state.players.map((p) => p.name));
       for (const color of ROOM_SEAT_COLORS) {
@@ -5459,7 +5459,7 @@ io.on('connection', (socket) => {
     if (socket.data.roomCode) detachRoomSocket(socket);
     const game = activeGameFor(profileId);
     if (game) {
-      // A pass and play game closes when the phone drops it: there is no clock or stake.
+      // A pass and play game closes when the phone drops it: there is no clock or entry fee.
       if (game.state.local) abandonLocalGame(game, profileId, 'disconnected');
       else markPlayerOffline(game, profileId);
     }
@@ -5480,7 +5480,7 @@ function restoreRuntime(): void {
     const state = snap.state;
     state.private = Boolean(state.private);
     state.mode = normalizeMode(state.mode);
-    // Pass and play games have no clock and no stakes; a restart simply closes them.
+    // Pass and play games have no clock and no entry fees; a restart simply closes them.
     if (state.local) {
       deleteLiveGame(id);
       continue;

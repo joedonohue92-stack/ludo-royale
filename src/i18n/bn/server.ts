@@ -105,8 +105,8 @@ const server: Dict = {
   'This item cannot be bought with chips.': 'এই আইটেম চিপস দিয়ে কেনা যায় না।',
   'That item is not in the store.': 'ওই আইটেম দোকানে নেই।',
   'That item cannot go in this slot.': 'ওই আইটেম এই স্লটে বসানো যায় না।',
-  'The Vault opens after any chip purchase. Buy a chip pack to unlock it.':
-    'যেকোনো চিপ কেনার পর ভল্ট খুলে যায়। এটি খুলতে একটি চিপ প্যাক কিনুন।',
+  'The Lotus Garden opens after any chip purchase. Buy a chip pack to unlock it.':
+    'যেকোনো চিপ কেনার পর পদ্মবাগান খুলে যায়। এটি খুলতে একটি চিপ প্যাক কিনুন।',
   'There are no free seats.': 'কোনো খালি সিট নেই।',
   'You were not in that private game.': 'আপনি ওই প্রাইভেট খেলায় ছিলেন না।',
   'That private game is no longer open for a rematch.':
@@ -137,7 +137,7 @@ const server: Dict = {
   'You were offline too long and a bot took over your seat.': 'আপনি অনেকক্ষণ অফলাইন ছিলেন এবং একটি বট আপনার সিট নিয়ে নিয়েছে।',
   'You left the game. A bot took over your seat.': 'আপনি খেলা ছেড়ে দিয়েছেন। একটি বট আপনার সিট নিয়ে নিয়েছে।',
   'You timed out {count} times and a bot took over your seat.': 'আপনার {count} বার টাইমআউট হয়েছে এবং একটি বট আপনার সিট নিয়ে নিয়েছে।',
-  '{message} Your entry stayed in the pot.': '{message} আপনার এন্ট্রি পটেই থেকে গেছে।',
+  '{message} Your entry stayed in the prize pool.': '{message} আপনার এন্ট্রি পুরস্কার তহবিলেই থেকে গেছে।',
   'Reach level {level} to play at the {tier}.': '{tier}-এ খেলতে লেভেল {level}-এ পৌঁছান।',
   'Not enough chips. This emoji costs {cost} chips.': 'পর্যাপ্ত চিপস নেই। এই ইমোজির দাম {cost} চিপস।',
   'This email uses {provider} sign-in. Continue with {provider} instead.': 'এই ইমেলটি {provider} সাইন-ইন ব্যবহার করে। এর বদলে {provider} দিয়ে চালিয়ে যান।',

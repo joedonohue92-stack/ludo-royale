@@ -16,10 +16,10 @@ const dict: Dict = {
     '৬ উঠলে, ক্যাপচার করলে বা গুটি ঘরে পৌঁছালে আরেকবার পাশা গড়ানো যায়। পরপর তিনবার ৬ উঠলে পালা চলে যায়।',
   'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
     'পাশা গড়াতে ১০ সেকেন্ড ও চাল বাছতে ১০ সেকেন্ড পান। সময় শেষ হলে খেলা নিজেই চাল দেয়। {max} বার সময় শেষ হলে পরের বার আপনাকে খেলা থেকে বাদ দেওয়া হবে এবং একটি বট দায়িত্ব নেবে। পাস অ্যান্ড প্লে এবং যেখানে একজন মানুষ ও বট থাকে সেখানে পালার কোনো টাইমার নেই।',
-  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
-    'কানেকশন চলে গেলে অটো-প্লে আপনার পালা চালায় এবং ফিরে আসার জন্য আপনার সিট প্রায় ৯০ সেকেন্ড রাখা হয়। সময়ের মধ্যে ফিরে না এলে একটি বট আপনার সিট নেয় এবং আপনার এন্ট্রি পটেই থেকে যায়।',
-  'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':
-    'সবার আগে চারটি গুটি ঘরে পৌঁছানো খেলোয়াড় প্রথম স্থান ও পট নেয়। দ্বিতীয় খেলোয়াড় ফুরোানো পর্যন্ত খেলা চলে; দ্বিতীয় স্থান তার এন্ট্রি ফি ফেরত পায়।',
+  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the prize pool.':
+    'কানেকশন চলে গেলে অটো-প্লে আপনার পালা চালায় এবং ফিরে আসার জন্য আপনার সিট প্রায় ৯০ সেকেন্ড রাখা হয়। সময়ের মধ্যে ফিরে না এলে একটি বট আপনার সিট নেয় এবং আপনার এন্ট্রি পুরস্কার তহবিলেই থেকে যায়।',
+  'The first player to bring all four tokens home takes first place and the prize. Play goes on until a second player finishes; second place gets their entry fee back.':
+    'সবার আগে চারটি গুটি ঘরে পৌঁছানো খেলোয়াড় প্রথম স্থান ও পুরস্কার নেয়। দ্বিতীয় খেলোয়াড় ফুরোানো পর্যন্ত খেলা চলে; দ্বিতীয় স্থান তার এন্ট্রি ফি ফেরত পায়।',
 
   '{name} removed from friends.': 'বন্ধু তালিকা থেকে {name}-কে সরানো হয়েছে।',
   'Could not remove friend.': 'বন্ধু সরানো যায়নি।',
@@ -172,10 +172,10 @@ const dict: Dict = {
   'This is a play-chips-only game.':
     'এটি শুধু খেলার চিপসের খেলা।',
   'Open the full Privacy Policy': 'পূর্ণ প্রাইভেসি পলিসি খুলুন',
-  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Lotus ফ্রি, শুধু খেলার চিপসের খেলা। চিপস, কসমেটিকস ও ভল্টের জিনিসের কোনো নগদ মূল্য নেই এবং টাকায় বদলানো যায় না। আপনি অতিথি হিসেবে খেলতে পারেন, অথবা অগ্রগতি রাখতে ইমেল, Google সাইন-ইন বা Microsoft সাইন-ইন যোগ করতে পারেন।',
-  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
-    'ন্যায্য খেলুন। বট, স্ক্রিপ্ট, টেবিলের সুযোগ নিতে একাধিক অ্যাকাউন্ট বা অপমানজনক চ্যাট ব্যবহার করবেন না। নিয়ম ভাঙা খেলোয়াড়দের আমরা বাদ দিতে পারি। সময় শেষ হওয়া ও কানেকশন চলে যাওয়া খেলার নিয়মেই আছে: বারবার সময় শেষ হলে বা রিকানেক্টের সময় পার হলে একটি বট সিটটি শেষ করে এবং এন্ট্রি পটেই থাকে।',
+  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Lotus Garden items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Lotus ফ্রি, শুধু খেলার চিপসের খেলা। চিপস, কসমেটিকস ও পদ্মবাগানের জিনিসের কোনো নগদ মূল্য নেই এবং টাকায় বদলানো যায় না। আপনি অতিথি হিসেবে খেলতে পারেন, অথবা অগ্রগতি রাখতে ইমেল, Google সাইন-ইন বা Microsoft সাইন-ইন যোগ করতে পারেন।',
+  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the prize pool.':
+    'ন্যায্য খেলুন। বট, স্ক্রিপ্ট, টেবিলের সুযোগ নিতে একাধিক অ্যাকাউন্ট বা অপমানজনক চ্যাট ব্যবহার করবেন না। নিয়ম ভাঙা খেলোয়াড়দের আমরা বাদ দিতে পারি। সময় শেষ হওয়া ও কানেকশন চলে যাওয়া খেলার নিয়মেই আছে: বারবার সময় শেষ হলে বা রিকানেক্টের সময় পার হলে একটি বট সিটটি শেষ করে এবং এন্ট্রি পুরস্কার তহবিলেই থাকে।',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
     'পাশার রোল হয় প্রতিশ্রুত সার্ভার সিড ও প্রকাশ্য ক্লায়েন্ট সিড থেকে। পাশার স্বচ্ছতায় প্রতিটি পুরোনো রোল যাচাই করতে পারেন। খেলাটি যেমন আছে তেমনই দেওয়া, নিরবচ্ছিন্ন সেবা বা কোনো নির্দিষ্ট ফলাফলের নিশ্চয়তা নেই।',
   'Chip pack prices and the payment method are shown before you pay. Purchases of chips and cosmetics are final, except where the law requires a refund. Cosmetics have no cash value.':

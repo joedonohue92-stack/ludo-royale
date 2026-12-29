@@ -74,7 +74,7 @@ export const WHEEL_SPIN_TURNS = 7;
 /** Mega Wheel: every prize is five times the daily wheel prize. */
 export const MEGA_WHEEL_MULTIPLIER = 5;
 /**
- * Three Mega Wheel spins for $1.99, the same price as the 2,500-chip Lucky Stack pack.
+ * Three Mega Wheel spins for $1.99, the same price as the 2,500-chip Bud pack.
  * A Mega spin pays 1,057.5 chips on average (3 spins: 3,172.5), so the offer beats a
  * direct chip pack on average but can pay as little as 1,500 chips in total.
  */
@@ -152,15 +152,15 @@ export const TABLES: TableTier[] = [
 export const CHIP_PACKS: ChipPack[] = [
   {
     id: 'pouch',
-    name: 'Lucky Pair',
+    name: 'Seed',
     chips: 1000,
     priceUsd: 0.99,
-    tagline: 'A quick top-up for the Flamingo table.',
+    tagline: 'A quick top-up for the Petal table.',
     accent: '#d28a54'
   },
   {
     id: 'stack',
-    name: 'Lucky Stack',
+    name: 'Bud',
     chips: 2500,
     priceUsd: 1.99,
     tagline: 'Room for a few big nights.',
@@ -168,32 +168,32 @@ export const CHIP_PACKS: ChipPack[] = [
   },
   {
     id: 'vault',
-    name: 'Velvet Hand',
+    name: 'Bloom',
     chips: 5000,
     priceUsd: 3.49,
-    tagline: 'A warm seat at the Lucky 7 table.',
+    tagline: 'Chips for Bud and Bloom tables.',
     badge: 'Popular',
     accent: '#62d6b6'
   },
   {
     id: 'chest',
-    name: 'Gold Rush',
+    name: 'Blue Lotus',
     chips: 10000,
     priceUsd: 5.99,
-    tagline: 'Chips for Jackpot and above.',
+    tagline: 'Chips for Blue Lotus and above.',
     accent: '#f0cf8e'
   },
   {
     id: 'crown',
-    name: 'Royal Vault',
+    name: 'Night Lotus',
     chips: 25000,
     priceUsd: 12.99,
-    tagline: 'Opens the Vault collection for good.',
+    tagline: 'Opens the Lotus Garden collection for good.',
     accent: '#9fb8ff'
   },
   {
     id: 'whale',
-    name: 'High-Roller Chest',
+    name: 'Golden Lotus',
     chips: 50000,
     priceUsd: 22.99,
     tagline: 'Serious chips for serious style.',
@@ -201,10 +201,10 @@ export const CHIP_PACKS: ChipPack[] = [
   },
   {
     id: 'legend',
-    name: 'Vegas Legend',
+    name: 'Thousand Petals',
     chips: 100000,
     priceUsd: 39.99,
-    tagline: 'The biggest stack in the house.',
+    tagline: 'The largest chip pack.',
     badge: 'Best value',
     accent: '#ffb5c8'
   }
@@ -234,8 +234,8 @@ export const STORE_ITEMS: StoreItem[] = [
   {
     id: 'avatar_ace',
     type: 'avatar',
-    name: 'Lucky Ace',
-    description: 'The house table’s favourite host.',
+    name: 'Lucky Petal',
+    description: 'A lucky charm for the table.',
     rarity: 'Starter',
     priceChips: 0,
     default: true,
@@ -244,7 +244,7 @@ export const STORE_ITEMS: StoreItem[] = [
   {
     id: 'avatar_rose',
     type: 'avatar',
-    name: 'Roulette Rose',
+    name: 'Lotus Rose',
     description: 'A lucky rose from Paris.',
     rarity: 'Starter',
     priceChips: 0,
@@ -343,7 +343,7 @@ export const STORE_ITEMS: StoreItem[] = [
   {
     id: 'avatar_roller',
     type: 'avatar',
-    name: 'High Roller',
+    name: 'High Bloom',
     description: 'Never bluffs. Rarely loses.',
     rarity: 'Rare',
     priceChips: 1800,
@@ -352,7 +352,7 @@ export const STORE_ITEMS: StoreItem[] = [
   {
     id: 'avatar_vip',
     type: 'avatar',
-    name: 'Velvet VIP',
+    name: 'Velvet Lotus',
     description: 'A level 3 reward for the chosen few.',
     rarity: 'Epic',
     priceChips: 0,
@@ -373,8 +373,8 @@ export const STORE_ITEMS: StoreItem[] = [
     id: 'avatar_duchess',
     type: 'avatar',
     name: 'Diamond Duchess',
-    description: 'A Vault-exclusive portrait in ivory and ice.',
-    rarity: 'Vault',
+    description: 'A Lotus Garden-exclusive portrait in ivory and ice.',
+    rarity: 'Lotus Garden',
     priceChips: 3500,
     vaultOnly: true,
     swatch: ['#d7d7e8', '#8fe2ff']
@@ -382,7 +382,7 @@ export const STORE_ITEMS: StoreItem[] = [
   {
     id: 'dice_ivory',
     type: 'dice',
-    name: 'Casino Ivory',
+    name: 'Lotus Ivory',
     description: 'The classic die every table knows.',
     rarity: 'Starter',
     priceChips: 0,
@@ -421,8 +421,8 @@ export const STORE_ITEMS: StoreItem[] = [
     id: 'dice_celestial',
     type: 'dice',
     name: 'Celestial Roll',
-    description: 'A Vault-exclusive die cut from the night sky.',
-    rarity: 'Vault',
+    description: 'A Lotus Garden-exclusive die cut from the night sky.',
+    rarity: 'Lotus Garden',
     priceChips: 2500,
     vaultOnly: true,
     swatch: ['#2b1d70', '#fff4ce']
@@ -431,7 +431,7 @@ export const STORE_ITEMS: StoreItem[] = [
     id: 'board_emerald',
     type: 'board',
     name: 'Emerald Classic',
-    description: 'The house table. Green felt, ivory squares, brass rail and classic pawns.',
+    description: 'The classic table. Green felt, ivory squares, brass rail and classic pawns.',
     rarity: 'Starter',
     priceChips: 0,
     default: true,
@@ -469,8 +469,8 @@ export const STORE_ITEMS: StoreItem[] = [
     id: 'board_empire',
     type: 'board',
     name: 'Diamond Empire',
-    description: 'Vault-exclusive. An icy crystal palace of glacier blue, pearl and amethyst with crystal shard pieces.',
-    rarity: 'Vault',
+    description: 'Lotus Garden-exclusive. An icy crystal palace of glacier blue, pearl and amethyst with crystal shard pieces.',
+    rarity: 'Lotus Garden',
     priceChips: 4000,
     vaultOnly: true,
     swatch: ['#12244f', '#dbf2ff', '#b9a6ff']
@@ -520,13 +520,13 @@ export const GAME_EMOJIS: GameEmoji[] = [
   { id: 'lucky', emoji: '🍀', label: 'Lucky', cost: 5 },
   { id: 'roll', emoji: '🎲', label: 'Roll it', cost: 10 },
   { id: 'wild', emoji: '🃏', label: 'Wild card', cost: 10 },
-  { id: 'jackpot', emoji: '🎰', label: 'Jackpot', cost: 10 },
+  { id: 'jackpot', emoji: '🪷', label: 'Lotus', cost: 10 },
   { id: 'bigwin', emoji: '💰', label: 'Big win', cost: 10 },
-  { id: 'highroller', emoji: '👑', label: 'High roller', cost: 10 },
+  { id: 'highroller', emoji: '👑', label: 'Top bloom', cost: 10 },
   { id: 'diamond', emoji: '💎', label: 'Diamond', cost: 10 },
   { id: 'cheers', emoji: '🥂', label: 'Cheers', cost: 10 },
   { id: 'party', emoji: '🎉', label: 'Party', cost: 10 },
-  { id: 'flamingo', emoji: '🦩', label: 'Flamingo', cost: 10 },
+  { id: 'flamingo', emoji: '🌸', label: 'Lotus bloom', cost: 10 },
   { id: 'desert', emoji: '🌵', label: 'Desert', cost: 10 },
   { id: 'howdy', emoji: '🤠', label: 'Howdy', cost: 10 },
   { id: 'rockon', emoji: '🎸', label: 'Rock on', cost: 10 }
@@ -541,7 +541,7 @@ export const RARITY_ORDER: Record<string, number> = {
   Classic: 1,
   Rare: 2,
   Epic: 3,
-  Vault: 4
+  'Lotus Garden': 4
 };
 
 export function getTier(id: string): TableTier | undefined {

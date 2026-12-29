@@ -99,7 +99,7 @@ const rewards: Dict = {
   "Prizes are {multiplier}× the daily wheel, from {min} to {max} chips. Play chips only.":
     "Os prêmios são {multiplier}× os da roleta diária, de {min} a {max} fichas. Apenas fichas de jogo.",
   "MEGA WHEEL · PRIZES ×{multiplier}": "RODA MEGA · PRÊMIOS ×{multiplier}",
-  "DAILY JACKPOT SPIN": "GIRO JACKPOT DIÁRIO",
+  "DAILY LOTUS SPIN": "GIRO LÓTUS DIÁRIO",
   "The Golden Wheel": "A Roleta Dourada",
   "MEGA ×{multiplier}": "MEGA ×{multiplier}",
   "Unlimited Mega spins.": "Giros Mega ilimitados.",
@@ -121,8 +121,8 @@ const rewards: Dict = {
     "Obtenha {name} por {price}. Cada prêmio é {multiplier} vezes maior.",
   "COIN SHOP": "LOJA DE FICHAS",
   "Top up your stack.": "Recarregue sua pilha.",
-  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Vault collection for good.":
-    "As ofertas vão de {min} a {max} fichas. Use fichas para entrar nas mesas e desbloquear a boutique. Seu primeiro pacote abre a coleção do Cofre para sempre.",
+  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Lotus Garden collection for good.":
+    "As ofertas vão de {min} a {max} fichas. Use fichas para entrar nas mesas e desbloquear a boutique. Seu primeiro pacote abre a coleção do Jardim de Lótus para sempre.",
   "Every prize is {multiplier}× bigger: {min} to {max} chips a spin.":
     "Cada prêmio é {multiplier}× maior: de {min} a {max} fichas por giro.",
   "Unlimited Mega spins": "Giros Mega ilimitados",
@@ -138,9 +138,9 @@ const rewards: Dict = {
   "{xp} XP to level {level} (+{chips} chips)": "{xp} XP para o nível {level} (+{chips} fichas)",
   "{name}: {chips} chips for {price}.": "{name}: {chips} fichas por {price}.",
   "Buy · {price}": "Comprar · {price}",
-  "The Vault collection": "A coleção do Cofre",
-  "Vault access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
-    "O acesso ao Cofre é aberto com qualquer compra de fichas. Não dá para ganhar jogando. Depois de aberto, você pode desbloquear tabuleiros, dados e retratos exclusivos com fichas.",
+  "The Lotus Garden collection": "A coleção do Jardim de Lótus",
+  "Lotus Garden access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
+    "O acesso ao Jardim de Lótus é aberto com qualquer compra de fichas. Não dá para ganhar jogando. Depois de aberto, você pode desbloquear tabuleiros, dados e retratos exclusivos com fichas.",
   "Chips have no cash value.": "Fichas não têm valor em dinheiro.",
   "Chip packs are not on sale right now. Chips you earn from play still work at every table.":
     "Os pacotes de fichas não estão à venda agora. As fichas que você ganha jogando funcionam em todas as mesas.",
@@ -152,18 +152,18 @@ const rewards: Dict = {
   "+{chips} chips": "+{chips} fichas",
   "Your balance is now": "Seu saldo agora é",
   "{chips} chips": "{chips} fichas",
-  "Vault unlocked.": "Cofre desbloqueado.",
+  "Lotus Garden unlocked.": "Jardim de Lótus desbloqueado.",
   "Exclusive boards, dice and portraits are now open to buy.":
     "Tabuleiros, dados e retratos exclusivos já estão à venda.",
-  "Explore the Vault": "Explorar o Cofre",
+  "Explore the Lotus Garden": "Explorar o Jardim de Lótus",
   "Close checkout": "Fechar pagamento",
   "Pack": "Pacote",
   "Total": "Total",
   "Included free": "Incluído grátis",
-  "Vault access": "Acesso ao Cofre",
+  "Lotus Garden access": "Acesso ao Jardim de Lótus",
   "Secure checkout.": "Pagamento seguro.",
-  "Your chips and Vault access arrive as soon as payment is complete.":
-    "Suas fichas e o acesso ao Cofre chegam assim que o pagamento for concluído.",
+  "Your chips and Lotus Garden access arrive as soon as payment is complete.":
+    "Suas fichas e o acesso ao Jardim de Lótus chegam assim que o pagamento for concluído.",
   "Pay {price}": "Pagar {price}",
   "Mega spins": "Giros Mega",
   "Offer": "Oferta",

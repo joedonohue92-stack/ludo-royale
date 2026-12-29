@@ -3,28 +3,21 @@ import type { Dict } from '../types';
 /** Catalog names and descriptions, text safety messages and fair-dice errors (Spanish). */
 const dict: Dict = {
   // Tables
-  Flamingo: 'Flamingo',
-  'Lucky 7': 'Siete de la Suerte',
-  Jackpot: 'Jackpot',
-  'High Roller': 'Gran Apostador',
-  'Royal Flush': 'Escalera Real',
-  'Vegas Legend': 'Leyenda de Vegas',
+  'Lotus bloom': 'Flor de loto',
+  Lotus: 'Loto',
+  'High Bloom': 'Gran Floración',
+  'Thousand Petals': 'Mil Pétalos',
 
   // Chip packs
-  'Lucky Pair': 'Pareja de la Suerte',
-  'A quick top-up for the Flamingo table.': 'Una recarga rápida para la mesa Flamingo.',
-  'Lucky Stack': 'Pila de la Suerte',
+  'Seed': 'Semilla',
+  'A quick top-up for the Petal table.': 'Una recarga rápida para la mesa Pétalo.',
   'Room for a few big nights.': 'Lugar para unas buenas noches de juego.',
-  'Velvet Hand': 'Mano de Terciopelo',
-  'A warm seat at the Lucky 7 table.': 'Un asiento cálido en la mesa Siete de la Suerte.',
+  'Chips for Bud and Bloom tables.': 'Fichas para las mesas Capullo y Flor.',
   Popular: 'Popular',
-  'Gold Rush': 'Fiebre del Oro',
-  'Chips for Jackpot and above.': 'Fichas para Jackpot y mesas superiores.',
-  'Royal Vault': 'Bóveda Real',
-  'Opens the Vault collection for good.': 'Abre la colección de la Bóveda para siempre.',
-  'High-Roller Chest': 'Cofre del Gran Apostador',
+  'Chips for Blue Lotus and above.': 'Fichas para Loto Azul y mesas superiores.',
+  'Opens the Lotus Garden collection for good.': 'Abre la colección del Jardín de Loto para siempre.',
   'Serious chips for serious style.': 'Fichas serias para un estilo serio.',
-  'The biggest stack in the house.': 'El mayor montón de la casa.',
+  'The largest chip pack.': 'El mayor paquete de fichas.',
   'Best value': 'La mejor oferta',
   '3 Mega Spins': '3 giros Mega',
 
@@ -33,21 +26,21 @@ const dict: Dict = {
   Classic: 'Clásico',
   Rare: 'Raro',
   Epic: 'Épico',
-  Vault: 'Bóveda',
+  'Lotus Garden': 'Jardín de Loto',
 
   // Avatars
-  'Lucky Ace': 'As de la Suerte',
-  'The house table’s favourite host.': 'El anfitrión favorito de la mesa de la casa.',
+  'Lucky Petal': 'Pétalo de la Suerte',
+  'A lucky charm for the table.': 'Un amuleto de suerte para la mesa.',
   'Golden Tycoon': 'Magnate Dorado',
   'Old money. New tricks.': 'Dinero viejo. Trucos nuevos.',
   'Never bluffs. Rarely loses.': 'Nunca fanfarronea. Rara vez pierde.',
-  'Velvet VIP': 'VIP de Terciopelo',
+  'Velvet Lotus': 'Loto de Terciopelo',
   'A level 3 reward for the chosen few.': 'Una recompensa de nivel 3 para unos pocos elegidos.',
   'Mr. Lucky': 'Sr. Suerte',
   'Tips his hat at level 5.': 'Se toca el sombrero en el nivel 5.',
   'Diamond Duchess': 'Duquesa de Diamantes',
-  'A Vault-exclusive portrait in ivory and ice.': 'Un retrato exclusivo de la Bóveda en marfil y hielo.',
-  'Roulette Rose': 'Rosa de la Ruleta',
+  'A Lotus Garden-exclusive portrait in ivory and ice.': 'Un retrato exclusivo del Jardín de Loto en marfil y hielo.',
+  'Lotus Rose': 'Rosa de Loto',
   'A lucky rose from Paris.': 'Una rosa de la suerte de París.',
   'Rani of Hearts': 'Rani de Corazones',
   'A queen of hearts in silk and gold.': 'Una reina de corazones en seda y oro.',
@@ -67,7 +60,7 @@ const dict: Dict = {
   'A smiling charro in gold and red.': 'Un charro sonriente en oro y rojo.',
 
   // Dice
-  'Casino Ivory': 'Marfil de Casino',
+  'Lotus Ivory': 'Marfil de Loto',
   'The classic die every table knows.': 'El dado clásico que todas las mesas conocen.',
   'Ruby Pips': 'Puntos de Rubí',
   'Deep red lacquer with warm gold pips.': 'Laca roja intensa con puntos de oro cálido.',
@@ -76,12 +69,12 @@ const dict: Dict = {
   'Neon Nights': 'Noches de Neón',
   'Level 4 unlock. Electric cyan on midnight.': 'Se abre en el nivel 4. Cian eléctrico sobre medianoche.',
   'Celestial Roll': 'Tirada Celestial',
-  'A Vault-exclusive die cut from the night sky.': 'Un dado exclusivo de la Bóveda tallado del cielo nocturno.',
+  'A Lotus Garden-exclusive die cut from the night sky.': 'Un dado exclusivo del Jardín de Loto tallado del cielo nocturno.',
 
   // Boards
   'Emerald Classic': 'Clásico Esmeralda',
-  'The house table. Green felt, ivory squares, brass rail and classic pawns.':
-    'La mesa de la casa. Fieltro verde, casillas de marfil, barandal de latón y peones clásicos.',
+  'The classic table. Green felt, ivory squares, brass rail and classic pawns.':
+    'La mesa clásica. Fieltro verde, casillas de marfil, barandal de latón y peones clásicos.',
   'Royal Velvet': 'Terciopelo Real',
   'Level 2 unlock. A burgundy velvet palace with pink damask squares and chess-style court pieces.':
     'Se abre en el nivel 2. Un palacio de terciopelo borgoña con casillas de damasco rosa y piezas de corte estilo ajedrez.',
@@ -92,8 +85,8 @@ const dict: Dict = {
   'A neon nightclub table. Electric cyan grid, hot pink glow and glowing orb pieces.':
     'Una mesa de discoteca de neón. Cuadrícula cian eléctrica, brillo rosa intenso y piezas de orbe luminoso.',
   'Diamond Empire': 'Imperio de Diamante',
-  'Vault-exclusive. An icy crystal palace of glacier blue, pearl and amethyst with crystal shard pieces.':
-    'Exclusivo de la Bóveda. Un palacio de cristal helado en azul glaciar, perla y amatista con piezas de fragmento de cristal.',
+  'Lotus Garden-exclusive. An icy crystal palace of glacier blue, pearl and amethyst with crystal shard pieces.':
+    'Exclusivo del Jardín de Loto. Un palacio de cristal helado en azul glaciar, perla y amatista con piezas de fragmento de cristal.',
 
   // Table emoji labels
   Laugh: 'Risa',
@@ -109,7 +102,7 @@ const dict: Dict = {
   'Roll it': 'Tira',
   'Wild card': 'Comodín',
   'Big win': 'Gran victoria',
-  'High roller': 'Gran apostador',
+  'Top bloom': 'Flor suprema',
   Diamond: 'Diamante',
   Cheers: 'Salud',
   Party: 'Fiesta',

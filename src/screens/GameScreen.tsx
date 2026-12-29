@@ -759,7 +759,7 @@ export function GameScreen({
   const showTimeoutMeter = Boolean(
     localPlayer && !localPlayer.isBot && !noClock && game.phase !== 'finished'
   );
-  // The header shows the mode and what is at stake: a pot, the solo prize, or free play.
+  // The header shows the mode and the prize: the prize pool, the solo prize, or free play.
   const paidTable = !game.local && !game.solo && !game.private;
   const soloPrize = Boolean(game.solo && game.soloPrize && game.soloPrize > 0);
   const timeoutsUsed = Math.min(MAX_TIMEOUTS, Math.max(0, localPlayer?.timeouts ?? 0));
@@ -859,8 +859,8 @@ export function GameScreen({
                 ) : game.private ? (
                   t('Private game · Free · No rewards')
                 ) : (
-                  t('Pot {pot} · Entry {entry}', {
-                    pot: formatChips(game.pot),
+                  t('Prize {prize} · Entry {entry}', {
+                    prize: formatChips(game.pot),
                     entry: formatChips(game.entry)
                   })
                 )}
@@ -1215,7 +1215,7 @@ export function GameScreen({
                   ? t('A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.')
                   : game.solo
                     ? t('The game ends and counts as a loss. This game’s prize is lost.')
-                    : t('Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.')}
+                    : t('Your entry fee stays in the prize pool. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.')}
           </p>
           <div className="modal-actions">
             <button type="button" className="btn btn-secondary" onClick={() => setConfirmLeave(false)}>
@@ -1675,9 +1675,9 @@ export function GameScreen({
                   ? t('Private game · Free play · No rewards')
                   : endData.state.solo
                     ? t('Vs bots · Free play')
-                    : t('Entry {entry} · Pot {pot}', {
+                    : t('Entry {entry} · Prize {prize}', {
                         entry: formatChips(endData.state.entry),
-                        pot: formatChips(endData.state.pot)
+                        prize: formatChips(endData.state.pot)
                       })}
             </p>
           </div>
@@ -1728,7 +1728,7 @@ export function GameScreen({
                         amount: formatChips(reward.refund)
                       })}
                     </strong>
-                    <span>{t('The winner takes the rest of the pot.')}</span>
+                    <span>{t('The winner takes the rest of the prize pool.')}</span>
                   </div>
                 </div>
               ) : null}

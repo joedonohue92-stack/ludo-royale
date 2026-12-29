@@ -155,20 +155,20 @@ without payments, and tell me what still needs my decision" (27 Dec); audits (24
 
 Done:
 
-- [x] **v1 without payments:** the Coin Shop tab, chip packs, Vault header, ribbons,
-      locked Vault items and links, and paid Mega Wheel offers are hidden by the
+- [x] **v1 without payments:** the Coin Shop tab, chip packs, Lotus Garden header, ribbons,
+      locked Lotus Garden items and links, and paid Mega Wheel offers are hidden by the
       `PAYMENTS_ENABLED` switch in `src/lib/features.ts` (set to `false`). Earned Mega
       spins still work. The chip balance is display-only. The shop shows only Boards,
-      Dice and Avatars. The Coin Shop screen, its checkout dialog, the Vault promotions
+      Dice and Avatars. The Coin Shop screen, its checkout dialog, the Lotus Garden promotions
       and the payment copy stay in the client behind the switch, so payments can be
       turned back on later.
 - [x] Test checkout is off in production (`testCheckout: false`). No "test checkout" text
-      is left in the app. Test-checkout and Vault code stay on the server. With
+      is left in the app. Test-checkout and Lotus Garden code stay on the server. With
       `PAYMENTS_ENABLED` off, no client screen calls them. **(me)**
 - [x] The app never collects, sends or stores card numbers, CVC or bank details. It is
       play chips only; chips have no cash value and cannot be cashed out.
 - [x] **Paid screens checked (28 Dec):** with `PAYMENTS_ENABLED` set to `true` for a local
-      test, the Coin Shop, Mega Wheel card, checkout dialog, Vault card and links, and the
+      test, the Coin Shop, Mega Wheel card, checkout dialog, Lotus Garden card and links, and the
       Boards and Avatars tabs fit 320×568 and 430×932 screens. They also fit in Spanish at
       320×568. No sideways overflow and no page errors. The switch is back to `false`. **(me)**
 
@@ -185,16 +185,16 @@ Open:
         amounts. Refunds and chargebacks revoke chips. **(me + you)**
   - [ ] Connect the payment provider to the kept payment screens, then set
         `PAYMENTS_ENABLED = true` in `src/lib/features.ts` to bring back the Coin Shop,
-        chip packs, Vault and paid Mega Wheel offers. Add Mega spin odds where needed.
+        chip packs, Lotus Garden and paid Mega Wheel offers. Add Mega spin odds where needed.
         Keep `TEST_PURCHASES_ENABLED` unset. **(me)**
 - [ ] **Check the provider and stores** accept play-chip sales in each market. Paid
       random Mega spins count as loot boxes. **(you)**
 - [ ] **Open decisions from 27 Dec:**
   - [ ] Broke players: a player under 100 chips waits for the daily bonus, the wheel, the
         first daily Play bots win or ad credits. Keep this, or add a free refill? **(you)**
-  - [ ] Vault and Mega Wheel: retire for v1, make earnable later, or bring back with
+  - [ ] Lotus Garden and Mega Wheel: retire for v1, make earnable later, or bring back with
         payments? **(you)**
-  - [x] Keep the Coin Shop, Vault and test-checkout code in place so purchases can be
+  - [x] Keep the Coin Shop, Lotus Garden and test-checkout code in place so purchases can be
         turned on when payments are ready. **(you — decided 28 Dec)**
 
 ## 4. Adverts and earning money
@@ -251,7 +251,7 @@ Open:
         Games Ads (approval is not guaranteed) and set `ADSENSE_REWARDED_ENABLED=1`
         after approval. Set up a Google-certified consent message (CMP) for
         EEA/UK/Switzerland visitors with the final game name, logo and privacy policy URL
-        (see section 5), pass the policy check for a casino-style play-chip app in each
+        (see section 5), pass the policy check for a play-chip Ludo app in each
         target market, and check `/api/config` shows the `ads` values. **(you)**
 - [ ] **Live-ad check after IDs are set:** test in Chrome and Safari on phones: banner
       fill, no fill, offline, the first rewarded advert, the tap between the two adverts,
@@ -308,17 +308,18 @@ Open:
         installed app name, share messages and emails. **(done 29 Dec; you — check)**
 - [x] **Lotus theme and room names (29 Dec):** the six rooms are now Petal, Bud, Bloom,
       Blue Lotus, Night Lotus and Golden Lotus. The wheel host figure is removed. **(me)**
-- [ ] **Rest of the casino wording:** chip packs, Boutique items, emoji, wheel and "pot"
-      lines still use casino words. See the list in the 29 Dec chat message. **(you — decision)**
+- [x] **Lotus wording pass (29 Dec):** chip packs, Boutique items, emoji, wheel header,
+      pot-to-prize lines, Vault-to-Lotus Garden, legal pages, README and internal names
+      updated in all 13 languages. **(me — done; you — check)**
 - [ ] **Native shell** (for example Capacitor): bundled assets, API URL on a configurable
       HTTPS address, deep/invite links, native push (APNs/FCM) or push hidden in v1.
       Needs a Mac with Xcode, an Apple Developer account ($99/year), a Google Play
       account, a bundle ID and signing keys. **(you — accounts; me — code)**
 - [ ] **Store sign-in rule:** email + password only is fine on iOS. If Google or
       Microsoft sign-in is kept on iOS, add Sign in with Apple. **(you — decision; me — code)**
-- [ ] **Age rating and gambling rules:** play-chip stakes and prize wheels count as
+- [ ] **Age rating and gambling rules:** play-chip entries and prize wheels count as
       simulated gambling (13+ or 18+ depending on frequency). Paid random Mega spins
-      need odds shown. Decide whether to keep the 18+ gate and casino wording. **(you)**
+      need odds shown. Decide whether to keep the 18+ gate. **(you)**
 - [ ] **Rewarded adverts on store builds:** web AdSense banner and rewarded adverts are
       ready (section 4). Store apps need AdMob (Android WebView) or native ads, store
       privacy answers, and their own live-ad test. **(both)**
@@ -327,7 +328,7 @@ Open:
       policy URL, support URL. **(you + me)**
 - [ ] **Real-phone testing:** iOS Safari and Android Chrome. Install, background timers,
       network drops, reconnect, audio, layout, chat, push. **(you + me)**
-- [ ] **Store policy check** for casino-style apps and random paid items in each market. **(you)**
+- [ ] **Store policy check** for play-chip games and random paid items in each market. **(you)**
 
 ## 6. Legal, support and moderation
 
@@ -371,17 +372,17 @@ Open:
 - [ ] Trademark check for Ludo Lotus in the UK, EU and India, then legal clearance.
 - [ ] v1 payments: stay without paid chips, or build Apple / Google / web payments.
 - [ ] Broke players under 100 chips: keep the wait, or add a free refill.
-- [ ] Vault and Mega Wheel for v1: retire, make earnable, or bring back with payments.
+- [ ] Lotus Garden and Mega Wheel for v1: retire, make earnable, or bring back with payments.
 - [ ] Adverts: direct sponsor banner, Google AdSense (banner + rewarded), both, or none
       (hidden banner and house bonus breaks).
 - [ ] Google / Microsoft sign-in: keep off, or turn on (needs keys; iOS then needs Apple sign-in).
-- [ ] Age gate and casino wording: keep 18+, or change for a younger audience.
+- [ ] Age gate: keep 18+, or change for a younger audience.
 - [ ] Render plan, custom domain, Resend account, support email address.
 - [ ] Google Play and Apple Developer accounts, Mac with Xcode.
 
 ## 9. Already answered (no action)
 
-- [x] Keep the Coin Shop, Vault and purchase code in place until payments are ready (28 Dec).
+- [x] Keep the Coin Shop, Lotus Garden and purchase code in place until payments are ready (28 Dec).
 - [x] Google Play Games / App Store sign-in is not required (27 Dec).
 - [x] FreeBuff has no rights over the game (26 Dec).
 - [x] Data is safe to move hosts with SQLite; Postgres is only needed for several servers (27 Dec).

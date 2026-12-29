@@ -27,7 +27,7 @@ const NEW_KEYS = [
   'You were offline too long and a bot took over your seat.',
   'You left the game. A bot took over your seat.',
   'You timed out {count} times and a bot took over your seat.',
-  '{message} Your entry stayed in the pot.',
+  '{message} Your entry stayed in the prize pool.',
   'Reach level {level} to play at the {tier}.',
   'Not enough chips. This emoji costs {cost} chips.',
   'This email uses {provider} sign-in. Continue with {provider} instead.',
@@ -116,12 +116,12 @@ test('dynamic server errors use the chosen language and keep player and catalog 
     'Rohan: आपका खाता 2026-12-27 10:00 UTC तक निलंबित है।'
   );
   assert.equal(
-    translate('es', 'You timed out 6 times and a bot took over your seat. Your entry stayed in the pot.'),
-    'Tu tiempo se agotó 6 veces y un bot ocupó tu asiento. Tu entrada se quedó en el bote.'
+    translate('es', 'You timed out 6 times and a bot took over your seat. Your entry stayed in the prize pool.'),
+    'Tu tiempo se agotó 6 veces y un bot ocupó tu asiento. Tu entrada se quedó en la bolsa de premios.'
   );
   assert.equal(
-    translate('fr', 'You were offline too long and a bot took over your seat. Your entry stayed in the pot.'),
-    'Vous êtes resté hors ligne trop longtemps et un bot a pris votre place. Votre entrée est restée dans la cagnotte.'
+    translate('fr', 'You were offline too long and a bot took over your seat. Your entry stayed in the prize pool.'),
+    'Vous êtes resté hors ligne trop longtemps et un bot a pris votre place. Votre entrée est restée dans le prix en jeu.'
   );
   for (const lang of LANGS) {
     const text = translate(lang, 'Bob is already in another game.');

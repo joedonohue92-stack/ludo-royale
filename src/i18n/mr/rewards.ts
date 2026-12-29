@@ -99,7 +99,7 @@ const dict: Dict = {
   "Prizes are {multiplier}× the daily wheel, from {min} to {max} chips. Play chips only.":
     "बक्षिसे दैनिक चाकाच्या {multiplier}× आहेत, {min} ते {max} चिप्स. फक्त खेळाचे चिप्स.",
   "MEGA WHEEL · PRIZES ×{multiplier}": "मेगा व्हील · बक्षिसे ×{multiplier}",
-  "DAILY JACKPOT SPIN": "दैनिक जॅकपॉट स्पिन",
+  "DAILY LOTUS SPIN": "दैनिक कमळ स्पिन",
   "The Golden Wheel": "सोनेरी चाक",
   "MEGA ×{multiplier}": "मेगा ×{multiplier}",
   "Unlimited Mega spins.": "असीमित मेगा स्पिन.",
@@ -121,8 +121,8 @@ const dict: Dict = {
     "{price} मध्ये {name} मिळवा. प्रत्येक बक्षीस {multiplier} पट मोठे आहे.",
   "COIN SHOP": "चिप दुकान",
   "Top up your stack.": "तुमचा चिप्सचा साठा वाढवा.",
-  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Vault collection for good.":
-    "ऑफर {min} ते {max} चिप्सपर्यंत आहेत. टेबलच्या एंट्री आणि बुटीक अनलॉकसाठी चिप्स वापरा. तुमचा पहिला पॅक व्हॉल्ट कलेक्शन कायमचे उघडतो.",
+  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Lotus Garden collection for good.":
+    "ऑफर {min} ते {max} चिप्सपर्यंत आहेत. टेबलच्या एंट्री आणि बुटीक अनलॉकसाठी चिप्स वापरा. तुमचा पहिला पॅक कमळवाटिका कलेक्शन कायमचे उघडतो.",
   "Every prize is {multiplier}× bigger: {min} to {max} chips a spin.":
     "प्रत्येक बक्षीस {multiplier}× मोठे: प्रति स्पिन {min} ते {max} चिप्स.",
   "Unlimited Mega spins": "असीमित मेगा स्पिन",
@@ -138,9 +138,9 @@ const dict: Dict = {
   "{xp} XP to level {level} (+{chips} chips)": "स्तर {level} साठी {xp} XP (+{chips} चिप्स)",
   "{name}: {chips} chips for {price}.": "{name}: {price} मध्ये {chips} चिप्स.",
   "Buy · {price}": "विकत घ्या · {price}",
-  "The Vault collection": "व्हॉल्ट कलेक्शन",
-  "Vault access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
-    "कोणतीही चिप खरेदी केल्यावर व्हॉल्टमध्ये प्रवेश मिळतो. तो खेळून मिळवता येत नाही. एकदा उघडल्यावर, खास बोर्ड, फासे आणि पोर्ट्रेट चिप्सने अनलॉक करता येतात.",
+  "The Lotus Garden collection": "कमळवाटिका कलेक्शन",
+  "Lotus Garden access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
+    "कोणतीही चिप खरेदी केल्यावर कमळवाटिकेत प्रवेश मिळतो. तो खेळून मिळवता येत नाही. एकदा उघडल्यावर, खास बोर्ड, फासे आणि पोर्ट्रेट चिप्सने अनलॉक करता येतात.",
   "Chips have no cash value.": "चिप्सना रोख मूल्य नाही.",
   "Chip packs are not on sale right now. Chips you earn from play still work at every table.":
     "चिप पॅक सध्या विक्रीवर नाहीत. खेळून कमावलेले चिप्स प्रत्येक टेबलवर चालतात.",
@@ -152,18 +152,18 @@ const dict: Dict = {
   "+{chips} chips": "+{chips} चिप्स",
   "Your balance is now": "तुमची शिल्लक आता",
   "{chips} chips": "{chips} चिप्स",
-  "Vault unlocked.": "व्हॉल्ट अनलॉक झाले.",
+  "Lotus Garden unlocked.": "कमळवाटिका अनलॉक झाली.",
   "Exclusive boards, dice and portraits are now open to buy.":
     "खास बोर्ड, फासे आणि पोर्ट्रेट आता विकत घेण्यासाठी उपलब्ध आहेत.",
-  "Explore the Vault": "व्हॉल्ट पहा",
+  "Explore the Lotus Garden": "कमळवाटिका पहा",
   "Close checkout": "चेकआउट बंद करा",
   "Pack": "पॅक",
   "Total": "एकूण",
   "Included free": "मोफत समाविष्ट",
-  "Vault access": "व्हॉल्ट प्रवेश",
+  "Lotus Garden access": "कमळवाटिका प्रवेश",
   "Secure checkout.": "सुरक्षित चेकआउट.",
-  "Your chips and Vault access arrive as soon as payment is complete.":
-    "पेमेंट पूर्ण होताच तुमचे चिप्स आणि व्हॉल्ट प्रवेश मिळतो.",
+  "Your chips and Lotus Garden access arrive as soon as payment is complete.":
+    "पेमेंट पूर्ण होताच तुमचे चिप्स आणि कमळवाटिका प्रवेश मिळतो.",
   "Pay {price}": "{price} भरा",
   "Mega spins": "मेगा स्पिन",
   "Offer": "ऑफर",

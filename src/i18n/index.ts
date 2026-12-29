@@ -213,8 +213,8 @@ type ServerRule = {
  */
 const SERVER_RULES: ServerRule[] = [
   {
-    pattern: /^(.+) Your entry stayed in the pot\.$/,
-    key: '{message} Your entry stayed in the pot.',
+    pattern: /^(.+) Your entry stayed in the prize pool\.$/,
+    key: '{message} Your entry stayed in the prize pool.',
     vars: ['message'],
     translate: ['message']
   },

@@ -16,10 +16,10 @@ const dict: Dict = {
     '6, క్యాప్చర్ లేదా గుట్ట ఇంటికి చేరితే మరో రోల్ వస్తుంది. వరుసగా మూడు 6లు వస్తే వంతు తదుపరి ఆటగాడికి వెళ్తుంది.',
   'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
     'పాచికలు వేయడానికి 10 సెకన్లు, కదలికను ఎంచుకోవడానికి 10 సెకన్లు ఉంటాయి. టైమ్ అయిపోతే ఆట మీ తరఫున ఆడుతుంది. {max} టైమౌట్‌ల తర్వాత, తర్వాతి టైమౌట్ మిమ్మల్ని ఆట నుండి తొలగిస్తుంది మరియు బాట్ స్థానంలోకి వస్తుంది. పాస్ అండ్ ప్లేలో, ఒకే మనిషి ఉన్న బాట్ టేబుల్‌లలో వంతు టైమర్ ఉండదు.',
-  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
-    'మీరు డిస్‌కనెక్ట్ అయితే, ఆటో-ప్లే మీ వంతులు ఆడుతుంది మరియు మీరు తిరిగి చేరడానికి సుమారు 90 సెకన్లు మీ సీటు ఉంచబడుతుంది. సమయానికి తిరిగి రాకపోతే, బాట్ మీ సీటును తీసుకుంటుంది మరియు మీ ఎంట్రీ పాట్‌లో ఉండిపోతుంది.',
-  'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':
-    'తన నాలుగు గుట్లను ఇంటికి చేర్చిన మొదటి ఆటగాడు మొదటి స్థానం మరియు పాట్ తీసుకుంటారు. రెండో ఆటగాడు పూర్తి చేసే వరకు ఆట కొనసాగుతుంది; రెండో స్థానం వారికి ఎంట్రీ ఫీజు తిరిగి లభిస్తుంది.',
+  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the prize pool.':
+    'మీరు డిస్‌కనెక్ట్ అయితే, ఆటో-ప్లే మీ వంతులు ఆడుతుంది మరియు మీరు తిరిగి చేరడానికి సుమారు 90 సెకన్లు మీ సీటు ఉంచబడుతుంది. సమయానికి తిరిగి రాకపోతే, బాట్ మీ సీటును తీసుకుంటుంది మరియు మీ ఎంట్రీ బహుమతి నిధిలో ఉండిపోతుంది.',
+  'The first player to bring all four tokens home takes first place and the prize. Play goes on until a second player finishes; second place gets their entry fee back.':
+    'తన నాలుగు గుట్లను ఇంటికి చేర్చిన మొదటి ఆటగాడు మొదటి స్థానం మరియు బహుమతి తీసుకుంటారు. రెండో ఆటగాడు పూర్తి చేసే వరకు ఆట కొనసాగుతుంది; రెండో స్థానం వారికి ఎంట్రీ ఫీజు తిరిగి లభిస్తుంది.',
 
   '{name} removed from friends.': '{name} ను ఫ్రెండ్స్ నుండి తీసేశాం.',
   'Could not remove friend.': 'ఫ్రెండ్‌ను తీసివేయలేకపోయాం.',
@@ -171,10 +171,10 @@ const dict: Dict = {
   'the support contact listed in the app': 'యాప్‌లో ఉన్న సపోర్ట్ సంప్రదింపు',
   'This is a play-chips-only game.': 'ఇది ప్లే-చిప్స్ మాత్రమే ఉన్న ఆట.',
   'Open the full Privacy Policy': 'పూర్తి గోప్యతా విధానం తెరవండి',
-  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Lotus అనేది ఉచితంగా ఆడే, ప్లే-చిప్స్ మాత్రమే ఉన్న ఆట. చిప్స్, కాస్మెటిక్స్ మరియు వాల్ట్ వస్తువులకు నగదు విలువ లేదు, వాటిని డబ్బుకు మార్చలేరు. మీరు అతిథిగా ఆడవచ్చు లేదా మీ ప్రగతిని ఉంచుకోవడానికి ఇమెయిల్, Google సైన్-ఇన్ లేదా Microsoft సైన్-ఇన్ జోడించవచ్చు.',
-  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
-    'న్యాయంగా ఆడండి. బాట్‌లు, స్క్రిప్ట్‌లు, టేబుల్స్‌ను దోచుకోవడానికి పలు ఖాతాలు లేదా దుర్భాషల చాట్ వాడకండి. నియమాలు ఉల్లంఘించే ఆటగాళ్లను మేము తొలగించవచ్చు. టైమౌట్‌లు మరియు డిస్‌కనెక్ట్‌లు ఆట నియమాల ప్రకారం నిర్వహించబడతాయి: పదే పదే టైమౌట్‌ల తర్వాత లేదా రీకనెక్ట్ సమయం ముగిసిన తర్వాత, బాట్ ఆ సీటును పూర్తి చేస్తుంది మరియు ఎంట్రీ పాట్‌లో ఉండిపోతుంది.',
+  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Lotus Garden items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Lotus అనేది ఉచితంగా ఆడే, ప్లే-చిప్స్ మాత్రమే ఉన్న ఆట. చిప్స్, కాస్మెటిక్స్ మరియు కమలవనం వస్తువులకు నగదు విలువ లేదు, వాటిని డబ్బుకు మార్చలేరు. మీరు అతిథిగా ఆడవచ్చు లేదా మీ ప్రగతిని ఉంచుకోవడానికి ఇమెయిల్, Google సైన్-ఇన్ లేదా Microsoft సైన్-ఇన్ జోడించవచ్చు.',
+  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the prize pool.':
+    'న్యాయంగా ఆడండి. బాట్‌లు, స్క్రిప్ట్‌లు, టేబుల్స్‌ను దోచుకోవడానికి పలు ఖాతాలు లేదా దుర్భాషల చాట్ వాడకండి. నియమాలు ఉల్లంఘించే ఆటగాళ్లను మేము తొలగించవచ్చు. టైమౌట్‌లు మరియు డిస్‌కనెక్ట్‌లు ఆట నియమాల ప్రకారం నిర్వహించబడతాయి: పదే పదే టైమౌట్‌ల తర్వాత లేదా రీకనెక్ట్ సమయం ముగిసిన తర్వాత, బాట్ ఆ సీటును పూర్తి చేస్తుంది మరియు ఎంట్రీ బహుమతి నిధిలో ఉండిపోతుంది.',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
     'పాచికల రోల్స్ కమిట్ చేసిన సర్వర్ సీడ్ మరియు పబ్లిక్ క్లయింట్ సీడ్‌ను వాడతాయి. మీరు గత ప్రతి రోల్‌ను పాచికల న్యాయత్వంలో సరిచూడవచ్చు. ఈ ఆట ఉన్నట్లే అందించబడుతుంది; అడ్డంకులు లేని సేవ లేదా ఏదైనా నిర్దిష్ట ఫలితానికి హామీ లేదు.',
   'Chip pack prices and the payment method are shown before you pay. Purchases of chips and cosmetics are final, except where the law requires a refund. Cosmetics have no cash value.':

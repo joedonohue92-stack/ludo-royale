@@ -100,7 +100,7 @@ const rewards: Dict = {
   "Prizes are {multiplier}× the daily wheel, from {min} to {max} chips. Play chips only.":
     "സമ്മാനങ്ങൾ ഡെയിലി വീലിന്റെ {multiplier}× ആണ്, {min} മുതൽ {max} ചിപ്സ് വരെ. കളി ചിപ്സ് മാത്രം.",
   "MEGA WHEEL · PRIZES ×{multiplier}": "മെഗാ വീൽ · സമ്മാനങ്ങൾ ×{multiplier}",
-  "DAILY JACKPOT SPIN": "ഡെയിലി ജാക്ക്പോട്ട് സ്പിൻ",
+  'DAILY LOTUS SPIN': "ഡെയിലി താമര സ്പിൻ",
   "The Golden Wheel": "ഗോൾഡൻ വീൽ",
   "MEGA ×{multiplier}": "മെഗാ ×{multiplier}",
   "Unlimited Mega spins.": "അപരിമിതമായ മെഗാ സ്പിനുകൾ.",
@@ -122,8 +122,7 @@ const rewards: Dict = {
     "{price}-ന് {name} നേടുക. എല്ലാ സമ്മാനവും {multiplier} മടങ്ങ് വലുതാണ്.",
   "COIN SHOP": "കോയിൻ ഷോപ്പ്",
   "Top up your stack.": "നിങ്ങളുടെ സ്റ്റാക്ക് നിറയ്ക്കുക.",
-  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Vault collection for good.":
-    "ഓഫറുകൾ {min} മുതൽ {max} ചിപ്സ് വരെയാണ്. ടേബിൾ എൻട്രികൾക്കും ബൂട്ടിക് അൺലോക്കുകൾക്കും ചിപ്സ് ഉപയോഗിക്കുക. നിങ്ങളുടെ ആദ്യ പാക്ക് വോൾട്ട് കളക്ഷൻ എന്നെന്നേക്കുമായി തുറക്കും.",
+  'Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Lotus Garden collection for good.':"ഓഫറുകൾ {min} മുതൽ {max} ചിപ്സ് വരെയാണ്. ടേബിൾ എൻട്രികൾക്കും ബൂട്ടിക് അൺലോക്കുകൾക്കും ചിപ്സ് ഉപയോഗിക്കുക. നിങ്ങളുടെ ആദ്യ പാക്ക് താമര ഉദ്യാനം കളക്ഷൻ എന്നെന്നേക്കുമായി തുറക്കും.",
   "Every prize is {multiplier}× bigger: {min} to {max} chips a spin.":
     "എല്ലാ സമ്മാനവും {multiplier}× വലുതാണ്: ഒരു സ്പിന് {min} മുതൽ {max} ചിപ്സ് വരെ.",
   "Unlimited Mega spins": "അപരിമിതമായ മെഗാ സ്പിനുകൾ",
@@ -139,9 +138,8 @@ const rewards: Dict = {
   "{xp} XP to level {level} (+{chips} chips)": "ലെവൽ {level}-ലേക്ക് {xp} XP (+{chips} ചിപ്സ്)",
   "{name}: {chips} chips for {price}.": "{name}: {price}-ന് {chips} ചിപ്സ്.",
   "Buy · {price}": "വാങ്ങുക · {price}",
-  "The Vault collection": "വോൾട്ട് കളക്ഷൻ",
-  "Vault access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
-    "ഏതെങ്കിലും ചിപ്സ് വാങ്ങിയാൽ വോൾട്ട് ആക്സസ് തുറക്കും. കളിച്ച് ഇത് നേടാൻ കഴിയില്ല. തുറന്നാൽ, എക്സ്ക്ലൂസീവ് ബോർഡുകളും പകിടകളും പോർട്രെയ്റ്റുകളും ചിപ്സ് ഉപയോഗിച്ച് അൺലോക്ക് ചെയ്യാം.",
+  'The Lotus Garden collection': "താമര ഉദ്യാനം കളക്ഷൻ",
+  'Lotus Garden access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.':"ഏതെങ്കിലും ചിപ്സ് വാങ്ങിയാൽ താമര ഉദ്യാനം ആക്സസ് തുറക്കും. കളിച്ച് ഇത് നേടാൻ കഴിയില്ല. തുറന്നാൽ, എക്സ്ക്ലൂസീവ് ബോർഡുകളും പകിടകളും പോർട്രെയ്റ്റുകളും ചിപ്സ് ഉപയോഗിച്ച് അൺലോക്ക് ചെയ്യാം.",
   "Chips have no cash value.": "ചിപ്സിന് ക്യാഷ് മൂല്യമില്ല.",
   "Chip packs are not on sale right now. Chips you earn from play still work at every table.":
     "ചിപ് പാക്കുകൾ ഇപ്പോൾ വിൽപ്പനയ്ക്കില്ല. കളിച്ച് നേടുന്ന ചിപ്സ് എല്ലാ ടേബിളുകളിലും പ്രവർത്തിക്കും.",
@@ -153,18 +151,17 @@ const rewards: Dict = {
   "+{chips} chips": "+{chips} ചിപ്സ്",
   "Your balance is now": "നിങ്ങളുടെ ബാലൻസ് ഇപ്പോൾ",
   "{chips} chips": "{chips} ചിപ്സ്",
-  "Vault unlocked.": "വോൾട്ട് അൺലോക്ക് ചെയ്തു.",
+  'Lotus Garden unlocked.': "താമര ഉദ്യാനം അൺലോക്ക് ചെയ്തു.",
   "Exclusive boards, dice and portraits are now open to buy.":
     "എക്സ്ക്ലൂസീവ് ബോർഡുകളും പകിടകളും പോർട്രെയ്റ്റുകളും ഇപ്പോൾ വാങ്ങാൻ ലഭ്യമാണ്.",
-  "Explore the Vault": "വോൾട്ട് പര്യവേക്ഷണം ചെയ്യുക",
+  'Explore the Lotus Garden': "താമര ഉദ്യാനം പര്യവേക്ഷണം ചെയ്യുക",
   "Close checkout": "ചെക്കൗട്ട് അടയ്ക്കുക",
   "Pack": "പാക്ക്",
   "Total": "ആകെ",
   "Included free": "സൗജന്യമായി ഉൾപ്പെടുന്നു",
-  "Vault access": "വോൾട്ട് ആക്സസ്",
+  'Lotus Garden access': "താമര ഉദ്യാനം ആക്സസ്",
   "Secure checkout.": "സുരക്ഷിത ചെക്കൗട്ട്.",
-  "Your chips and Vault access arrive as soon as payment is complete.":
-    "പേയ്മെന്റ് പൂർത്തിയാകുമ്പോൾ നിങ്ങളുടെ ചിപ്സും വോൾട്ട് ആക്സസും ലഭിക്കും.",
+  'Your chips and Lotus Garden access arrive as soon as payment is complete.':"പേയ്മെന്റ് പൂർത്തിയാകുമ്പോൾ നിങ്ങളുടെ ചിപ്സും താമര ഉദ്യാനം ആക്സസും ലഭിക്കും.",
   "Pay {price}": "{price} അടയ്ക്കുക",
   "Mega spins": "മെഗാ സ്പിനുകൾ",
   "Offer": "ഓഫർ",

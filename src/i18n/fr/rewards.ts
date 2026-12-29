@@ -99,7 +99,7 @@ const dict: Dict = {
   "Prizes are {multiplier}× the daily wheel, from {min} to {max} chips. Play chips only.":
     "Les prix valent {multiplier}× ceux de la roue quotidienne, de {min} à {max} jetons. Jetons de jeu uniquement.",
   "MEGA WHEEL · PRIZES ×{multiplier}": "ROUE MEGA · PRIX ×{multiplier}",
-  "DAILY JACKPOT SPIN": "TOUR JACKPOT QUOTIDIEN",
+  "DAILY LOTUS SPIN": "TOUR LOTUS QUOTIDIEN",
   "The Golden Wheel": "La Roue Dorée",
   "MEGA ×{multiplier}": "MEGA ×{multiplier}",
   "Unlimited Mega spins.": "Tours Mega illimités.",
@@ -121,8 +121,8 @@ const dict: Dict = {
     "Obtenez {name} pour {price}. Chaque prix est {multiplier} fois plus grand.",
   "COIN SHOP": "BOUTIQUE DE JETONS",
   "Top up your stack.": "Rechargez votre pile.",
-  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Vault collection for good.":
-    "Les offres vont de {min} à {max} jetons. Utilisez vos jetons pour entrer aux tables et débloquer la boutique. Votre premier paquet ouvre définitivement la collection Coffre.",
+  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Lotus Garden collection for good.":
+    "Les offres vont de {min} à {max} jetons. Utilisez vos jetons pour entrer aux tables et débloquer la boutique. Votre premier paquet ouvre définitivement la collection Jardin de Lotus.",
   "Every prize is {multiplier}× bigger: {min} to {max} chips a spin.":
     "Chaque prix est {multiplier}× plus grand : de {min} à {max} jetons par tour.",
   "Unlimited Mega spins": "Tours Mega illimités",
@@ -138,9 +138,9 @@ const dict: Dict = {
   "{xp} XP to level {level} (+{chips} chips)": "{xp} XP pour le niveau {level} (+{chips} jetons)",
   "{name}: {chips} chips for {price}.": "{name} : {chips} jetons pour {price}.",
   "Buy · {price}": "Acheter · {price}",
-  "The Vault collection": "La collection Coffre",
-  "Vault access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
-    "L’accès au Coffre s’ouvre avec tout achat de jetons. Il ne s’obtient pas en jouant. Une fois ouvert, vous pouvez débloquer des plateaux, dés et portraits exclusifs avec des jetons.",
+  "The Lotus Garden collection": "La collection Jardin de Lotus",
+  "Lotus Garden access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
+    "L’accès au Jardin de Lotus s’ouvre avec tout achat de jetons. Il ne s’obtient pas en jouant. Une fois ouvert, vous pouvez débloquer des plateaux, dés et portraits exclusifs avec des jetons.",
   "Chips have no cash value.": "Les jetons n’ont aucune valeur en espèces.",
   "Chip packs are not on sale right now. Chips you earn from play still work at every table.":
     "Les paquets de jetons ne sont pas en vente pour le moment. Les jetons gagnés en jouant fonctionnent à toutes les tables.",
@@ -152,18 +152,18 @@ const dict: Dict = {
   "+{chips} chips": "+{chips} jetons",
   "Your balance is now": "Votre solde est maintenant de",
   "{chips} chips": "{chips} jetons",
-  "Vault unlocked.": "Coffre débloqué.",
+  "Lotus Garden unlocked.": "Jardin de Lotus débloqué.",
   "Exclusive boards, dice and portraits are now open to buy.":
     "Les plateaux, dés et portraits exclusifs sont maintenant en vente.",
-  "Explore the Vault": "Explorer le Coffre",
+  "Explore the Lotus Garden": "Explorer le Jardin de Lotus",
   "Close checkout": "Fermer le paiement",
   "Pack": "Paquet",
   "Total": "Total",
   "Included free": "Inclus gratuitement",
-  "Vault access": "Accès au Coffre",
+  "Lotus Garden access": "Accès au Jardin de Lotus",
   "Secure checkout.": "Paiement sécurisé.",
-  "Your chips and Vault access arrive as soon as payment is complete.":
-    "Vos jetons et l’accès au Coffre arrivent dès que le paiement est terminé.",
+  "Your chips and Lotus Garden access arrive as soon as payment is complete.":
+    "Vos jetons et l’accès au Jardin de Lotus arrivent dès que le paiement est terminé.",
   "Pay {price}": "Payer {price}",
   "Mega spins": "Tours Mega",
   "Offer": "Offre",

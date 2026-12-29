@@ -39,7 +39,7 @@ const dict: Dict = {
   'LV {level}': 'లెవెల్ {level}',
 
   'Main navigation': 'ప్రధాన నావిగేషన్',
-  'New in the Vault': 'వాల్ట్‌లో కొత్తది',
+  'New in the Lotus Garden': 'కమలవనంలో కొత్తది',
 
   'Not connected. Please wait a moment.': 'కనెక్ట్ కాలేదు. కొద్దిసేపు ఆగండి.',
 
@@ -68,7 +68,7 @@ const dict: Dict = {
     'టైమ్‌అవుట్ {count}/{max}. మిమ్మల్ని తీసేసే ముందు ఇంకా {left} మిగిలాయి.',
   'Timeout {max} of {max}. The next timeout removes you from the game.':
     'టైమ్‌అవుట్ {max}/{max}. తదుపరి టైమ్‌అవుట్‌తో మిమ్మల్ని ఆట నుండి తీసేస్తారు.',
-  'Vault & Co.': 'వాల్ట్ & కో.',
+  'Lotus & Co.': 'కమలవనం & కో.',
   'Waiting for another player to join. A match needs at least 2 real players.':
     'మరో ఆటగాడి కోసం వేచి ఉన్నాం. మ్యాచ్‌కు కనీసం 2 నిజమైన ఆటగాళ్లు కావాలి.',
   'Waiting for players…': 'ఆటగాళ్ల కోసం వేచి ఉన్నాం…',

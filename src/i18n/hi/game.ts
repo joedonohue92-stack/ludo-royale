@@ -58,7 +58,7 @@ const dict: Dict = {
   'Leave game': 'खेल छोड़ें',
   'Ludo Table': 'लूडो टेबल',
   'Private game · Free · No rewards': 'प्राइवेट गेम · मुफ़्त · कोई इनाम नहीं',
-  'Pot {pot} · Entry {entry}': 'इनाम राशि {pot} · एंट्री {entry}',
+  'Prize {prize} · Entry {entry}': 'इनाम {prize} · एंट्री {entry}',
   'Turn sound off': 'आवाज़ बंद करें',
   'Turn sound on': 'आवाज़ चालू करें',
   'Dice fairness': 'पासे की निष्पक्षता',
@@ -97,7 +97,7 @@ const dict: Dict = {
     'आपने चारों गोटियाँ घर पहुँचा दी हैं। आपका पहला स्थान बना रहेगा और खेल खत्म होने पर आपका इनाम मिलेगा।',
   'A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.':
     'बॉट आपकी बारियाँ पूरी करेगा। प्राइवेट गेम मुफ़्त हैं, इसलिए आपके चिप्स, XP और आँकड़े वही रहेंगे।',
-  'Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
+  'Your entry fee stays in the prize pool. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
     'आपकी एंट्री इनाम राशि में रहेगी। बॉट आपकी बारियाँ पूरी करेगा, यह हार मानी जाएगी और आपको कोई इनाम या XP नहीं मिलेगा।',
   Stay: 'रुकें',
   'Leave table': 'टेबल छोड़ें',
@@ -160,14 +160,14 @@ const dict: Dict = {
   '{name} took first place.': '{name} ने पहला स्थान लिया।',
   'The winner': 'विजेता',
   'Private game · Free play · No rewards': 'प्राइवेट गेम · मुफ़्त खेल · कोई इनाम नहीं',
-  'Entry {entry} · Pot {pot}': 'एंट्री {entry} · इनाम राशि {pot}',
+  'Entry {entry} · Prize {prize}': 'एंट्री {entry} · इनाम {prize}',
   'Private games are free play. No chips or XP change hands. Play again brings this table back to a free room.':
     'प्राइवेट गेम मुफ़्त खेल हैं। कोई चिप्स या XP नहीं बदलता। फिर से खेलें से यह टेबल मुफ़्त रूम में वापस आ जाएगी।',
   CHIPS: 'चिप्स',
   'Balance {balance}': 'बैलेंस {balance}',
   'XP EARNED': 'मिला XP',
   'Second place: your {amount} chip entry is back.': 'दूसरा स्थान: आपकी {amount} चिप्स की एंट्री वापस मिल गई।',
-  'The winner takes the rest of the pot.': 'बाकी इनाम राशि विजेता को मिलेगी।',
+  'The winner takes the rest of the prize pool.': 'बाकी इनाम राशि विजेता को मिलेगी।',
   'Level up! You reached level {level}.': 'लेवल अप! आप लेवल {level} पर पहुँच गए।',
   '+{amount} chips bonus.': '+{amount} चिप्स बोनस।',
   'New unlocks: {names}.': 'नए अनलॉक: {names}।',

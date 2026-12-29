@@ -3,28 +3,21 @@ import type { Dict } from '../types';
 /** Catalog names and descriptions, text safety messages and fair-dice errors (Malayalam). */
 const dict: Dict = {
   // Tables
-  Flamingo: 'ഫ്ലെമിംഗോ',
-  'Lucky 7': 'ലക്കി 7',
-  Jackpot: 'ജാക്ക്പോട്ട്',
-  'High Roller': 'ഹൈ റോളർ',
-  'Royal Flush': 'റോയൽ ഫ്ലഷ്',
-  'Vegas Legend': 'വെഗാസ് ലെജൻഡ്',
+  'Lotus bloom': 'താമരപ്പി 7',
+  'Lotus': 'താമര',
+  'High Bloom': 'ഹൈ ബ്ലൂം',
+  'Thousand Petals': 'ആയിരം ദളങ്ങൾ',
 
   // Chip packs
-  'Lucky Pair': 'ലക്കി പെയർ',
-  'A quick top-up for the Flamingo table.': 'ഫ്ലെമിംഗോ ടേബിളിനുള്ള പെട്ടെന്നുള്ള ടോപ്പ് അപ്പ്.',
-  'Lucky Stack': 'ലക്കി സ്റ്റാക്ക്',
+  'Seed': 'വിത്ത്',
+  'A quick top-up for the Petal table.': 'ദളം ടേബിളിനുള്ള പെട്ടെന്നുള്ള ടോപ്പ് അപ്പ്.',
   'Room for a few big nights.': 'കുറച്ച് വലിയ രാത്രികൾക്കുള്ള ഇടം.',
-  'Velvet Hand': 'വെൽവെറ്റ് ഹാൻഡ്',
-  'A warm seat at the Lucky 7 table.': 'ലക്കി 7 ടേബിളിൽ ഒരു ഊഷ്മളമായ ഇരിപ്പിടം.',
+  'Chips for Bud and Bloom tables.': 'മൊട്ട്, പൂവ് ടേബിളുകൾക്കുള്ള ചിപ്സ്.',
   Popular: 'ജനപ്രിയം',
-  'Gold Rush': 'ഗോൾഡ് റഷ്',
-  'Chips for Jackpot and above.': 'ജാക്ക്പോട്ടും അതിന് മുകളിലുള്ള ടേബിളുകൾക്കുമുള്ള ചിപ്സ്.',
-  'Royal Vault': 'റോയൽ വോൾട്ട്',
-  'Opens the Vault collection for good.': 'വോൾട്ട് കളക്ഷൻ ശാശ്വതമായി തുറക്കുന്നു.',
-  'High-Roller Chest': 'ഹൈ-റോളർ ചെസ്റ്റ്',
+  'Chips for Blue Lotus and above.': 'നീല താമരയും അതിന് മുകളിലുള്ള ടേബിളുകൾക്കുമുള്ള ചിപ്സ്.',
+  'Opens the Lotus Garden collection for good.': 'താമര ഉദ്യാനം കളക്ഷൻ ശാശ്വതമായി തുറക്കുന്നു.',
   'Serious chips for serious style.': 'ഗൗരവമുള്ള ശൈലിക്ക് ഗൗരവമുള്ള ചിപ്സ്.',
-  'The biggest stack in the house.': 'ഹൗസിലെ ഏറ്റവും വലിയ സ്റ്റാക്ക്.',
+  'The largest chip pack.': 'ഏറ്റവും വലിയ ചിപ് പാക്ക്.',
   'Best value': 'മികച്ച മൂല്യം',
   '3 Mega Spins': '3 മെഗാ സ്പിൻ',
 
@@ -33,21 +26,21 @@ const dict: Dict = {
   Classic: 'ക്ലാസിക്',
   Rare: 'അപൂർവം',
   Epic: 'എപിക്',
-  Vault: 'വോൾട്ട്',
+  'Lotus Garden': 'താമര ഉദ്യാനം',
 
   // Avatars
-  'Lucky Ace': 'ലക്കി ഏസ്',
-  'The house table’s favourite host.': 'ഹൗസ് ടേബിളിന്റെ പ്രിയപ്പെട്ട ഹോസ്റ്റ്.',
+  'Lucky Petal': 'ഭാഗ്യ ദളം',
+  'A lucky charm for the table.': 'മേശയ്ക്ക് ഭാഗ്യം നൽകുന്ന ചിഹ്നം.',
   'Golden Tycoon': 'ഗോൾഡൻ ടൈക്കൂൺ',
   'Old money. New tricks.': 'പഴയ പണം. പുതിയ വിരുതുകൾ.',
   'Never bluffs. Rarely loses.': 'ഒരിക്കലും ബ്ലഫ് ചെയ്യില്ല. അപൂർവ്വമായി മാത്രം തോൽക്കും.',
-  'Velvet VIP': 'വെൽവെറ്റ് വിഐപി',
+  'Velvet Lotus': 'വെൽവെറ്റ് താമര',
   'A level 3 reward for the chosen few.': 'തിരഞ്ഞെടുക്കപ്പെട്ട ചുരുക്കം പേർക്കുള്ള ലെവൽ 3 ഇനാം.',
   'Mr. Lucky': 'മിസ്റ്റർ ലക്കി',
   'Tips his hat at level 5.': 'ലെവൽ 5-ൽ തൊപ്പി ഉയർത്തി അഭിവാദ്യം ചെയ്യും.',
   'Diamond Duchess': 'ഡയമണ്ട് ഡച്ചസ്',
-  'A Vault-exclusive portrait in ivory and ice.': 'ഐവറിയിലും ഐസിലും വോൾട്ടിന് മാത്രമുള്ള ചിത്രം.',
-  'Roulette Rose': 'റൂലറ്റ് റോസ്',
+  'A Lotus Garden-exclusive portrait in ivory and ice.': 'ഐവറിയിലും ഐസിലും താമര ഉദ്യാനത്തിന് മാത്രമുള്ള ചിത്രം.',
+  'Lotus Rose': 'താമര റോസ്',
   'A lucky rose from Paris.': 'പാരീസിൽ നിന്നുള്ള ഭാഗ്യ റോസാപ്പൂവ്.',
   'Rani of Hearts': 'റാണി ഓഫ് ഹാർട്ട്സ്',
   'A queen of hearts in silk and gold.': 'പട്ടും പൊന്നും അണിഞ്ഞ ഹൃദയങ്ങളുടെ റാണി.',
@@ -67,7 +60,7 @@ const dict: Dict = {
   'A smiling charro in gold and red.': 'പൊന്നും ചുവപ്പും നിറത്തിൽ ചിരിക്കുന്ന കുതിരപ്പടയാളി.',
 
   // Dice
-  'Casino Ivory': 'കാസിനോ ഐവറി',
+  'Lotus Ivory': 'താമര ഐവറി',
   'The classic die every table knows.': 'എല്ലാ ടേബിളുകളും അറിയുന്ന ക്ലാസിക് പകിട.',
   'Ruby Pips': 'റൂബി പിപ്സ്',
   'Deep red lacquer with warm gold pips.': 'ചൂടുള്ള സ്വർണ്ണ പിപ്സുകളുള്ള കടും ചുവന്ന ലാക്കർ.',
@@ -76,12 +69,11 @@ const dict: Dict = {
   'Neon Nights': 'നിയോൺ നൈറ്റ്സ്',
   'Level 4 unlock. Electric cyan on midnight.': 'ലെവൽ 4 അൺലോക്ക്. അർദ്ധരാത്രിയിൽ ഇലക്ട്രിക് സയാൻ.',
   'Celestial Roll': 'സെലസ്റ്റിയൽ റോൾ',
-  'A Vault-exclusive die cut from the night sky.': 'രാത്രിയിലെ ആകാശത്തിൽ നിന്ന് കൊത്തിയെടുത്ത വോൾട്ടിന് മാത്രമുള്ള പകിട.',
+  'A Lotus Garden-exclusive die cut from the night sky.': 'രാത്രിയിലെ ആകാശത്തിൽ നിന്ന് കൊത്തിയെടുത്ത താമര ഉദ്യാനത്തിന് മാത്രമുള്ള പകിട.',
 
   // Boards
   'Emerald Classic': 'എമറാൾഡ് ക്ലാസിക്',
-  'The house table. Green felt, ivory squares, brass rail and classic pawns.':
-    'ഹൗസ് ടേബിൾ. പച്ച ഫെൽറ്റ്, ഐവറി കള്ളികൾ, പിത്തള റെയിൽ, ക്ലാസിക് കരുക്കൾ.',
+  'The classic table. Green felt, ivory squares, brass rail and classic pawns.':'ക്ലാസിക് ടേബിൾ. പച്ച ഫെൽറ്റ്, ഐവറി കള്ളികൾ, പിത്തള റെയിൽ, ക്ലാസിക് കരുക്കൾ.',
   'Royal Velvet': 'റോയൽ വെൽവെറ്റ്',
   'Level 2 unlock. A burgundy velvet palace with pink damask squares and chess-style court pieces.':
     'ലെവൽ 2 അൺലോക്ക്. പിങ്ക് ഡമാസ്ക് കള്ളികളും ചെസ്സ് ശൈലിയിലുള്ള കൊട്ടാര കരുക്കളുമുള്ള ബർഗണ്ടി വെൽവെറ്റ് കൊട്ടാരം.',
@@ -92,8 +84,7 @@ const dict: Dict = {
   'A neon nightclub table. Electric cyan grid, hot pink glow and glowing orb pieces.':
     'നിയോൺ നൈറ്റ്ക്ലബ് ടേബിൾ. ഇലക്ട്രിക് സയാൻ ഗ്രിഡ്, ഹോട്ട് പിങ്ക് തിളക്കം, തിളങ്ങുന്ന ഓർബ് കരുക്കൾ.',
   'Diamond Empire': 'ഡയമണ്ട് എംപയർ',
-  'Vault-exclusive. An icy crystal palace of glacier blue, pearl and amethyst with crystal shard pieces.':
-    'വോൾട്ടിന് മാത്രം. ഗ്ലേഷ്യർ നീല, മുത്ത്, അമെതിസ്റ്റ് നിറങ്ങളിലുള്ള ഐസ് പരൽ കൊട്ടാരം, ക്രിസ്റ്റൽ ഷാർഡ് കരുക്കളോടെ.',
+  'Lotus Garden-exclusive. An icy crystal palace of glacier blue, pearl and amethyst with crystal shard pieces.':'താമര ഉദ്യാനത്തിന് മാത്രം. ഗ്ലേഷ്യർ നീല, മുത്ത്, അമെതിസ്റ്റ് നിറങ്ങളിലുള്ള ഐസ് പരൽ കൊട്ടാരം, ക്രിസ്റ്റൽ ഷാർഡ് കരുക്കളോടെ.',
 
   // Table emoji labels
   Laugh: 'ചിരി',
@@ -109,7 +100,7 @@ const dict: Dict = {
   'Roll it': 'റോൾ ചെയ്യുക',
   'Wild card': 'വൈൽഡ് കാർഡ്',
   'Big win': 'വലിയ വിജയം',
-  'High roller': 'ഹൈ റോളർ',
+  'Top bloom': 'ടോപ്പ് പൂവ്',
   Diamond: 'ഡയമണ്ട്',
   Cheers: 'ചിയേഴ്സ്',
   Party: 'പാർട്ടി',

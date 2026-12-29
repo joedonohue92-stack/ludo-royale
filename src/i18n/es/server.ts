@@ -106,8 +106,8 @@ const server: Dict = {
   'This item cannot be bought with chips.': 'Este artículo no se puede comprar con fichas.',
   'That item is not in the store.': 'Ese artículo no está en la tienda.',
   'That item cannot go in this slot.': 'Ese artículo no va en esta ranura.',
-  'The Vault opens after any chip purchase. Buy a chip pack to unlock it.':
-    'La Bóveda se abre con cualquier compra de fichas. Compra un paquete para desbloquearla.',
+  'The Lotus Garden opens after any chip purchase. Buy a chip pack to unlock it.':
+    'El Jardín de Loto se abre con cualquier compra de fichas. Compra un paquete para desbloquearlo.',
   'There are no free seats.': 'No hay asientos libres.',
   'You were not in that private game.': 'No estabas en esa partida privada.',
   'That private game is no longer open for a rematch.':
@@ -138,7 +138,7 @@ const server: Dict = {
   'You were offline too long and a bot took over your seat.': 'Estuviste desconectado demasiado tiempo y un bot ocupó tu asiento.',
   'You left the game. A bot took over your seat.': 'Saliste de la partida. Un bot ocupó tu asiento.',
   'You timed out {count} times and a bot took over your seat.': 'Tu tiempo se agotó {count} veces y un bot ocupó tu asiento.',
-  '{message} Your entry stayed in the pot.': '{message} Tu entrada se quedó en el bote.',
+  '{message} Your entry stayed in the prize pool.': '{message} Tu entrada se quedó en la bolsa de premios.',
   'Reach level {level} to play at the {tier}.': 'Llega al nivel {level} para jugar en {tier}.',
   'Not enough chips. This emoji costs {cost} chips.': 'No tienes suficientes fichas. Este emoji cuesta {cost} fichas.',
   'This email uses {provider} sign-in. Continue with {provider} instead.': 'Este correo usa el inicio de sesión con {provider}. Continúa con {provider} en su lugar.',

@@ -58,7 +58,7 @@ const dict: Dict = {
   'Leave game': 'Quitter la partie',
   'Ludo Table': 'Table de Ludo',
   'Private game · Free · No rewards': 'Partie privée · Gratuite · Sans récompense',
-  'Pot {pot} · Entry {entry}': 'Cagnotte {pot} · Entrée {entry}',
+  'Prize {prize} · Entry {entry}': 'Prix {prize} · Entrée {entry}',
   'Turn sound off': 'Couper le son',
   'Turn sound on': 'Activer le son',
   'Dice fairness': 'Équité des dés',
@@ -97,8 +97,8 @@ const dict: Dict = {
     'Vous avez déjà ramené vos quatre pions à l’arrivée. Vous gardez la première place et votre prix est versé à la fin de la partie.',
   'A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.':
     'Un bot joue vos tours. Les parties privées sont gratuites : vos jetons, votre XP et vos statistiques ne changent pas.',
-  'Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
-    'Votre entrée reste dans la cagnotte. Un bot joue vos tours, la partie compte comme une défaite et vous ne gagnez ni jetons ni XP.',
+  'Your entry fee stays in the prize pool. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
+    'Votre entrée reste dans le prix en jeu. Un bot joue vos tours, la partie compte comme une défaite et vous ne gagnez ni jetons ni XP.',
   Stay: 'Rester',
   'Leave table': 'Quitter la table',
   'Forfeit & leave': 'Abandonner et quitter',
@@ -159,14 +159,14 @@ const dict: Dict = {
   '{name} took first place.': '{name} finit premier.',
   'The winner': 'Le vainqueur',
   'Private game · Free play · No rewards': 'Partie privée · Jeu gratuit · Sans récompense',
-  'Entry {entry} · Pot {pot}': 'Entrée {entry} · Cagnotte {pot}',
+  'Entry {entry} · Prize {prize}': 'Entrée {entry} · Prix {prize}',
   'Private games are free play. No chips or XP change hands. Play again brings this table back to a free room.':
     'Les parties privées sont gratuites. Ni jetons ni XP ne changent de mains. Rejouer ramène cette table dans un salon gratuit.',
   CHIPS: 'JETONS',
   'Balance {balance}': 'Solde {balance}',
   'XP EARNED': 'XP GAGNÉS',
   'Second place: your {amount} chip entry is back.': 'Deuxième place : votre entrée de {amount} jetons vous est rendue.',
-  'The winner takes the rest of the pot.': 'Le vainqueur empoche le reste de la cagnotte.',
+  'The winner takes the rest of the prize pool.': 'Le vainqueur empoche le reste du prix en jeu.',
   'Level up! You reached level {level}.': 'Niveau supérieur ! Vous atteignez le niveau {level}.',
   '+{amount} chips bonus.': 'Bonus de +{amount} jetons.',
   'New unlocks: {names}.': 'Nouveaux déblocages : {names}.',

@@ -100,7 +100,7 @@ const rewards: Dict = {
   "Prizes are {multiplier}× the daily wheel, from {min} to {max} chips. Play chips only.":
     "ઇનામ દૈનિક ચક્ર કરતાં {multiplier}× છે, {min} થી {max} ચિપ્સ સુધી. ફક્ત રમતની ચિપ્સ.",
   "MEGA WHEEL · PRIZES ×{multiplier}": "મેગા વ્હીલ · ઇનામ ×{multiplier}",
-  "DAILY JACKPOT SPIN": "દૈનિક જેકપોટ સ્પિન",
+  'DAILY LOTUS SPIN': "દૈનિક કમળ સ્પિન",
   "The Golden Wheel": "સોનેરી ચક્ર",
   "MEGA ×{multiplier}": "મેગા ×{multiplier}",
   "Unlimited Mega spins.": "અમર્યાદિત મેગા સ્પિન.",
@@ -122,8 +122,7 @@ const rewards: Dict = {
     "{price} માં {name} મેળવો. દરેક ઇનામ {multiplier} ગણું મોટું છે.",
   "COIN SHOP": "ચિપ દુકાન",
   "Top up your stack.": "તમારો ઢગલો વધારો.",
-  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Vault collection for good.":
-    "ઓફર {min} થી {max} ચિપ્સ સુધી છે. ટેબલની એન્ટ્રી અને બુટિક અનલોક માટે ચિપ્સ વાપરો. તમારો પહેલો પેક વોલ્ટ કલેક્શન કાયમ માટે ખોલે છે.",
+  'Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Lotus Garden collection for good.':"ઓફર {min} થી {max} ચિપ્સ સુધી છે. ટેબલની એન્ટ્રી અને બુટિક અનલોક માટે ચિપ્સ વાપરો. તમારો પહેલો પેક કમળ ઉદ્યાન કલેક્શન કાયમ માટે ખોલે છે.",
   "Every prize is {multiplier}× bigger: {min} to {max} chips a spin.":
     "દરેક ઇનામ {multiplier}× મોટું છે: દરેક સ્પિનમાં {min} થી {max} ચિપ્સ.",
   "Unlimited Mega spins": "અમર્યાદિત મેગા સ્પિન",
@@ -139,9 +138,8 @@ const rewards: Dict = {
   "{xp} XP to level {level} (+{chips} chips)": "લેવલ {level} માટે {xp} XP (+{chips} ચિપ્સ)",
   "{name}: {chips} chips for {price}.": "{name}: {price} માં {chips} ચિપ્સ.",
   "Buy · {price}": "ખરીદો · {price}",
-  "The Vault collection": "વોલ્ટ કલેક્શન",
-  "Vault access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
-    "કોઈપણ ચિપ ખરીદીથી વોલ્ટનો ઍક્સેસ ખૂલે છે. તે રમીને મેળવી શકાતો નથી. એક વાર ખૂલ્યા પછી ખાસ બોર્ડ, પાસા અને પોર્ટ્રેટ ચિપ્સથી અનલોક કરી શકાય છે.",
+  'The Lotus Garden collection': "કમળ ઉદ્યાન કલેક્શન",
+  'Lotus Garden access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.':"કોઈપણ ચિપ ખરીદીથી કમળ ઉદ્યાનનો ઍક્સેસ ખૂલે છે. તે રમીને મેળવી શકાતો નથી. એક વાર ખૂલ્યા પછી ખાસ બોર્ડ, પાસા અને પોર્ટ્રેટ ચિપ્સથી અનલોક કરી શકાય છે.",
   "Chips have no cash value.": "ચિપ્સની કોઈ રોકડ કિંમત નથી.",
   "Chip packs are not on sale right now. Chips you earn from play still work at every table.":
     "ચિપ પેક અત્યારે વેચાણમાં નથી. રમીને કમાયેલી ચિપ્સ દરેક ટેબલ પર ચાલે છે.",
@@ -153,18 +151,17 @@ const rewards: Dict = {
   "+{chips} chips": "+{chips} ચિપ્સ",
   "Your balance is now": "તમારું બેલેન્સ હવે",
   "{chips} chips": "{chips} ચિપ્સ",
-  "Vault unlocked.": "વોલ્ટ અનલોક થયું.",
+  'Lotus Garden unlocked.': "કમળ ઉદ્યાન અનલોક થયું.",
   "Exclusive boards, dice and portraits are now open to buy.":
     "ખાસ બોર્ડ, પાસા અને પોર્ટ્રેટ હવે ખરીદવા માટે ખુલ્લા છે.",
-  "Explore the Vault": "વોલ્ટ જુઓ",
+  'Explore the Lotus Garden': "કમળ ઉદ્યાન જુઓ",
   "Close checkout": "ચેકઆઉટ બંધ કરો",
   "Pack": "પેક",
   "Total": "કુલ",
   "Included free": "મફતમાં સામેલ",
-  "Vault access": "વોલ્ટ ઍક્સેસ",
+  'Lotus Garden access': "કમળ ઉદ્યાન ઍક્સેસ",
   "Secure checkout.": "સુરક્ષિત ચેકઆઉટ.",
-  "Your chips and Vault access arrive as soon as payment is complete.":
-    "પેમેન્ટ પૂરું થતાં જ તમારી ચિપ્સ અને વોલ્ટ ઍક્સેસ મળી જાય છે.",
+  'Your chips and Lotus Garden access arrive as soon as payment is complete.':"પેમેન્ટ પૂરું થતાં જ તમારી ચિપ્સ અને કમળ ઉદ્યાન ઍક્સેસ મળી જાય છે.",
   "Pay {price}": "{price} ચૂકવો",
   "Mega spins": "મેગા સ્પિન",
   "Offer": "ઓફર",

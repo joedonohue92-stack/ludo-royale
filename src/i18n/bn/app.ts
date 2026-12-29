@@ -39,7 +39,7 @@ const dict: Dict = {
   'LV {level}': 'লেভেল {level}',
 
   'Main navigation': 'প্রধান নেভিগেশন',
-  'New in the Vault': 'ভল্টে নতুন',
+  'New in the Lotus Garden': 'পদ্মবাগানে নতুন',
 
   'Not connected. Please wait a moment.': 'সংযোগ নেই। একটু অপেক্ষা করুন।',
 
@@ -68,7 +68,7 @@ const dict: Dict = {
     'টাইমআউট {count} / {max}। বাদ পড়ার আগে আরও {left} বার বাকি।',
   'Timeout {max} of {max}. The next timeout removes you from the game.':
     'টাইমআউট {max} / {max}। পরের টাইমআউটেই আপনাকে খেলা থেকে বাদ দেওয়া হবে।',
-  'Vault & Co.': 'ভল্ট অ্যান্ড কোং',
+  'Lotus & Co.': 'পদ্মবাগান অ্যান্ড কোং',
   'Waiting for another player to join. A match needs at least 2 real players.':
     'আরেকজন খেলোয়াড় যোগ দেওয়ার অপেক্ষা। ম্যাচের জন্য কমপক্ষে ২ জন আসল খেলোয়াড় দরকার।',
   'Waiting for players…': 'খেলোয়াড়দের অপেক্ষা…',

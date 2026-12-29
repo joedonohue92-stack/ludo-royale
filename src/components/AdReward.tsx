@@ -28,7 +28,7 @@ const AD_CREATIVES = [
   ...(PAYMENTS_ENABLED
     ? [
         {
-          brand: 'Vault & Co.',
+          brand: 'Lotus & Co.',
           title: 'Shine brighter',
           text: 'The Diamond collection drops this weekend.',
           accent: '#8fe2ff',

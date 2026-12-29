@@ -100,8 +100,8 @@ const server: Dict = {
   'This item cannot be bought with chips.': 'இந்தப் பொருளை சிப்ஸால் வாங்க முடியாது.',
   'That item is not in the store.': 'அந்தப் பொருள் கடையில் இல்லை.',
   'That item cannot go in this slot.': 'அந்தப் பொருள் இந்த இடத்தில் பொருந்தாது.',
-  'The Vault opens after any chip purchase. Buy a chip pack to unlock it.':
-    'எந்த சிப் வாங்கினாலும் வால்ட் திறக்கும். திறக்க ஒரு சிப் பேக் வாங்கவும்.',
+  'The Lotus Garden opens after any chip purchase. Buy a chip pack to unlock it.':
+    'எந்த சிப் வாங்கினாலும் தாமரைத் தோட்டம் திறக்கும். திறக்க ஒரு சிப் பேக் வாங்கவும்.',
   'There are no free seats.': 'காலி இடங்கள் இல்லை.',
   'You were not in that private game.': 'நீங்கள் அந்த தனிப்பட்ட ஆட்டத்தில் இல்லை.',
   'That private game is no longer open for a rematch.':
@@ -132,7 +132,7 @@ const server: Dict = {
   'You were offline too long and a bot took over your seat.': 'நீங்கள் நீண்ட நேரம் ஆஃப்லைனில் இருந்தீர்கள், ஒரு பாட் உங்கள் இடத்தைப் பிடித்தது.',
   'You left the game. A bot took over your seat.': 'நீங்கள் ஆட்டத்தை விட்டு விலகினீர்கள். ஒரு பாட் உங்கள் இடத்தைப் பிடித்தது.',
   'You timed out {count} times and a bot took over your seat.': 'உங்கள் நேரம் {count} முறை முடிந்தது, ஒரு பாட் உங்கள் இடத்தைப் பிடித்தது.',
-  '{message} Your entry stayed in the pot.': '{message} உங்கள் நுழைவுக் கட்டணம் பரிசுத் தொகையிலேயே தங்கியது.',
+  '{message} Your entry stayed in the prize pool.': '{message} உங்கள் நுழைவுக் கட்டணம் பரிசுத் தொகையிலேயே தங்கியது.',
   'Reach level {level} to play at the {tier}.': '{tier} இல் விளையாட நிலை {level} ஐ எட்டவும்.',
   'Not enough chips. This emoji costs {cost} chips.': 'போதுமான சிப்ஸ் இல்லை. இந்த ஈமோஜியின் விலை {cost} சிப்ஸ்.',
   'This email uses {provider} sign-in. Continue with {provider} instead.': 'இந்த மின்னஞ்சல் {provider} உள்நுழைவைப் பயன்படுத்துகிறது. அதற்கு பதிலாக {provider} மூலம் தொடரவும்.',

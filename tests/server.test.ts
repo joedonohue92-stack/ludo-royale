@@ -576,7 +576,7 @@ test('Mega Wheel: three paid spins pay 5x prizes and count down', async (t) => {
   assert.equal(none.status, 409);
   assert.equal(((await none.json()) as { code: string }).code, 'no_mega_spins');
 
-  // Three spins cost $1.99, add no chips and do not open the Vault.
+  // Three spins cost $1.99, add no chips and do not open the Lotus Garden.
   const buy = await fetch(`${server.url}/api/wallet/test-purchase`, {
     method: 'POST',
     headers,
@@ -1713,10 +1713,10 @@ test('timeouts remove the player from a timed game, settle one loss and send a n
   );
   assert.equal(removed.reason, 'timeouts');
   assert.match(removed.message, /timed out/i);
-  assert.match(removed.message, /entry stayed in the pot/i);
+  assert.match(removed.message, /entry stayed in the prize pool/i);
 
   const profile = await getProfile(server.url, seats[0].token);
-  assert.equal(profile.body.profile.chips, STARTING_CHIPS - 100, 'the entry stayed in the pot');
+  assert.equal(profile.body.profile.chips, STARTING_CHIPS - 100, 'the entry stayed in the prize pool');
   assert.ok(profile.body.profile.stats.games >= 1);
   const fairness = (await (
     await fetch(`${server.url}/api/fairness`, { headers: { 'x-session-token': seats[0].token } })

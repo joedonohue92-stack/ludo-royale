@@ -99,7 +99,7 @@ const rewards: Dict = {
   "Prizes are {multiplier}× the daily wheel, from {min} to {max} chips. Play chips only.":
     "బహుమతులు డైలీ చక్రం కంటే {multiplier}× ఎక్కువ, {min} నుండి {max} చిప్స్ వరకు. ప్లే చిప్స్ మాత్రమే.",
   "MEGA WHEEL · PRIZES ×{multiplier}": "మెగా వీల్ · బహుమతులు ×{multiplier}",
-  "DAILY JACKPOT SPIN": "డైలీ జాక్‌పాట్ స్పిన్",
+  "DAILY LOTUS SPIN": "డైలీ కమల స్పిన్",
   "The Golden Wheel": "గోల్డెన్ వీల్",
   "MEGA ×{multiplier}": "మెగా ×{multiplier}",
   "Unlimited Mega spins.": "అపరిమిత మెగా స్పిన్‌లు.",
@@ -121,8 +121,8 @@ const rewards: Dict = {
     "{price} కి {name} పొందండి. ప్రతి బహుమతి {multiplier} రెట్లు పెద్దది.",
   "COIN SHOP": "కాయిన్ షాప్",
   "Top up your stack.": "మీ స్టాక్‌ను పెంచుకోండి.",
-  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Vault collection for good.":
-    "ఆఫర్లు {min} నుండి {max} చిప్స్ వరకు ఉన్నాయి. టేబుల్ ఎంట్రీలు మరియు బుటిక్ అన్‌లాక్‌ల కోసం చిప్స్ వాడండి. మీ మొదటి ప్యాక్ వాల్ట్ కలెక్షన్‌ను శాశ్వతంగా తెరుస్తుంది.",
+  "Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Lotus Garden collection for good.":
+    "ఆఫర్లు {min} నుండి {max} చిప్స్ వరకు ఉన్నాయి. టేబుల్ ఎంట్రీలు మరియు బుటిక్ అన్‌లాక్‌ల కోసం చిప్స్ వాడండి. మీ మొదటి ప్యాక్ కమలవనం కలెక్షన్‌ను శాశ్వతంగా తెరుస్తుంది.",
   "Every prize is {multiplier}× bigger: {min} to {max} chips a spin.":
     "ప్రతి బహుమతి {multiplier}× పెద్దది: ఒక స్పిన్‌కు {min} నుండి {max} చిప్స్.",
   "Unlimited Mega spins": "అపరిమిత మెగా స్పిన్‌లు",
@@ -138,9 +138,9 @@ const rewards: Dict = {
   "{xp} XP to level {level} (+{chips} chips)": "లెవెల్ {level} కి {xp} XP (+{chips} చిప్స్)",
   "{name}: {chips} chips for {price}.": "{name}: {price} కి {chips} చిప్స్.",
   "Buy · {price}": "కొనండి · {price}",
-  "The Vault collection": "వాల్ట్ కలెక్షన్",
-  "Vault access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
-    "ఏదైనా చిప్ కొనుగోలుతో వాల్ట్ యాక్సెస్ తెరుచుకుంటుంది. దీనిని ఆడటం ద్వారా సంపాదించలేరు. ఒకసారి తెరిచాక, ప్రత్యేక బోర్డులు, పాచికలు మరియు పోర్ట్రెయిట్‌లను చిప్స్‌తో అన్‌లాక్ చేయవచ్చు.",
+  "The Lotus Garden collection": "కమలవనం కలెక్షన్",
+  "Lotus Garden access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.":
+    "ఏదైనా చిప్ కొనుగోలుతో కమలవనం యాక్సెస్ తెరుచుకుంటుంది. దీనిని ఆడటం ద్వారా సంపాదించలేరు. ఒకసారి తెరిచాక, ప్రత్యేక బోర్డులు, పాచికలు మరియు పోర్ట్రెయిట్‌లను చిప్స్‌తో అన్‌లాక్ చేయవచ్చు.",
   "Chips have no cash value.": "చిప్స్‌కు నగదు విలువ లేదు.",
   "Chip packs are not on sale right now. Chips you earn from play still work at every table.":
     "చిప్ ప్యాక్‌లు ఇప్పుడు అమ్మకానికి లేవు. ఆడటం ద్వారా సంపాదించిన చిప్స్ అన్ని టేబుల్స్‌లో పనిచేస్తాయి.",
@@ -152,18 +152,18 @@ const rewards: Dict = {
   "+{chips} chips": "+{chips} చిప్స్",
   "Your balance is now": "మీ బ్యాలెన్స్ ఇప్పుడు",
   "{chips} chips": "{chips} చిప్స్",
-  "Vault unlocked.": "వాల్ట్ అన్‌లాక్ అయింది.",
+  "Lotus Garden unlocked.": "కమలవనం అన్‌లాక్ అయింది.",
   "Exclusive boards, dice and portraits are now open to buy.":
     "ప్రత్యేక బోర్డులు, పాచికలు మరియు పోర్ట్రెయిట్‌లు ఇప్పుడు కొనడానికి అందుబాటులో ఉన్నాయి.",
-  "Explore the Vault": "వాల్ట్‌ను చూడండి",
+  "Explore the Lotus Garden": "కమలవనాన్ని చూడండి",
   "Close checkout": "చెక్అవుట్ మూసివేయండి",
   "Pack": "ప్యాక్",
   "Total": "మొత్తం",
   "Included free": "ఉచితంగా ఉంది",
-  "Vault access": "వాల్ట్ యాక్సెస్",
+  "Lotus Garden access": "కమలవనం యాక్సెస్",
   "Secure checkout.": "సురక్షిత చెక్అవుట్.",
-  "Your chips and Vault access arrive as soon as payment is complete.":
-    "పేమెంట్ పూర్తికాగానే మీ చిప్స్ మరియు వాల్ట్ యాక్సెస్ వస్తాయి.",
+  "Your chips and Lotus Garden access arrive as soon as payment is complete.":
+    "పేమెంట్ పూర్తికాగానే మీ చిప్స్ మరియు కమలవనం యాక్సెస్ వస్తాయి.",
   "Pay {price}": "{price} చెల్లించండి",
   "Mega spins": "మెగా స్పిన్‌లు",
   "Offer": "ఆఫర్",

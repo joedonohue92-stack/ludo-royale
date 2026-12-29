@@ -83,8 +83,8 @@ const RULES = [
   'Start squares and star squares are safe. No token can be captured there.',
   'A 6, a capture, or a token reaching home earns another roll. Three 6s in a row pass the turn.',
   'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.',
-  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.',
-  'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.'
+  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the prize pool.',
+  'The first player to bring all four tokens home takes first place and the prize. Play goes on until a second player finishes; second place gets their entry fee back.'
 ];
 
 function equippedPreview(slot: 'board' | 'dice' | 'avatar', profile: Profile): StoreItem | undefined {
@@ -879,7 +879,7 @@ export function ProfileScreen({
               </span>
               <span className="look-meta">
                 <small>{t('Dice')}</small>
-                <strong>{t(diceItem?.name ?? 'Casino Ivory')}</strong>
+                <strong>{t(diceItem?.name ?? 'Lotus Ivory')}</strong>
               </span>
               <Pencil size={13} className="look-edit" />
             </button>
@@ -889,7 +889,7 @@ export function ProfileScreen({
               </span>
               <span className="look-meta">
                 <small>{t('Avatar')}</small>
-                <strong>{t(avatarItem?.name ?? 'Lucky Ace')}</strong>
+                <strong>{t(avatarItem?.name ?? 'Lucky Petal')}</strong>
               </span>
               <Pencil size={13} className="look-edit" />
             </button>
@@ -1146,12 +1146,12 @@ export function ProfileScreen({
                 <p>
                   {t(
                     PAYMENTS_ENABLED
-                      ? 'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.'
+                      ? 'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Lotus Garden items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.'
                       : 'Ludo Lotus is a free-play, play-chips-only game. Chips and cosmetics have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.'
                   )}
                 </p>
                 <p>
-                  {t('Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.')}
+                  {t('Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the prize pool.')}
                 </p>
                 <p>
                   {t('Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.')}

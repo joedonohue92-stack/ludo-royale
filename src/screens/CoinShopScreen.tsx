@@ -168,7 +168,7 @@ export function CoinShopScreen({
           <h2>{t('Top up your stack.')}</h2>
           <p>
             {t(
-              'Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Vault collection for good.',
+              'Offers run from {min} to {max} chips. Use chips for table entries and boutique unlocks. Your first pack opens the Lotus Garden collection for good.',
               {
                 min: formatChips(CHIP_PACKS[0].chips),
                 max: formatChips(CHIP_PACKS[CHIP_PACKS.length - 1].chips)
@@ -319,10 +319,10 @@ export function CoinShopScreen({
           <Gem size={19} />
         </span>
         <div>
-          <strong>{t('The Vault collection')}</strong>
+          <strong>{t('The Lotus Garden collection')}</strong>
           <p>
             {t(
-              'Vault access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.'
+              'Lotus Garden access opens with any chip purchase. It cannot be earned through play. Once open, exclusive boards, dice and portraits can be unlocked with chips.'
             )}
           </p>
         </div>
@@ -393,7 +393,7 @@ export function CoinShopScreen({
                   <div className="unlocked-note">
                     <Gem size={18} />
                     <span>
-                      <strong>{t('Vault unlocked.')}</strong>{' '}
+                      <strong>{t('Lotus Garden unlocked.')}</strong>{' '}
                       {t('Exclusive boards, dice and portraits are now open to buy.')}
                     </span>
                   </div>
@@ -408,7 +408,7 @@ export function CoinShopScreen({
                     if (openedVault) onOpenBoards();
                   }}
                 >
-                  {checkoutDone.unlockedVault ? t('Explore the Vault') : t('Back to the Coin Shop')}
+                  {checkoutDone.unlockedVault ? t('Explore the Lotus Garden') : t('Back to the Coin Shop')}
                 </button>
                 <button type="button" className="btn btn-ghost btn-block" onClick={closeCheckout}>
                   {t('Done')}
@@ -451,7 +451,7 @@ export function CoinShopScreen({
                 {!profile.vaultUnlocked ? (
                   <div className="order-bonus">
                     <span>{t('Included free')}</span>
-                    <span>{t('Vault access')}</span>
+                    <span>{t('Lotus Garden access')}</span>
                   </div>
                 ) : null}
               </div>
@@ -459,7 +459,7 @@ export function CoinShopScreen({
                 <ShieldCheck size={18} />
                 <p>
                   <strong>{t('Secure checkout.')}</strong>{' '}
-                  {t('Your chips and Vault access arrive as soon as payment is complete.')}
+                  {t('Your chips and Lotus Garden access arrive as soon as payment is complete.')}
                 </p>
               </div>
               {checkoutError ? (

@@ -58,7 +58,7 @@ const dict: Dict = {
   'Leave game': 'खेळ सोडा',
   'Ludo Table': 'लुडो टेबल',
   'Private game · Free · No rewards': 'प्रायव्हेट खेळ · मोफत · बक्षिसे नाहीत',
-  'Pot {pot} · Entry {entry}': 'पॉट {pot} · एंट्री {entry}',
+  'Prize {prize} · Entry {entry}': 'बक्षीस {prize} · एंट्री {entry}',
   'Turn sound off': 'आवाज बंद करा',
   'Turn sound on': 'आवाज सुरू करा',
   'Dice fairness': 'फास्याची निष्पक्षता',
@@ -97,8 +97,8 @@ const dict: Dict = {
     'तुम्ही आधीच चारही गोट्या घरी पोहोचवल्या आहेत. तुमचे पहिले स्थान कायम राहते आणि खेळ संपल्यावर तुमचे बक्षीस दिले जाईल.',
   'A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.':
     'बॉट तुमच्या वाऱ्या पूर्ण करेल. प्रायव्हेट खेळ मोफत आहेत, त्यामुळे तुमचे चिप्स, XP आणि आकडेवारी तशीच राहते.',
-  'Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
-    'तुमची एंट्री फी पॉटमध्येच राहते. बॉट तुमच्या वाऱ्या पूर्ण करेल, हा पराभव गणला जाईल आणि तुम्हाला जिंकलेले चिप्स किंवा XP मिळणार नाही.',
+  'Your entry fee stays in the prize pool. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
+    'तुमची एंट्री फी बक्षीस निधीतच राहते. बॉट तुमच्या वाऱ्या पूर्ण करेल, हा पराभव गणला जाईल आणि तुम्हाला जिंकलेले चिप्स किंवा XP मिळणार नाही.',
   Stay: 'राहा',
   'Leave table': 'टेबल सोडा',
   'Forfeit & leave': 'सोडून बाहेर पडा',
@@ -160,14 +160,14 @@ const dict: Dict = {
   '{name} took first place.': '{name} पहिल्या स्थानावर राहिला.',
   'The winner': 'विजेता',
   'Private game · Free play · No rewards': 'प्रायव्हेट खेळ · मोफत खेळ · बक्षिसे नाहीत',
-  'Entry {entry} · Pot {pot}': 'एंट्री {entry} · पॉट {pot}',
+  'Entry {entry} · Prize {prize}': 'एंट्री {entry} · बक्षीस {prize}',
   'Private games are free play. No chips or XP change hands. Play again brings this table back to a free room.':
     'प्रायव्हेट खेळ मोफत असतात. चिप्स किंवा XP यांची देवाणघेवाण होत नाही. पुन्हा खेळा हे टेबल पुन्हा मोफत रूममध्ये आणते.',
   CHIPS: 'चिप्स',
   'Balance {balance}': 'शिल्लक {balance}',
   'XP EARNED': 'मिळालेले XP',
   'Second place: your {amount} chip entry is back.': 'दुसरे स्थान: तुमची {amount} चिप्सची एंट्री परत मिळाली.',
-  'The winner takes the rest of the pot.': 'उर्वरित पॉट विजेत्याला मिळतो.',
+  'The winner takes the rest of the prize pool.': 'उर्वरित बक्षीस निधी विजेत्याला मिळतो.',
   'Level up! You reached level {level}.': 'स्तर वाढला! तुम्ही स्तर {level} वर पोहोचला.',
   '+{amount} chips bonus.': '+{amount} चिप्स बोनस.',
   'New unlocks: {names}.': 'नवीन अनलॉक: {names}.',

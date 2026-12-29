@@ -58,7 +58,7 @@ const dict: Dict = {
   'Leave game': 'ஆட்டத்தை விட்டு விலகு',
   'Ludo Table': 'லூடோ டேபிள்',
   'Private game · Free · No rewards': 'தனிப்பட்ட ஆட்டம் · இலவசம் · பரிசுகள் இல்லை',
-  'Pot {pot} · Entry {entry}': 'பரிசுத் தொகை {pot} · நுழைவு {entry}',
+  'Prize {prize} · Entry {entry}': 'பரிசு {prize} · நுழைவு {entry}',
   'Turn sound off': 'ஒலியை அணை',
   'Turn sound on': 'ஒலியை இயக்கு',
   'Dice fairness': 'பகடை நேர்மை',
@@ -97,7 +97,7 @@ const dict: Dict = {
     'நீங்கள் ஏற்கனவே நான்கு காய்களையும் வீட்டுக்குக் கொண்டு வந்துவிட்டீர்கள். முதல் இடம் உங்களுக்கே; ஆட்டம் முடிந்ததும் பரிசு வழங்கப்படும்.',
   'A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.':
     'ஒரு பாட் உங்கள் முறைகளை முடிக்கும். தனிப்பட்ட ஆட்டங்கள் இலவசம், எனவே உங்கள் சிப்ஸ், XP மற்றும் புள்ளிவிவரங்கள் மாறாது.',
-  'Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
+  'Your entry fee stays in the prize pool. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
     'உங்கள் நுழைவுக் கட்டணம் பரிசுத் தொகையில் தங்கும். ஒரு பாட் உங்கள் முறைகளை முடிக்கும், இது தோல்வியாகக் கணக்கிடப்படும், உங்களுக்கு வெற்றிப் பரிசு அல்லது XP கிடைக்காது.',
   Stay: 'இருங்கள்',
   'Leave table': 'டேபிளை விட்டு விலகு',
@@ -159,14 +159,14 @@ const dict: Dict = {
   '{name} took first place.': '{name} முதல் இடத்தைப் பிடித்தார்.',
   'The winner': 'வெற்றியாளர்',
   'Private game · Free play · No rewards': 'தனிப்பட்ட ஆட்டம் · இலவச விளையாட்டு · பரிசுகள் இல்லை',
-  'Entry {entry} · Pot {pot}': 'நுழைவு {entry} · பரிசுத் தொகை {pot}',
+  'Entry {entry} · Prize {prize}': 'நுழைவு {entry} · பரிசு {prize}',
   'Private games are free play. No chips or XP change hands. Play again brings this table back to a free room.':
     'தனிப்பட்ட ஆட்டங்கள் இலவச விளையாட்டு. சிப்ஸோ XP-யோ மாற்றப்படாது. மீண்டும் விளையாடு இந்த டேபிளை மீண்டும் இலவச ரூமாகக் கொண்டு வரும்.',
   CHIPS: 'சிப்ஸ்',
   'Balance {balance}': 'இருப்பு {balance}',
   'XP EARNED': 'பெற்ற XP',
   'Second place: your {amount} chip entry is back.': 'இரண்டாம் இடம்: உங்கள் {amount} சிப் நுழைவுக் கட்டணம் திரும்பக் கிடைத்தது.',
-  'The winner takes the rest of the pot.': 'மீதமுள்ள பரிசுத் தொகையை வெற்றியாளர் பெறுவார்.',
+  'The winner takes the rest of the prize pool.': 'மீதமுள்ள பரிசுத் தொகையை வெற்றியாளர் பெறுவார்.',
   'Level up! You reached level {level}.': 'லெவல் அப்! நீங்கள் லெவல் {level}ஐ அடைந்தீர்கள்.',
   '+{amount} chips bonus.': '+{amount} சிப்ஸ் போனஸ்.',
   'New unlocks: {names}.': 'புதிய அன்லாக்குகள்: {names}.',

@@ -104,8 +104,8 @@ const server: Dict = {
   'This item cannot be bought with chips.': 'ఈ వస్తువును చిప్స్‌తో కొనలేరు.',
   'That item is not in the store.': 'ఆ వస్తువు షాప్‌లో లేదు.',
   'That item cannot go in this slot.': 'ఆ వస్తువు ఈ స్లాట్‌లో పెట్టలేరు.',
-  'The Vault opens after any chip purchase. Buy a chip pack to unlock it.':
-    'ఏదైనా చిప్ కొనుగోలు తర్వాత వాల్ట్ తెరుచుకుంటుంది. దాన్ని తెరవడానికి చిప్ ప్యాక్ కొనండి.',
+  'The Lotus Garden opens after any chip purchase. Buy a chip pack to unlock it.':
+    'ఏదైనా చిప్ కొనుగోలు తర్వాత కమలవనం తెరుచుకుంటుంది. దాన్ని తెరవడానికి చిప్ ప్యాక్ కొనండి.',
   'There are no free seats.': 'ఖాళీ సీట్లు లేవు.',
   'You were not in that private game.': 'మీరు ఆ ప్రైవేట్ ఆటలో లేరు.',
   'That private game is no longer open for a rematch.': 'ఆ ప్రైవేట్ ఆట ఇప్పుడు రీమ్యాచ్‌కు తెరిచి లేదు.',
@@ -135,7 +135,7 @@ const server: Dict = {
   'You were offline too long and a bot took over your seat.': 'మీరు చాలా సేపు ఆఫ్‌లైన్‌లో ఉన్నారు మరియు ఒక బాట్ మీ సీటును తీసుకుంది.',
   'You left the game. A bot took over your seat.': 'మీరు ఆటను వదిలేశారు. ఒక బాట్ మీ సీటును తీసుకుంది.',
   'You timed out {count} times and a bot took over your seat.': 'మీ టైమ్‌అవుట్ {count} సార్లు జరిగింది మరియు ఒక బాట్ మీ సీటును తీసుకుంది.',
-  '{message} Your entry stayed in the pot.': '{message} మీ ఎంట్రీ పాట్‌లోనే ఉండిపోయింది.',
+  '{message} Your entry stayed in the prize pool.': '{message} మీ ఎంట్రీ బహుమతి నిధిలోనే ఉండిపోయింది.',
   'Reach level {level} to play at the {tier}.': '{tier} వద్ద ఆడటానికి స్థాయి {level} చేరుకోండి.',
   'Not enough chips. This emoji costs {cost} chips.': 'చిప్స్ సరిపోవు. ఈ ఎమోజీ ధర {cost} చిప్స్.',
   'This email uses {provider} sign-in. Continue with {provider} instead.': 'ఈ ఇమెయిల్ {provider} సైన్-ఇన్‌ను ఉపయోగిస్తుంది. దానికి బదులుగా {provider}తో కొనసాగండి.',

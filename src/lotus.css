@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Viva Lotus colour refresh
+   Lotus colour refresh
    Loaded after index.css so these rules set the final look.
    ========================================================================== */
 
@@ -275,7 +275,7 @@ body {
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 196, 64, 0.25), 0 0 0 1px rgba(255, 224, 150, 0.35);
 }
 
-.item-card.rarity-vault {
+.item-card.rarity-lotus-garden {
   background: linear-gradient(170deg, rgba(24, 46, 98, 0.96), rgba(14, 14, 48, 0.97));
   border-color: rgba(143, 226, 255, 0.5);
 }

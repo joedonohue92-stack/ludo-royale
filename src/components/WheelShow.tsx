@@ -423,7 +423,7 @@ export function WheelShow({ profile, initialMode, onProfileChange, onClose }: Wh
                 <span className="wheel-show-kicker">
                   {mode === 'mega'
                     ? t('MEGA WHEEL · PRIZES ×{multiplier}', { multiplier: MEGA_WHEEL_MULTIPLIER })
-                    : t('DAILY JACKPOT SPIN')}
+                    : t('DAILY LOTUS SPIN')}
                 </span>
                 <h2>{mode === 'mega' ? t('The Mega Wheel') : t('The Golden Wheel')}</h2>
               </header>

@@ -58,7 +58,7 @@ const dict: Dict = {
   'Leave game': 'খেলা ছাড়ুন',
   'Ludo Table': 'লুডো টেবিল',
   'Private game · Free · No rewards': 'প্রাইভেট খেলা · ফ্রি · কোনো পুরস্কার নেই',
-  'Pot {pot} · Entry {entry}': 'পট {pot} · এন্ট্রি {entry}',
+  'Prize {prize} · Entry {entry}': 'পুরস্কার {prize} · এন্ট্রি {entry}',
   'Turn sound off': 'সাউন্ড বন্ধ করুন',
   'Turn sound on': 'সাউন্ড চালু করুন',
   'Dice fairness': 'পাশার স্বচ্ছতা',
@@ -97,8 +97,8 @@ const dict: Dict = {
     'আপনি ইতিমধ্যে চারটি গুটিই ঘরে পৌঁছে দিয়েছেন। প্রথম স্থান আপনারই থাকবে, আর খেলা শেষ হলে পুরস্কার দেওয়া হবে।',
   'A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.':
     'একটি বট আপনার পালা শেষ করবে। প্রাইভেট খেলা ফ্রি, তাই আপনার চিপস, XP ও পরিসংখ্যান একই থাকবে।',
-  'Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
-    'আপনার এন্ট্রি ফি পটেই থাকবে। একটি বট আপনার পালা শেষ করবে, এটি হার হিসেবে গণ্য হবে, আর আপনি কোনো পুরস্কার বা XP পাবেন না।',
+  'Your entry fee stays in the prize pool. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
+    'আপনার এন্ট্রি ফি পুরস্কার তহবিলেই থাকবে। একটি বট আপনার পালা শেষ করবে, এটি হার হিসেবে গণ্য হবে, আর আপনি কোনো পুরস্কার বা XP পাবেন না।',
   Stay: 'থাকুন',
   'Leave table': 'টেবিল ছাড়ুন',
   'Forfeit & leave': 'হার মেনে ছাড়ুন',
@@ -160,14 +160,14 @@ const dict: Dict = {
   '{name} took first place.': '{name} প্রথম স্থান নিয়েছে।',
   'The winner': 'বিজয়ী',
   'Private game · Free play · No rewards': 'প্রাইভেট খেলা · ফ্রি খেলা · কোনো পুরস্কার নেই',
-  'Entry {entry} · Pot {pot}': 'এন্ট্রি {entry} · পট {pot}',
+  'Entry {entry} · Prize {prize}': 'এন্ট্রি {entry} · পুরস্কার {prize}',
   'Private games are free play. No chips or XP change hands. Play again brings this table back to a free room.':
     'প্রাইভেট খেলা ফ্রি। কোনো চিপস বা XP বদলায় না। আবার খেলুন চাপলে এই টেবিল আবার ফ্রি রুমে ফিরবে।',
   CHIPS: 'চিপস',
   'Balance {balance}': 'ব্যালেন্স {balance}',
   'XP EARNED': 'অর্জিত XP',
   'Second place: your {amount} chip entry is back.': 'দ্বিতীয় স্থান: আপনার {amount} চিপসের এন্ট্রি ফেরত পেয়েছেন।',
-  'The winner takes the rest of the pot.': 'বাকি পট বিজয়ী নেয়।',
+  'The winner takes the rest of the prize pool.': 'বাকি পুরস্কার তহবিল বিজয়ী নেয়।',
   'Level up! You reached level {level}.': 'লেভেল আপ! আপনি লেভেল {level}-এ পৌঁছেছেন।',
   '+{amount} chips bonus.': '+{amount} চিপস বোনাস।',
   'New unlocks: {names}.': 'নতুন আনলক: {names}।',

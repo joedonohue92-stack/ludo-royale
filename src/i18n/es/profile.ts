@@ -16,10 +16,10 @@ const dict: Dict = {
     'Un 6, una captura o una ficha que llega a casa dan otra tirada. Tres 6 seguidos pasan el turno.',
   'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
     'Tienes 10 segundos para tirar y 10 segundos para elegir un movimiento. Si se acaba el tiempo, el juego actúa por ti. Tras {max} tiempos agotados, el siguiente te saca de la partida y un bot ocupa tu lugar. En por turnos y en mesas con un solo humano y bots no hay límite de tiempo.',
-  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
-    'Si te desconectas, el juego automático cubre tus turnos y tu asiento se guarda unos 90 segundos para que vuelvas. Si no regresas a tiempo, un bot ocupa tu asiento y tu entrada se queda en el bote.',
-  'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':
-    'El primer jugador que lleva sus cuatro fichas a casa gana el primer puesto y el bote. La partida sigue hasta que termina un segundo jugador; el segundo puesto recupera su entrada.',
+  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the prize pool.':
+    'Si te desconectas, el juego automático cubre tus turnos y tu asiento se guarda unos 90 segundos para que vuelvas. Si no regresas a tiempo, un bot ocupa tu asiento y tu entrada se queda en la bolsa de premios.',
+  'The first player to bring all four tokens home takes first place and the prize. Play goes on until a second player finishes; second place gets their entry fee back.':
+    'El primer jugador que lleva sus cuatro fichas a casa gana el primer puesto y el premio. La partida sigue hasta que termina un segundo jugador; el segundo puesto recupera su entrada.',
 
   '{name} removed from friends.': '{name} ya no está en tus amigos.',
   'Could not remove friend.': 'No se pudo eliminar al amigo.',
@@ -172,10 +172,10 @@ const dict: Dict = {
   'This is a play-chips-only game.':
     'Este es un juego solo de fichas.',
   'Open the full Privacy Policy': 'Abrir la Política de Privacidad completa',
-  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Lotus es un juego gratuito, solo de fichas. Las fichas, los artículos y los objetos de la Bóveda no tienen valor en efectivo y no se pueden cambiar por dinero. Puedes jugar como invitado o añadir un correo, inicio de sesión con Google o con Microsoft para guardar tu progreso.',
-  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
-    'Juega limpio. No uses bots, scripts, varias cuentas para aprovecharte de las mesas ni chat abusivo. Podemos retirar a jugadores que rompan las reglas. Los tiempos agotados y las desconexiones se rigen por las reglas del juego: tras varios tiempos agotados, o cuando termina el tiempo de reconexión, un bot completa el asiento y la entrada se queda en el bote.',
+  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Lotus Garden items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Lotus es un juego gratuito, solo de fichas. Las fichas, los artículos y los objetos del Jardín de Loto no tienen valor en efectivo y no se pueden cambiar por dinero. Puedes jugar como invitado o añadir un correo, inicio de sesión con Google o con Microsoft para guardar tu progreso.',
+  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the prize pool.':
+    'Juega limpio. No uses bots, scripts, varias cuentas para aprovecharte de las mesas ni chat abusivo. Podemos retirar a jugadores que rompan las reglas. Los tiempos agotados y las desconexiones se rigen por las reglas del juego: tras varios tiempos agotados, o cuando termina el tiempo de reconexión, un bot completa el asiento y la entrada se queda en la bolsa de premios.',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
     'Las tiradas de dados usan una semilla del servidor comprometida y una semilla pública del cliente. Puedes comprobar cada tirada pasada en Transparencia de los dados. El juego se ofrece tal cual, sin garantía de servicio ininterrumpido ni de ningún resultado en particular.',
   'Chip pack prices and the payment method are shown before you pay. Purchases of chips and cosmetics are final, except where the law requires a refund. Cosmetics have no cash value.':

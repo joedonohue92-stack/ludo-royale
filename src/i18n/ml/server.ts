@@ -110,8 +110,7 @@ const server: Dict = {
   'This item cannot be bought with chips.': 'ഈ ഇനം ചിപ്സ് ഉപയോഗിച്ച് വാങ്ങാൻ കഴിയില്ല.',
   'That item is not in the store.': 'ആ ഇനം കടയിൽ ഇല്ല.',
   'That item cannot go in this slot.': 'ആ ഇനം ഈ സ്ലോട്ടിൽ വെക്കാൻ കഴിയില്ല.',
-  'The Vault opens after any chip purchase. Buy a chip pack to unlock it.':
-    'ഏതെങ്കിലും ചിപ് വാങ്ങിയാൽ വോൾട്ട് തുറക്കും. അത് അൺലോക്ക് ചെയ്യാൻ ഒരു ചിപ് പാക്ക് വാങ്ങുക.',
+  'The Lotus Garden opens after any chip purchase. Buy a chip pack to unlock it.':'ഏതെങ്കിലും ചിപ് വാങ്ങിയാൽ താമര ഉദ്യാനം തുറക്കും. അത് അൺലോക്ക് ചെയ്യാൻ ഒരു ചിപ് പാക്ക് വാങ്ങുക.',
   'There are no free seats.': 'ഒഴിഞ്ഞ സീറ്റുകൾ ഇല്ല.',
   'You were not in that private game.': 'ആ സ്വകാര്യ ഗെയിമിൽ നിങ്ങൾ ഉണ്ടായിരുന്നില്ല.',
   'That private game is no longer open for a rematch.':
@@ -144,7 +143,7 @@ const server: Dict = {
   'You were offline too long and a bot took over your seat.': 'നിങ്ങൾ വളരെ നേരം ഓഫ്‌ലൈനായിരുന്നു, ഒരു ബോട്ട് നിങ്ങളുടെ സീറ്റ് ഏറ്റെടുത്തു.',
   'You left the game. A bot took over your seat.': 'നിങ്ങൾ ഗെയിം വിട്ടു. ഒരു ബോട്ട് നിങ്ങളുടെ സീറ്റ് ഏറ്റെടുത്തു.',
   'You timed out {count} times and a bot took over your seat.': 'നിങ്ങളുടെ ടൈംഔട്ട് {count} തവണ ഉണ്ടായി, ഒരു ബോട്ട് നിങ്ങളുടെ സീറ്റ് ഏറ്റെടുത്തു.',
-  '{message} Your entry stayed in the pot.': '{message} നിങ്ങളുടെ എൻട്രി പോട്ടിൽ തന്നെ നിന്നു.',
+  '{message} Your entry stayed in the prize pool.': '{message} നിങ്ങളുടെ എൻട്രി സമ്മാന നിധിയിൽ തന്നെ നിന്നു.',
   'Reach level {level} to play at the {tier}.': '{tier} ൽ കളിക്കാൻ ലെവൽ {level} എത്തുക.',
   'Not enough chips. This emoji costs {cost} chips.': 'മതിയായ ചിപ്സ് ഇല്ല. ഈ ഇമോജിക്ക് {cost} ചിപ്സ് വേണം.',
   'This email uses {provider} sign-in. Continue with {provider} instead.': 'ഈ ഇമെയിൽ {provider} സൈൻ-ഇൻ ഉപയോഗിക്കുന്നു. പകരം {provider} ഉപയോഗിച്ച് തുടരുക.',

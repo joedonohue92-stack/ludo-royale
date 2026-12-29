@@ -16,10 +16,10 @@ const dict: Dict = {
     '6, ஒரு கேப்சர் அல்லது ஒரு காய் வீட்டை அடைவது ஆகியவை மேலும் ஒரு உருட்டலைத் தரும். தொடர்ச்சியாக மூன்று 6கள் வந்தால் முறை மாறும்.',
   'You get 10 seconds to roll and 10 seconds to choose a move. On timeout, the game acts for you. After {max} timeouts, the next one removes you from the game and a bot takes over. Pass and play and tables with one human and bots have no turn timer.':
     'உருட்ட 10 விநாடிகளும் நகர்வைத் தேர்ந்தெடுக்க 10 விநாடிகளும் உண்டு. நேரம் முடிந்தால் ஆட்டம் உங்களுக்காகச் செயல்படும். {max} முறை நேரம் முடிந்த பிறகு, அடுத்த முறை நீங்கள் ஆட்டத்திலிருந்து வெளியேற்றப்பட்டு ஒரு பாட் பொறுப்பேற்கும். பாஸ் அண்ட் பிளே மற்றும் ஒரே ஒரு மனிதர் மட்டுமே உள்ள பாட் மேசைகளில் முறை நேரக் கணக்கு இல்லை.',
-  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the pot.':
+  'If you disconnect, auto-play covers your turns and your seat is held for about 90 seconds so you can rejoin. If you do not make it back in time, a bot takes over your seat and your entry stays in the prize pool.':
     'இணைப்பு துண்டிக்கப்பட்டால், ஆட்டோ-பிளே உங்கள் முறைகளை நடத்தும், மீண்டும் இணைய சுமார் 90 விநாடிகள் உங்கள் இடம் காத்திருக்கும். நேரத்திற்கு திரும்பவில்லை என்றால் ஒரு பாட் உங்கள் இடத்தைப் பொறுப்பேற்கும், உங்கள் நுழைவுக் கட்டணம் பரிசுத் தொகையில் இருக்கும்.',
-  'The first player to bring all four tokens home takes first place and the pot. Play goes on until a second player finishes; second place gets their entry fee back.':
-    'தன் நான்கு காய்களையும் முதலில் வீட்டுக்குக் கொண்டு வரும் வீரர் முதல் இடத்தையும் பரிசுத் தொகையையும் பெறுவார். இரண்டாவது வீரர் முடிக்கும் வரை ஆட்டம் தொடரும்; இரண்டாம் இடம் நுழைவுக் கட்டணத்தைத் திரும்பப் பெறும்.',
+  'The first player to bring all four tokens home takes first place and the prize. Play goes on until a second player finishes; second place gets their entry fee back.':
+    'தன் நான்கு காய்களையும் முதலில் வீட்டுக்குக் கொண்டு வரும் வீரர் முதல் இடத்தையும் பரிசையும் பெறுவார். இரண்டாவது வீரர் முடிக்கும் வரை ஆட்டம் தொடரும்; இரண்டாம் இடம் நுழைவுக் கட்டணத்தைத் திரும்பப் பெறும்.',
 
   '{name} removed from friends.': '{name} நண்பர்களிலிருந்து நீக்கப்பட்டார்.',
   'Could not remove friend.': 'நண்பரை நீக்க முடியவில்லை.',
@@ -171,9 +171,9 @@ const dict: Dict = {
   'the support contact listed in the app': 'ஆப்பில் உள்ள ஆதரவுத் தொடர்பு',
   'This is a play-chips-only game.': 'இது விளையாட்டு சிப்ஸ் மட்டும் கொண்ட ஆட்டம்.',
   'Open the full Privacy Policy': 'முழு தனியுரிமைக் கொள்கையைத் திற',
-  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Vault items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
-    'Ludo Lotus என்பது இலவச, விளையாட்டு சிப்ஸ் மட்டும் கொண்ட ஆட்டம். சிப்ஸ், அலங்காரப் பொருட்கள் மற்றும் வால்ட் பொருட்களுக்கு பண மதிப்பு இல்லை, பணத்துக்கு மாற்ற முடியாது. விருந்தினராக விளையாடலாம் அல்லது உங்கள் முன்னேற்றத்தைப் பாதுகாக்க மின்னஞ்சல், Google உள்நுழைவு அல்லது Microsoft உள்நுழைவைச் சேர்க்கலாம்.',
-  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the pot.':
+  'Ludo Lotus is a free-play, play-chips-only game. Chips, cosmetics and Lotus Garden items have no cash value and cannot be exchanged for money. You can play as a guest or add an email, Google sign-in or Microsoft sign-in to keep your progress.':
+    'Ludo Lotus என்பது இலவச, விளையாட்டு சிப்ஸ் மட்டும் கொண்ட ஆட்டம். சிப்ஸ், அலங்காரப் பொருட்கள் மற்றும் தாமரைத் தோட்டப் பொருட்களுக்கு பண மதிப்பு இல்லை, பணத்துக்கு மாற்ற முடியாது. விருந்தினராக விளையாடலாம் அல்லது உங்கள் முன்னேற்றத்தைப் பாதுகாக்க மின்னஞ்சல், Google உள்நுழைவு அல்லது Microsoft உள்நுழைவைச் சேர்க்கலாம்.',
+  'Play fair. Do not use bots, scripts, multiple accounts to exploit tables, or abusive chat. We may remove players who break the rules. Timeouts and disconnects are covered by the game rules: after repeated timeouts, or after the reconnect window ends, a bot finishes the seat and the entry stays in the prize pool.':
     'நேர்மையாக விளையாடுங்கள். பாட்கள், ஸ்கிரிப்ட்கள், டேபிள்களைச் சுரண்ட பல கணக்குகள் அல்லது துஷ்பிரயோக அரட்டையைப் பயன்படுத்த வேண்டாம். விதிகளை உடைக்கும் வீரர்களை விலக்கலாம். நேரம் முடிவதும் இணைப்பு துண்டிப்பதும் ஆட்ட விதிகளின்படி: தொடர்ச்சியாக பல முறை நேரம் முடிந்த பிறகு அல்லது மீண்டும் இணையும் காலம் முடிந்த பிறகு, ஒரு பாட் இடத்தை முடிக்கும், நுழைவுக் கட்டணம் பரிசுத் தொகையில் இருக்கும்.',
   'Dice rolls use a committed server seed and a public client seed. You can check every past roll in Dice fairness. The game is provided as-is, with no guarantee of uninterrupted service or of any particular result.':
     'பகடை உருட்டல்கள் முன்பே ஒப்புக்கொள்ளப்பட்ட சர்வர் சீட் மற்றும் பொதுவான கிளையண்ட் சீட்டைப் பயன்படுத்துகின்றன. கடந்த ஒவ்வொரு உருட்டலையும் பகடை நேர்மையில் சரிபார்க்கலாம். ஆட்டம் அப்படியே வழங்கப்படுகிறது; இடையறாத சேவை அல்லது குறிப்பிட்ட முடிவுக்கு எந்த உத்தரவாதமும் இல்லை.',

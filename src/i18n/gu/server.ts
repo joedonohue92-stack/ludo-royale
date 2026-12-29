@@ -105,8 +105,7 @@ const server: Dict = {
   'This item cannot be bought with chips.': 'આ આઇટમ ચિપ્સથી ખરીદી શકાતી નથી.',
   'That item is not in the store.': 'એ આઇટમ દુકાનમાં નથી.',
   'That item cannot go in this slot.': 'એ આઇટમ આ સ્લોટમાં નથી બેસતી.',
-  'The Vault opens after any chip purchase. Buy a chip pack to unlock it.':
-    'કોઈપણ ચિપ ખરીદ્યા પછી વોલ્ટ ખુલે છે. અનલોક કરવા ચિપ પેક ખરીદો.',
+  'The Lotus Garden opens after any chip purchase. Buy a chip pack to unlock it.':'કોઈપણ ચિપ ખરીદ્યા પછી કમળ ઉદ્યાન ખુલે છે. અનલોક કરવા ચિપ પેક ખરીદો.',
   'There are no free seats.': 'કોઈ ખાલી સીટ નથી.',
   'You were not in that private game.': 'તમે એ પ્રાઇવેટ રમતમાં નહોતા.',
   'That private game is no longer open for a rematch.': 'એ પ્રાઇવેટ રમત હવે રિમેચ માટે ખુલ્લી નથી.',
@@ -136,7 +135,7 @@ const server: Dict = {
   'You were offline too long and a bot took over your seat.': 'તમે ઘણો સમય ઑફલાઇન હતા અને એક બોટે તમારી સીટ લઈ લીધી.',
   'You left the game. A bot took over your seat.': 'તમે રમત છોડી દીધી. એક બોટે તમારી સીટ લઈ લીધી.',
   'You timed out {count} times and a bot took over your seat.': 'તમારો ટાઇમઆઉટ {count} વાર થયો અને એક બોટે તમારી સીટ લઈ લીધી.',
-  '{message} Your entry stayed in the pot.': '{message} તમારી એન્ટ્રી પોટમાં જ રહી ગઈ.',
+  '{message} Your entry stayed in the prize pool.': '{message} તમારી એન્ટ્રી ઇનામ ભંડોળમાં જ રહી ગઈ.',
   'Reach level {level} to play at the {tier}.': '{tier} પર રમવા સ્તર {level} પર પહોંચો.',
   'Not enough chips. This emoji costs {cost} chips.': 'પૂરતી ચિપ્સ નથી. આ ઇમોજીની કિંમત {cost} ચિપ્સ છે.',
   'This email uses {provider} sign-in. Continue with {provider} instead.': 'આ ઇમેઇલ {provider} સાઇન-ઇન વાપરે છે. તેના બદલે {provider} સાથે આગળ વધો.',

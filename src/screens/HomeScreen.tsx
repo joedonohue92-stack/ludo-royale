@@ -246,7 +246,7 @@ export function HomeScreen({
               <span className="kicker">{t('CHOOSE YOUR ROOM')}</span>
               <h2 id="tables-heading">{t('Pick a table')}</h2>
             </div>
-            <span className="section-note">{t('1st takes the pot · 2nd gets entry back')}</span>
+            <span className="section-note">{t('1st takes the prize · 2nd gets entry back')}</span>
           </div>
 
           <div className="tier-scroll" role="list" aria-label={t('Table tiers')}>
@@ -342,10 +342,10 @@ export function HomeScreen({
                 </strong>
               </div>
               <span
-                className="pot-pill"
-                title={t('Four real players. Winner takes the pot. Second place gets their entry back.')}
+                className="prize-pill"
+                title={t('Four real players. Winner takes the prize. Second place gets their entry back.')}
               >
-                {t('Pot {amount}', { amount: formatChips(selected.entry * 4) })}
+                {t('Prize {amount}', { amount: formatChips(selected.entry * 4) })}
               </span>
             </div>
 

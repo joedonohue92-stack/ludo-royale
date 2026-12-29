@@ -58,7 +58,7 @@ const dict: Dict = {
   'Leave game': 'Sair da partida',
   'Ludo Table': 'Mesa de Ludo',
   'Private game · Free · No rewards': 'Partida privada · Grátis · Sem prêmios',
-  'Pot {pot} · Entry {entry}': 'Pote {pot} · Entrada {entry}',
+  'Prize {prize} · Entry {entry}': 'Prêmio {prize} · Entrada {entry}',
   'Turn sound off': 'Desligar o som',
   'Turn sound on': 'Ligar o som',
   'Dice fairness': 'Justiça do dado',
@@ -97,8 +97,8 @@ const dict: Dict = {
     'Você já levou as quatro peças para casa. Mantém o primeiro lugar e seu prêmio é pago quando a partida termina.',
   'A bot finishes your turns. Private games are free, so your chips, XP and stats stay the same.':
     'Um bot completa suas jogadas. Partidas privadas são grátis, então suas fichas, XP e estatísticas não mudam.',
-  'Your entry fee stays in the pot. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
-    'Sua entrada fica no pote. Um bot completa suas jogadas, isso conta como derrota e você não recebe prêmios nem XP.',
+  'Your entry fee stays in the prize pool. A bot finishes your turns, this counts as a loss, and you get no winnings or XP.':
+    'Sua entrada fica no prêmio acumulado. Um bot completa suas jogadas, isso conta como derrota e você não recebe prêmios nem XP.',
   Stay: 'Ficar',
   'Leave table': 'Sair da mesa',
   'Forfeit & leave': 'Desistir e sair',
@@ -160,14 +160,14 @@ const dict: Dict = {
   '{name} took first place.': '{name} ficou em primeiro lugar.',
   'The winner': 'O vencedor',
   'Private game · Free play · No rewards': 'Partida privada · Jogo grátis · Sem prêmios',
-  'Entry {entry} · Pot {pot}': 'Entrada {entry} · Pote {pot}',
+  'Entry {entry} · Prize {prize}': 'Entrada {entry} · Prêmio {prize}',
   'Private games are free play. No chips or XP change hands. Play again brings this table back to a free room.':
     'Partidas privadas são jogo grátis. Nenhuma ficha ou XP muda de mãos. Jogar de novo traz esta mesa de volta como sala grátis.',
   CHIPS: 'FICHAS',
   'Balance {balance}': 'Saldo {balance}',
   'XP EARNED': 'XP GANHO',
   'Second place: your {amount} chip entry is back.': 'Segundo lugar: sua entrada de {amount} fichas voltou.',
-  'The winner takes the rest of the pot.': 'O vencedor leva o resto do pote.',
+  'The winner takes the rest of the prize pool.': 'O vencedor leva o resto do prêmio acumulado.',
   'Level up! You reached level {level}.': 'Subiu de nível! Você chegou ao nível {level}.',
   '+{amount} chips bonus.': 'Bônus de +{amount} fichas.',
   'New unlocks: {names}.': 'Novos desbloqueios: {names}.',

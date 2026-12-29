@@ -22,7 +22,7 @@ const dict: Dict = {
   'Spin the wheel': 'চাকা ঘোরান',
   'Spin the Mega Wheel · {count} left': 'মেগা হুইল ঘোরান · আরও {count} টি বাকি',
   'Pick a table': 'টেবিল বাছুন',
-  '1st takes the pot · 2nd gets entry back': 'প্রথম জন পট নেয় · দ্বিতীয় জন এন্ট্রি ফেরত পায়',
+  '1st takes the prize · 2nd gets entry back': 'প্রথম জন পুরস্কার নেয় · দ্বিতীয় জন এন্ট্রি ফেরত পায়',
   'Table tiers': 'টেবিলের স্তর',
   '{table}, {chips} chips to enter': '{table}, ঢুকতে {chips} চিপস',
   '{table}, {chips} chips to enter, locked until level {level}':
@@ -33,7 +33,7 @@ const dict: Dict = {
   '{chips} chips': '{chips} চিপস',
   'Only real player entries add chips. Bots play for fun.':
     'শুধু আসল খেলোয়াড়দের এন্ট্রিই চিপস যোগ করে। বটরা মজার জন্য খেলে।',
-  'Pot up to {amount}': 'পট সর্বোচ্চ {amount}',
+  'Prize up to {amount}': 'পুরস্কার সর্বোচ্চ {amount}',
   'Quick Match': 'কুইক ম্যাচ',
   'Needs 2+ players · bots fill spare seats': '২+ খেলোয়াড় দরকার · বট খালি সিট ভরে দেয়',
   'Play bots': 'বটদের সাথে খেলুন',
@@ -72,8 +72,8 @@ const dict: Dict = {
   '{item} portrait': '{item} পোর্ট্রেট',
   '{item} equipped.': '{item} পরানো হয়েছে।',
   '{item} is yours and equipped.': '{item} এখন আপনার, এবং পরানো হয়েছে।',
-  'Buy any chip pack to open the Vault collection.':
-    'ভল্ট কালেকশন খুলতে যেকোনো চিপ প্যাক কিনুন।',
+  'Buy any chip pack to open the Lotus Garden collection.':
+    'পদ্মবাগান কালেকশন খুলতে যেকোনো চিপ প্যাক কিনুন।',
   'Reach level {level} to unlock {item}.': '{item} খুলতে লেভেল {level}-এ পৌঁছান।',
   'Not enough chips.': 'পর্যাপ্ত চিপস নেই।',
   'Not enough chips. Pick a chip pack to top up your stack.':
@@ -81,26 +81,26 @@ const dict: Dict = {
   Equipped: 'পরানো আছে',
   'Working…': 'চলছে…',
   Equip: 'পরান',
-  'Unlock Vault': 'ভল্ট খুলুন',
+  'Unlock Lotus Garden': 'পদ্মবাগান খুলুন',
   'THE BOUTIQUE': 'বুটিক',
   'Style your table.': 'আপনার টেবিল সাজান।',
-  'Vault open': 'ভল্ট খোলা',
-  'Vault locked': 'ভল্ট বন্ধ',
+  'Lotus Garden open': 'পদ্মবাগান খোলা',
+  'Lotus Garden locked': 'পদ্মবাগান বন্ধ',
   'Shop sections': 'দোকানের বিভাগ',
   'Preview {item} in full': '{item} পুরোটা দেখুন',
   Preview: 'প্রিভিউ',
   Limited: 'সীমিত',
-  'How do I open the Vault?': 'ভল্ট কীভাবে খুলব?',
+  'How do I open the Lotus Garden?': 'পদ্মবাগান কীভাবে খুলব?',
   'Close preview': 'প্রিভিউ বন্ধ করুন',
   'FULL PREVIEW': 'পূর্ণ প্রিভিউ',
   Board: 'বোর্ড',
   Avatar: 'অ্যাভাটার',
   Status: 'অবস্থা',
   Owned: 'আপনার কাছে আছে',
-  'Vault pack needed': 'ভল্ট প্যাক দরকার',
+  'Lotus Garden pack needed': 'পদ্মবাগান প্যাক দরকার',
   'Your balance': 'আপনার ব্যালেন্স',
   'Equip now': 'এখনই পরান',
-  'Unlock the Vault': 'ভল্ট খুলুন',
+  'Unlock the Lotus Garden': 'পদ্মবাগান খুলুন',
   'Reach level {level} to unlock': 'খুলতে লেভেল {level}-এ পৌঁছান',
   'Unlock for {chips} chips': '{chips} চিপস দিয়ে খুলুন',
   'Back to shop': 'দোকানে ফিরে যান',
@@ -109,11 +109,11 @@ const dict: Dict = {
   'Balance after': 'পরে ব্যালেন্স',
   'Unlocking…': 'খোলা হচ্ছে…',
   'Not now': 'এখন নয়',
-  'The Vault opens after any chip purchase. Vault access cannot be earned by playing.':
-    'যেকোনো চিপ কেনার পর ভল্ট খুলে যায়। খেলে ভল্টের অ্যাক্সেস পাওয়া যায় না।',
-  'Four real players. Winner takes the pot. Second place gets their entry back.':
-    'চারজন আসল খেলোয়াড়। বিজয়ী পট নেয়। দ্বিতীয় স্থান এন্ট্রি ফেরত পায়।',
-  'Pot {amount}': 'পট {amount}',
+  'The Lotus Garden opens after any chip purchase. Lotus Garden access cannot be earned by playing.':
+    'যেকোনো চিপ কেনার পর পদ্মবাগান খুলে যায়। খেলে পদ্মবাগানের অ্যাক্সেস পাওয়া যায় না।',
+  'Four real players. Winner takes the prize. Second place gets their entry back.':
+    'চারজন আসল খেলোয়াড়। বিজয়ী পুরস্কার নেয়। দ্বিতীয় স্থান এন্ট্রি ফেরত পায়।',
+  'Prize {amount}': 'পুরস্কার {amount}',
   'Needs 4 players · no bots': '৪ জন খেলোয়াড় দরকার · কোনো বট নেই',
   'Pass and play on this phone': 'এই ফোনেই পালা করে খেলুন',
   'Vs bots is free: your first win today pays {chips} chips.':

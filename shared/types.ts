@@ -2,7 +2,7 @@ export type PlayerColor = 'red' | 'green' | 'yellow' | 'blue';
 /** Classic returns jumped counters to the yard. Killer removes them from the game. */
 export type GameMode = 'classic' | 'killer';
 export type StoreItemType = 'board' | 'dice' | 'avatar';
-export type Rarity = 'Starter' | 'Classic' | 'Rare' | 'Epic' | 'Vault';
+export type Rarity = 'Starter' | 'Classic' | 'Rare' | 'Epic' | 'Lotus Garden';
 
 /** One direct-sold banner for the lobby and the game table. The image is served from this site. */
 export interface LobbyAdConfig {
