@@ -27,6 +27,7 @@
       .meta { color: #b094dc; font-size: 0.82rem; }
       .links { display: flex; flex-wrap: wrap; gap: 14px; margin: 18px 0 8px; font-weight: 600; }
       footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255, 214, 130, 0.22); color: #b094dc; font-size: 0.82rem; }
+      footer nav { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; font-weight: 600; }
     </style>
   </head>
   <body>
@@ -35,6 +36,9 @@
       <h1>Terms of Use</h1>
       <p class="meta">Last updated: 29 December 2026</p>
       <nav class="links" aria-label="Legal pages">
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
+        <a href="/faq">FAQ</a>
         <a href="/privacy">Privacy Policy</a>
         <a href="/">Open the game</a>
       </nav>
@@ -120,8 +124,9 @@
         We may change, pause or stop any part of the game, including rewards, tables, cosmetics and
         features. We may take the game offline for maintenance. The game is provided "as is" and we do
         not promise uninterrupted service or that data will never be lost. Keep a copy of your data with
-        the download tool if you need one. The game may show adverts from sponsors or ad networks.
-        Adverts are clearly labelled. We do not control a sponsor's website or offers, and your use of
+        the download tool if you need one.         The game may show labelled adverts from direct sponsors, and guide and
+        information pages on this website may show adverts from ad networks. The game screens themselves
+        do not load Google display adverts. We do not control a sponsor's website or offers, and your use of
         that website is governed by the sponsor's own terms and privacy policy.
       </p>
 
@@ -144,7 +149,17 @@
         Questions about these terms: {{SUPPORT_EMAIL}}.
       </p>
 
-      <footer>Ludo Lotus · Play chips only. Chips have no cash value and cannot be cashed out.</footer>
+      <footer>
+        <nav aria-label="Ludo Lotus pages">
+          <a href="/">Play Ludo Lotus</a>
+          <a href="/guides">Guides</a>
+          <a href="/about">About</a>
+          <a href="/faq">FAQ</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/delete-account">Delete account</a>
+        </nav>
+        Ludo Lotus · Play chips only. Chips have no cash value and cannot be cashed out.
+      </footer>
     </main>
   </body>
 </html>

@@ -80,6 +80,7 @@
         font-weight: 600;
       }
       footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255, 214, 130, 0.22); color: #b094dc; font-size: 0.82rem; }
+      footer nav { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; font-weight: 600; }
     </style>
   </head>
   <body>
@@ -88,6 +89,9 @@
       <h1>Delete your account</h1>
       <p class="meta">Last updated: 29 December 2026</p>
       <nav class="links" aria-label="Site pages">
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
+        <a href="/faq">FAQ</a>
         <a href="/privacy">Privacy Policy</a>
         <a href="/terms">Terms of Use</a>
         <a href="/">Open the game</a>
@@ -160,7 +164,17 @@
         Questions about account deletion or your data: {{SUPPORT_EMAIL}}.
       </p>
 
-      <footer>Ludo Lotus · Play chips only. Chips have no cash value and cannot be cashed out.</footer>
+      <footer>
+        <nav aria-label="Ludo Lotus pages">
+          <a href="/">Play Ludo Lotus</a>
+          <a href="/guides">Guides</a>
+          <a href="/about">About</a>
+          <a href="/faq">FAQ</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Use</a>
+        </nav>
+        Ludo Lotus · Play chips only. Chips have no cash value and cannot be cashed out.
+      </footer>
     </main>
     <script src="/legal/delete-account.js" defer></script>
   </body>

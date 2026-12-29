@@ -12,9 +12,47 @@
     <link rel="icon" type="image/png" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Ludo Lotus</title>
+    <style>
+      html, body { background: #15042c; }
+      .boot-intro {
+        max-width: 620px;
+        margin: 0 auto;
+        padding: 32px 20px 40px;
+        color: #f2e9ff;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        line-height: 1.6;
+      }
+      .boot-intro img { display: block; width: 250px; max-width: 100%; height: auto; margin-bottom: 14px; }
+      .boot-intro h1 { margin: 0 0 10px; color: #fff4d8; font-size: 1.5rem; line-height: 1.25; }
+      .boot-intro p { margin: 0 0 10px; color: #dccbf7; font-size: 0.95rem; }
+      .boot-intro nav { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-weight: 600; }
+      .boot-intro a { color: #ffe08f; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="boot-intro">
+        <img src="/logo.png" alt="Ludo Lotus — Let luck bloom." width="620" height="280" />
+        <h1>Ludo Lotus: play Ludo online and let luck bloom</h1>
+        <p>
+          Ludo Lotus is a free, lotus-themed Ludo game for phones and browsers. Roll the dice, race your four
+          tokens home, capture rivals and play Classic or Killer mode with friends, other players online, or
+          bots.
+        </p>
+        <p>
+          Play chips have no cash value. Learn the rules, read strategy tips, or check how our provably fair
+          dice work before you sit down at a table.
+        </p>
+        <nav aria-label="Ludo Lotus guides and information">
+          <a href="/guides/how-to-play">How to play</a>
+          <a href="/guides/ludo-rules">Ludo rules</a>
+          <a href="/guides/ludo-strategy">Strategy tips</a>
+          <a href="/guides">All guides</a>
+          <a href="/about">About</a>
+          <a href="/faq">FAQ</a>
+        </nav>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,6 +1,15 @@
 import { useSyncExternalStore } from 'react';
 import type { AdsConfig, AdMode } from '../../shared/types';
 
+/**
+ * Advert settings for the game app. The app never loads Google display adverts,
+ * Auto ads or AdSense banners: Google AdSense runs only on the server-rendered
+ * guide and information pages. The one Google format the app can use is the
+ * opt-in rewarded advert (H5 Games Ads), and only after ADSENSE_REWARDED_ENABLED=1
+ * is set following approval. Without it, Free Chips and extra-spin cards show
+ * house bonus breaks, and lobby/table banners show a direct sponsor only.
+ */
+
 /** No real adverts: the app uses the house bonus-break flow and hides banners. */
 export const NO_ADS_CONFIG: AdsConfig = {
   adsenseClientId: '',
@@ -58,11 +67,6 @@ export function normalizeAdsConfig(raw: unknown): AdsConfig {
   };
 }
 
-/** True when a real 320×50 banner should show (direct sponsor handled separately). */
-export function adsenseBannerActive(config: AdsConfig = current): boolean {
-  return Boolean(config.adsenseClientId && config.bannerSlotId);
-}
-
 /** True when the Free Chips and extra-spin cards use real rewarded adverts. */
 export function rewardedAdsActive(config: AdsConfig = current): boolean {
   return Boolean(config.adsenseClientId && config.rewardedEnabled);
@@ -95,6 +99,7 @@ function ensureAdQueue(): AdSenseWindow | null {
   return win;
 }
 
+/** AdSense tag for H5 Games Ads rewarded adverts. Never loaded for display adverts. */
 function loadAdSenseScript(config: AdsConfig): void {
   if (typeof document === 'undefined' || !config.adsenseClientId) return;
   const win = ensureAdQueue();
@@ -132,7 +137,9 @@ export function setAdsConfig(raw: unknown): void {
     next.rewardedEnabled !== current.rewardedEnabled ||
     next.testMode !== current.testMode;
   current = next;
-  if (current.adsenseClientId) loadAdSenseScript(current);
+  // The app never loads Google display or Auto ads. Only the opt-in H5 Games
+  // Ads format uses the tag, after approval (ADSENSE_REWARDED_ENABLED=1).
+  if (current.rewardedEnabled) loadAdSenseScript(current);
   sendAdConfig();
   if (changed) {
     for (const listener of listeners) listener();

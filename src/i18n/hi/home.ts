@@ -143,6 +143,12 @@ const dict: Dict = {
   'bloom.': 'खिले।',
   'Pick a table and let the dice decide.': 'टेबल चुनें और पासा फ़ैसला करे।',
   'CHOOSE YOUR ROOM': 'अपना कमरा चुनें',
+
+  // Lobby footer links
+  'Help and information': 'सहायता और जानकारी',
+  Guides: 'गाइड',
+  'About Ludo Lotus': 'Ludo Lotus के बारे में',
+  FAQ: 'सामान्य प्रश्न',
 };
 
 export default dict;

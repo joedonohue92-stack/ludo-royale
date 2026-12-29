@@ -27,6 +27,7 @@
       .meta { color: #b094dc; font-size: 0.82rem; }
       .links { display: flex; flex-wrap: wrap; gap: 14px; margin: 18px 0 8px; font-weight: 600; }
       footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255, 214, 130, 0.22); color: #b094dc; font-size: 0.82rem; }
+      footer nav { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; font-weight: 600; }
     </style>
   </head>
   <body>
@@ -35,6 +36,9 @@
       <h1>Privacy Policy</h1>
       <p class="meta">Last updated: 29 December 2026</p>
       <nav class="links" aria-label="Legal pages">
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
+        <a href="/faq">FAQ</a>
         <a href="/terms">Terms of Use</a>
         <a href="/">Open the game</a>
       </nav>
@@ -86,18 +90,24 @@
         game for us, with moderators who review reports, or when the law requires it.
       </p>
       <p>
-        Adverts in the lobby, at the game table and in optional reward offers are clearly labelled as
-        adverts. When a direct sponsor fills a banner, we serve the advert image from our own server and
-        do not share your account data with the sponsor. If you tap that advert, your browser opens the
-        sponsor's website, which may receive standard request data such as your IP address and browser
-        type and may use its own cookies. When we use a third-party ad network such as Google AdSense,
-        that network and its partners may collect and use data from your device, such as your IP address,
-        approximate location, browser and device details, ad views and interactions, and identifiers
-        stored in cookies or local storage, to show and measure adverts and to prevent fraud. Where the
-        law requires consent for personalized adverts, the ad network's consent message asks for your
-        choices. You can read how Google uses data from sites and apps that use its services at
+        Adverts are clearly labelled. In the game, a direct sponsor's banner can appear in the lobby and at
+        the game table. We serve the advert image from our own server and do not share your account data with
+        the sponsor. If you tap that advert, your browser opens the sponsor's website, which may receive
+        standard request data such as your IP address and browser type and may use its own cookies. The game
+        screens do not load Google display adverts.
+      </p>
+      <p>
+        Guide and information pages on this website (for example /guides, /about and /faq) can show adverts
+        from a third-party ad network such as Google AdSense. That network and its partners may collect and
+        use data from your device, such as your IP address, approximate location, browser and device details,
+        ad views and interactions, and identifiers stored in cookies or local storage, to show and measure
+        adverts and to prevent fraud. Where the law requires consent for personalized adverts, the ad
+        network's consent message asks for your choices. You can read how Google uses data from sites and
+        apps that use its services at
         <a href="https://policies.google.com/technologies/partner-sites">policies.google.com/technologies/partner-sites</a>.
-        We do not give an ad network your email address, password or sign-in token.
+        Optional reward offers in the game can show a short rewarded advert from Google when you choose to
+        watch it; when no advert is available they show house bonus cards instead. We do not give an ad
+        network your email address, password or sign-in token.
       </p>
 
       <h2>5. How long we keep data</h2>
@@ -133,11 +143,12 @@
       <h2>9. Cookies and local storage</h2>
       <p>
         We do not use our own advertising or analytics cookies. The app uses local storage for the items
-        listed above and a service worker cache so the app can open quickly and work offline. When a
-        third-party ad network is used, that network and its partners may set or read cookies and local
-        storage on your device, as described in section 4, to show and measure adverts. Sponsor websites
-        that you open from an advert may set their own cookies under their own policies. You can control
-        cookies in your browser settings.
+        listed above and a service worker cache so the app can open quickly and work offline. On guide and
+        information pages that show a third-party ad network, that network and its partners may set or read
+        cookies and local storage on your device, as described in section 4, to show and measure adverts.
+        The game screens themselves do not load Google display adverts. Sponsor websites that you open from
+        an advert may set their own cookies under their own policies. You can control cookies in your
+        browser settings.
       </p>
 
       <h2>10. Changes</h2>
@@ -151,7 +162,17 @@
         Questions or requests about your data: {{SUPPORT_EMAIL}}.
       </p>
 
-      <footer>Ludo Lotus · Play chips only. Chips have no cash value and cannot be cashed out.</footer>
+      <footer>
+        <nav aria-label="Ludo Lotus pages">
+          <a href="/">Play Ludo Lotus</a>
+          <a href="/guides">Guides</a>
+          <a href="/about">About</a>
+          <a href="/faq">FAQ</a>
+          <a href="/terms">Terms of Use</a>
+          <a href="/delete-account">Delete account</a>
+        </nav>
+        Ludo Lotus · Play chips only. Chips have no cash value and cannot be cashed out.
+      </footer>
     </main>
   </body>
 </html>

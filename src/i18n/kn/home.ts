@@ -144,6 +144,12 @@ const dict: Dict = {
   'bloom.': 'ಅರಳಲಿ.',
   'Pick a table and let the dice decide.': 'ಟೇಬಲ್ ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ದಾಳ ನಿರ್ಧರಿಸಲಿ.',
   'CHOOSE YOUR ROOM': 'ನಿಮ್ಮ ಕೊಠಡಿ ಆಯ್ಕೆಮಾಡಿ',
+
+  // Lobby footer links
+  'Help and information': 'ಸಹಾಯ ಮತ್ತು ಮಾಹಿತಿ',
+  Guides: 'ಮಾರ್ಗದರ್ಶಿಗಳು',
+  'About Ludo Lotus': 'Ludo Lotus ಕುರಿತು',
+  FAQ: 'ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೆಗಳು',
 };
 
 export default dict;

@@ -59,9 +59,9 @@ npm run typecheck
 | `LOBBY_AD_IMAGE` | – | Lobby and in-game 320×50 direct-sponsor image path under `/ads/` (for example `/ads/lobby.jpg`; use 640×100 px or larger at 6.4:1) |
 | `LOBBY_AD_URL` | – | `https://` landing page for the sponsor banner; both the image and URL must be set to turn it on |
 | `LOBBY_AD_ALT` | `Sponsored offer` | Alt text for the sponsor advert image |
-| `ADSENSE_CLIENT_ID` | – | Google AdSense client ID (`ca-pub-` followed by 16 digits); connects the site to AdSense: loads the script and serves `/ads.txt`. Banners need `ADSENSE_BANNER_SLOT_ID`; rewarded adverts need `ADSENSE_REWARDED_ENABLED` |
-| `ADSENSE_BANNER_SLOT_ID` | – | Numeric slot ID of a 320×50 AdSense display ad unit for the lobby and game-table banners |
-| `ADSENSE_REWARDED_ENABLED` | – | Set `1` after Google H5 Games Ads approval; makes Free Chips and extra-spin cards use two full real rewarded adverts instead of house bonus breaks |
+| `ADSENSE_CLIENT_ID` | – | Google AdSense client ID (`ca-pub-` followed by 16 digits); connects the site to AdSense: serves `/ads.txt` and puts the AdSense code on the guide and information pages only. The game app loads no Google display adverts |
+| `ADSENSE_BANNER_SLOT_ID` | – | Numeric slot ID of a 320×50 AdSense display ad unit shown inside the guide pages (only when `ADSENSE_CLIENT_ID` is set) |
+| `ADSENSE_REWARDED_ENABLED` | – | Set `1` only after Google H5 Games Ads approval; makes Free Chips and extra-spin cards use two full real rewarded adverts instead of house bonus breaks. Keep it off for AdSense review |
 | `ADSENSE_TEST_MODE` | – | Set `1` for local checks to show Google's mock rewarded ads; ignored in production |
 | `BACKUP_DIR` | `data/backups` | Where backup files are written |
 | `BACKUP_KEEP` | `14` | Number of recent backups to keep |
@@ -145,9 +145,11 @@ Moderation reports are stored in SQLite with status, handler and timestamp. Repo
 
 Public pages are served at `/privacy`, `/terms` and `/delete-account`. `/privacy` and `/terms` are linked from the legal modals in Profile. `/delete-account` is the public account deletion page for Google Play and for players without the app: the player enters the email address and password of an account, confirms, and the server erases the account with the same cleanup as in-app deletion (`POST /api/account/delete`, rate-limited). Guest accounts and Google/Microsoft accounts delete in the app (**Profile → Delete account**); the page explains this and shows the support contact for requests made without the app. Files live in `public/legal/` (`delete-account.html` and `delete-account.js`). Set `SUPPORT_EMAIL` to show a real contact address in the app and on the pages. The pages are clear starting templates; have a lawyer review them for your launch markets before you publish.
 
+Guide and information pages are served at `/guides`, `/guides/how-to-play`, `/guides/ludo-rules`, `/guides/ludo-strategy`, `/guides/ludo-history`, `/guides/provably-fair-dice`, `/about` and `/faq`. Their HTML, shared CSS and the AdSense unit push script live in `public/content/` (`content.css`, `content-ads.js`). The server fills `{{ADSENSE_HEAD}}`, `{{AD_UNIT}}`, `{{SUPPORT_CONTACT}}`, `{{PAGE_URL}}` and `{{APP_ORIGIN}}` when it serves a page, and blocks raw `/content/*.html` requests. Only the five guides, About and FAQ carry AdSense; the `/guides` hub and the 404 page are navigation pages with no ad code. The app's `index.html` holds a short crawlable intro inside `#root` that React replaces when the game starts. `/robots.txt` and `/sitemap.xml` are served by the server, and unknown paths return a real 404 page with status 404. The lobby footer links to How to play, Guides, About, FAQ, Privacy and Terms; the legal pages link to the new pages too.
+
 ## Adverts
 
-The lobby and the game table each have one 320×50 mobile banner slot. Both slots show a real advert when a direct sponsor or Google AdSense is set. They stay hidden when neither is set, so house promotions are never labelled as adverts.
+The lobby and the game table each have one 320×50 mobile banner slot. A direct sponsor fills it; without a sponsor the slot stays hidden, so house promotions are never labelled as adverts. Google AdSense never fills the in-game banner. Google display and Auto ads run only on the server-rendered guide and information pages. This layout follows Google's AdSense policy "Google-served ads on screens without publisher content": the game app loads no AdSense tag for display ads, and the guide pages that carry AdSense have long original articles around the ad slot.
 
 Free Chips pays 100 chips for two-claim cards, up to three claims each UTC day. The first claim of the day is free. The second and third claims each need one ad credit from a finished paid game.
 
@@ -160,22 +162,22 @@ The Free Chips and extra-spin reward cards have two modes:
 
 1. Add a 640×100 px (or 1280×200 px) JPG, PNG or WebP image under `public/ads/`. Keep the 6.4:1 ratio and keep key text away from the 8 px rounded corners. Use a file name without spaces.
 2. Set `LOBBY_AD_IMAGE` to its path (for example `/ads/lobby-acme.jpg`), `LOBBY_AD_URL` to the sponsor's `https://` landing page and `LOBBY_AD_ALT` to a short description of the advert.
-3. Restart or deploy. Both banners open the link in a new tab with `rel="sponsored"`. If the image fails to load, an AdSense banner shows when one is configured; otherwise the slot hides.
+3. Restart or deploy. Both banners open the link in a new tab with `rel="sponsored"`. If the image fails to load, the slot hides.
 
-The image is served from this site. A sponsor-only setup loads no third-party ad script. A direct sponsor takes the banner slot over the AdSense banner when both are set; if the sponsor image fails to load, an AdSense banner shows when one is configured. The rewarded cards stay as bonus breaks unless AdSense rewarded adverts are also on.
+The image is served from this site, so a sponsor-only setup loads no third-party ad script. The rewarded cards stay as bonus breaks unless H5 Games Ads rewarded adverts are also on.
 
-### Google AdSense banner and rewarded adverts
+### Google AdSense on the guide pages
 
-The code is ready for Google AdSense, but it stays off until you add your account details and an approved ad unit. If you use a third-party ad network, you must add its details and test the live adverts on phones.
+AdSense is off until you add your account details. The game screens never show Google display adverts. The pages that carry AdSense are `/guides/how-to-play`, `/guides/ludo-rules`, `/guides/ludo-strategy`, `/guides/ludo-history`, `/guides/provably-fair-dice`, `/about` and `/faq` (HTML and CSS in `public/content/`). The `/guides` hub and the 404 page are navigation pages with no ad code.
 
 1. Create an AdSense account for your site domain and verify ownership. Check that AdSense and H5 Games Ads accept a play-chip Ludo game in your markets.
-2. Set `ADSENSE_CLIENT_ID` in the host environment and deploy. A valid client ID alone loads the AdSense script and serves your publisher line at `/ads.txt`, which the site check needs. The banners stay hidden until a display unit is set.
-3. Create a display ad unit sized 320×50. Copy the numeric unit slot ID and set `ADSENSE_BANNER_SLOT_ID`.
-4. Apply for H5 Games Ads for the rewarded adverts. This is a separate application and approval is not guaranteed. Set `ADSENSE_REWARDED_ENABLED=1` only after approval. Without it, the reward cards stay as bonus breaks while the banner can still show real display adverts.
+2. Set `ADSENSE_CLIENT_ID` in the host environment and deploy. A valid client ID serves your publisher line at `/ads.txt`, relaxes the Content-Security-Policy for Google ad domains, and adds the AdSense page code (`google-adsense-account` meta tag and `adsbygoogle.js`) to the guide and information pages only. The game shell does not get the tag.
+3. Optional explicit unit: create a display ad unit sized 320×50 and set its numeric slot ID as `ADSENSE_BANNER_SLOT_ID`. Each guide page then shows one labelled 320×50 unit in the article. Without a slot ID no unit box is shown, and the script still loads on those pages for Auto ads. The server fills the `{{ADSENSE_HEAD}}` and `{{AD_UNIT}}` placeholders; `public/content/content-ads.js` asks for the fill and hides the box on no fill.
+4. Apply for H5 Games Ads for the rewarded adverts. This is a separate application and approval is not guaranteed. Set `ADSENSE_REWARDED_ENABLED=1` only after approval. Until then the app loads no AdSense script and the reward cards stay as bonus breaks. Keep it off during AdSense site review.
 5. Set up a Google-certified consent message (CMP) in AdSense for visitors in the EEA, UK and Switzerland before serving ads there. Update the Privacy Policy if your lawyer asks for more.
-6. Test with real adverts on phones: banner fill and no fill, offline, the first and second rewarded adverts with the tap between them, early close on either advert, no advert available, all four placements, and the language picker. Check that `GET /api/config` lists the active `ads` values.
+6. After deploy, check that `/guides/how-to-play` carries the AdSense script and `/` does not. In AdSense, open the policy issue and click **Request review**. Then test with real adverts on phones: guide-page fill and no fill, offline, the first and second rewarded adverts with the tap between them, early close on either advert, no advert available, all placements, and the language picker. Check that `GET /api/config` lists the active `ads` values.
 
-How the switch works: with no valid AdSense or sponsor settings, the banner is hidden, the CSP stays strict and `/ads.txt` returns 404. With a valid AdSense client ID, the ad script loads, `/ads.txt` serves your publisher line, the Content-Security-Policy in `server/index.ts` allows Google ad domains, and the privacy page covers ad-network data. Banners show only when `ADSENSE_BANNER_SLOT_ID` is also set; rewarded adverts run only when `ADSENSE_REWARDED_ENABLED=1`. Google changes its ad domains over time; if the browser console reports a blocked ad request, add the reported domain to the allowlist and retest. `ADSENSE_TEST_MODE=1` shows Google's mock rewarded ads for local UI checks only (it also needs rewarded on); production always ignores it.
+How the switch works: with no valid AdSense or sponsor settings, the banners stay hidden, the CSP stays strict, the guide pages carry no ad code and `/ads.txt` returns 404. With a valid AdSense client ID, `/ads.txt` serves your publisher line, the CSP allows Google ad domains, guide pages carry the AdSense page code, and the privacy page covers ad-network data. The in-game sponsor banner shows only when `LOBBY_AD_*` is set; a valid AdSense client ID does not fill it. Rewarded adverts run in the app only when `ADSENSE_REWARDED_ENABLED=1`, and only then does the app load the AdSense tag for H5 Games Ads. Google changes its ad domains over time; if the browser console reports a blocked ad request, add the reported domain to the allowlist and retest. `ADSENSE_TEST_MODE=1` shows Google's mock rewarded ads for local UI checks only (it also needs rewarded on); production always ignores it.
 
 ## Backups, logs and restarts
 

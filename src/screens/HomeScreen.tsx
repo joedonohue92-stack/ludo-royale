@@ -477,6 +477,26 @@ export function HomeScreen({
         <p className="lobby-fineprint">
           {t('Play chips have no cash value. Enter a table to meet players from anywhere.')}
         </p>
+        <nav className="lobby-links" aria-label={t('Help and information')}>
+          <a href="/guides/how-to-play" target="_blank" rel="noopener noreferrer">
+            {t('How to play')}
+          </a>
+          <a href="/guides" target="_blank" rel="noopener noreferrer">
+            {t('Guides')}
+          </a>
+          <a href="/about" target="_blank" rel="noopener noreferrer">
+            {t('About Ludo Lotus')}
+          </a>
+          <a href="/faq" target="_blank" rel="noopener noreferrer">
+            {t('FAQ')}
+          </a>
+          <a href="/privacy" target="_blank" rel="noopener noreferrer">
+            {t('Privacy Policy')}
+          </a>
+          <a href="/terms" target="_blank" rel="noopener noreferrer">
+            {t('Terms of Use')}
+          </a>
+        </nav>
       </div>
 
       {localOpen ? (

@@ -9,9 +9,8 @@ import {
   UserRound
 } from 'lucide-react';
 import { avatarImage } from '../../shared/catalog';
-import type { AdsConfig, LobbyAdConfig, Profile } from '../../shared/types';
+import type { LobbyAdConfig, Profile } from '../../shared/types';
 import { useI18n } from '../i18n';
-import { adsenseBannerActive, useAdsConfig } from '../lib/ads';
 
 /* --------------------------------- Brand --------------------------------- */
 
@@ -172,86 +171,10 @@ export function Dice({
 
 /* ------------------------------- Ad banner ------------------------------- */
 
-/** Real 320×50 AdSense display unit. Hides itself on no fill, blocked script or offline. */
-function AdSenseBanner({ config, placement }: { config: AdsConfig; placement: 'lobby' | 'game' }) {
-  const { t } = useI18n();
-  const insRef = useRef<HTMLModElement | null>(null);
-  const [status, setStatus] = useState<'loading' | 'filled' | 'unfilled'>('loading');
-  const [online, setOnline] = useState(() =>
-    typeof navigator === 'undefined' ? true : navigator.onLine !== false
-  );
-
-  useEffect(() => {
-    const goOnline = () => {
-      setStatus('loading');
-      setOnline(true);
-    };
-    const goOffline = () => {
-      setStatus('unfilled');
-      setOnline(false);
-    };
-    window.addEventListener('online', goOnline);
-    window.addEventListener('offline', goOffline);
-    return () => {
-      window.removeEventListener('online', goOnline);
-      window.removeEventListener('offline', goOffline);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!online) {
-      setStatus('unfilled');
-      return;
-    }
-    const ins = insRef.current;
-    if (!ins) return;
-    setStatus('loading');
-    const adsWindow = window as Window & { adsbygoogle?: unknown[] };
-    try {
-      const queue = adsWindow.adsbygoogle ?? (adsWindow.adsbygoogle = []);
-      queue.push({});
-    } catch {
-      setStatus('unfilled');
-      return;
-    }
-    const read = () => {
-      const value = ins.getAttribute('data-ad-status');
-      if (value === 'filled') setStatus('filled');
-      else if (value === 'unfilled') setStatus('unfilled');
-    };
-    const observer = new MutationObserver(read);
-    observer.observe(ins, { attributes: true, attributeFilter: ['data-ad-status'] });
-    read();
-    const timer = window.setTimeout(() => {
-      if (ins.getAttribute('data-ad-status') !== 'filled') setStatus('unfilled');
-    }, 8000);
-    return () => {
-      observer.disconnect();
-      window.clearTimeout(timer);
-    };
-  }, [online, config.adsenseClientId, config.bannerSlotId]);
-
-  if (!online || status === 'unfilled') return null;
-
-  return (
-    <aside className={`lobby-ad lobby-ad-${placement} lobby-ad-network`} aria-label={t('Advertisement')}>
-      <span className="lobby-ad-label">{t('Advertisement')}</span>
-      <div className="lobby-ad-slot">
-        <ins
-          ref={insRef}
-          className="adsbygoogle lobby-ad-ins"
-          style={{ display: 'block', width: 320, height: 50 }}
-          data-ad-client={config.adsenseClientId}
-          data-ad-slot={config.bannerSlotId}
-        />
-      </div>
-    </aside>
-  );
-}
-
 /** Standard 320×50 mobile advert slot for the lobby and the game table. A direct
-    sponsor image or a real AdSense unit fills it. Without either, the slot stays
-    hidden so house promotions are never labelled as adverts. */
+    sponsor image fills it. Without a sponsor the slot stays hidden, so house
+    promotions are never labelled as adverts. Google AdSense display adverts run
+    only on the server-rendered guide and information pages, never in the game. */
 export function AdSlot({
   ad = null,
   placement = 'lobby'
@@ -260,7 +183,6 @@ export function AdSlot({
   placement?: 'lobby' | 'game';
 }) {
   const { t } = useI18n();
-  const adsConfig = useAdsConfig();
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
@@ -285,15 +207,6 @@ export function AdSlot({
           </a>
         </div>
       </aside>
-    );
-  }
-  if (adsenseBannerActive(adsConfig)) {
-    return (
-      <AdSenseBanner
-        key={`${adsConfig.adsenseClientId}:${adsConfig.bannerSlotId}`}
-        config={adsConfig}
-        placement={placement}
-      />
     );
   }
   return null;

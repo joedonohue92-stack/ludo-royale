@@ -1204,6 +1204,119 @@ test('real AdSense adverts switch the rewarded flow, CSP and ads.txt, and cancel
   assert.equal(chipBody.profile.daily.adClaimsToday, 1);
 });
 
+test('guide pages carry AdSense and the game shell does not', async (t) => {
+  const clientId = 'ca-pub-1234567890123456';
+  const slotId = '1234567890';
+  const withoutAds = await startServer();
+  t.after(() => withoutAds.stop());
+
+  const home = await fetch(`${withoutAds.url}/`);
+  assert.equal(home.status, 200);
+  const homeHtml = await home.text();
+  assert.match(homeHtml, /Ludo Lotus: play Ludo online/);
+  assert.match(homeHtml, /href="\/guides\/how-to-play"/);
+  assert.ok(!homeHtml.includes('adsbygoogle'), 'the game shell never carries AdSense');
+  assert.equal(home.headers.get('cache-control'), 'no-cache, no-store, must-revalidate');
+
+  for (const route of [
+    '/guides',
+    '/guides/how-to-play',
+    '/guides/ludo-rules',
+    '/guides/ludo-strategy',
+    '/guides/ludo-history',
+    '/guides/provably-fair-dice',
+    '/about',
+    '/faq'
+  ]) {
+    const res = await fetch(`${withoutAds.url}${route}`);
+    assert.equal(res.status, 200, route);
+    assert.match(res.headers.get('content-type') ?? '', /text\/html/);
+    const html = await res.text();
+    assert.ok(!html.includes('{{'), `${route} has an unreplaced placeholder`);
+    assert.ok(!html.includes('adsbygoogle'), `${route} has no AdSense without a client ID`);
+    assert.ok(html.includes(`<link rel="canonical" href="${withoutAds.url}${route}" />`), route);
+    assert.ok(html.includes('href="/guides"'), `${route} links back to the guides`);
+  }
+
+  const rawTemplate = await fetch(`${withoutAds.url}/content/how-to-play.html`);
+  assert.equal(rawTemplate.status, 404);
+  const css = await fetch(`${withoutAds.url}/content/content.css`);
+  assert.equal(css.status, 200);
+  assert.match(css.headers.get('content-type') ?? '', /text\/css/);
+
+  const missing = await fetch(`${withoutAds.url}/not-a-real-page-xyz`);
+  assert.equal(missing.status, 404);
+  const missingHtml = await missing.text();
+  assert.match(missingHtml, /This page has not bloomed/i);
+  assert.match(missingHtml, /<meta name="robots" content="noindex" \/>/);
+  assert.ok(!missingHtml.includes('adsbygoogle'));
+
+  const robots = await fetch(`${withoutAds.url}/robots.txt`);
+  assert.equal(robots.status, 200);
+  assert.match(robots.headers.get('content-type') ?? '', /text\/plain/);
+  const robotsText = await robots.text();
+  assert.match(robotsText, /^User-agent: \*/);
+  assert.match(robotsText, /Disallow: \/api\//);
+  assert.match(robotsText, /Disallow: \/content\//);
+  assert.ok(robotsText.includes(`Sitemap: ${withoutAds.url}/sitemap.xml`));
+
+  const sitemap = await fetch(`${withoutAds.url}/sitemap.xml`);
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers.get('content-type') ?? '', /xml/);
+  const sitemapText = await sitemap.text();
+  for (const route of [
+    '/guides',
+    '/guides/how-to-play',
+    '/guides/ludo-rules',
+    '/guides/ludo-strategy',
+    '/guides/ludo-history',
+    '/guides/provably-fair-dice',
+    '/about',
+    '/faq',
+    '/privacy',
+    '/terms'
+  ]) {
+    assert.ok(sitemapText.includes(`${withoutAds.url}${route}<`), `sitemap lists ${route}`);
+  }
+
+  // With AdSense and a support email set, guide pages carry the ad code and the contact link.
+  const withAds = await startServer({
+    ADSENSE_CLIENT_ID: clientId,
+    ADSENSE_BANNER_SLOT_ID: slotId,
+    SUPPORT_EMAIL: 'help@example.com'
+  });
+  t.after(() => withAds.stop());
+
+  const guide = await fetch(`${withAds.url}/guides/how-to-play`);
+  const guideHtml = await guide.text();
+  assert.ok(guideHtml.includes(`<meta name="google-adsense-account" content="${clientId}" />`));
+  assert.ok(guideHtml.includes(`adsbygoogle.js?client=${clientId}`));
+  assert.ok(guideHtml.includes(`data-ad-client="${clientId}"`));
+  assert.ok(guideHtml.includes(`data-ad-slot="${slotId}"`));
+  assert.ok(guideHtml.includes('/content/content-ads.js'));
+
+  const aboutHtml = await (await fetch(`${withAds.url}/about`)).text();
+  assert.ok(aboutHtml.includes('mailto:help@example.com'));
+  assert.ok(!aboutHtml.includes('support contact not set up yet'));
+
+  const hub = await fetch(`${withAds.url}/guides`);
+  const hubHtml = await hub.text();
+  assert.ok(!hubHtml.includes('adsbygoogle'), 'the guides hub is a navigation page with no ads');
+
+  const adHome = await fetch(`${withAds.url}/`);
+  const adHomeHtml = await adHome.text();
+  assert.ok(!adHomeHtml.includes('adsbygoogle'), 'the game shell carries no AdSense even with a client ID');
+
+  const notFound = await fetch(`${withAds.url}/missing-page-abc`);
+  assert.equal(notFound.status, 404);
+  assert.ok(!(await notFound.text()).includes('adsbygoogle'));
+
+  const privacy = await fetch(`${withAds.url}/privacy`);
+  const privacyHtml = await privacy.text();
+  assert.ok(privacyHtml.includes('help@example.com'));
+  assert.ok(!privacyHtml.includes('{{'));
+});
+
 test('a valid AdSense client ID alone connects the site for ads.txt checks', async (t) => {
   const only = await startServer({ ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456' });
   t.after(() => only.stop());
@@ -1221,6 +1334,13 @@ test('a valid AdSense client ID alone connects the site for ads.txt checks', asy
   const adsTxt = await fetch(`${only.url}/ads.txt`);
   assert.equal(adsTxt.status, 200);
   assert.equal(await adsTxt.text(), 'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n');
+
+  // Guide pages get the AdSense page code; without a slot ID they show no unit box.
+  const guideHtml = await (await fetch(`${only.url}/guides/ludo-rules`)).text();
+  assert.ok(guideHtml.includes('adsbygoogle.js?client=ca-pub-1234567890123456'));
+  assert.ok(!guideHtml.includes('class="adsbygoogle"'));
+  assert.ok(!guideHtml.includes('content-ads.js'));
+  assert.ok(guideHtml.indexOf('adsbygoogle.js') < guideHtml.indexOf('</head>'));
 });
 
 test('AdSense test mode is ignored in production and invalid IDs keep real adverts off', async (t) => {
@@ -1276,7 +1396,7 @@ test('AdSense test mode is ignored in production and invalid IDs keep real adver
   assert.equal(session.ads.length, 2);
 });
 
-test('a direct sponsor keeps the banner and falls back to a configured AdSense unit', async (t) => {
+test('a direct sponsor banner and guide-page AdSense settings stay separate', async (t) => {
   const server = await startServer({
     LOBBY_AD_IMAGE: '/ads/sponsor.jpg',
     LOBBY_AD_URL: 'https://sponsor.example/offer',
@@ -1292,7 +1412,7 @@ test('a direct sponsor keeps the banner and falls back to a configured AdSense u
   };
   assert.equal(config.lobbyAd?.image, '/ads/sponsor.jpg');
   assert.equal(config.lobbyAd?.alt, 'Sponsor offer');
-  // The client shows the sponsor first and uses this unit if the sponsor image fails.
+  // The lobby banner uses the direct sponsor only; the AdSense slot is for the guide pages.
   assert.equal(config.ads.adsenseClientId, 'ca-pub-1234567890123456');
   assert.equal(config.ads.bannerSlotId, '1234567890');
   assert.equal(config.ads.rewardedEnabled, false);

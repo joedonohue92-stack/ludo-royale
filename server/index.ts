@@ -264,20 +264,22 @@ if ((process.env.LOBBY_AD_IMAGE || process.env.LOBBY_AD_URL) && !LOBBY_AD) {
 }
 
 /*
- * Real adverts from Google AdSense. A valid client ID connects the site to
- * AdSense: it loads the AdSense script and serves /ads.txt for site checks. The
- * 320×50 banners need ADSENSE_BANNER_SLOT_ID. The H5 Games rewarded format runs
- * only when ADSENSE_REWARDED_ENABLED=1. Without a unit the banner stays hidden,
- * and without rewarded on the reward cards stay as house bonus breaks.
+ * Google AdSense. A valid client ID connects the site to AdSense: it serves
+ * /ads.txt and puts the AdSense code on the guide and information pages only.
+ * The game app never loads Google display adverts (AdSense policy: no ads on
+ * screens without publisher content). ADSENSE_BANNER_SLOT_ID is the 320×50
+ * unit shown inside guide pages. The H5 Games rewarded format runs in the game
+ * only when ADSENSE_REWARDED_ENABLED=1, after H5 Games Ads approval; without
+ * it the reward cards stay as house bonus breaks.
  */
 const ADSENSE_CLIENT_RAW = (process.env.ADSENSE_CLIENT_ID ?? '').trim();
 const ADSENSE_SLOT_RAW = (process.env.ADSENSE_BANNER_SLOT_ID ?? '').trim();
 const ADSENSE_CLIENT_ID = /^ca-pub-\d{16}$/.test(ADSENSE_CLIENT_RAW) ? ADSENSE_CLIENT_RAW : '';
 const ADSENSE_BANNER_SLOT_ID = /^\d{6,20}$/.test(ADSENSE_SLOT_RAW) ? ADSENSE_SLOT_RAW : '';
 const ADSENSE_REWARDED_ENABLED = Boolean(ADSENSE_CLIENT_ID) && ENV_FLAG_ON(process.env.ADSENSE_REWARDED_ENABLED);
-/** A direct sponsor wins the banner slot; AdSense shows if the sponsor image fails. */
+/** The 320×50 AdSense unit shown inside guide and information pages. */
 const ADSENSE_BANNER_ENABLED = Boolean(ADSENSE_CLIENT_ID && ADSENSE_BANNER_SLOT_ID);
-/** A valid client ID connects the site to AdSense: ads.txt, the script and the relaxed CSP. */
+/** A valid client ID connects the site to AdSense: ads.txt, guide-page ads and the relaxed CSP. */
 const ADSENSE_ACTIVE = Boolean(ADSENSE_CLIENT_ID);
 /** Mock adBreak ads for local checks only. Production always turns this off. */
 const ADSENSE_TEST_MODE =
@@ -289,13 +291,13 @@ if (
 ) {
   logEvent('ads.adsense.invalid', {
     reason:
-      'Set ADSENSE_CLIENT_ID to ca-pub-<16 digits>, ADSENSE_BANNER_SLOT_ID to a numeric ad unit ID, and ADSENSE_REWARDED_ENABLED=1 after H5 Games Ads is approved.'
+      'Set ADSENSE_CLIENT_ID to ca-pub-<16 digits>, ADSENSE_BANNER_SLOT_ID to a numeric 320x50 unit ID for the guide pages, and ADSENSE_REWARDED_ENABLED=1 only after H5 Games Ads is approved.'
   });
 }
 if (ADSENSE_CLIENT_ID && !ADSENSE_BANNER_ENABLED && !ADSENSE_REWARDED_ENABLED) {
   logEvent('ads.adsense.inactive', {
     reason:
-      'AdSense is connected for site checks. Set ADSENSE_BANNER_SLOT_ID for banners, or ADSENSE_REWARDED_ENABLED=1 after H5 Games Ads approval.'
+      'AdSense is connected for ads.txt and the guide pages. Set ADSENSE_BANNER_SLOT_ID to show a 320x50 unit on guide pages, or ADSENSE_REWARDED_ENABLED=1 only after H5 Games Ads approval.'
   });
 }
 if (IS_PRODUCTION && ENV_FLAG_ON(process.env.ADSENSE_TEST_MODE)) {
@@ -2496,12 +2498,25 @@ const staticHeaders = (res: express.Response, filePath: string) => {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-  } else if (filePath.includes(`${path.sep}legal${path.sep}`)) {
+  } else if (
+    filePath.includes(`${path.sep}legal${path.sep}`) ||
+    filePath.includes(`${path.sep}content${path.sep}`)
+  ) {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   } else {
     res.setHeader('Cache-Control', 'public, max-age=86400');
   }
 };
+
+/* Content templates are rendered by the routes below. Do not serve the raw
+   files with unreplaced placeholders at /content/*.html. */
+app.use((req, res, next) => {
+  if (/^\/content\/[^/]+\.html$/i.test(req.path)) {
+    res.status(404).type('text/plain').send('Not found');
+    return;
+  }
+  next();
+});
 
 app.use(express.static(DIST_DIR, { index: false, setHeaders: staticHeaders }));
 const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
@@ -2547,6 +2562,127 @@ app.get('/delete-account', (_req, res, next) => {
   if (!sendLegalPage(res, 'delete-account')) next();
 });
 
+/* ------------------------ Guides and information pages -------------------- */
+
+/**
+ * Public guide and information pages. These are the only screens that carry
+ * Google AdSense. The game itself loads no Google display adverts, which fixes
+ * the AdSense policy issue "Google-served ads on screens without publisher
+ * content" (29 Dec). Content files live in public/content/.
+ */
+const CONTENT_PAGES: Record<string, string> = {
+  '/guides': 'guides',
+  '/guides/how-to-play': 'how-to-play',
+  '/guides/ludo-rules': 'ludo-rules',
+  '/guides/ludo-strategy': 'ludo-strategy',
+  '/guides/ludo-history': 'ludo-history',
+  '/guides/provably-fair-dice': 'provably-fair-dice',
+  '/about': 'about',
+  '/faq': 'faq'
+};
+/** Pages with enough original text for an advert. The guides hub and 404 are navigation pages. */
+const AD_CONTENT_PAGES = new Set([
+  'how-to-play',
+  'ludo-rules',
+  'ludo-strategy',
+  'ludo-history',
+  'provably-fair-dice',
+  'about',
+  'faq'
+]);
+const SITEMAP_PATHS = ['/', ...Object.keys(CONTENT_PAGES), '/privacy', '/terms'];
+
+/** Public origin for canonical links, the sitemap and robots.txt. */
+function siteOrigin(req: express.Request): string {
+  if (APP_URL) return APP_URL;
+  const forwarded = String(req.headers['x-forwarded-proto'] ?? '').split(',')[0].trim();
+  const proto = forwarded || req.protocol;
+  const host = req.get('host');
+  return host ? `${proto}://${host}` : '';
+}
+
+/** AdSense page code. Only added to guide and information pages. */
+function adsenseHeadTags(): string {
+  if (!ADSENSE_ACTIVE || !ADSENSE_CLIENT_ID) return '';
+  return [
+    `<meta name="google-adsense-account" content="${ADSENSE_CLIENT_ID}" />`,
+    `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}" crossorigin="anonymous"></script>`
+  ].join('\n    ');
+}
+
+/** One labelled 320×50 unit inside a guide page, only when a slot ID is set. */
+function adsenseUnitMarkup(): string {
+  if (!ADSENSE_ACTIVE || !ADSENSE_BANNER_SLOT_ID) return '';
+  return [
+    '<aside class="ad-box" aria-label="Advertisement">',
+    '  <span class="ad-label">Advertisement</span>',
+    `  <ins class="adsbygoogle" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT_ID}" data-ad-slot="${ADSENSE_BANNER_SLOT_ID}"></ins>`,
+    '</aside>',
+    '<script src="/content/content-ads.js" defer></script>'
+  ].join('\n        ');
+}
+
+/** Contact line for content pages: the support email when set, else the in-game report button. */
+function supportContactMarkup(): string {
+  if (!SUPPORT_EMAIL) return 'the Report button in the game';
+  const safe = escapeHtml(SUPPORT_EMAIL);
+  return `<a href="mailto:${safe}">${safe}</a>`;
+}
+
+function renderContentPage(req: express.Request, name: string): string | null {
+  const file = resolveAssetFile('content', `${name}.html`);
+  if (!file) return null;
+  const origin = siteOrigin(req);
+  const withAds = AD_CONTENT_PAGES.has(name);
+  return fs
+    .readFileSync(file, 'utf8')
+    .replaceAll('{{ADSENSE_HEAD}}', withAds ? adsenseHeadTags() : '')
+    .replaceAll('{{AD_UNIT}}', withAds ? adsenseUnitMarkup() : '')
+    .replaceAll('{{SUPPORT_CONTACT}}', supportContactMarkup())
+    .replaceAll('{{SUPPORT_EMAIL}}', SUPPORT_EMAIL ? escapeHtml(SUPPORT_EMAIL) : 'support contact not set up yet')
+    .replaceAll('{{PAGE_URL}}', escapeHtml(`${origin}${req.path}`))
+    .replaceAll('{{APP_ORIGIN}}', escapeHtml(origin));
+}
+
+for (const [route, name] of Object.entries(CONTENT_PAGES)) {
+  app.get(route, (req, res, next) => {
+    const html = renderContentPage(req, name);
+    if (html === null) {
+      next();
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.type('html').send(html);
+  });
+}
+
+/* robots.txt and sitemap.xml for search engines. */
+app.get('/robots.txt', (req, res) => {
+  const origin = siteOrigin(req);
+  const lines = [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /admin',
+    'Disallow: /delete-account',
+    'Disallow: /content/'
+  ];
+  if (origin) lines.push('', `Sitemap: ${origin}/sitemap.xml`);
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.type('text/plain').send(`${lines.join('\n')}\n`);
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const origin = siteOrigin(req);
+  const urls = SITEMAP_PATHS.map(
+    (route) => `  <url><loc>${escapeHtml(`${origin}${route}`)}</loc></url>`
+  ).join('\n');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.type('application/xml').send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+  );
+});
+
 /* AdSense authorized sellers file. It exists when a valid AdSense client ID is set. */
 app.get('/ads.txt', (_req, res) => {
   if (!ADSENSE_ACTIVE || !ADSENSE_CLIENT_ID) {
@@ -2568,13 +2704,29 @@ app.get(['/admin', '/admin/'], (_req, res, next) => {
   res.sendFile(file);
 });
 
+/* The game is one page at /. Unknown URLs get a real 404 page, so search engines
+   and ad reviewers never see the app shell on an empty or broken address. */
+app.get('/index.html', (_req, res) => {
+  res.redirect(301, '/');
+});
+
+app.get('/', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  res.sendFile(path.join(DIST_DIR, 'index.html'));
+});
+
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api') || req.path.startsWith('/socket.io')) {
     next();
     return;
   }
   res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-  res.sendFile(path.join(DIST_DIR, 'index.html'));
+  const html = renderContentPage(req, '404');
+  if (html !== null) {
+    res.status(404).type('html').send(html);
+    return;
+  }
+  res.status(404).type('text/plain').send('Not found');
 });
 
 /* Never leak stack traces. Malformed JSON gets a plain 400. */

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#2a0b55" />
+    <title>How Provably Fair Dice Work at Ludo Lotus · Ludo Lotus</title>
+    <meta
+      name="description"
+      content="A plain-English guide to Ludo Lotus fair dice: server and client seeds, SHA-256 fingerprints, HMAC-SHA256 rolls, and how to verify every roll yourself."
+    />
+    <link rel="canonical" href="{{PAGE_URL}}" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Ludo Lotus" />
+    <meta property="og:title" content="How Provably Fair Dice Work at Ludo Lotus" />
+    <meta
+      property="og:description"
+      content="Why Ludo Lotus dice are provably fair, how each roll is calculated, and how to check a finished game yourself."
+    />
+    <meta property="og:url" content="{{PAGE_URL}}" />
+    <meta property="og:image" content="{{APP_ORIGIN}}/logo.png" />
+    <link rel="icon" type="image/png" href="/icon-192.png" />
+    <link rel="stylesheet" href="/content/content.css" />
+    {{ADSENSE_HEAD}}
+  </head>
+  <body>
+    <header class="site-head">
+      <a class="brand" href="/"><img src="/logo.png" alt="Ludo Lotus — Let luck bloom." width="260" height="117" /></a>
+      <nav class="site-nav" aria-label="Main pages">
+        <a href="/guides">Guides</a>
+        <a href="/about">About</a>
+        <a href="/faq">FAQ</a>
+        <a class="nav-play" href="/">Play Ludo</a>
+      </nav>
+    </header>
+
+    <main>
+      <article>
+        <p class="crumbs"><a href="/">Home</a> / <a href="/guides">Guides</a> / <span>Fair dice</span></p>
+        <span class="kicker">How it works</span>
+        <h1>How provably fair dice work at Ludo Lotus</h1>
+        <p class="meta">Updated 29 December 2026 · 5 min read</p>
+        <p class="lead">
+          Ludo is a game of chance, and you should be able to check that the dice are honest. "Provably fair"
+          means the game publishes enough information after a match for anyone to verify that every roll
+          came from seeds fixed before the game began.
+        </p>
+
+        <h2>Why fairness needs proof</h2>
+        <p>
+          In an online game, the server generates the dice. Without a way to check, players have to trust
+          that the server does not change a roll for one player, or give a losing account better numbers.
+          Provably fair dice replace that trust with maths. You do not need to trust the server; you can
+          recompute the rolls yourself and compare them with what you saw at the table.
+        </p>
+
+        <h2>The two seeds</h2>
+        <p>
+          Every game in Ludo Lotus uses two random values called seeds:
+        </p>
+        <ul>
+          <li>
+            <strong>The server seed</strong> is a long random value chosen by the server for this game. It
+            stays secret while the game is being played. Before the first roll, the game shows you its
+            SHA-256 fingerprint: a short code calculated from the seed. The fingerprint is a commitment. It
+            proves the server picked one seed before the game and kept it.
+          </li>
+          <li>
+            <strong>The client seed</strong> is built from random seeds sent by the players' devices at the
+            start of the game, mixed together with the game ID and hashed. It is locked when the first roll
+            happens and is visible at the table. If no device sent a seed in time, the server uses its own
+            random value instead.
+          </li>
+        </ul>
+        <p>
+          When the game ends, the server reveals the server seed. You can now calculate its SHA-256
+          fingerprint and compare it with the fingerprint shown before roll 1. If they match, the seed was
+          fixed from the start.
+        </p>
+
+        {{AD_UNIT}}
+
+        <h2>How each roll is calculated</h2>
+        <p>
+          Every roll has a number in the game: 1 for the first roll, 2 for the second, and so on. Roll N is
+          calculated from the two seeds and N, using HMAC-SHA256:
+        </p>
+        <ol>
+          <li>Use the server seed as the HMAC key.</li>
+          <li>
+            Build the message <code>gameId:rollNumber:clientSeed:attempt</code>, starting with attempt 0.
+          </li>
+          <li>Calculate the HMAC-SHA256 result of that message with the server seed key.</li>
+          <li>
+            Read the first four bytes of the result as a number from 0 to 4,294,967,295.
+          </li>
+          <li>
+            If the number is below 4,294,967,292, the die is <code>(number mod 6) + 1</code>. If it is not,
+            add 1 to the attempt number and try again.
+          </li>
+        </ol>
+        <p>
+          That last step is called rejection sampling. It keeps the six faces exactly equally likely,
+          instead of giving the first faces a tiny advantage. Nothing else goes into the calculation: no
+          board position, no player name, no turn, no chip amount. Roll N depends only on the two seeds and
+          N, so nobody can steer a roll by changing the state of the game.
+        </p>
+
+        <h2>How to check a finished game</h2>
+        <p>
+          Open the game, go to <strong>Profile → Dice fairness</strong>, and pick a finished game. The page
+          shows the revealed server seed, its fingerprint, the client seed and the list of rolls. Tap
+          <strong>Verify all rolls</strong>. The app recalculates the fingerprint and every roll, and reports
+          whether they match.
+        </p>
+        <p>
+          You can also check a game with your own tools. Calculate SHA-256 of the revealed server seed and
+          compare it with the fingerprint from the start of the game. Then, for each roll number, calculate
+          HMAC-SHA256 with the server seed bytes as the key and the message above, read the first four
+          bytes as a big-endian number, and apply the same rule to get the die. A match on every roll means
+          the published seeds produce exactly the rolls you saw.
+        </p>
+
+        <h2>What the proof shows, and what it does not</h2>
+        <p>
+          A valid proof shows that the revealed server seed is the same seed that was committed before roll
+          1, and that every roll matches the published formula. It also shows that each face has the same
+          chance on every roll.
+        </p>
+        <p>
+          It does not predict future rolls. The server seed stays secret until the game is over, because
+          anyone who knew it could predict the dice. It also does not guarantee a win or protect you from
+          bad luck; it only proves that the dice were not changed. Ludo Lotus uses standard cryptography,
+          not a blockchain, and anyone can verify a game with widely available tools. The Dice fairness page
+          lets you check the maths for yourself; it is not a third-party gaming licence or audit
+          certificate.
+        </p>
+
+        <h2>Why it matters at chip tables</h2>
+        <p>
+          Ludo Lotus is a play-chip game: chips have no cash value. Even so, fair play is the whole point.
+          Provably fair dice mean that no one at the table, and no one running the server, can decide who
+          gets the lucky roll. Your fairness history is stored with your account, included in the data
+          download from your Profile, and removed if you delete your account.
+        </p>
+
+        <div class="related">
+          <strong>Keep reading</strong>
+          <ul>
+            <li><a href="/guides/how-to-play">How to play Ludo Lotus</a></li>
+            <li><a href="/guides/ludo-rules">Ludo rules: the complete guide</a></li>
+            <li><a href="/guides/ludo-strategy">Ludo strategy: 10 tips to win more games</a></li>
+            <li><a href="/faq">Ludo Lotus FAQ</a></li>
+          </ul>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-foot">
+      <nav aria-label="Ludo Lotus pages">
+        <a href="/">Play Ludo Lotus</a>
+        <a href="/guides">Guides</a>
+        <a href="/guides/how-to-play">How to play</a>
+        <a href="/guides/ludo-rules">Ludo rules</a>
+        <a href="/guides/ludo-strategy">Strategy</a>
+        <a href="/guides/ludo-history">History</a>
+        <a href="/guides/provably-fair-dice">Fair dice</a>
+        <a href="/about">About</a>
+        <a href="/faq">FAQ</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+      </nav>
+      <p>Ludo Lotus · Play chips only. Chips have no cash value and cannot be cashed out.</p>
+    </footer>
+  </body>
+</html>
