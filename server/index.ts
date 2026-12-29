@@ -2576,6 +2576,9 @@ const CONTENT_PAGES: Record<string, string> = {
   '/guides/ludo-rules': 'ludo-rules',
   '/guides/ludo-strategy': 'ludo-strategy',
   '/guides/ludo-history': 'ludo-history',
+  '/guides/ludo-board': 'ludo-board',
+  '/guides/ludo-terms': 'ludo-terms',
+  '/guides/ludo-odds': 'ludo-odds',
   '/guides/provably-fair-dice': 'provably-fair-dice',
   '/about': 'about',
   '/faq': 'faq'
@@ -2586,6 +2589,9 @@ const AD_CONTENT_PAGES = new Set([
   'ludo-rules',
   'ludo-strategy',
   'ludo-history',
+  'ludo-board',
+  'ludo-terms',
+  'ludo-odds',
   'provably-fair-dice',
   'about',
   'faq'

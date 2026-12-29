@@ -218,7 +218,8 @@ Done:
       A valid `ADSENSE_CLIENT_ID` connects the site to AdSense: `/ads.txt` serves the
       publisher line and the AdSense page code goes on the guide and information pages
       only (`/guides/how-to-play`, `/guides/ludo-rules`, `/guides/ludo-strategy`,
-      `/guides/ludo-history`, `/guides/provably-fair-dice`, `/about`, `/faq`). With
+      `/guides/ludo-history`, `/guides/ludo-board`, `/guides/ludo-terms`,
+      `/guides/ludo-odds`, `/guides/provably-fair-dice`, `/about`, `/faq`). With
       `ADSENSE_BANNER_SLOT_ID` set, each of those pages shows two labelled 320×50 units:
       one at the top under the site header and one inside the article. The game app loads no Google display or Auto ads: the tag loads
       in the app only when `ADSENSE_REWARDED_ENABLED=1` (H5 Games Ads rewarded adverts),
@@ -240,8 +241,8 @@ Done:
       game app (a single-page game with an empty HTML shell and no content pages), so
       Google could serve ads on game screens and navigation screens. Fix: the game no
       longer loads the AdSense tag for display or Auto ads (the in-game banner is direct
-      sponsor only); AdSense runs only on seven new guide and information pages with
-      original text (about 700–1,500 words each) and two labelled units (top of the page
+      sponsor only); AdSense runs only on ten new guide and information pages with
+      original text (about 600–1,500 words each) and two labelled units (top of the page
       and inside the article);
       the app's `index.html` has a crawlable intro and links to the guides; the lobby
       footer links to How to play, Guides, About, FAQ, Privacy and Terms; the legal pages

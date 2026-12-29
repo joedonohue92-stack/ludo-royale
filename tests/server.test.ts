@@ -1224,6 +1224,9 @@ test('guide pages carry AdSense and the game shell does not', async (t) => {
     '/guides/ludo-rules',
     '/guides/ludo-strategy',
     '/guides/ludo-history',
+    '/guides/ludo-board',
+    '/guides/ludo-terms',
+    '/guides/ludo-odds',
     '/guides/provably-fair-dice',
     '/about',
     '/faq'
@@ -1273,6 +1276,9 @@ test('guide pages carry AdSense and the game shell does not', async (t) => {
     '/guides/ludo-rules',
     '/guides/ludo-strategy',
     '/guides/ludo-history',
+    '/guides/ludo-board',
+    '/guides/ludo-terms',
+    '/guides/ludo-odds',
     '/guides/provably-fair-dice',
     '/about',
     '/faq',
@@ -1300,16 +1306,21 @@ test('guide pages carry AdSense and the game shell does not', async (t) => {
 
   // Each ad page has two labelled 320x50 units: one at the top under the site
   // header and one inside the article. The fill script loads once per page.
+  const adPages = new Map<string, string>();
   for (const route of [
     '/guides/how-to-play',
     '/guides/ludo-rules',
     '/guides/ludo-strategy',
     '/guides/ludo-history',
+    '/guides/ludo-board',
+    '/guides/ludo-terms',
+    '/guides/ludo-odds',
     '/guides/provably-fair-dice',
     '/about',
     '/faq'
   ]) {
     const html = await (await fetch(`${withAds.url}${route}`)).text();
+    adPages.set(route, html);
     assert.equal(html.match(/<aside class="ad-box(?: ad-box-top)?" aria-label="Advertisement">/g)?.length, 2, `${route} has two ad boxes`);
     assert.equal(html.match(/<aside class="ad-box ad-box-top" aria-label="Advertisement">/g)?.length, 1, `${route} has a top ad box`);
     assert.equal(html.match(/class="adsbygoogle"/g)?.length, 2, `${route} has two ad units`);
@@ -1330,6 +1341,42 @@ test('guide pages carry AdSense and the game shell does not', async (t) => {
   const hub = await fetch(`${withAds.url}/guides`);
   const hubHtml = await hub.text();
   assert.ok(!hubHtml.includes('adsbygoogle'), 'the guides hub is a navigation page with no ads');
+
+  // Every guide has at least 700 words of content and is linked from the hub.
+  // The three new guides are also linked from related links on other guides.
+  const guideRoutes = [
+    '/guides/how-to-play',
+    '/guides/ludo-rules',
+    '/guides/ludo-strategy',
+    '/guides/ludo-history',
+    '/guides/ludo-board',
+    '/guides/ludo-terms',
+    '/guides/ludo-odds',
+    '/guides/provably-fair-dice'
+  ];
+  for (const route of guideRoutes) {
+    const html = adPages.get(route) ?? '';
+    assert.ok(html.length > 0, `${route} was fetched with ads on`);
+    assert.ok(hubHtml.includes(`href="${route}"`), `the guides hub links to ${route}`);
+    const main = html.slice(html.indexOf('<main>'), html.indexOf('</main>'));
+    const words = main
+      .replace(/<script[\s\S]*?<\/script>/g, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(' ').length;
+    assert.ok(words >= 700, `${route} has at least 700 words of content (${words})`);
+  }
+  for (const route of ['/guides/ludo-board', '/guides/ludo-terms', '/guides/ludo-odds']) {
+    const linkedFrom = guideRoutes.filter((other) => {
+      if (other === route) return false;
+      const html = adPages.get(other) ?? '';
+      const start = html.indexOf('class="related"');
+      const end = html.indexOf('</div>', start);
+      return start >= 0 && end > start && html.slice(start, end).includes(`href="${route}"`);
+    });
+    assert.ok(linkedFrom.length >= 2, `${route} is linked from related links on at least two other guides`);
+  }
 
   const adHome = await fetch(`${withAds.url}/`);
   const adHomeHtml = await adHome.text();
