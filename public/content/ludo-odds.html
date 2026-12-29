@@ -15,7 +15,7 @@
     <meta property="og:title" content="Ludo Dice Odds: Chances, Streaks and Exact Rolls" />
     <meta
       property="og:description"
-      content="What are the real chances in Ludo? A simple look at dice odds, streaks, danger and exact rolls."
+      content="The odds behind Ludo rolls: rolling a 6, leaving the yard, three 6s in a row, exact rolls near home and capture chances."
     />
     <meta property="og:url" content="{{PAGE_URL}}" />
     <meta property="og:image" content="{{APP_ORIGIN}}/logo.png" />
@@ -40,150 +40,128 @@
         <p class="crumbs"><a href="/">Home</a> / <a href="/guides">Guides</a> / <span>Dice odds</span></p>
         <span class="kicker">Ludo guide</span>
         <h1>Ludo dice odds: chances, streaks and exact rolls</h1>
-        <p class="meta">Updated 29 December 2026 · 6 min read</p>
+        <p class="meta">Updated 29 December 2026 · 3 min read</p>
         <p class="lead">
-          Ludo is a game of chance, and chance has rules. You cannot predict the next roll, but you can
-          know how likely each result is. This guide walks through the dice odds behind Ludo Lotus in plain
-          words, so you can judge risk and plan your moves.
+          Ludo rolls are random, but each result has a fixed chance. Below are the odds for the rolls that
+          matter most in Ludo Lotus, using the one six-sided die the game uses.
         </p>
 
-        <h2>Every roll starts fresh</h2>
+        <h2>One die, six equal faces</h2>
         <p>
-          Ludo Lotus uses one die. Each roll has six possible results, 1 to 6, and every face has the same
-          chance: 1 in 6, or about 16.7%. The die has no memory. A 6 on the last roll does not make another
-          6 more likely or less likely, and a long run of low numbers does not mean a high number is
-          "due".
+          A standard die has six faces: 1, 2, 3, 4, 5 and 6. Each face has a 1 in 6 chance, or about 16.7%,
+          on every roll. The die has no memory. A 6 on your last turn does not make another 6 more or less
+          likely on this turn. Every roll is independent.
         </p>
         <p>
-          The dice are also provably fair. Each roll comes from seeds fixed before the game, and you can
-          check every roll of a finished game yourself. The guide to
-          <a href="/guides/provably-fair-dice">how provably fair dice work</a> explains the method.
+          The dice in Ludo Lotus are provably fair, so you can check every roll of a finished game. The
+          method is described in <a href="/guides/provably-fair-dice">How provably fair dice work</a>.
         </p>
 
-        <h2>Useful odds at a glance</h2>
+        <h2>Odds at a glance</h2>
         <table>
           <thead>
             <tr>
-              <th scope="col">What you want</th>
+              <th scope="col">Situation</th>
               <th scope="col">Chance</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>Roll one specific number (for example a 3)</td>
-              <td>1 in 6 · about 16.7%</td>
+              <td>Rolling any one number (for example a 6)</td>
+              <td>1 in 6, about 16.7%</td>
             </tr>
             <tr>
-              <td>Roll a 1 or a 2</td>
-              <td>2 in 6 · about 33.3%</td>
+              <td>Rolling a 6 with all four tokens in the yard</td>
+              <td>1 in 6 each turn, about 16.7%</td>
             </tr>
             <tr>
-              <td>Roll a 6</td>
-              <td>1 in 6 · about 16.7%</td>
+              <td>Rolling no 6 in five turns in a row</td>
+              <td>(5/6)<sup>5</sup>, about 40.2%</td>
             </tr>
             <tr>
-              <td>Roll two 6s in a row</td>
-              <td>1 in 36 · about 2.8%</td>
+              <td>Rolling at least one 6 in three rolls</td>
+              <td>91 in 216, about 42.1%</td>
             </tr>
             <tr>
-              <td>Roll three 6s in a row</td>
-              <td>1 in 216 · about 0.5%</td>
-            </tr>
-            <tr>
-              <td>At least one 6 in three rolls</td>
-              <td>91 in 216 · about 42.1%</td>
-            </tr>
-            <tr>
-              <td>At least one 6 in six rolls</td>
+              <td>Rolling at least one 6 in six rolls</td>
               <td>about 66.5%</td>
             </tr>
             <tr>
-              <td>Average number of rolls to see one 6</td>
-              <td>6 rolls</td>
+              <td>Rolling three 6s in a row</td>
+              <td>1 in 216, about 0.5%</td>
             </tr>
             <tr>
-              <td>Exact roll to get home from 1 to 6 squares away</td>
-              <td>1 in 6 · about 16.7%</td>
+              <td>Landing a token that is 1 to 6 squares from home</td>
+              <td>1 in 6, about 16.7%</td>
+            </tr>
+            <tr>
+              <td>Rolling a 6, 7 or higher on one die</td>
+              <td>0%</td>
             </tr>
           </tbody>
         </table>
 
-        <h2>Getting out of the yard</h2>
+        <h2>Leaving the yard</h2>
         <p>
-          If all four of your tokens are in the yard, you need a 6 to bring one out. On each turn that is a
-          1-in-6 chance. The average wait is six turns, but the dice do not promise that. The chance of no
-          6 in your first five turns is 5/6 × 5/6 × 5/6 × 5/6 × 5/6, which is about 40.2%.
+          If all four of your tokens are in the yard, you need a 6 to make any move. The chance is 1 in 6
+          each turn, so on average you wait six turns for your first token to come out. The chance of
+          rolling no 6 at all in your first five turns is about 40%, so a slow start is normal.
         </p>
         <p>
-          This is why many players bring a second token out when the next 6 arrives, instead of moving
-          only one token far ahead. Two tokens on the board turn more rolls into legal moves.
+          Once one token is on the board, the need for a 6 is less urgent. Any roll can move that token,
+          and a second 6 lets you bring out a second token. This is why bringing out a second token early
+          is a common tip. See <a href="/guides/ludo-strategy">Ludo strategy</a>.
         </p>
 
-        <h2>Why "at least one 6 in three rolls" is not 50%</h2>
+        <h2>At least one 6 in three rolls</h2>
         <p>
-          Three rolls feel like three 1-in-6 chances, so many players expect a 50% chance. The true chance
-          is a little over 42%. The easiest way to see it is to count the opposite. The chance of no 6 on
-          one roll is 5/6. For no 6 on three rolls in a row, multiply: 5/6 × 5/6 × 5/6 = 125/216. Subtract
-          that from 1 and you get 91/216, or about 42.1%.
-        </p>
-        <p>
-          The same method gives the chance of at least one 6 in six rolls: 1 minus (5/6 to the power 6),
-          which is about 66.5%. Six rolls is also the average wait for a 6. Sometimes a 6 comes at once,
-          and sometimes you wait ten rolls or more.
+          A 6 on any one of three rolls is not a 50% chance. It is 1 minus the chance of no 6 on all three
+          rolls: 1 − (5/6)<sup>3</sup> = 91/216, or about 42.1%. In six rolls, the chance of at least one
+          6 rises to about 66.5%.
         </p>
 
         {{AD_UNIT}}
 
-        <h2>The three-6 rule</h2>
+        <h2>Three 6s in a row</h2>
         <p>
-          In Ludo Lotus, a 6 earns another roll. Three 6s in a row are the exception: the third 6 ends
-          your turn at once and you do not move. The chance that the first three rolls of a turn are all
-          6s is 1 in 216, or about 0.5%. The chance that the first two rolls of a turn are both 6s is 1 in
-          36, or about 2.8%.
+          A 6 earns another roll, but three 6s in a row end your turn at once. The third 6 is not moved.
+          The chance that your first two rolls of a turn are both 6s is 1 in 36, about 2.8%. The chance
+          that your first three rolls are all 6s is 1 in 216, about 0.5%.
         </p>
         <p>
-          If you roll a 6 and no token can use it, the turn passes anyway. A 6 only keeps your turn when
-          you can make a move.
+          If you roll a 6 and no token has a legal move, your turn passes anyway. A 6 only earns another
+          roll when it can be used.
         </p>
 
         <h2>Exact rolls near home</h2>
         <p>
-          A token needs an exact roll to land on home. If a token is 1 to 6 squares from home, exactly one
-          number on the die brings it in, so the chance on your next roll is 1 in 6, or about 16.7%. If the
-          token is seven or more squares away, the chance is zero this turn.
+          A token needs an exact roll to land on home. If a token is 1 to 6 squares from home, one number
+          on the die lands it on home, so the chance is 1 in 6. If it is 7 or more squares away, it cannot
+          reach home on this roll at all.
         </p>
         <p>
-          When two of your tokens are near home and need different numbers, more rolls become useful. If
-          one needs a 2 and the other needs a 5, two of the six faces bring a token home: 2 in 6, or about
-          33.3%. If both tokens need the same number, that number is still just 1 in 6. When a token does
-          reach home, you earn another roll.
-        </p>
-
-        <h2>Captures and the six-square zone</h2>
-        <p>
-          A token on a normal square is only in danger from opponents one to six squares behind it on the
-          track. If one enemy token is 3 squares behind your landing square, that player needs a 3 to
-          capture you: 1 in 6. If two enemy tokens sit at different distances within six squares, say 2 and
-          5 squares behind, two faces on the die would make a capture: 2 in 6, or about 33.3%.
-        </p>
-        <p>
-          Tokens on start squares, star squares and in a home lane cannot be captured, so their chance of
-          being hit is zero. That is why our <a href="/guides/ludo-strategy">Ludo strategy guide</a> treats
-          safe squares as anchors.
+          With two tokens near home that need different numbers, the chance is 2 in 6, or 33.3%. If both
+          tokens need the same number, the chance is still 1 in 6. Reaching home earns another roll, so a
+          token on home gives you a fresh chance to move another token.
         </p>
 
-        <h2>Streaks happen, plans matter</h2>
+        <h2>Capture chances</h2>
         <p>
-          Long runs of the same number are rarer than players expect, but short streaks are common. Over
-          many rolls, each face appears about one sixth of the time. In a single game, though, one player
-          can get several 6s in a row while another waits. None of that changes the next roll: every roll
-          stays independent and fair.
+          A capture happens when your token lands on a normal square that holds an opponent token. Only
+          opponent tokens 1 to 6 squares behind your landing square can reach it next turn. One opponent
+          token 3 squares behind your landing square needs a 3, a 1 in 6 chance. Two opponent tokens at 2
+          and 5 squares behind need a 2 or a 5, a 2 in 6 chance, or 33.3%.
         </p>
         <p>
-          Odds cannot tell you which token to move, and they cannot promise a win. They do help you measure
-          risk: how likely a capture is, how long a token may wait for its exact roll, and how many faces
-          on the die can help you. Play for fun, enjoy the good rolls and do not chase losses. Ludo Lotus
-          is a play-chips-only game: chips have no cash value and cannot be cashed out.
+          A token on a start square, a star square or in a home lane cannot be captured at all. For a full
+          list of the squares, read <a href="/guides/ludo-board">The Ludo board explained</a>.
+        </p>
+
+        <h2>The short version</h2>
+        <p>
+          Every roll is independent, so odds cannot tell you which token to move. They can tell you how
+          risky a square is and how likely an exact finish is. Use them with the tips in
+          <a href="/guides/ludo-strategy">Ludo strategy</a>.
         </p>
         <p><a class="cta" href="/">Play Ludo Lotus</a></p>
 

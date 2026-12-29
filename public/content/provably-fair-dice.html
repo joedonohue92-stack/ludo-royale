@@ -15,7 +15,7 @@
     <meta property="og:title" content="How Provably Fair Dice Work at Ludo Lotus" />
     <meta
       property="og:description"
-      content="Why Ludo Lotus dice are provably fair, how each roll is calculated, and how to check a finished game yourself."
+      content="How Ludo Lotus makes dice rolls verifiable: seeds, a SHA-256 fingerprint, HMAC-SHA256 and a step-by-step way to check a finished game."
     />
     <meta property="og:url" content="{{PAGE_URL}}" />
     <meta property="og:image" content="{{APP_ORIGIN}}/logo.png" />
@@ -38,119 +38,105 @@
       {{AD_UNIT_TOP}}
       <article>
         <p class="crumbs"><a href="/">Home</a> / <a href="/guides">Guides</a> / <span>Fair dice</span></p>
-        <span class="kicker">How it works</span>
-        <h1>How provably fair dice work at Ludo Lotus</h1>
-        <p class="meta">Updated 29 December 2026 · 5 min read</p>
+        <span class="kicker">Ludo guide</span>
+        <h1>How provably fair dice work</h1>
+        <p class="meta">Updated 29 December 2026 · 3 min read</p>
         <p class="lead">
-          Ludo is a game of chance, and you should be able to check that the dice are honest. "Provably fair"
-          means the game publishes enough information after a match for anyone to verify that every roll
-          came from seeds fixed before the game began.
-        </p>
-
-        <h2>Why fairness needs proof</h2>
-        <p>
-          In an online game, the server generates the dice. Without a way to check, players have to trust
-          that the server does not change a roll for one player, or give a losing account better numbers.
-          Provably fair dice replace that trust with maths. You do not need to trust the server; you can
-          recompute the rolls yourself and compare them with what you saw at the table.
+          Ludo Lotus uses provably fair dice. Each roll comes from two seeds fixed before the game, and
+          after the game you can recalculate every roll to check it.
         </p>
 
         <h2>The two seeds</h2>
         <p>
-          Every game in Ludo Lotus uses two random values called seeds:
+          Every game has a <strong>server seed</strong> and a <strong>client seed</strong>. The server seed
+          is a random value chosen for the game. It stays secret while the game is being played. Before
+          the first roll, the game shows a SHA-256 fingerprint of the server seed. This fingerprint is a
+          commitment: the server cannot change the seed later without changing the fingerprint.
         </p>
-        <ul>
-          <li>
-            <strong>The server seed</strong> is a long random value chosen by the server for this game. It
-            stays secret while the game is being played. Before the first roll, the game shows you its
-            SHA-256 fingerprint: a short code calculated from the seed. The fingerprint is a commitment. It
-            proves the server picked one seed before the game and kept it.
-          </li>
-          <li>
-            <strong>The client seed</strong> is built from random seeds sent by the players' devices at the
-            start of the game, mixed together with the game ID and hashed. It is locked when the first roll
-            happens and is visible at the table. If no device sent a seed in time, the server uses its own
-            random value instead.
-          </li>
-        </ul>
         <p>
-          When the game ends, the server reveals the server seed. You can now calculate its SHA-256
-          fingerprint and compare it with the fingerprint shown before roll 1. If they match, the seed was
-          fixed from the start.
+          The client seed is built from random seeds sent by the players' devices. Those seeds are mixed
+          with the game ID and hashed to make the client seed. The client seed is locked at the first roll
+          and is visible at the table. If no device sends a seed, a random value from the server is used.
+        </p>
+        <p>
+          When the game ends, the server reveals the server seed. You can take the SHA-256 hash of that
+          revealed seed and compare it with the fingerprint shown before roll 1. If they match, the server
+          used the same seed for the whole game.
+        </p>
+
+        <h2>How each roll is calculated</h2>
+        <p>Each roll is calculated on its own, using this formula:</p>
+        <ol>
+          <li>
+            Take the server seed as the HMAC key and the text
+            <code>gameId:rollNumber:clientSeed:attempt</code> as the message. Start with attempt 0.
+          </li>
+          <li>Compute HMAC-SHA256 of that message with the server seed.</li>
+          <li>Read the first 4 bytes of the result as a number from 0 to 4,294,967,295.</li>
+          <li>
+            If the number is less than 4,294,967,292, the die is <code>(number mod 6) + 1</code>, a result
+            from 1 to 6.
+          </li>
+          <li>Otherwise, increase the attempt number and repeat the step.</li>
+        </ol>
+        <p>
+          The last step is called rejection sampling. It keeps the six faces exactly equally likely.
+          Nothing else feeds into the calculation: not the board, not the players, not the turn number,
+          not the chips at the table. Roll N depends only on the two seeds and on N.
+        </p>
+        <p>
+          Two to the power of 32 is 4,294,967,296. Six times 715,827,882 is 4,294,967,292, so the four
+          highest numbers, from 4,294,967,292 to 4,294,967,295, are rejected. Without that step, some
+          faces would come up slightly more often than others. For example, game <code>abc123</code>, roll
+          5, client seed <code>xyz</code> and attempt 0 gives the message <code>abc123:5:xyz:0</code>.
         </p>
 
         {{AD_UNIT}}
 
-        <h2>How each roll is calculated</h2>
+        <h2>Checking a finished game</h2>
         <p>
-          Every roll has a number in the game: 1 for the first roll, 2 for the second, and so on. Roll N is
-          calculated from the two seeds and N, using HMAC-SHA256:
+          Open <strong>Profile → Dice fairness</strong> and pick a finished game. The game page shows the
+          revealed server seed, its fingerprint, the client seed and every roll. Tap
+          <strong>Verify all rolls</strong> and the app recalculates the whole list.
         </p>
-        <ol>
-          <li>Use the server seed as the HMAC key.</li>
-          <li>
-            Build the message <code>gameId:rollNumber:clientSeed:attempt</code>, starting with attempt 0.
-          </li>
-          <li>Calculate the HMAC-SHA256 result of that message with the server seed key.</li>
-          <li>
-            Read the first four bytes of the result as a number from 0 to 4,294,967,295.
-          </li>
-          <li>
-            If the number is below 4,294,967,292, the die is <code>(number mod 6) + 1</code>. If it is not,
-            add 1 to the attempt number and try again.
-          </li>
-        </ol>
+        <p>You can also check the game with your own tools:</p>
+        <ul>
+          <li>Hash the revealed server seed with SHA-256 and compare it with the fingerprint.</li>
+          <li>For each roll, compute HMAC-SHA256 with the server seed as the key and the message above.</li>
+          <li>Read the first 4 bytes as a big-endian number and apply the rule from step 4.</li>
+        </ul>
         <p>
-          That last step is called rejection sampling. It keeps the six faces exactly equally likely,
-          instead of giving the first faces a tiny advantage. Nothing else goes into the calculation: no
-          board position, no player name, no turn, no chip amount. Roll N depends only on the two seeds and
-          N, so nobody can steer a roll by changing the state of the game.
+          Any HMAC-SHA256 tool can do the calculation, so you do not have to rely on our checking tool.
+          The only inputs are the two seeds, the game ID and the roll number.
         </p>
 
-        <h2>How to check a finished game</h2>
+        <h2>What it proves, and what it does not</h2>
         <p>
-          Open the game, go to <strong>Profile → Dice fairness</strong>, and pick a finished game. The page
-          shows the revealed server seed, its fingerprint, the client seed and the list of rolls. Tap
-          <strong>Verify all rolls</strong>. The app recalculates the fingerprint and every roll, and reports
-          whether they match.
+          A valid check proves that the server used the same seed it committed to before roll 1, that
+          every roll matches the formula, and that each face had an equal chance. It also proves that no
+          player or chip balance changed the dice.
         </p>
         <p>
-          You can also check a game with your own tools. Calculate SHA-256 of the revealed server seed and
-          compare it with the fingerprint from the start of the game. Then, for each roll number, calculate
-          HMAC-SHA256 with the server seed bytes as the key and the message above, read the first four
-          bytes as a big-endian number, and apply the same rule to get the die. A match on every roll means
-          the published seeds produce exactly the rolls you saw.
+          It does not let you predict future rolls, because the server seed is secret until the game ends.
+          It does not guarantee a win. A check covers only the game it belongs to, because each game has
+          its own server seed. It is standard cryptography, not a blockchain, and Ludo Lotus does not hold
+          a gaming licence or a third-party audit.
         </p>
 
-        <h2>What the proof shows, and what it does not</h2>
+        <h2>At the tables</h2>
         <p>
-          A valid proof shows that the revealed server seed is the same seed that was committed before roll
-          1, and that every roll matches the published formula. It also shows that each face has the same
-          chance on every roll.
+          Play chips have no cash value, but the dice work the same way at every table. Fairness history
+          is stored with your account, included in your data download and removed when your account is
+          deleted. For the full list of roll odds, read <a href="/guides/ludo-odds">Ludo dice odds</a>.
         </p>
-        <p>
-          It does not predict future rolls. The server seed stays secret until the game is over, because
-          anyone who knew it could predict the dice. It also does not guarantee a win or protect you from
-          bad luck; it only proves that the dice were not changed. Ludo Lotus uses standard cryptography,
-          not a blockchain, and anyone can verify a game with widely available tools. The Dice fairness page
-          lets you check the maths for yourself; it is not a third-party gaming licence or audit
-          certificate.
-        </p>
-
-        <h2>Why it matters at chip tables</h2>
-        <p>
-          Ludo Lotus is a play-chip game: chips have no cash value. Even so, fair play is the whole point.
-          Provably fair dice mean that no one at the table, and no one running the server, can decide who
-          gets the lucky roll. Your fairness history is stored with your account, included in the data
-          download from your Profile, and removed if you delete your account.
-        </p>
+        <p><a class="cta" href="/">Play Ludo Lotus</a></p>
 
         <div class="related">
           <strong>Keep reading</strong>
           <ul>
             <li><a href="/guides/how-to-play">How to play Ludo Lotus</a></li>
             <li><a href="/guides/ludo-rules">Ludo rules: the complete guide</a></li>
-            <li><a href="/guides/ludo-odds">Ludo dice odds: chances, streaks and exact rolls</a></li>
+            <li><a href="/guides/ludo-odds">Ludo dice odds</a></li>
             <li><a href="/guides/ludo-strategy">Ludo strategy: 10 tips to win more games</a></li>
             <li><a href="/faq">Ludo Lotus FAQ</a></li>
           </ul>
