@@ -287,6 +287,15 @@ Open:
       H5 Games Ads is approved. Set `SUPPORT_EMAIL` so the guide pages and legal pages
       show a real contact address (the pages fall back to the in-game Report button
       without it). **(you)**
+- [ ] **Set up Google vignette ads (after the site is approved):** vignette ads are the
+      full-screen ads inside Auto ads. They cannot be turned on until your site has
+      **Ready** status on the AdSense **Sites** page and appears under **Ads → By site**.
+      After the review passes, open **Ads → By site → Edit**, turn on **Auto ads**, open
+      **Overlay formats**, select **Vignette ads**, and click **Apply to site**. Set the
+      frequency (default 10 minutes, range 1 minute to 1 hour) and choose whether they
+      show on desktop screens wider than 1000 pixels. Check on a phone that a full-screen
+      ad appears between page loads, that the close and back controls work, and that it
+      respects the frequency. **(you)**
 - [ ] **Live-ad check after the fix is deployed:** test in Chrome and Safari on phones:
       the guide pages load AdSense and fill or hide the unit cleanly; the game lobby and
       table make no Google ad requests while rewarded adverts are off; then, after H5
