@@ -1,4 +1,4 @@
-# Render Blueprint for Ludo Royale (free plan).
+# Render Blueprint for Ludo Lotus (free plan).
 # In Render: New > Blueprint, pick the repository that contains this file, then Apply.
 # Free web services have no persistent disk: profiles, chips and games reset on
 # every deploy, restart or spin-down. See README "Deploy on Render (free plan)".

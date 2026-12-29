@@ -99,7 +99,7 @@ const dict: Dict = {
   'No finished games yet.': 'Nenhum jogo terminado ainda.',
   'Finish a game, then come back here. Its server seed will be revealed, and you can verify every roll.':
     'Termine um jogo e volte aqui. A semente do servidor será revelada, e você poderá verificar cada jogada.',
-  'Play Ludo Royale with me! Room code {code}. Tap to join: {link}': 'Jogue Ludo Royale comigo! Código da sala {code}. Toque para entrar: {link}',
+  'Play Ludo Lotus with me! Room code {code}. Tap to join: {link}': 'Jogue Ludo Lotus comigo! Código da sala {code}. Toque para entrar: {link}',
   'Copy this link and send it on WhatsApp: {link}': 'Copie este link e envie no WhatsApp: {link}',
   'Share on WhatsApp': 'Compartilhar no WhatsApp',
   'A bot fills this seat at the start': 'Um bot ocupa este lugar quando a partida começar',

@@ -108,8 +108,6 @@ const rewards: Dict = {
   "Your free spin is ready.": "మీ ఉచిత స్పిన్ సిద్ధంగా ఉంది.",
   "Spin": "తిప్పండి",
   "Easy now… almost there…": "నెమ్మదిగా… దాదాపు దగ్గరకు వచ్చింది…",
-  "Miss Vega gives the Mega Wheel a spin…": "మిస్ వేగా మెగా వీల్‌ను తిప్పుతోంది…",
-  "Miss Vega gives the wheel a spin…": "మిస్ వేగా చక్రాన్ని తిప్పుతోంది…",
   "MEGA WIN · PRIZES ×{multiplier}": "మెగా విన్ · బహుమతులు ×{multiplier}",
   "YOU WON": "మీరు గెలిచారు",
   "+{chips} chips!": "+{chips} చిప్స్!",
@@ -180,6 +178,7 @@ const rewards: Dict = {
   "No adverts are ready. Please try again.": "ప్రకటనలు ఏవీ సిద్ధంగా లేవు. దయచేసి మళ్లీ ప్రయత్నించండి.",
   "Could not start the adverts. Please try again.": "ప్రకటనలను ప్రారంభించలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
   "Watch 2 short adverts to earn one more spin today.": "ఈ రోజు మరో స్పిన్ పొందడానికి 2 చిన్న ప్రకటనలు చూడండి.",
+  'Spinning the wheel…': 'చక్రం తిరుగుతోంది…',
 };
 
 export default rewards;

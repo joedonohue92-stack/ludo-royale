@@ -11,8 +11,6 @@ const dict: Dict = {
   'Reach level {level} to unlock the {table}.': '{table} અનલોક કરવા સ્તર {level} પર પહોંચો.',
   'Welcome back, {name}': 'ફરી સ્વાગત છે, {name}',
   'Roll with': 'રમો',
-  'the house.': 'શાહી અંદાજમાં.',
-  'Pick a table, set your stakes and take the pot.': 'ટેબલ પસંદ કરો, દાવ લગાવો અને પોટ જીતો.',
   'Top level reached': 'સર્વોચ્ચ સ્તર પર પહોંચ્યા',
   '{xp} XP to level {level}': 'સ્તર {level} સુધી {xp} XP',
   'Daily bonus': 'દૈનિક બોનસ',
@@ -23,7 +21,6 @@ const dict: Dict = {
   'Daily gifts claimed': 'દૈનિક ભેટો મેળવાઈ ગઈ',
   'Spin the wheel': 'ચક્ર ફેરવો',
   'Spin the Mega Wheel · {count} left': 'મેગા વ્હીલ ફેરવો · {count} બાકી',
-  'CHOOSE YOUR STAKES': 'તમારો દાવ પસંદ કરો',
   'Pick a table': 'ટેબલ પસંદ કરો',
   '1st takes the pot · 2nd gets entry back': 'પહેલો પોટ લે · બીજાને એન્ટ્રી પાછી',
   'Table tiers': 'ટેબલ શ્રેણીઓ',
@@ -146,6 +143,10 @@ const dict: Dict = {
 
   // Real advert copy, used when rewarded adverts are on.
   "All free gifts used. Watch 2 adverts for one more spin.": "બધી મફત ભેટો વપરાઈ ગઈ. એક વધુ સ્પિન માટે 2 જાહેરાતો જુઓ.",
+  'Let luck': 'નસીબ',
+  'bloom.': 'ખીલે.',
+  'Pick a table and let the dice decide.': 'ટેબલ પસંદ કરો અને પાસો નિર્ણય લેવા દો.',
+  'CHOOSE YOUR ROOM': 'તમારો રૂમ પસંદ કરો',
 };
 
 export default dict;

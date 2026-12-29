@@ -108,8 +108,6 @@ const rewards: Dict = {
   "Your free spin is ready.": "আপনার ফ্রি স্পিন প্রস্তুত।",
   "Spin": "ঘোরান",
   "Easy now… almost there…": "ধীরে… প্রায় হয়ে গেছে…",
-  "Miss Vega gives the Mega Wheel a spin…": "মিস ভেগা মেগা হুইল ঘোরাচ্ছেন…",
-  "Miss Vega gives the wheel a spin…": "মিস ভেগা চাকা ঘোরাচ্ছেন…",
   "MEGA WIN · PRIZES ×{multiplier}": "মেগা জয় · পুরস্কার ×{multiplier}",
   "YOU WON": "আপনি জিতেছেন",
   "+{chips} chips!": "+{chips} চিপস!",
@@ -181,6 +179,7 @@ const rewards: Dict = {
   "No adverts are ready. Please try again.": "কোনো বিজ্ঞাপন প্রস্তুত নেই। আবার চেষ্টা করুন।",
   "Could not start the adverts. Please try again.": "বিজ্ঞাপন শুরু করা যায়নি। আবার চেষ্টা করুন।",
   "Watch 2 short adverts to earn one more spin today.": "আজ আরও একটি স্পিন পেতে ২টি ছোট বিজ্ঞাপন দেখুন।",
+  'Spinning the wheel…': 'চাকা ঘুরছে…',
 };
 
 export default rewards;

@@ -97,7 +97,7 @@ const dict: Dict = {
   'No finished games yet.': 'अजून कोणताही खेळ पूर्ण झालेला नाही.',
   'Finish a game, then come back here. Its server seed will be revealed, and you can verify every roll.':
     'एक खेळ पूर्ण करा आणि मग येथे परत या. त्याचा सर्व्हर सीड उघड केला जाईल आणि तुम्ही प्रत्येक फासा पडताळू शकता.',
-  'Play Ludo Royale with me! Room code {code}. Tap to join: {link}':
+  'Play Ludo Lotus with me! Room code {code}. Tap to join: {link}':
     'माझ्यासोबत लुडो रॉयल खेळा! रूम कोड {code}. सामील होण्यासाठी टॅप करा: {link}',
   'Copy this link and send it on WhatsApp: {link}': 'ही लिंक कॉपी करा आणि व्हॉट्सअॅपवर पाठवा: {link}',
   'Share on WhatsApp': 'व्हॉट्सअॅपवर शेअर करा',

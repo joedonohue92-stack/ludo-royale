@@ -101,7 +101,7 @@ const dict: Dict = {
     'ഒരു ഗെയിം പൂർത്തിയാക്കി ഇവിടെ തിരികെ വരിക. അതിന്റെ സെർവർ സീഡ് വെളിപ്പെടുത്തും, എല്ലാ റോളുകളും നിങ്ങൾക്ക് പരിശോധിക്കാം.',
 
   // Pass and play, bots and notifications
-  'Play Ludo Royale with me! Room code {code}. Tap to join: {link}': 'എന്നോടൊപ്പം Ludo Royale കളിക്കൂ! റൂം കോഡ് {code}. ചേരാൻ ടാപ്പ് ചെയ്യുക: {link}',
+  'Play Ludo Lotus with me! Room code {code}. Tap to join: {link}': 'എന്നോടൊപ്പം Ludo Lotus കളിക്കൂ! റൂം കോഡ് {code}. ചേരാൻ ടാപ്പ് ചെയ്യുക: {link}',
   'Copy this link and send it on WhatsApp: {link}': 'ഈ ലിങ്ക് പകർത്തി WhatsApp-ൽ അയക്കുക: {link}',
   'Share on WhatsApp': 'WhatsApp-ൽ പങ്കിടുക',
   'A bot fills this seat at the start': 'തുടക്കത്തിൽ ഈ സീറ്റ് ഒരു ബോട്ട് നിറയ്ക്കും',

@@ -108,8 +108,6 @@ const dict: Dict = {
   "Your free spin is ready.": "तुमचा मोफत स्पिन तयार आहे.",
   "Spin": "फिरवा",
   "Easy now… almost there…": "सावकाश… जवळच आहे…",
-  "Miss Vega gives the Mega Wheel a spin…": "मिस वेगा मेगा व्हील फिरवते…",
-  "Miss Vega gives the wheel a spin…": "मिस वेगा चाक फिरवते…",
   "MEGA WIN · PRIZES ×{multiplier}": "मेगा विजय · बक्षिसे ×{multiplier}",
   "YOU WON": "तुम्ही जिंकले",
   "+{chips} chips!": "+{chips} चिप्स!",
@@ -180,6 +178,7 @@ const dict: Dict = {
   "No adverts are ready. Please try again.": "जाहिराती तयार नाहीत. कृपया पुन्हा प्रयत्न करा.",
   "Could not start the adverts. Please try again.": "जाहिराती सुरू करता आल्या नाहीत. कृपया पुन्हा प्रयत्न करा.",
   "Watch 2 short adverts to earn one more spin today.": "आज आणखी एक स्पिन मिळवण्यासाठी २ छोट्या जाहिराती पाहा.",
+  'Spinning the wheel…': 'चाक फिरत आहे…',
 };
 
 export default dict;

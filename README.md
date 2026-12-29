@@ -1,4 +1,4 @@
-# Ludo Royale
+# Ludo Lotus
 
 Mobile-first, installable Ludo PWA with real-time rooms, matchmaking, play chips, cosmetics and provably fair dice. Play chips only: no cash-out.
 
@@ -48,9 +48,9 @@ npm run typecheck
 | `MICROSOFT_REDIRECT_URI` | derived | Microsoft OAuth callback URL (`https://your-domain/api/auth/microsoft/callback`) |
 | `APP_URL` | `RENDER_EXTERNAL_URL` (Render) or request host outside production | Public base URL used for OAuth callbacks and email links. In production, email links and OAuth callbacks return 503 until this or `RENDER_EXTERNAL_URL` is set, so a forged `Host` header cannot change a link |
 | `RESEND_API_KEY` | – | Resend API key; password reset and verification emails turn on when this and `EMAIL_FROM` are set |
-| `EMAIL_FROM` | – | Sender for password reset and verification emails, for example `Ludo Royale <no-reply@your-domain>` (domain must be verified in Resend) |
+| `EMAIL_FROM` | – | Sender for password reset and verification emails, for example `Ludo Lotus <no-reply@your-domain>` (domain must be verified in Resend) |
 | `EMAIL_REPLY_TO` | – | Optional reply-to address on password reset emails |
-| `EMAIL_LOGO_URL` | – | Public `https://` logo for the email header slot; empty shows an initials tile |
+| `EMAIL_LOGO_URL` | – | Public `https://` logo for the email header slot (for example `https://<domain>/icon-192.png`); empty shows an initials tile |
 | `EMAIL_HERO_IMAGE_URL` | – | Public `https://` wide image for the email hero slot; empty skips the slot |
 | `EMAIL_FOOTER_LINE` | – | Company name and address line in the email footer; empty skips the line |
 | `EMAIL_API_URL` | Resend API URL | Override for the email send endpoint (tests use a local capture server) |
@@ -117,7 +117,7 @@ Microsoft sign-in is optional too. Set `MICROSOFT_CLIENT_ID` and `MICROSOFT_CLIE
 Password reset by email is built in and stays off until an email provider is connected. It uses Resend's HTTPS API, so no extra package is needed:
 
 1. Create a Resend account and add your sending domain under **Domains**. Add the DNS records Resend shows and wait until the domain is verified.
-2. Create an API key under **API Keys**, then set `RESEND_API_KEY` and `EMAIL_FROM` (an address on the verified domain, for example `Ludo Royale <no-reply@your-domain.example>`).
+2. Create an API key under **API Keys**, then set `RESEND_API_KEY` and `EMAIL_FROM` (an address on the verified domain, for example `Ludo Lotus <no-reply@your-domain.example>`).
 3. Set `APP_URL` to the public site address (Render sets `RENDER_EXTERNAL_URL` automatically) so reset links point at your domain. In production, email links are refused (503) until `APP_URL` or `RENDER_EXTERNAL_URL` is set, so a forged `Host` header cannot change the link. Optionally set `EMAIL_REPLY_TO`.
 4. Deploy and check that `GET /api/config` shows `"passwordResetEnabled": true`. The **Forgot password?** link in Profile → Account → Sign in then becomes active.
 
@@ -129,7 +129,7 @@ The template lives in `server/emailTemplates/passwordReset.ts`. It has three opt
 | Hero image | `EMAIL_HERO_IMAGE_URL` | Public `https://` wide image (about 600×240) shown above the heading. |
 | Footer line | `EMAIL_FOOTER_LINE` | Company name and postal address (up to 200 characters). |
 
-`SUPPORT_EMAIL`, when set, adds a help contact line to the footer. The email copy uses the brand name `Ludo Royale`; change `brandName` in the template to rename it. For local checks, point `EMAIL_API_URL` at a capture server.
+`SUPPORT_EMAIL`, when set, adds a help contact line to the footer. The email copy uses the brand name `Ludo Lotus`; change `brandName` in the template to rename it. For local checks, point `EMAIL_API_URL` at a capture server.
 
 ### Email verification
 

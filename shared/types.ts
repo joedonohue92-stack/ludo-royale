@@ -34,7 +34,6 @@ export interface TableTier {
   name: string;
   entry: number;
   minLevel: number;
-  tagline: string;
   color: string;
   glow: string;
   xpBonus: number;

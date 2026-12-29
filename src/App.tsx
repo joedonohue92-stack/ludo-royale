@@ -1295,7 +1295,7 @@ export function App() {
   if (booting) {
     return (
       <div className="boot-screen">
-        <BrandMark />
+        <BrandMark tagline />
         <div className="boot-loader" role="status">
           <span className="boot-dice">
             <Dices size={26} />
@@ -1309,7 +1309,7 @@ export function App() {
   if (bootError || !profile || !token) {
     return (
       <div className="boot-screen">
-        <BrandMark />
+        <BrandMark tagline />
         <div className="boot-card">
           <h2>{t('We could not open the table.')}</h2>
           <p>{bootError || t('Your session could not be loaded.')}</p>

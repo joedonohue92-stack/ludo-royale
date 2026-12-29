@@ -100,7 +100,7 @@ const dict: Dict = {
     'ਇੱਕ ਖੇਡ ਪੂਰੀ ਕਰੋ, ਫਿਰ ਇੱਥੇ ਵਾਪਸ ਆਓ। ਉਸਦਾ ਸਰਵਰ ਸੀਡ ਖੁੱਲ੍ਹ ਜਾਵੇਗਾ ਅਤੇ ਤੁਸੀਂ ਹਰ ਪਾਸਾ ਤਸਦੀਕ ਕਰ ਸਕਦੇ ਹੋ।',
 
   // Pass and play, bots and notifications
-  'Play Ludo Royale with me! Room code {code}. Tap to join: {link}': 'ਮੇਰੇ ਨਾਲ Ludo Royale ਖੇਡੋ! ਰੂਮ ਕੋਡ {code}। ਜੁੜਨ ਲਈ ਟੈਪ ਕਰੋ: {link}',
+  'Play Ludo Lotus with me! Room code {code}. Tap to join: {link}': 'ਮੇਰੇ ਨਾਲ Ludo Lotus ਖੇਡੋ! ਰੂਮ ਕੋਡ {code}। ਜੁੜਨ ਲਈ ਟੈਪ ਕਰੋ: {link}',
   'Copy this link and send it on WhatsApp: {link}': 'ਇਹ ਲਿੰਕ ਕਾਪੀ ਕਰੋ ਅਤੇ WhatsApp ’ਤੇ ਭੇਜੋ: {link}',
   'Share on WhatsApp': 'WhatsApp ’ਤੇ ਸ਼ੇਅਰ ਕਰੋ',
   'A bot fills this seat at the start': 'ਸ਼ੁਰੂ ਵੇਲੇ ਇਹ ਸੀਟ ਇੱਕ ਬੌਟ ਭਰੇਗਾ',

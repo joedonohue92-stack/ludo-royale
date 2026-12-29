@@ -150,10 +150,10 @@ export function HomeScreen({
                 {t('Welcome back, {name}', { name: profile.name })}
               </span>
               <h1>
-                {t('Roll with')}
-                <em>{t('the house.')}</em>
+                {t('Let luck')}
+                <em>{t('bloom.')}</em>
               </h1>
-              <p>{t('Pick a table, set your stakes and take the pot.')}</p>
+              <p>{t('Pick a table and let the dice decide.')}</p>
               {onlineCount !== null ? (
                 <span className="online-pill" role="status">
                   <span className="online-pill-dot" aria-hidden="true" />
@@ -243,7 +243,7 @@ export function HomeScreen({
         <section className="tables-section" aria-labelledby="tables-heading">
           <div className="section-heading">
             <div>
-              <span className="kicker">{t('CHOOSE YOUR STAKES')}</span>
+              <span className="kicker">{t('CHOOSE YOUR ROOM')}</span>
               <h2 id="tables-heading">{t('Pick a table')}</h2>
             </div>
             <span className="section-note">{t('1st takes the pot · 2nd gets entry back')}</span>
@@ -291,9 +291,11 @@ export function HomeScreen({
                     <b>{formatChips(tier.entry)}</b>
                     <small>{t('entry')}</small>
                   </span>
-                  <span className="tier-foot">
-                    {locked ? t('Unlocks at level {level}', { level: tier.minLevel }) : t(tier.tagline)}
-                  </span>
+                  {locked ? (
+                    <span className="tier-foot">
+                      {t('Unlocks at level {level}', { level: tier.minLevel })}
+                    </span>
+                  ) : null}
                 </button>
               );
             })}

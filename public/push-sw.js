@@ -1,4 +1,4 @@
-/* Handles Web Push notifications for Ludo Royale. Imported into the main service worker. */
+/* Handles Web Push notifications for Ludo Lotus. Imported into the main service worker. */
 self.addEventListener('push', (event) => {
   let data = {};
   try {
@@ -6,7 +6,7 @@ self.addEventListener('push', (event) => {
   } catch (error) {
     data = { body: event.data ? event.data.text() : '' };
   }
-  const title = data.title || 'Ludo Royale';
+  const title = data.title || 'Ludo Lotus';
   const options = {
     body: data.body || '',
     icon: '/icon-192.png',

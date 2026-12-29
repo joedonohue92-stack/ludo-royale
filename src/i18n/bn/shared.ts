@@ -4,17 +4,11 @@ import type { Dict } from '../types';
 const dict: Dict = {
   // Tables
   Flamingo: 'ফ্ল্যামিঙ্গো',
-  'Small bets. Quick games.': 'ছোট বাজি। দ্রুত খেলা।',
   'Lucky 7': 'লাকি ৭',
-  'Raise the stakes a little': 'বাজি একটু বাড়ান',
   Jackpot: 'জ্যাকপট',
-  'Bigger pots, brighter play': 'বড় পট, আরও জমজমাট খেলা',
   'High Roller': 'হাই রোলার',
-  'For bold players': 'সাহসী খেলোয়াড়দের জন্য',
   'Royal Flush': 'রয়্যাল ফ্লাশ',
-  'For seasoned players': 'অভিজ্ঞ খেলোয়াড়দের জন্য',
   'Vegas Legend': 'ভেগাস লেজেন্ড',
-  'The top table in the house': 'ঘরের সবচেয়ে বড় টেবিল',
 
   // Chip packs
   'Lucky Pair': 'লাকি পেয়ার',
@@ -139,7 +133,13 @@ const dict: Dict = {
   'Seed must be valid hexadecimal.': 'সিড অবশ্যই বৈধ হেক্সাডেসিমাল হতে হবে।',
   'Game ID and client seed are required.': 'গেম আইডি এবং ক্লায়েন্ট সিড আবশ্যক।',
   'Roll number must be 1 or higher.': 'পাশার নম্বর ১ বা তার বেশি হতে হবে।',
-  'Could not derive a die from these seeds.': 'এই সিডগুলো থেকে পাশার মান বের করা যায়নি।'
+  'Could not derive a die from these seeds.': 'এই সিডগুলো থেকে পাশার মান বের করা যায়নি।',
+  Petal: 'পাপড়ি',
+  Bud: 'কুঁড়ি',
+  Bloom: 'ফুল',
+  'Blue Lotus': 'নীল পদ্ম',
+  'Night Lotus': 'রাতের পদ্ম',
+  'Golden Lotus': 'সোনালি পদ্ম',
 };
 
 export default dict;

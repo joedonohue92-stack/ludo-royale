@@ -21,6 +21,7 @@ body {
 }
 .admin { max-width: 1120px; margin: 0 auto; }
 .admin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.admin-logo { display: block; width: 220px; max-width: 100%; height: auto; margin-bottom: 8px; }
 .kicker { color: var(--gold); letter-spacing: 0.14em; font-size: 0.7rem; font-weight: 700; }
 h1 { margin: 2px 0 0; font-size: 1.5rem; color: #fff4d8; }
 h2 { margin: 0 0 10px; font-size: 1rem; color: var(--gold); }

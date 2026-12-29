@@ -108,8 +108,6 @@ const dict: Dict = {
   "Your free spin is ready.": "Votre tour gratuit est prêt.",
   "Spin": "Tourner",
   "Easy now… almost there…": "Doucement… presque là…",
-  "Miss Vega gives the Mega Wheel a spin…": "Miss Vega fait tourner la Roue Mega…",
-  "Miss Vega gives the wheel a spin…": "Miss Vega fait tourner la roue…",
   "MEGA WIN · PRIZES ×{multiplier}": "GAIN MEGA · PRIX ×{multiplier}",
   "YOU WON": "VOUS AVEZ GAGNÉ",
   "+{chips} chips!": "+{chips} jetons !",
@@ -180,6 +178,7 @@ const dict: Dict = {
   "No adverts are ready. Please try again.": "Aucune publicité n’est prête. Réessayez.",
   "Could not start the adverts. Please try again.": "Impossible de lancer les publicités. Réessayez.",
   "Watch 2 short adverts to earn one more spin today.": "Regardez 2 courtes publicités pour gagner un tour de plus aujourd’hui.",
+  'Spinning the wheel…': 'La roue tourne…',
 };
 
 export default dict;

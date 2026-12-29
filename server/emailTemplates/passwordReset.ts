@@ -42,7 +42,7 @@ function escapeHtml(value: string): string {
 
 function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return 'LR';
+  if (!parts.length) return 'LL';
   return parts
     .slice(0, 2)
     .map((part) => part[0]!.toUpperCase())
@@ -50,7 +50,7 @@ function initials(name: string): string {
 }
 
 export function renderPasswordResetEmail(input: PasswordResetEmailInput): RenderedEmail {
-  const brand = (input.brandName ?? 'Ludo Royale').trim() || 'Ludo Royale';
+  const brand = (input.brandName ?? 'Ludo Lotus').trim() || 'Ludo Lotus';
   const brandHtml = escapeHtml(brand);
   const resetUrl = input.resetUrl.trim();
   const safeUrl = escapeHtml(resetUrl);

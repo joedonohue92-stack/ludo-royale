@@ -883,7 +883,7 @@ test('chip adverts: the first claim each day is free, later claims need a finish
   assert.equal(refused.status, 429);
   assert.equal(((await refused.json()) as { code: string }).code, 'ad_credit_required');
 
-  // Four real players fill a paid Flamingo table: entry 100 each, pot 400.
+  // Four real players fill a paid Petal table: entry 100 each, pot 400.
   const b = await createSession(server.url);
   const c = await createSession(server.url);
   const d = await createSession(server.url);
@@ -2240,11 +2240,11 @@ test('password reset emails a one-time link and changes the password', async (t)
 
   const server = await startServer({
     RESEND_API_KEY: 're_test_key',
-    EMAIL_FROM: 'Ludo Royale <no-reply@example.com>',
+    EMAIL_FROM: 'Ludo Lotus <no-reply@example.com>',
     EMAIL_REPLY_TO: 'support@example.com',
     EMAIL_LOGO_URL: 'https://cdn.example.com/logo.png',
     EMAIL_HERO_IMAGE_URL: 'https://cdn.example.com/hero.png',
-    EMAIL_FOOTER_LINE: 'Ludo Royale Ltd, 1 Example Street',
+    EMAIL_FOOTER_LINE: 'Ludo Lotus Ltd, 1 Example Street',
     SUPPORT_EMAIL: 'help@example.com',
     APP_URL: 'https://play.example.com',
     EMAIL_API_URL: `http://127.0.0.1:${mailPort}/emails`
@@ -2269,7 +2269,7 @@ test('password reset emails a one-time link and changes the password', async (t)
   // Registration sends the verification email in the background; reset emails follow it.
   for (let i = 0; i < 200 && mails.length < 1; i += 1) await sleep(20);
   assert.equal(mails.length, 1);
-  assert.equal(mails[0]!.body.subject, 'Verify your Ludo Royale email address');
+  assert.equal(mails[0]!.body.subject, 'Verify your Ludo Lotus email address');
 
   // Unknown address: same answer as a known address, and no new email.
   const unknown = await post('/api/auth/password/forgot', { email: 'nobody@example.com' });
@@ -2287,14 +2287,14 @@ test('password reset emails a one-time link and changes the password', async (t)
   assert.equal(mails.length, 2);
   const mail = mails[1]!;
   assert.equal(mail.headers.authorization, 'Bearer re_test_key');
-  assert.equal(mail.headers['user-agent'], 'LudoRoyale/1.0');
-  assert.equal(mail.body.from, 'Ludo Royale <no-reply@example.com>');
+  assert.equal(mail.headers['user-agent'], 'LudoLotus/1.0');
+  assert.equal(mail.body.from, 'Ludo Lotus <no-reply@example.com>');
   assert.deepEqual(mail.body.to, ['reset@example.com']);
-  assert.equal(mail.body.subject, 'Reset your Ludo Royale password');
+  assert.equal(mail.body.subject, 'Reset your Ludo Lotus password');
   assert.equal(mail.body.reply_to, 'support@example.com');
   assert.ok(mail.body.html.includes('https://cdn.example.com/logo.png'));
   assert.ok(mail.body.html.includes('https://cdn.example.com/hero.png'));
-  assert.ok(mail.body.html.includes('Ludo Royale Ltd, 1 Example Street'));
+  assert.ok(mail.body.html.includes('Ludo Lotus Ltd, 1 Example Street'));
   assert.ok(mail.body.html.includes('help@example.com'));
   const linkMatch = mail.body.text.match(/https:\/\/play\.example\.com\/\?reset_password=([0-9a-f]{64})/);
   assert.ok(linkMatch, mail.body.text);
@@ -2394,7 +2394,7 @@ test('email verification sends a one-time link and marks the email verified', as
 
   const server = await startServer({
     RESEND_API_KEY: 're_test_key',
-    EMAIL_FROM: 'Ludo Royale <no-reply@example.com>',
+    EMAIL_FROM: 'Ludo Lotus <no-reply@example.com>',
     APP_URL: 'https://play.example.com',
     EMAIL_API_URL: `http://127.0.0.1:${mailPort}/emails`
   });
@@ -2450,7 +2450,7 @@ test('email verification sends a one-time link and marks the email verified', as
   await waitForMails(1);
   assert.equal(mails.length, 1);
   assert.deepEqual(mails[0]!.body.to, ['first@example.com']);
-  assert.equal(mails[0]!.body.subject, 'Verify your Ludo Royale email address');
+  assert.equal(mails[0]!.body.subject, 'Verify your Ludo Lotus email address');
   const firstToken = linkToken(0);
   assert.ok(mails[0]!.body.html.includes(`https://play.example.com/?verify_email=${firstToken}`));
 
@@ -2557,7 +2557,7 @@ test('email sign-up returns at once and sends the verification email in the back
 
   const server = await startServer({
     RESEND_API_KEY: 're_test_key',
-    EMAIL_FROM: 'Ludo Royale <no-reply@example.com>',
+    EMAIL_FROM: 'Ludo Lotus <no-reply@example.com>',
     APP_URL: 'https://play.example.com',
     EMAIL_API_URL: `http://127.0.0.1:${mailPort}/emails`
   });
@@ -2585,7 +2585,7 @@ test('email sign-up returns at once and sends the verification email in the back
   for (let i = 0; i < 200 && responded < 1; i += 1) await sleep(20);
   assert.equal(responded, 1);
   assert.equal(mails.length, 1);
-  assert.equal(mails[0]!.body.subject, 'Verify your Ludo Royale email address');
+  assert.equal(mails[0]!.body.subject, 'Verify your Ludo Lotus email address');
 
   // A failing email provider does not break sign-up either; the failure is logged.
   mode = 'fail';
@@ -2626,7 +2626,7 @@ test('password reset answers at once for known and unknown addresses while the e
 
   const server = await startServer({
     RESEND_API_KEY: 're_test_key',
-    EMAIL_FROM: 'Ludo Royale <no-reply@example.com>',
+    EMAIL_FROM: 'Ludo Lotus <no-reply@example.com>',
     APP_URL: 'https://play.example.com',
     EMAIL_API_URL: `http://127.0.0.1:${mailPort}/emails`
   });
@@ -2643,7 +2643,7 @@ test('password reset answers at once for known and unknown addresses while the e
     const elapsed = Date.now() - started;
     return { status: res.status, body: await res.json(), elapsed };
   };
-  const resetMails = () => mails.filter((mail) => mail.body.subject === 'Reset your Ludo Royale password');
+  const resetMails = () => mails.filter((mail) => mail.body.subject === 'Reset your Ludo Lotus password');
 
   // Create a real email account first.
   const device = await createSession(server.url);
@@ -2705,7 +2705,7 @@ test('production refuses email links and sign-in callbacks built from a forged H
     APP_URL: '',
     RENDER_EXTERNAL_URL: '',
     RESEND_API_KEY: 're_test_key',
-    EMAIL_FROM: 'Ludo Royale <no-reply@example.com>',
+    EMAIL_FROM: 'Ludo Lotus <no-reply@example.com>',
     EMAIL_API_URL: `http://127.0.0.1:${mailPort}/emails`,
     GOOGLE_CLIENT_ID: 'test-google-client',
     GOOGLE_CLIENT_SECRET: 'test-google-secret'
@@ -3990,7 +3990,7 @@ test('push notifications expose a VAPID key, store device subscriptions and vali
     url: string;
     tag: string;
   };
-  assert.equal(testPayload.title, 'Ludo Royale');
+  assert.equal(testPayload.title, 'Ludo Lotus');
   assert.equal(testPayload.body, pushMessage('fr', 'test'));
   assert.equal(testPayload.url, '/');
   assert.match(testPayload.tag, /^test-\d+$/);
@@ -4250,7 +4250,7 @@ test('turn reminders use the language saved with the device subscription', async
     body: string;
     tag: string;
   };
-  assert.equal(payload.title, 'Ludo Royale');
+  assert.equal(payload.title, 'Ludo Lotus');
   assert.equal(payload.body, pushMessage('hi', 'turn'));
   assert.equal(payload.tag, `turn-${state.id}`);
 });
@@ -4385,7 +4385,7 @@ test('friend request, accepted and online pushes use the language of the recipie
   assert.equal(added.ok, true, JSON.stringify(added));
   const request = await waitForPush(1);
   assert.equal(request.url, '/push/b');
-  assert.equal(request.payload.title, 'Ludo Royale');
+  assert.equal(request.payload.title, 'Ludo Lotus');
   assert.equal(request.payload.body, pushMessage('fr', 'friend-request', { name: nameA }));
   assert.equal(request.payload.tag, 'friend-request');
 

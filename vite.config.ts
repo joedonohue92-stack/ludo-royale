@@ -12,9 +12,9 @@ export default defineConfig({
       useCredentials: true,
       includeAssets: ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Ludo Royale',
-        short_name: 'Ludo Royale',
-        description: 'A casino-style Ludo game with online rooms, stakes, chips and style.',
+        name: 'Ludo Lotus',
+        short_name: 'Ludo Lotus',
+        description: 'A lotus-themed Ludo game with online rooms, chips and style.',
         theme_color: '#2a0b55',
         background_color: '#2a0b55',
         display: 'standalone',

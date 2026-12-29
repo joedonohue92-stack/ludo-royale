@@ -1,6 +1,6 @@
 import type { ChipPack, DailyReward, GameEmoji, StoreItem, TableTier } from './types';
 
-/** Chips a new profile starts with: five Flamingo buy-ins. */
+/** Chips a new profile starts with: five Petal buy-ins. */
 export const STARTING_CHIPS = 500;
 /** Quick Match seats: a competitive table starts only when all four seats hold real players. */
 export const QUICK_MATCH_PLAYERS = 4;
@@ -94,60 +94,54 @@ export function megaSpinPrize(chips: number): number {
 export const TABLES: TableTier[] = [
   {
     id: 'fremont',
-    name: 'Flamingo',
+    name: 'Petal',
     entry: 100,
     minLevel: 1,
-    tagline: 'Small bets. Quick games.',
     color: '#ff7fb0',
     glow: '#ffd3e4',
     xpBonus: 0
   },
   {
     id: 'nugget',
-    name: 'Lucky 7',
+    name: 'Bud',
     entry: 300,
     minLevel: 2,
-    tagline: 'Raise the stakes a little',
     color: '#e9bd6d',
     glow: '#ffe7b1',
     xpBonus: 10
   },
   {
     id: 'strip',
-    name: 'Jackpot',
+    name: 'Bloom',
     entry: 1000,
     minLevel: 3,
-    tagline: 'Bigger pots, brighter play',
     color: '#e06c5a',
     glow: '#ffc9be',
     xpBonus: 25
   },
   {
     id: 'caesars',
-    name: 'High Roller',
+    name: 'Blue Lotus',
     entry: 3000,
     minLevel: 5,
-    tagline: 'For bold players',
     color: '#8fe2ff',
     glow: '#dcf7ff',
     xpBonus: 50
   },
   {
     id: 'bellagio',
-    name: 'Royal Flush',
+    name: 'Night Lotus',
     entry: 10000,
     minLevel: 7,
-    tagline: 'For seasoned players',
     color: '#c7a2ff',
     glow: '#ecdfff',
     xpBonus: 80
   },
   {
     id: 'highroller',
-    name: 'Vegas Legend',
+    name: 'Golden Lotus',
     entry: 30000,
     minLevel: 10,
-    tagline: 'The top table in the house',
     color: '#ffd36e',
     glow: '#fff2c4',
     xpBonus: 120
@@ -217,7 +211,7 @@ export const CHIP_PACKS: ChipPack[] = [
 ];
 
 /**
- * Two full bonus-break cards (20–30 seconds each) pay 100 chips: one Flamingo entry.
+ * Two full bonus-break cards (20–30 seconds each) pay 100 chips: one Petal entry.
  * The first claim each UTC day is free. A finished paid game earns an ad credit for
  * the second or third claim. A player can claim up to three times a day.
  */

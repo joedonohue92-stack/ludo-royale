@@ -11,8 +11,6 @@ const dict: Dict = {
   'Reach level {level} to unlock the {table}.': '{table} ஐத் திறக்க நிலை {level} ஐ எட்டவும்.',
   'Welcome back, {name}': 'மீண்டும் வருக, {name}',
   'Roll with': 'விளையாடுங்கள்',
-  'the house.': 'அரச முறையில்.',
-  'Pick a table, set your stakes and take the pot.': 'ஒரு டேபிளைத் தேர்ந்தெடுத்து, உங்கள் பந்தயத்தை நிர்ணயித்து, பாட் பரிசை வெல்லுங்கள்.',
   'Top level reached': 'உயர்ந்த நிலையை எட்டிவிட்டீர்கள்',
   '{xp} XP to level {level}': 'நிலை {level} க்கு {xp} XP',
   'Daily bonus': 'தினசரி போனஸ்',
@@ -23,7 +21,6 @@ const dict: Dict = {
   'Daily gifts claimed': 'தினசரி பரிசுகள் பெறப்பட்டன',
   'Spin the wheel': 'சக்கரத்தைச் சுற்று',
   'Spin the Mega Wheel · {count} left': 'மெகா சக்கரத்தைச் சுற்று · {count} மீதம்',
-  'CHOOSE YOUR STAKES': 'உங்கள் பந்தயத்தைத் தேர்வு செய்யுங்கள்',
   'Pick a table': 'ஒரு டேபிளைத் தேர்ந்தெடுக்கவும்',
   '1st takes the pot · 2nd gets entry back': '1வது பாட் பரிசை வெல்வார் · 2வது நுழைவுக் கட்டணம் திரும்பக் கிடைக்கும்',
   'Table tiers': 'டேபிள் நிலைகள்',
@@ -146,6 +143,10 @@ const dict: Dict = {
 
   // Real advert copy, used when rewarded adverts are on.
   "All free gifts used. Watch 2 adverts for one more spin.": "இலவச பரிசுகள் அனைத்தும் பயன்படுத்தப்பட்டன. மேலும் ஒரு சுற்றுக்கு 2 விளம்பரங்களைப் பாருங்கள்.",
+  'Let luck': 'அதிர்ஷ்டம்',
+  'bloom.': 'மலரட்டும்.',
+  'Pick a table and let the dice decide.': 'மேசையைத் தேர்ந்தெடுங்கள், பகடையே முடிவு செய்யட்டும்.',
+  'CHOOSE YOUR ROOM': 'உங்கள் அறையைத் தேர்ந்தெடுங்கள்',
 };
 
 export default dict;

@@ -77,7 +77,7 @@ export function RoomScreen({
 
   /* Opens WhatsApp with a ready-to-send invite. If the pop-up is blocked, fall back to the share sheet, then to copying the link. */
   const shareOnWhatsApp = () => {
-    const text = t('Play Ludo Royale with me! Room code {code}. Tap to join: {link}', {
+    const text = t('Play Ludo Lotus with me! Room code {code}. Tap to join: {link}', {
       code: room.code,
       link: inviteLink
     });
@@ -93,7 +93,7 @@ export function RoomScreen({
     }
     if (opened) return;
     if (typeof navigator.share === 'function') {
-      void navigator.share({ title: 'Ludo Royale', text }).catch(() => undefined);
+      void navigator.share({ title: 'Ludo Lotus', text }).catch(() => undefined);
       return;
     }
     onToast(t('Copy this link and send it on WhatsApp: {link}', { link: inviteLink }), 'info');

@@ -98,7 +98,7 @@ const dict: Dict = {
   'No finished games yet.': 'இதுவரை முடிந்த ஆட்டங்கள் இல்லை.',
   'Finish a game, then come back here. Its server seed will be revealed, and you can verify every roll.':
     'ஒரு ஆட்டத்தை முடித்து, பிறகு இங்கே வாருங்கள். அதன் சர்வர் சீட் வெளியிடப்படும், ஒவ்வொரு உருட்டலையும் சரிபார்க்கலாம்.',
-  'Play Ludo Royale with me! Room code {code}. Tap to join: {link}':
+  'Play Ludo Lotus with me! Room code {code}. Tap to join: {link}':
     'என்னுடன் லூடோ ரோயல் விளையாடுங்கள்! அறைக் குறியீடு {code}. சேர தட்டுங்கள்: {link}',
   'Copy this link and send it on WhatsApp: {link}': 'இந்த இணைப்பை நகலெடுத்து WhatsApp இல் அனுப்புங்கள்: {link}',
   'Share on WhatsApp': 'WhatsApp இல் பகிர்',

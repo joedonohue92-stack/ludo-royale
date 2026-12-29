@@ -4,17 +4,11 @@ import type { Dict } from '../types';
 const dict: Dict = {
   // Tables
   Flamingo: 'Flamingo',
-  'Small bets. Quick games.': 'Apuestas pequeñas. Partidas rápidas.',
   'Lucky 7': 'Siete de la Suerte',
-  'Raise the stakes a little': 'Sube un poco la apuesta',
   Jackpot: 'Jackpot',
-  'Bigger pots, brighter play': 'Botes más grandes, partidas más vibrantes',
   'High Roller': 'Gran Apostador',
-  'For bold players': 'Para jugadores audaces',
   'Royal Flush': 'Escalera Real',
-  'For seasoned players': 'Para jugadores con experiencia',
   'Vegas Legend': 'Leyenda de Vegas',
-  'The top table in the house': 'La mesa más alta de la casa',
 
   // Chip packs
   'Lucky Pair': 'Pareja de la Suerte',
@@ -139,7 +133,13 @@ const dict: Dict = {
   'Seed must be valid hexadecimal.': 'La semilla debe ser hexadecimal válida.',
   'Game ID and client seed are required.': 'El ID de la partida y la semilla del cliente son obligatorios.',
   'Roll number must be 1 or higher.': 'El número de tirada debe ser 1 o más.',
-  'Could not derive a die from these seeds.': 'No se pudo obtener un dado con estas semillas.'
+  'Could not derive a die from these seeds.': 'No se pudo obtener un dado con estas semillas.',
+  Petal: 'Pétalo',
+  Bud: 'Capullo',
+  Bloom: 'Flor',
+  'Blue Lotus': 'Loto Azul',
+  'Night Lotus': 'Loto Nocturno',
+  'Golden Lotus': 'Loto Dorado',
 };
 
 export default dict;

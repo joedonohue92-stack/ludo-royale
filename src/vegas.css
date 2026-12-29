@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Viva Vegas colour refresh
+   Viva Lotus colour refresh
    Loaded after index.css so these rules set the final look.
    ========================================================================== */
 
@@ -878,29 +878,6 @@ body {
   }
   100% {
     opacity: 0;
-  }
-}
-
-/* Wheel host: sleek showgirl figure */
-
-.wheel-show-host {
-  left: calc(var(--wheel-size) * -0.2);
-  bottom: calc(var(--wheel-size) * -0.33);
-  width: clamp(104px, 33vw, 140px);
-}
-
-.host-fan {
-  transform-origin: 90px 80px;
-}
-
-.host-arm-right {
-  transform-origin: 107px 131px;
-}
-
-@media (max-height: 640px) {
-  .wheel-show-host {
-    width: clamp(92px, 30vw, 120px);
-    bottom: calc(var(--wheel-size) * -0.3);
   }
 }
 

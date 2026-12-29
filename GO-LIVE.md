@@ -1,8 +1,8 @@
 # Go-live checklist
 
-Last updated: 2026-12-28. Code on `main`.
+Last updated: 2026-12-29. Code on `main`.
 
-This file is the one list of everything asked about getting Ludo Royale live, and what is
+This file is the one list of everything asked about getting Ludo Lotus live, and what is
 still open. It lives in the repo so it stays with the project. Tick an item with `[x]` only
 when it is done in the real world.
 
@@ -293,18 +293,23 @@ Done:
 
 Open:
 
-- [ ] **App name:** the App Store already has apps called "Ludo Royale". Pick a distinct
-      name and do a trademark check. **(you — decision)**
+- [x] **App name:** **Ludo Lotus** chosen (29 Dec). No App Store app or US trademark uses
+      this exact name, and `ludolotus.com` is free. UK/EU and India trademark checks and
+      legal clearance are still open. **(you — decision; trademark check open)**
 - [ ] **Logo, consent message and Privacy Policy (after the name is chosen):** **(you + me)**
-  - [ ] Create the game logo, a wide version for the consent message and the app icon
-        set. **(you — design; me — export and add the icons)**
+  - [x] Create the game logo, a wide version for the consent message and the app icon
+        set. **(done 29 Dec — lotus icon, wide lockup and "Let luck bloom." line)**
   - [ ] Add the name and logo to the AdSense consent message: open **Privacy & messaging →
-        European regulations → Manage → Edit**, set the site name, add the logo, set the
-        privacy policy URL to `https://<your-domain>/privacy`, then click **Publish**.
-        Keep the Logo toggle off if no logo has been uploaded yet. **(you)**
-  - [ ] Put the name and logo on the Privacy Policy page (`/privacy`, with `/terms` and
+        European regulations → Manage → Edit**, set the site name to `Ludo Lotus`, add
+        the logo, set the privacy policy URL to `https://<your-domain>/privacy`, then
+        click **Publish**. **(you)**
+  - [x] Put the name and logo on the Privacy Policy page (`/privacy`, with `/terms` and
         `/delete-account`) and in the app: UI text in all 13 languages, page title,
-        installed app name, share messages and emails. **(me; you — check)**
+        installed app name, share messages and emails. **(done 29 Dec; you — check)**
+- [x] **Lotus theme and room names (29 Dec):** the six rooms are now Petal, Bud, Bloom,
+      Blue Lotus, Night Lotus and Golden Lotus. The wheel host figure is removed. **(me)**
+- [ ] **Rest of the casino wording:** chip packs, Boutique items, emoji, wheel and "pot"
+      lines still use casino words. See the list in the 29 Dec chat message. **(you — decision)**
 - [ ] **Native shell** (for example Capacitor): bundled assets, API URL on a configurable
       HTTPS address, deep/invite links, native push (APNs/FCM) or push hidden in v1.
       Needs a Mac with Xcode, an Apple Developer account ($99/year), a Google Play
@@ -347,9 +352,10 @@ Open:
 
 ## 7. Suggested order
 
-1. Pick the name (trademark check), then create the logo.
-2. Update the app, Privacy Policy, Terms and AdSense consent message with the new name
-   and logo.
+1. Name and logo chosen: Ludo Lotus with the lotus icon and "Let luck bloom." (29 Dec).
+   Finish the UK/EU and India trademark checks.
+2. App, Privacy Policy and Terms now use Ludo Lotus and the logo (29 Dec). Add the
+   name and logo to the AdSense consent message.
 3. Decide v1 payments (recommended: no paid chips) and adverts: connect a direct sponsor
    banner and/or Google AdSense + H5 Games Ads (code ready), or launch without real
    adverts (banner hidden, bonus breaks run).
@@ -361,7 +367,8 @@ Open:
 
 ## 8. Needs your decision
 
-- [ ] App name and trademark check, then the logo.
+- [x] App name and logo: Ludo Lotus, lotus icon and "Let luck bloom." (29 Dec).
+- [ ] Trademark check for Ludo Lotus in the UK, EU and India, then legal clearance.
 - [ ] v1 payments: stay without paid chips, or build Apple / Google / web payments.
 - [ ] Broke players under 100 chips: keep the wait, or add a free refill.
 - [ ] Vault and Mega Wheel for v1: retire, make earnable, or bring back with payments.

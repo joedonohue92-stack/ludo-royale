@@ -11,8 +11,6 @@ const dict: Dict = {
   'Reach level {level} to unlock the {table}.': '{table} খুলতে লেভেল {level}-এ পৌঁছান।',
   'Welcome back, {name}': 'আবার স্বাগতম, {name}',
   'Roll with': 'খেলুন',
-  'the house.': 'রাজকীয় মেজাজে।',
-  'Pick a table, set your stakes and take the pot.': 'টেবিল বাছুন, বাজি ধরুন আর পট জিতে নিন।',
   'Top level reached': 'সর্বোচ্চ লেভেলে পৌঁছেছেন',
   '{xp} XP to level {level}': 'লেভেল {level}-এ যেতে {xp} XP',
   'Daily bonus': 'দৈনিক বোনাস',
@@ -23,7 +21,6 @@ const dict: Dict = {
   'Daily gifts claimed': 'দৈনিক উপহার নেওয়া হয়েছে',
   'Spin the wheel': 'চাকা ঘোরান',
   'Spin the Mega Wheel · {count} left': 'মেগা হুইল ঘোরান · আরও {count} টি বাকি',
-  'CHOOSE YOUR STAKES': 'আপনার বাজি বাছুন',
   'Pick a table': 'টেবিল বাছুন',
   '1st takes the pot · 2nd gets entry back': 'প্রথম জন পট নেয় · দ্বিতীয় জন এন্ট্রি ফেরত পায়',
   'Table tiers': 'টেবিলের স্তর',
@@ -146,6 +143,10 @@ const dict: Dict = {
 
   // Real advert copy, used when rewarded adverts are on.
   "All free gifts used. Watch 2 adverts for one more spin.": "সব ফ্রি উপহার ব্যবহার হয়েছে। আরও একটি স্পিনের জন্য ২টি বিজ্ঞাপন দেখুন।",
+  'Let luck': 'ভাগ্য',
+  'bloom.': 'ফুটুক।',
+  'Pick a table and let the dice decide.': 'টেবিল বাছুন, পাশা সিদ্ধান্ত নিক।',
+  'CHOOSE YOUR ROOM': 'আপনার রুম বাছুন',
 };
 
 export default dict;

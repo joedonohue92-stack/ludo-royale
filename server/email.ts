@@ -60,7 +60,7 @@ export async function sendEmail(
       headers: {
         Authorization: `Bearer ${RESEND_API_KEY}`,
         'Content-Type': 'application/json',
-        'User-Agent': 'LudoRoyale/1.0'
+        'User-Agent': 'LudoLotus/1.0'
       },
       body: JSON.stringify({
         from: EMAIL_FROM,

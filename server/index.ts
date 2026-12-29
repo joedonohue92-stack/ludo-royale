@@ -736,7 +736,7 @@ app.post('/api/push/test', requireAuth, async (req, res) => {
   }
   try {
     const sent = await sendPushToProfile(id, {
-      title: 'Ludo Royale',
+      title: 'Ludo Lotus',
       body: pushMessage(profilePushLanguage(id), 'test'),
       url: '/',
       tag: `test-${Date.now()}`
@@ -2818,7 +2818,7 @@ async function sendDailyBonusReminders(now: number = Date.now()): Promise<DailyR
     saveRecord(record);
     reminded += 1;
     const reached = await sendPushToProfile(profileId, {
-      title: 'Ludo Royale',
+      title: 'Ludo Lotus',
       body: pushMessage(pushLanguage(record.language), 'daily-bonus'),
       url: '/',
       tag: 'daily-bonus'
@@ -2852,7 +2852,7 @@ function notifyFriendsOnline(profileId: string): void {
     if (!hasPushSubscriptions(friendId)) continue;
     friendOnlinePushAt.set(key, now);
     sendPushToProfileSafe(friendId, {
-      title: 'Ludo Royale',
+      title: 'Ludo Lotus',
       body: pushMessage(pushLanguage(friend.language), 'friend-online', { name: record.name }),
       url: '/',
       tag: `friend-${profileId}`
@@ -3277,7 +3277,7 @@ function scheduleTurnPush(game: GameRuntime, profileId: string): void {
     const sockets = profileSockets.get(profileId);
     if (sockets && sockets.size > 0) return;
     sendPushToProfileSafe(profileId, {
-      title: 'Ludo Royale',
+      title: 'Ludo Lotus',
       body: pushMessage(profilePushLanguage(profileId), 'turn'),
       url: '/',
       tag: `turn-${game.state.id}`
@@ -4931,7 +4931,7 @@ io.on('connection', (socket) => {
     emitToProfile(targetId, 'friend:request', me);
     if (!profileSockets.has(targetId)) {
       sendPushToProfileSafe(targetId, {
-        title: 'Ludo Royale',
+        title: 'Ludo Lotus',
         body: pushMessage(pushLanguage(target.language), 'friend-request', { name: record.name }),
         url: '/',
         tag: 'friend-request'
@@ -4979,7 +4979,7 @@ io.on('connection', (socket) => {
       });
       if (!profileSockets.has(fromId)) {
         sendPushToProfileSafe(fromId, {
-          title: 'Ludo Royale',
+          title: 'Ludo Lotus',
           body: pushMessage(pushLanguage(other.language), 'friend-accepted', { name: record.name }),
           url: '/',
           tag: 'friend-accepted'
@@ -5618,7 +5618,7 @@ function restoreRuntime(): void {
 restoreRuntime();
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Ludo Royale server running on http://0.0.0.0:${PORT}`);
+  console.log(`Ludo Lotus server running on http://0.0.0.0:${PORT}`);
 });
 
 let shuttingDown = false;

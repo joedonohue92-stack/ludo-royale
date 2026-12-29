@@ -11,8 +11,6 @@ const dict: Dict = {
   'Reach level {level} to unlock the {table}.': '{table} അൺലോക്ക് ചെയ്യാൻ ലെവൽ {level} എത്തുക.',
   'Welcome back, {name}': 'വീണ്ടും സ്വാഗതം, {name}',
   'Roll with': 'കളിക്കുക',
-  'the house.': 'രാജകീയമായി.',
-  'Pick a table, set your stakes and take the pot.': 'ഒരു ടേബിൾ തിരഞ്ഞെടുക്കുക, സ്റ്റേക്ക് നിശ്ചയിക്കുക, പോട്ട് നേടുക.',
   'Top level reached': 'പരമാവധി ലെവൽ എത്തി',
   '{xp} XP to level {level}': 'ലെവൽ {level}-ലേക്ക് {xp} XP',
   'Daily bonus': 'ഡെയിലി ബോണസ്',
@@ -23,7 +21,6 @@ const dict: Dict = {
   'Daily gifts claimed': 'ദൈനംദിന സമ്മാനങ്ങൾ സ്വന്തമാക്കി',
   'Spin the wheel': 'ചക്രം കറക്കുക',
   'Spin the Mega Wheel · {count} left': 'മെഗാ വീൽ കറക്കുക · {count} ബാക്കി',
-  'CHOOSE YOUR STAKES': 'നിങ്ങളുടെ സ്റ്റേക്ക് തിരഞ്ഞെടുക്കുക',
   'Pick a table': 'ഒരു ടേബിൾ തിരഞ്ഞെടുക്കുക',
   '1st takes the pot · 2nd gets entry back': 'ഒന്നാമൻ പോട്ട് നേടും · രണ്ടാമന് എൻട്രി ഫീ തിരികെ ലഭിക്കും',
   'Table tiers': 'ടേബിൾ ലെവലുകൾ',
@@ -144,6 +141,10 @@ const dict: Dict = {
 
   // Real advert copy, used when rewarded adverts are on.
   "All free gifts used. Watch 2 adverts for one more spin.": "എല്ലാ സൗജന്യ സമ്മാനങ്ങളും ഉപയോഗിച്ചു. ഒരു സ്പിൻ കൂടി ലഭിക്കാൻ 2 പരസ്യങ്ങൾ കാണുക.",
+  'Let luck': 'ഭാഗ്യം',
+  'bloom.': 'വിരിയട്ടെ.',
+  'Pick a table and let the dice decide.': 'മേശ തിരഞ്ഞെടുക്കൂ, പകിട തീരുമാനിക്കട്ടെ.',
+  'CHOOSE YOUR ROOM': 'നിങ്ങളുടെ മുറി തിരഞ്ഞെടുക്കൂ',
 };
 
 export default dict;

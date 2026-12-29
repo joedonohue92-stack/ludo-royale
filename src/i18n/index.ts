@@ -208,7 +208,7 @@ type ServerRule = {
 
 /**
  * The server fills in some error text itself (for example
- * "Reach level 2 to play at the Flamingo."). Match those English sentences
+ * "Reach level 2 to play at the Petal."). Match those English sentences
  * and show the dictionary template in the chosen language.
  */
 const SERVER_RULES: ServerRule[] = [

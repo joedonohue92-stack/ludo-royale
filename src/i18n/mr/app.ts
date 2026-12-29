@@ -6,7 +6,7 @@ const dict: Dict = {
   'Free Chips: finish a paid game to unlock a bonus break': 'मोफत चिप्स: बोनस ब्रेक अनलॉक करण्यासाठी एक सशुल्क खेळ पूर्ण करा',
   'Take {count} bonus breaks for +{chips} chips · {left} left today': '{count} बोनस ब्रेक घ्या आणि +{chips} चिप्स मिळवा · आज {left} शिल्लक',
   'Take a bonus break for +{chips} chips': 'बोनस ब्रेक घ्या आणि +{chips} चिप्स मिळवा',
-  '+20% XP at the Jackpot table': 'जॅकपॉट टेबलवर +20% XP',
+  '+20% XP at the Bloom table': 'फूल टेबलवर +20% XP',
   '+{chips} chips': '+{chips} चिप्स',
   '+{chips} chips after both bonus breaks': 'दोन्ही बोनस ब्रेकनंतर +{chips} चिप्स',
   'BREAK {n} OF {total}': 'ब्रेक {n} / {total}',

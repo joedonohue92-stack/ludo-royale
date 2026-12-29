@@ -76,8 +76,8 @@ test('all new server messages exist in every language and are translated', () =>
 
 test('dynamic server errors use the chosen language and keep player and catalog values', () => {
   assert.equal(
-    translate('es', 'Reach level 5 to play at the High Roller.'),
-    'Llega al nivel 5 para jugar en Gran Apostador.'
+    translate('es', 'Reach level 5 to play at the Blue Lotus.'),
+    'Llega al nivel 5 para jugar en Loto Azul.'
   );
   assert.equal(
     translate('es', 'Reach level 4 to unlock Golden Tycoon.'),
@@ -132,7 +132,7 @@ test('dynamic server errors use the chosen language and keep player and catalog 
 
 test('English, static keys and unknown text keep their current behavior', () => {
   assert.equal(translate('en', 'You left the game.'), 'You left the game.');
-  assert.equal(translate('en', 'Reach level 5 to play at the High Roller.'), 'Reach level 5 to play at the High Roller.');
+  assert.equal(translate('en', 'Reach level 5 to play at the Blue Lotus.'), 'Reach level 5 to play at the Blue Lotus.');
   assert.equal(translate('es', 'You left the game.'), 'Saliste de la partida.');
   assert.equal(translate('es', 'Not a real server message.'), 'Not a real server message.');
   assert.equal(translate('es', 'Bob is already in another game.', { name: 'ignored' }), 'Bob is already in another game.');

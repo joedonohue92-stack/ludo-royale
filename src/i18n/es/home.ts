@@ -11,8 +11,6 @@ const dict: Dict = {
   'Reach level {level} to unlock the {table}.': 'Llega al nivel {level} para desbloquear {table}.',
   'Welcome back, {name}': 'Hola de nuevo, {name}',
   'Roll with': 'Juega con',
-  'the house.': 'la casa.',
-  'Pick a table, set your stakes and take the pot.': 'Elige una mesa, fija tu apuesta y llévate el bote.',
   'Top level reached': 'Nivel máximo alcanzado',
   '{xp} XP to level {level}': '{xp} XP para el nivel {level}',
   'Daily bonus': 'Bono diario',
@@ -23,7 +21,6 @@ const dict: Dict = {
   'Daily gifts claimed': 'Regalos diarios reclamados',
   'Spin the wheel': 'Gira la rueda',
   'Spin the Mega Wheel · {count} left': 'Gira la Rueda Mega · quedan {count}',
-  'CHOOSE YOUR STAKES': 'ELIGE TU APUESTA',
   'Pick a table': 'Elige una mesa',
   '1st takes the pot · 2nd gets entry back': 'El 1.º se lleva el bote · el 2.º recupera la entrada',
   'Table tiers': 'Niveles de mesa',
@@ -142,6 +139,10 @@ const dict: Dict = {
 
   // Real advert copy, used when rewarded adverts are on.
   "All free gifts used. Watch 2 adverts for one more spin.": "Ya usaste todos los regalos gratis. Mira 2 anuncios para un giro más.",
+  'Let luck': 'Que la suerte',
+  'bloom.': 'florezca.',
+  'Pick a table and let the dice decide.': 'Elige una mesa y deja que los dados decidan.',
+  'CHOOSE YOUR ROOM': 'ELIGE TU SALA',
 };
 
 export default dict;

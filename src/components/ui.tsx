@@ -15,14 +15,22 @@ import { adsenseBannerActive, useAdsConfig } from '../lib/ads';
 
 /* --------------------------------- Brand --------------------------------- */
 
-export function BrandMark({ small = false }: { small?: boolean }) {
+export function BrandMark({ small = false, tagline = false }: { small?: boolean; tagline?: boolean }) {
   return (
     <div className={`brand ${small ? 'brand-small' : ''}`}>
-      <span className="brand-emblem" aria-hidden="true">
-        <Crown size={small ? 15 : 18} strokeWidth={2.3} />
-      </span>
-      <span className="brand-name">
-        Ludo <b>Royale</b>
+      <img
+        className="brand-emblem"
+        src="/logo-mark.svg"
+        alt=""
+        width={small ? 28 : 34}
+        height={small ? 28 : 34}
+        aria-hidden="true"
+      />
+      <span className="brand-text">
+        <span className="brand-name">
+          Ludo <b>Lotus</b>
+        </span>
+        {tagline ? <span className="brand-tagline">Let luck bloom.</span> : null}
       </span>
     </div>
   );
