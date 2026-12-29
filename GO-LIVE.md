@@ -380,7 +380,14 @@ Done:
 
 Open:
 
-- [ ] **Set `SUPPORT_EMAIL`** so the app and legal pages show a real contact address. **(you)**
+- [x] **Temporary support contact (29 Dec):** `SUPPORT_EMAIL` is set to a plus-address on a
+      personal Gmail, so the app and legal pages show a working contact link. **(you)**
+- [ ] **Set up a proper support email address.** Create a dedicated mailbox (for example a
+      new Gmail account such as `ludolotussupport@gmail.com`) or a `support@` address once
+      your own domain is live. Change `SUPPORT_EMAIL` in Render to the new address and
+      redeploy. Check that `/about`, `/faq`, `/privacy`, `/terms` and `/delete-account`
+      show the new address, and keep the old inbox open for a while so no replies are
+      lost. **(you)**
 - [ ] **Lawyer review** of the Terms and Privacy Policy for each launch market
       (play-chip rules, refunds, age limits, data retention). **(you)**
 - [ ] **Moderator rota** and any extra languages or terms in `shared/safety.ts`. **(you)**
