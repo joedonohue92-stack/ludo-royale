@@ -2610,16 +2610,22 @@ function adsenseHeadTags(): string {
   ].join('\n    ');
 }
 
-/** One labelled 320×50 unit inside a guide page, only when a slot ID is set. */
-function adsenseUnitMarkup(): string {
+/** One labelled 320×50 unit for a guide or information page, only when a slot ID is set. */
+function adsenseUnitMarkup(extraClass = '', indent = '        '): string {
   if (!ADSENSE_ACTIVE || !ADSENSE_BANNER_SLOT_ID) return '';
+  const className = extraClass ? `ad-box ${extraClass}` : 'ad-box';
   return [
-    '<aside class="ad-box" aria-label="Advertisement">',
+    `<aside class="${className}" aria-label="Advertisement">`,
     '  <span class="ad-label">Advertisement</span>',
     `  <ins class="adsbygoogle" style="display:inline-block;width:320px;height:50px" data-ad-client="${ADSENSE_CLIENT_ID}" data-ad-slot="${ADSENSE_BANNER_SLOT_ID}"></ins>`,
-    '</aside>',
-    '<script src="/content/content-ads.js" defer></script>'
-  ].join('\n        ');
+    '</aside>'
+  ].join(`\n${indent}`);
+}
+
+/** Loads the fill script once on a page that shows unit boxes. */
+function adsenseUnitsScript(): string {
+  if (!ADSENSE_ACTIVE || !ADSENSE_BANNER_SLOT_ID) return '';
+  return '<script src="/content/content-ads.js" defer></script>';
 }
 
 /** Contact line for content pages: the support email when set, else the in-game report button. */
@@ -2637,7 +2643,8 @@ function renderContentPage(req: express.Request, name: string): string | null {
   return fs
     .readFileSync(file, 'utf8')
     .replaceAll('{{ADSENSE_HEAD}}', withAds ? adsenseHeadTags() : '')
-    .replaceAll('{{AD_UNIT}}', withAds ? adsenseUnitMarkup() : '')
+    .replaceAll('{{AD_UNIT_TOP}}', withAds ? adsenseUnitMarkup('ad-box-top', '      ') : '')
+    .replaceAll('{{AD_UNIT}}', withAds ? [adsenseUnitMarkup(), adsenseUnitsScript()].filter(Boolean).join('\n        ') : '')
     .replaceAll('{{SUPPORT_CONTACT}}', supportContactMarkup())
     .replaceAll('{{SUPPORT_EMAIL}}', SUPPORT_EMAIL ? escapeHtml(SUPPORT_EMAIL) : 'support contact not set up yet')
     .replaceAll('{{PAGE_URL}}', escapeHtml(`${origin}${req.path}`))

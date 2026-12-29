@@ -1243,6 +1243,9 @@ test('guide pages carry AdSense and the game shell does not', async (t) => {
   const css = await fetch(`${withoutAds.url}/content/content.css`);
   assert.equal(css.status, 200);
   assert.match(css.headers.get('content-type') ?? '', /text\/css/);
+  const cssText = await css.text();
+  assert.ok(cssText.includes('.ad-box[hidden]'), 'empty ad boxes hide completely');
+  assert.ok(cssText.includes('.ad-box-top'), 'the top ad box has its own spacing');
 
   const missing = await fetch(`${withoutAds.url}/not-a-real-page-xyz`);
   assert.equal(missing.status, 404);
@@ -1294,6 +1297,31 @@ test('guide pages carry AdSense and the game shell does not', async (t) => {
   assert.ok(guideHtml.includes(`data-ad-client="${clientId}"`));
   assert.ok(guideHtml.includes(`data-ad-slot="${slotId}"`));
   assert.ok(guideHtml.includes('/content/content-ads.js'));
+
+  // Each ad page has two labelled 320x50 units: one at the top under the site
+  // header and one inside the article. The fill script loads once per page.
+  for (const route of [
+    '/guides/how-to-play',
+    '/guides/ludo-rules',
+    '/guides/ludo-strategy',
+    '/guides/ludo-history',
+    '/guides/provably-fair-dice',
+    '/about',
+    '/faq'
+  ]) {
+    const html = await (await fetch(`${withAds.url}${route}`)).text();
+    assert.equal(html.match(/<aside class="ad-box(?: ad-box-top)?" aria-label="Advertisement">/g)?.length, 2, `${route} has two ad boxes`);
+    assert.equal(html.match(/<aside class="ad-box ad-box-top" aria-label="Advertisement">/g)?.length, 1, `${route} has a top ad box`);
+    assert.equal(html.match(/class="adsbygoogle"/g)?.length, 2, `${route} has two ad units`);
+    assert.equal(html.match(new RegExp(`data-ad-slot="${slotId}"`, 'g'))?.length, 2, `${route} uses the slot twice`);
+    assert.equal(html.match(/\/content\/content-ads\.js/g)?.length, 1, `${route} loads the fill script once`);
+    assert.ok(!html.includes('{{'), `${route} has no leftover placeholder`);
+    const header = html.indexOf('</header>');
+    const topBox = html.indexOf('ad-box ad-box-top');
+    const article = html.indexOf('<article>');
+    const h1 = html.indexOf('<h1>');
+    assert.ok(header > 0 && header < topBox && topBox < article && article < h1, `${route} puts the top box under the header and before the article`);
+  }
 
   const aboutHtml = await (await fetch(`${withAds.url}/about`)).text();
   assert.ok(aboutHtml.includes('mailto:help@example.com'));

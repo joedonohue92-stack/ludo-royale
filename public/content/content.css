@@ -104,6 +104,8 @@ th { color: #ffe08f; font-weight: 700; }
   border-bottom: 1px solid rgba(255, 214, 130, 0.16);
 }
 .ad-label { color: #b094dc; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.ad-box[hidden] { display: none; }
+.ad-box-top { margin: 2px 0 22px; }
 
 .related {
   margin-top: 28px;

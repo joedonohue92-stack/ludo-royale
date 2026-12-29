@@ -219,8 +219,8 @@ Done:
       publisher line and the AdSense page code goes on the guide and information pages
       only (`/guides/how-to-play`, `/guides/ludo-rules`, `/guides/ludo-strategy`,
       `/guides/ludo-history`, `/guides/provably-fair-dice`, `/about`, `/faq`). With
-      `ADSENSE_BANNER_SLOT_ID` set, each of those pages shows one labelled 320×50 unit
-      inside the article. The game app loads no Google display or Auto ads: the tag loads
+      `ADSENSE_BANNER_SLOT_ID` set, each of those pages shows two labelled 320×50 units:
+      one at the top under the site header and one inside the article. The game app loads no Google display or Auto ads: the tag loads
       in the app only when `ADSENSE_REWARDED_ENABLED=1` (H5 Games Ads rewarded adverts),
       which stays off until Google approves H5 Games Ads. Then Free Chips and the extra
       spin use two real opt-in rewarded adverts: the player taps for each advert, because
@@ -241,7 +241,8 @@ Done:
       Google could serve ads on game screens and navigation screens. Fix: the game no
       longer loads the AdSense tag for display or Auto ads (the in-game banner is direct
       sponsor only); AdSense runs only on seven new guide and information pages with
-      original text (about 700–1,500 words each) and one labelled unit in the article;
+      original text (about 700–1,500 words each) and two labelled units (top of the page
+      and inside the article);
       the app's `index.html` has a crawlable intro and links to the guides; the lobby
       footer links to How to play, Guides, About, FAQ, Privacy and Terms; the legal pages
       link to the new pages; `/robots.txt`, `/sitemap.xml` and a real 404 page (status
@@ -270,8 +271,9 @@ Open:
   - [ ] Google AdSense: set `ADSENSE_CLIENT_ID` in Render, then in AdSense choose
         "Ads.txt snippet" and click Verify; the site already serves your publisher line
         at `/ads.txt`. After the policy fix is live, click "Request review". Optional:
-        create a 320×50 display unit and set `ADSENSE_BANNER_SLOT_ID` so guide pages show
-        one labelled unit (Auto ads also need no slot). Apply for H5 Games Ads (approval
+        create a 320×50 display unit and set `ADSENSE_BANNER_SLOT_ID` so the guide pages show
+        two labelled 320×50 units, one at the top and one inside the article (Auto ads
+        also need no slot). Apply for H5 Games Ads (approval
         is not guaranteed) and set `ADSENSE_REWARDED_ENABLED=1` only after approval. Set
         up a Google-certified consent message (CMP) for EEA/UK/Switzerland visitors with
         the final game name, logo and privacy policy URL (see section 5), pass the policy
