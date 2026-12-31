@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { lookup as lookupDns } from 'node:dns/promises';
 import net from 'node:net';
 
 /**
@@ -43,6 +44,66 @@ export interface SendResult {
 
 const B64URL = /^[A-Za-z0-9_-]+$/;
 const RECORD_SIZE = 4096;
+
+/** Address ranges that a production push endpoint must never resolve to. */
+const privateAddresses = new net.BlockList();
+for (const [network, prefix] of [
+  ['0.0.0.0', 8],
+  ['10.0.0.0', 8],
+  ['100.64.0.0', 10],
+  ['127.0.0.0', 8],
+  ['169.254.0.0', 16],
+  ['172.16.0.0', 12],
+  ['192.0.0.0', 24],
+  ['192.0.2.0', 24],
+  ['192.168.0.0', 16],
+  ['198.18.0.0', 15],
+  ['198.51.100.0', 24],
+  ['203.0.113.0', 24],
+  ['224.0.0.0', 4],
+  ['240.0.0.0', 4]
+] as const) {
+  privateAddresses.addSubnet(network, prefix, 'ipv4');
+}
+for (const [network, prefix] of [
+  ['::', 128],
+  ['::1', 128],
+  ['fc00::', 7],
+  ['fe80::', 10],
+  ['ff00::', 8],
+  ['2001:db8::', 32]
+] as const) {
+  privateAddresses.addSubnet(network, prefix, 'ipv6');
+}
+
+function isPublicAddress(address: string): boolean {
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(address);
+  if (mapped) return !privateAddresses.check(mapped[1]!, 'ipv4');
+  const family = net.isIP(address);
+  if (family === 4) return !privateAddresses.check(address, 'ipv4');
+  if (family === 6) return !privateAddresses.check(address, 'ipv6');
+  return false;
+}
+
+/** A saved HTTPS push endpoint must resolve only to public addresses before we POST to it. */
+async function resolvesToPublicPushHost(endpoint: string): Promise<boolean> {
+  let parsed: URL;
+  try {
+    parsed = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  // parsePushSubscription already requires HTTPS for saved endpoints. Plain HTTP
+  // is used only by local tests that post to a loopback capture server.
+  if (parsed.protocol !== 'https:') return true;
+  const host = parsed.hostname.replace(/^\[|\]$/g, '').replace(/\.+$/, '');
+  try {
+    const rows = await lookupDns(host, { all: true, verbatim: true });
+    return rows.length > 0 && rows.every((row) => isPublicAddress(row.address));
+  } catch {
+    return false;
+  }
+}
 
 export function toBase64Url(value: Buffer): string {
   return value.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -222,6 +283,10 @@ export async function sendWebPush(
     authorization = vapidAuthorizationHeader(target.endpoint, vapid);
   } catch (error) {
     console.error('Could not build a push message.', error);
+    return { ok: false, status: 0, expired: false };
+  }
+  if (!options.fetchImpl && !(await resolvesToPublicPushHost(target.endpoint))) {
+    console.error('Push endpoint host is not public.');
     return { ok: false, status: 0, expired: false };
   }
   const doFetch = options.fetchImpl ?? fetch;

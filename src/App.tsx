@@ -952,11 +952,25 @@ export function App() {
     setScreen('home');
   };
 
-  const handleRoll = useCallback(() => {
-    socket?.emit('game:roll', {}, (res: Ack) => {
-      if (res && !res.ok) showToast(t(res.error ?? 'Could not roll.'), 'error');
-    });
-  }, [socket, showToast]);
+  const handleRoll = useCallback(
+    () =>
+      new Promise<boolean>((resolve) => {
+        if (!socket) {
+          showToast(t('Still connecting. Try again in a moment.'), 'info');
+          resolve(false);
+          return;
+        }
+        socket.emit('game:roll', {}, (res: Ack) => {
+          if (res && !res.ok) {
+            showToast(t(res.error ?? 'Could not roll.'), 'error');
+            resolve(false);
+            return;
+          }
+          resolve(Boolean(res?.ok));
+        });
+      }),
+    [socket, showToast]
+  );
 
   const handleMove = useCallback(
     (tokenIndex: number) => {
@@ -1245,6 +1259,10 @@ export function App() {
 
   const handlePlayAgain = useCallback(
     (tierId: string) => {
+      if (!socket) {
+        showToast(t('Still connecting. Try again in a moment.'), 'info');
+        return;
+      }
       if (game?.local) {
         // Pass and play again with the same seats.
         const config = localConfigRef.current;

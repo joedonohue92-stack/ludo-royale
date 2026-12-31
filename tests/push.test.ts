@@ -187,6 +187,11 @@ test('sendWebPush encrypts the payload (RFC 8291) and posts it to the push endpo
     }
   });
   assert.deepEqual(failed, { ok: false, status: 0, expired: false });
+
+  // A saved HTTPS endpoint that resolves to a local address is never contacted.
+  const privateHost = fakeBrowser('https://localhost/push/abc');
+  const blocked = await sendWebPush(privateHost.target, payload, vapid);
+  assert.deepEqual(blocked, { ok: false, status: 0, expired: false });
 });
 
 test('push text is translated into every app language and keeps the player name', () => {

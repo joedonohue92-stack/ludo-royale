@@ -23,14 +23,23 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      for (const client of windows) {
-        if (client.url.startsWith(self.location.origin)) {
-          try {
-            await client.focus();
-          } catch (error) {
-            // Focusing can fail on some browsers; opening a window below still works.
-          }
+      const exact = windows.find((client) => client.url === target);
+      if (exact) {
+        try {
+          await exact.focus();
           return;
+        } catch (error) {
+          // Try the other windows below, then open a new one.
+        }
+      }
+      for (const client of windows) {
+        if (new URL(client.url).origin !== self.location.origin) continue;
+        try {
+          const navigated = await client.navigate(target);
+          await (navigated || client).focus();
+          return;
+        } catch (error) {
+          // This window cannot navigate; try the next one.
         }
       }
       await self.clients.openWindow(target);

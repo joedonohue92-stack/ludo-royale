@@ -14,29 +14,48 @@
     units.forEach(function (unit) {
       var box = unit.closest ? unit.closest('.ad-box') : null;
       var settled = false;
+      var observer = null;
+      var timer = 0;
+      var cleanup = function () {
+        if (timer) {
+          window.clearTimeout(timer);
+          timer = 0;
+        }
+        if (observer) {
+          observer.disconnect();
+          observer = null;
+        }
+      };
       var hide = function () {
         if (settled) return;
         settled = true;
+        cleanup();
         if (box) box.hidden = true;
+      };
+      var show = function () {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (box) box.hidden = false;
       };
       var read = function () {
         var status = unit.getAttribute('data-ad-status');
-        if (status === 'filled') {
-          settled = true;
-        } else if (status === 'unfilled') {
-          hide();
-        }
+        if (status === 'filled') show();
+        else if (status === 'unfilled') hide();
       };
       try {
         if (window.MutationObserver) {
-          var observer = new MutationObserver(read);
+          observer = new MutationObserver(read);
           observer.observe(unit, { attributes: true, attributeFilter: ['data-ad-status'] });
         }
         queue.push({});
         read();
-        window.setTimeout(function () {
-          if (unit.getAttribute('data-ad-status') !== 'filled') hide();
-        }, 8000);
+        if (!settled) {
+          timer = window.setTimeout(function () {
+            timer = 0;
+            if (unit.getAttribute('data-ad-status') !== 'filled') hide();
+          }, 8000);
+        }
       } catch (error) {
         hide();
       }

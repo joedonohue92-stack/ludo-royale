@@ -46,6 +46,7 @@ import {
 import type { Profile, StoreItem } from '../../shared/types';
 import { validateDisplayName } from '../../shared/safety';
 import { api, clearSavedToken } from '../lib/api';
+import { writeClipboard } from '../lib/clipboard';
 import { PAYMENTS_ENABLED } from '../lib/features';
 import { disablePush, enablePush, getPushState, sendTestPush, syncPush, type PushUiState } from '../lib/push';
 import { localeFor, useI18n } from '../i18n';
@@ -265,12 +266,8 @@ export function ProfileScreen({
   };
 
   const copyRecoveryCode = async () => {
-    try {
-      await navigator.clipboard.writeText(recoveryCode);
-      onToast(t('Recovery code copied.'), 'success');
-    } catch {
-      onToast(t('Select the code and copy it by hand.'), 'info');
-    }
+    if (await writeClipboard(recoveryCode)) onToast(t('Recovery code copied.'), 'success');
+    else onToast(t('Select the code and copy it by hand.'), 'info');
   };
 
   const openRestore = () => {
@@ -307,7 +304,7 @@ export function ProfileScreen({
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `ludo-royale-data-${profile.id}.json`;
+      link.download = `ludo-lotus-data-${profile.id}.json`;
       document.body.appendChild(link);
       link.click();
       link.remove();

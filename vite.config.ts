@@ -36,24 +36,11 @@ export default defineConfig({
         // Non-English languages are separate chunks that load on demand. Keep every
         // chunk in the offline precache; the 2 MiB Workbox default can drop a chunk.
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        // /ads.txt must reach the server, not the cached game page, so AdSense
-        // checks and browsers see the publisher line (28 Dec fix). Guide and
-        // information pages are server-rendered, so the service worker must not
-        // answer them with the cached game page either.
-        navigateFallbackDenylist: [
-          /^\/api/,
-          /^\/socket\.io/,
-          /^\/admin/,
-          /^\/privacy/,
-          /^\/terms/,
-          /^\/delete-account/,
-          /^\/ads\.txt/,
-          /^\/guides/,
-          /^\/about\/?$/,
-          /^\/faq\/?$/,
-          /^\/sitemap\.xml$/,
-          /^\/robots\.txt$/
-        ],
+        // Only the game shell at / (including ?room=CODE links) may fall back
+        // to the cached index.html. Guide, legal, admin and server-only URLs
+        // always reach the server, even when they carry a query string such as
+        // ?utm_source=...; so do unknown paths, which get the real 404 page.
+        navigateFallbackAllowlist: [/^\/(?:\?.*)?$/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true

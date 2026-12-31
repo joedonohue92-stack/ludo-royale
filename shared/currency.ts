@@ -143,11 +143,6 @@ export function formatLocalPrice(priceUsd: number, code: unknown): string {
   return formatMoney(localPrice(priceUsd, currency.code), currency.code);
 }
 
-export function currencyLabel(code: unknown): string {
-  const currency = getCurrency(code);
-  return `${currency.code} · ${currency.name}`;
-}
-
 /** Saved shop currency on this device, or the currency the browser suggests. */
 export function savedCurrency(): string {
   try {

@@ -55,6 +55,10 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
   const [spinAdBusy, setSpinAdBusy] = useState(false);
   const [spinAdWon, setSpinAdWon] = useState<AdMode | null>(null);
   const [spinNextAd, setSpinNextAd] = useState<{ sessionId: string; watched: number } | null>(null);
+  const adFlowActive = Boolean(spinAd || spinAdBusy || spinNextAd || spinAdWon);
+  const closeDaily = () => {
+    if (!adFlowActive) onClose();
+  };
   const rainTimer = useRef<number | null>(null);
   const megaPrice = formatLocalPrice(MEGA_SPIN_PACK.priceUsd, savedCurrency());
 
@@ -295,7 +299,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             document.body
           )
         : null}
-      <Modal onClose={onClose} className="daily-modal" ariaLabel={t('Daily bonus')}>
+      <Modal onClose={closeDaily} dismissable={!adFlowActive} className="daily-modal" ariaLabel={t('Daily bonus')}>
         <LanguagePicker compact />
         <div className="daily-head">
           <div>
@@ -306,7 +310,8 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
           <button
             type="button"
             className="icon-btn daily-close"
-            onClick={onClose}
+            onClick={closeDaily}
+            disabled={adFlowActive}
             aria-label={t('Close daily bonus')}
           >
             <X size={18} />
@@ -533,7 +538,7 @@ export function DailyRewards({ profile, onProfileChange, onClose, onOpenWheel }:
             <ChipIcon size={13} />{' '}
             {t('Balance {chips} chips', { chips: formatChips(profile.chips) })}
           </span>
-          <button type="button" className="btn btn-secondary btn-block" onClick={onClose}>
+          <button type="button" className="btn btn-secondary btn-block" onClick={closeDaily} disabled={adFlowActive}>
             {t('Back to the lobby')}
           </button>
           <p className="daily-reset-note">{t('Daily gifts reset at 00:00 UTC. Play chips only.')}</p>

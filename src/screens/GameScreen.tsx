@@ -64,7 +64,7 @@ interface GameScreenProps {
   lobbyAd?: LobbyAdConfig | null;
   soundOn: boolean;
   onToggleSound: () => void;
-  onRoll: () => void;
+  onRoll: () => Promise<boolean>;
   onMove: (tokenIndex: number) => void;
   onSendChat: (text: string, kind: 'text' | 'phrase') => Promise<{ ok: boolean; error?: string }>;
   onSendEmoji: (emojiId: string, targetId: string) => Promise<{ ok: boolean; error?: string }>;
@@ -286,12 +286,24 @@ export function GameScreen({
     armRattleTimer(DICE_RATTLE_MS);
   };
 
+  const cancelPendingRattle = () => {
+    pendingRollRef.current = null;
+    rattleWaitForRollRef.current = false;
+    rattleActiveRef.current = false;
+    clearRattleTimer();
+    setDiceRolling(false);
+  };
+
   const handleRollClick = () => {
     if (inputLocked || passNeeded) return;
     pendingRollRef.current = null;
     rattleWaitForRollRef.current = true;
     startRattle(true);
-    onRoll();
+    void onRoll()
+      .then((ok) => {
+        if (!ok) cancelPendingRattle();
+      })
+      .catch(cancelPendingRattle);
   };
 
   useEffect(

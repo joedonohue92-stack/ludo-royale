@@ -1,6 +1,6 @@
 # Go-live checklist
 
-Last updated: 2026-12-29. Code on `main`.
+Last updated: 2026-12-31. Code on `main`.
 
 This file is the one list of everything asked about getting Ludo Lotus live, and what is
 still open. It lives in the repo so it stays with the project. Tick an item with `[x]` only
@@ -27,6 +27,8 @@ Done:
       stdout. Graceful stop saves live games and rooms; restore brings them back.
 - [x] Decision: keep SQLite for launch. Data loss now comes only from the free plan's
       temporary disk, not from the database choice.
+- [x] **Reminder workflow retries (31 Dec):** six attempts with waits of 15, 30, 60,
+      90 and 120 seconds, so a sleeping Render service can wake after a 502. **(me)**
 
 Open:
 
@@ -65,7 +67,8 @@ Open:
         **(you)**
 - [ ] **Backups:** run `npm run backup` on a timer, copy backup files off the server, set
       `BACKUP_KEEP`. **(you)**
-- [ ] **Test a restore once** before launch: `npm run restore -- data/backups/<file>`. **(you + me)**
+- [ ] **Test a restore once** before launch: `npm run restore -- "$DATA_DIR/backups/<file>"`
+      (default `data/backups/<file>`). **(you + me)**
 - [ ] **Uptime alerts, log shipping and error tracking.** **(you)**
 - [ ] **Set your own push keys:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`,
       so saved push subscriptions survive a host move. **(you)**
@@ -271,8 +274,7 @@ Open:
         env vars. Rewarded cards stay as bonus breaks unless AdSense rewarded is also on. **(you)**
   - [ ] Google AdSense: set `ADSENSE_CLIENT_ID` in Render, then in AdSense choose
         "Ads.txt snippet" and click Verify; the site already serves your publisher line
-        at `/ads.txt`. After the policy fix is live, click "Request review". Optional:
-        create a 320×50 display unit and set `ADSENSE_BANNER_SLOT_ID` so the guide pages show
+        at `/ads.txt`. Optional: create a 320×50 display unit and set `ADSENSE_BANNER_SLOT_ID` so the guide pages show
         two labelled 320×50 units, one at the top and one inside the article (Auto ads
         also need no slot). Apply for H5 Games Ads (approval
         is not guaranteed) and set `ADSENSE_REWARDED_ENABLED=1` only after approval. Set
@@ -280,13 +282,10 @@ Open:
         the final game name, logo and privacy policy URL (see section 5), pass the policy
         check for a play-chip Ludo app in each target market, and check `/api/config`
         shows the `ads` values. **(you)**
-- [ ] **Request the AdSense review after the fix is deployed:** open the policy issue for
-      the site, tick **I confirm that I have fixed the issues**, and click **Request
-      review**. Do this only after the new build is live, `/guides/how-to-play` carries
-      the AdSense script, and `/` does not. Keep `ADSENSE_REWARDED_ENABLED` unset until
-      H5 Games Ads is approved. Set `SUPPORT_EMAIL` so the guide pages and legal pages
-      show a real contact address (the pages fall back to the in-game Report button
-      without it). **(you)**
+- [x] **AdSense review requested (31 Dec 2026):** the policy issue was confirmed fixed
+      and **Request review** was clicked after the new build went live. Keep
+      `ADSENSE_REWARDED_ENABLED` unset until H5 Games Ads is approved. `SUPPORT_EMAIL`
+      is set to the temporary plus-address (section 6). **(you — done 31 Dec)**
 - [ ] **Set up Google vignette ads (after the site is approved):** vignette ads are the
       full-screen ads inside Auto ads. They cannot be turned on until your site has
       **Ready** status on the AdSense **Sites** page and appears under **Ads → By site**.
@@ -383,7 +382,8 @@ Done:
 
 - [x] Public Privacy Policy and Terms templates at `/privacy` and `/terms`. They cover
       accounts, adverts and the no-timer rule.
-- [x] 18+ age gate and legal modals. The support contact line appears when
+- [x] Legal modals (Privacy Policy and Terms). There is no 18+ age gate in the code yet;
+      see the age decision in section 8. The support contact line appears when
       `SUPPORT_EMAIL` is set.
 - [x] Moderation: report queue, named moderator accounts with their own logins,
       suspend and unsuspend, console at `/admin`.
@@ -428,7 +428,9 @@ Open:
 - [ ] Adverts: direct sponsor banner, Google AdSense (banner + rewarded), both, or none
       (hidden banner and house bonus breaks).
 - [ ] Google / Microsoft sign-in: keep off, or turn on (needs keys; iOS then needs Apple sign-in).
-- [ ] Age gate: keep 18+, or change for a younger audience.
+- [ ] Age gate: keep 18+, or change for a younger audience. The Privacy Policy
+      currently says general audience (under 13), and no age gate is in the code; align
+      both once decided.
 - [ ] Render plan, custom domain, Resend account, support email address.
 - [ ] Google Play and Apple Developer accounts, Mac with Xcode.
 

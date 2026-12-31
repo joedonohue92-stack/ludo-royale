@@ -30,6 +30,7 @@ npm run typecheck
 | --- | --- | --- |
 | `PORT` | `3000` | HTTP + Socket.IO port |
 | `DATA_DIR` | `./data` | SQLite directory (mount a volume in production) |
+| `DB_FILE` | `ludo.sqlite` | SQLite file name inside `DATA_DIR`; backup and restore use it too |
 | `NODE_ENV` | – | `production` turns test checkout off; it cannot be enabled in production |
 | `TEST_PURCHASES_ENABLED` | on unless production | Test chip-purchase endpoint (`0` disables it; production ignores it) |
 | `TEST_PURCHASE_DAILY_LIMIT` | `10` | Max test purchases per profile per 24 h |
@@ -55,7 +56,7 @@ npm run typecheck
 | `EMAIL_FOOTER_LINE` | – | Company name and address line in the email footer; empty skips the line |
 | `EMAIL_API_URL` | Resend API URL | Override for the email send endpoint (tests use a local capture server) |
 | `ADMIN_TOKEN` | – | Password for the `/admin` moderation console and for managing moderator accounts; admin routes stay off while it is empty and no moderators exist |
-| `SUPPORT_EMAIL` | – | Public support address shown in the app and on the legal pages |
+| `SUPPORT_EMAIL` | – | Public support address shown in the app, on the legal pages, About and FAQ |
 | `LOBBY_AD_IMAGE` | – | Lobby and in-game 320×50 direct-sponsor image path under `/ads/` (for example `/ads/lobby.jpg`; use 640×100 px or larger at 6.4:1) |
 | `LOBBY_AD_URL` | – | `https://` landing page for the sponsor banner; both the image and URL must be set to turn it on |
 | `LOBBY_AD_ALT` | `Sponsored offer` | Alt text for the sponsor advert image |
@@ -63,14 +64,14 @@ npm run typecheck
 | `ADSENSE_BANNER_SLOT_ID` | – | Numeric slot ID of a 320×50 AdSense display ad unit shown at the top and inside each guide/info page (only when `ADSENSE_CLIENT_ID` is set) |
 | `ADSENSE_REWARDED_ENABLED` | – | Set `1` only after Google H5 Games Ads approval; makes Free Chips and extra-spin cards use two full real rewarded adverts instead of house bonus breaks. Keep it off for AdSense review |
 | `ADSENSE_TEST_MODE` | – | Set `1` for local checks to show Google's mock rewarded ads; ignored in production |
-| `BACKUP_DIR` | `data/backups` | Where backup files are written |
+| `BACKUP_DIR` | `$DATA_DIR/backups` | Where backup files are written (`data/backups` when `DATA_DIR` is unset) |
 | `BACKUP_KEEP` | `14` | Number of recent backups to keep |
 | `PUSH_ENABLED` | on | Set `0` to turn Web Push notifications off |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | generated once | Web Push signing keys (base64url P-256). Leave empty and the server makes a pair on first start and keeps it in the `meta` table. Changing them cancels all saved subscriptions |
 | `VAPID_SUBJECT` | `mailto:` + `SUPPORT_EMAIL` | Contact address sent in Web Push tokens |
 | `CRON_SECRET` | – | Optional shared secret for `POST /api/cron/daily-reminder`; the GitHub reminder workflow sends it as `x-cron-secret` when the `CRON_SECRET` Actions secret is set |
 | `TURN_PUSH_DELAY_MS` | `4000` | Wait before a turn reminder goes to an offline player on their phone |
-| `BOT_PACE`, `TURN_WAIT_MS`, `NO_MOVES_WAIT_MS`, `TURN_PASS_MS`, `TURN_PUSH_DELAY_MS` | normal | Test overrides for timing |
+| `AD_MIN_MS`, `AD_MAX_MS`, `SPIN_AD_MIN_MS`, `SPIN_AD_MAX_MS`, `BOT_PACE`, `TURN_WAIT_MS`, `NO_MOVES_WAIT_MS`, `TURN_PASS_MS`, `TURN_PUSH_DELAY_MS` | normal | Test overrides for bonus-break and game timing |
 
 `.env.example` lists every variable. The server reads them from the process environment. To load a local `.env` file, run `node --env-file=.env --import tsx server/index.ts`; with Docker, use `--env-file .env`.
 
@@ -90,7 +91,7 @@ The app sends Web Push notifications through its own sender (`server/push.ts`, R
 
 The daily bonus reminder goes out at or after 20:00 in the player's own time zone, at most once per local day. It is skipped when the player never claimed the bonus before, already claimed today's bonus, or is suspended. A missing or unknown time zone uses UTC. The reminder never goes out twice for the same local day, even if the sweep runs again in the evening.
 
-`POST /api/cron/daily-reminder` runs the reminder sweep. Render's free plan has no cron jobs and sleeps after 15 minutes without traffic, so the GitHub Actions workflow `.github/workflows/daily-reminder.yml` calls the endpoint every hour at :17 UTC and can also be started by hand from the Actions tab. GitHub can delay a scheduled run by a few minutes under load; the server still sends the reminder later the same evening. Hourly calls keep the free Render service awake, so its SQLite data and push subscriptions survive between calls (about 744 of Render's 750 free instance hours in a 31-day month). A deploy still resets the data. GitHub turns off scheduled workflows after 60 days with no repository activity; it sends an email and the workflow can be re-enabled in the Actions tab. To lock the endpoint, set `CRON_SECRET` in Render and add the same value as an Actions secret named `CRON_SECRET`; set a repository variable `APP_URL` to change the target address.
+`POST /api/cron/daily-reminder` runs the reminder sweep. Render's free plan has no cron jobs and sleeps after 15 minutes without traffic, so the GitHub Actions workflow `.github/workflows/daily-reminder.yml` calls the endpoint every hour at :17 UTC and can also be started by hand from the Actions tab. GitHub can delay a scheduled run by a few minutes under load; the server still sends the reminder later the same evening. The workflow retries a failed call up to six times, with waits of 15, 30, 60, 90 and 120 seconds, so a sleeping Render service can return 502 and wake before the run fails. Hourly calls keep the free Render service awake, so its SQLite data and push subscriptions survive between calls (about 744 of Render's 750 free instance hours in a 31-day month). A deploy still resets the data. GitHub turns off scheduled workflows after 60 days with no repository activity; it sends an email and the workflow can be re-enabled in the Actions tab. To lock the endpoint, set `CRON_SECRET` in Render and add the same value as an Actions secret named `CRON_SECRET`; set a repository variable `APP_URL` to change the target address.
 
 ## Reconnect policy
 
@@ -143,15 +144,15 @@ Moderation reports are stored in SQLite with status, handler and timestamp. Repo
 
 ## Legal pages and support email
 
-Public pages are served at `/privacy`, `/terms` and `/delete-account`. `/privacy` and `/terms` are linked from the legal modals in Profile. `/delete-account` is the public account deletion page for Google Play and for players without the app: the player enters the email address and password of an account, confirms, and the server erases the account with the same cleanup as in-app deletion (`POST /api/account/delete`, rate-limited). Guest accounts and Google/Microsoft accounts delete in the app (**Profile → Delete account**); the page explains this and shows the support contact for requests made without the app. Files live in `public/legal/` (`delete-account.html` and `delete-account.js`). Set `SUPPORT_EMAIL` to show a real contact address in the app and on the pages. The pages are clear starting templates; have a lawyer review them for your launch markets before you publish.
+Public pages are served at `/privacy`, `/terms` and `/delete-account`. `/privacy` and `/terms` are linked from the legal modals in Profile. `/delete-account` is the public account deletion page for Google Play and for players without the app: the player enters the email address and password of an account, confirms, and the server erases the account with the same cleanup as in-app deletion (`POST /api/account/delete`, rate-limited). Guest accounts and Google/Microsoft accounts delete in the app (**Profile → Delete account**); the page explains this and shows the support contact for requests made without the app. Files live in `public/legal/` (`delete-account.html` and `delete-account.js`). Raw `/legal/*.html` templates return 404; the server renders the public routes with placeholders filled. Set `SUPPORT_EMAIL` to show a real contact address in the app and on the pages. The pages are clear starting templates; have a lawyer review them for your launch markets before you publish.
 
-Guide and information pages are served at `/guides`, `/guides/how-to-play`, `/guides/ludo-rules`, `/guides/ludo-strategy`, `/guides/ludo-history`, `/guides/ludo-board`, `/guides/ludo-terms`, `/guides/ludo-odds`, `/guides/provably-fair-dice`, `/about` and `/faq`. Their HTML, shared CSS and the AdSense unit push script live in `public/content/` (`content.css`, `content-ads.js`). The server fills `{{ADSENSE_HEAD}}`, `{{AD_UNIT_TOP}}`, `{{AD_UNIT}}`, `{{SUPPORT_CONTACT}}`, `{{PAGE_URL}}` and `{{APP_ORIGIN}}` when it serves a page, and blocks raw `/content/*.html` requests. Only the eight guides, About and FAQ carry AdSense; the `/guides` hub and the 404 page are navigation pages with no ad code. The app's `index.html` holds a short crawlable intro inside `#root` that React replaces when the game starts. `/robots.txt` and `/sitemap.xml` are served by the server, and unknown paths return a real 404 page with status 404. The lobby footer links to How to play, Guides, About, FAQ, Privacy and Terms; the legal pages link to the new pages too.
+Guide and information pages are served at `/guides`, `/guides/how-to-play`, `/guides/ludo-rules`, `/guides/ludo-strategy`, `/guides/ludo-history`, `/guides/ludo-board`, `/guides/ludo-terms`, `/guides/ludo-odds`, `/guides/provably-fair-dice`, `/about` and `/faq`. Their HTML, shared CSS and the AdSense unit push script live in `public/content/` (`content.css`, `content-ads.js`). The server fills `{{ADSENSE_HEAD}}`, `{{AD_UNIT_TOP}}`, `{{AD_UNIT}}`, `{{SUPPORT_CONTACT}}`, `{{PAGE_URL}}` and `{{APP_ORIGIN}}` when it serves a page, and blocks raw `/content/*.html` and `/legal/*.html` requests. Only the eight guides, About and FAQ carry AdSense; the `/guides` hub and the 404 page are navigation pages with no ad code. The app's `index.html` holds a short crawlable intro inside `#root` that React replaces when the game starts. `/robots.txt` and `/sitemap.xml` are served by the server, and unknown paths return a real 404 page with status 404. The lobby footer links to How to play, Guides, About, FAQ, Privacy and Terms; the legal pages link to the new pages too.
 
 ## Adverts
 
 The lobby and the game table each have one 320×50 mobile banner slot. A direct sponsor fills it; without a sponsor the slot stays hidden, so house promotions are never labelled as adverts. Google AdSense never fills the in-game banner. Google display and Auto ads run only on the server-rendered guide and information pages. This layout follows Google's AdSense policy "Google-served ads on screens without publisher content": the game app loads no AdSense tag for display ads, and the guide pages that carry AdSense have long original articles and two labelled 320×50 ad boxes (one at the top, one inside the article).
 
-Free Chips pays 100 chips for two-claim cards, up to three claims each UTC day. The first claim of the day is free. The second and third claims each need one ad credit from a finished paid game.
+Free Chips pays 100 chips for each claim, up to three claims each UTC day. Each claim uses two cards (two bonus breaks or two rewarded adverts). The first claim of the day is free. The second and third claims each need one ad credit from a finished chip-table game.
 
 The Free Chips and extra-spin reward cards have two modes:
 
@@ -182,11 +183,11 @@ How the switch works: with no valid AdSense or sponsor settings, the banners sta
 ## Backups, logs and restarts
 
 ```bash
-npm run backup                      # consistent SQLite copy + integrity check in data/backups
-npm run restore -- data/backups/ludo-YYYYMMDDTHHMMSSZ.sqlite   # stop the server first
+npm run backup                      # copy in data/backups, or $DATA_DIR/backups when DATA_DIR is set
+npm run restore -- "<backup-file>"  # stop the server first; copies the database first
 ```
 
-- `npm run backup` runs `VACUUM INTO`, checks `PRAGMA integrity_check`, and keeps the newest `BACKUP_KEEP` files. Run it on a timer (cron or your host's scheduler) and copy backups off the server. Test a restore before launch.
+- `npm run backup` runs `VACUUM INTO`, checks `PRAGMA integrity_check`, and keeps the newest `BACKUP_KEEP` files in `$DATA_DIR/backups` (default `data/backups`). Run it on a timer (cron or your host's scheduler) and copy backups off the server. Test a restore before launch; restore checkpoints WAL data into the safety copy first and stops if the database is busy.
 - Prefer a graceful stop (`SIGTERM`/`SIGINT`) so live games and rooms are persisted; restore skips nothing and the server resumes saved snapshots.
 - Server events are one JSON object per line on stdout (`logEvent`). Ship stdout to your host's log viewer. Malformed requests, rate limits, origin rejects, admin actions, account recoveries and client errors (`POST /api/client-error`) are logged there.
 - `GET /api/health` and `GET /api/ready` are ready for uptime checks and the Docker health check.

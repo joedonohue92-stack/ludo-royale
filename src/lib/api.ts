@@ -1,7 +1,6 @@
 import { t } from '../i18n';
 
 export const TOKEN_STORAGE_KEY = 'ludo_royale_token';
-const TOKEN_KEY = TOKEN_STORAGE_KEY;
 
 export class ApiError extends Error {
   code?: string;
@@ -29,7 +28,7 @@ export function newRequestId(): string {
 
 export function savedToken(): string {
   try {
-    return localStorage.getItem(TOKEN_KEY) ?? '';
+    return localStorage.getItem(TOKEN_STORAGE_KEY) ?? '';
   } catch {
     return '';
   }
@@ -37,7 +36,7 @@ export function savedToken(): string {
 
 export function saveToken(token: string): void {
   try {
-    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(TOKEN_STORAGE_KEY, token);
   } catch {
     // Storage can be blocked in private mode. The session still works for this tab.
   }
@@ -45,7 +44,7 @@ export function saveToken(token: string): void {
 
 export function clearSavedToken(): void {
   try {
-    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_STORAGE_KEY);
   } catch {
     // Storage can be blocked in private mode.
   }

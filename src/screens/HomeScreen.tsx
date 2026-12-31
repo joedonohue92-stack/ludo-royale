@@ -249,7 +249,7 @@ export function HomeScreen({
             <span className="section-note">{t('1st takes the prize · 2nd gets entry back')}</span>
           </div>
 
-          <div className="tier-scroll" role="list" aria-label={t('Table tiers')}>
+          <div className="tier-scroll" role="group" aria-label={t('Table tiers')}>
             {TABLES.map((tier) => {
               const locked = profile.level < tier.minLevel;
               const active = tier.id === selected.id;
@@ -261,7 +261,6 @@ export function HomeScreen({
                 <button
                   key={tier.id}
                   type="button"
-                  role="listitem"
                   className={`tier-card ${active ? 'tier-selected' : ''} ${locked ? 'tier-locked' : ''}`}
                   style={style}
                   onClick={() => pickTier(tier)}

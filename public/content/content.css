@@ -78,16 +78,20 @@ code {
 .toc ol { margin: 6px 0 0; }
 
 .guide-list { display: grid; gap: 12px; margin: 18px 0 24px; padding: 0; list-style: none; }
-.guide-list li {
+.guide-list > a {
+  display: block;
   margin: 0;
   padding: 14px 16px;
   border: 1px solid rgba(255, 214, 130, 0.22);
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.04);
+  font-weight: 700;
+  font-size: 1.02rem;
+  text-decoration: none;
 }
-.guide-list a { font-weight: 700; font-size: 1.02rem; text-decoration: none; }
-.guide-list a:hover { text-decoration: underline; }
-.guide-list p { margin: 4px 0 0; font-size: 0.9rem; }
+.guide-list > a:hover { text-decoration: underline; }
+.guide-list > a strong { display: block; }
+.guide-list > a span { display: block; margin-top: 4px; font-size: 0.9rem; font-weight: 400; }
 
 table { width: 100%; margin: 12px 0 18px; border-collapse: collapse; font-size: 0.92rem; }
 th, td { padding: 8px 10px; border-bottom: 1px solid rgba(255, 214, 130, 0.18); text-align: left; vertical-align: top; color: #dccbf7; }

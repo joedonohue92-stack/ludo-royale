@@ -338,17 +338,6 @@ export interface AdStartResponse {
   credits: number;
 }
 
-export interface AdStatusView {
-  reward: number;
-  /** Chip claims still possible today: the free first claim plus one per ad credit ready. */
-  remainingToday: number;
-  limit: number;
-  /** Chip claims already used today. */
-  claimedToday: number;
-  /** Ad credits ready to use now. */
-  credits: number;
-}
-
 export interface GameEndPayload {
   state: GameState;
   standings: Standing[];

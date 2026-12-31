@@ -2,7 +2,6 @@ import { AD_DAILY_LIMIT, DAILY_LOGIN_REWARDS, DAILY_WHEEL_SEGMENTS } from './cat
 import type { DailyReward, DailyStatus } from './types';
 
 export const DAILY_CYCLE_DAYS = 14;
-export const DAY_MS = 24 * 60 * 60 * 1000;
 /** Local hour (0–23) from which the daily bonus reminder may go out. */
 export const DAILY_REMINDER_HOUR = 20;
 

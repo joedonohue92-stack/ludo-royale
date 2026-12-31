@@ -1243,6 +1243,18 @@ test('guide pages carry AdSense and the game shell does not', async (t) => {
 
   const rawTemplate = await fetch(`${withoutAds.url}/content/how-to-play.html`);
   assert.equal(rawTemplate.status, 404);
+  for (const rawLegal of ['/legal/privacy.html', '/legal/terms.html', '/legal/delete-account.html']) {
+    const raw = await fetch(`${withoutAds.url}${rawLegal}`);
+    assert.equal(raw.status, 404, `${rawLegal} is not served raw`);
+  }
+  for (const route of ['/privacy', '/terms', '/delete-account']) {
+    const res = await fetch(`${withoutAds.url}${route}`);
+    assert.equal(res.status, 200, route);
+    const html = await res.text();
+    assert.ok(!html.includes('{{'), `${route} has no leftover placeholder`);
+    assert.ok(!html.includes('adsbygoogle'), `${route} carries no ad code`);
+    assert.ok(!html.includes('google-adsense-account'), `${route} carries no AdSense meta tag`);
+  }
   const css = await fetch(`${withoutAds.url}/content/content.css`);
   assert.equal(css.status, 200);
   assert.match(css.headers.get('content-type') ?? '', /text\/css/);
@@ -1271,6 +1283,7 @@ test('guide pages carry AdSense and the game shell does not', async (t) => {
   assert.match(sitemap.headers.get('content-type') ?? '', /xml/);
   const sitemapText = await sitemap.text();
   for (const route of [
+    '/',
     '/guides',
     '/guides/how-to-play',
     '/guides/ludo-rules',
@@ -1360,6 +1373,8 @@ test('guide pages carry AdSense and the game shell does not', async (t) => {
     assert.ok(hubHtml.includes(`href="${route}"`), `the guides hub links to ${route}`);
     const main = html.slice(html.indexOf('<main>'), html.indexOf('</main>'));
     const words = main
+      .replace(/<aside class="ad-box[\s\S]*?<\/aside>/g, ' ')
+      .replace(/<div class="related">[\s\S]*?<\/div>/g, ' ')
       .replace(/<script[\s\S]*?<\/script>/g, ' ')
       .replace(/<[^>]+>/g, ' ')
       .replace(/\s+/g, ' ')
@@ -1390,6 +1405,16 @@ test('guide pages carry AdSense and the game shell does not', async (t) => {
   const privacyHtml = await privacy.text();
   assert.ok(privacyHtml.includes('help@example.com'));
   assert.ok(!privacyHtml.includes('{{'));
+
+  // Navigation and legal pages carry no AdSense even when the site is connected.
+  for (const route of ['/guides', '/privacy', '/terms', '/delete-account']) {
+    const res = await fetch(`${withAds.url}${route}`);
+    assert.equal(res.status, 200, route);
+    const html = await res.text();
+    assert.ok(!html.includes('adsbygoogle'), `${route} carries no AdSense script`);
+    assert.ok(!html.includes('google-adsense-account'), `${route} carries no AdSense meta tag`);
+    assert.ok(!html.includes('{{'), `${route} has no leftover placeholder`);
+  }
 });
 
 test('a valid AdSense client ID alone connects the site for ads.txt checks', async (t) => {
@@ -3752,6 +3777,7 @@ test('ALLOWED_ORIGINS permits a listed origin and still rejects others', async (
   });
   assert.equal(preflight.status, 204);
   assert.equal(preflight.headers.get('access-control-allow-origin'), 'https://partner.example');
+  assert.match(preflight.headers.get('access-control-allow-methods') ?? '', /PATCH/);
 
   const session = await fetch(`${server.url}/api/session`, {
     method: 'POST',

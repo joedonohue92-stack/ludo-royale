@@ -279,6 +279,7 @@ const stmtUpsertProfile = sqlite.prepare(`
 `);
 const stmtDeleteProfile = sqlite.prepare('DELETE FROM profiles WHERE id = ?');
 const stmtAllProfileIds = sqlite.prepare('SELECT id FROM profiles');
+const stmtProfileCount = sqlite.prepare('SELECT COUNT(*) AS count FROM profiles');
 const stmtInsertPurchase = sqlite.prepare(`
   INSERT INTO purchases (id, profile_id, pack_id, chips, price_usd, currency, price_local, test, idempotency_key, created_at)
   VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
@@ -353,9 +354,6 @@ const stmtDeleteIdentityForProfile = sqlite.prepare(
   'DELETE FROM auth_identities WHERE profile_id = ? AND provider = ?'
 );
 const stmtDeleteProfileIdentities = sqlite.prepare('DELETE FROM auth_identities WHERE profile_id = ?');
-const stmtCountReportsSince = sqlite.prepare(
-  'SELECT COUNT(*) AS count FROM reports WHERE reporter_id = ? AND created_at >= ?'
-);
 const stmtUpsertGame = sqlite.prepare(`
   INSERT INTO live_games (id, data, updated_at) VALUES (?, ?, ?)
   ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at
@@ -487,7 +485,6 @@ function migrateLegacyJson(): void {
   console.log(`Migrated ${Object.keys(profiles).length} profiles from data/db.json to SQLite.`);
 }
 
-/** Runs fn inside one SQLite transaction. */
 /** Reads a small server-side setting saved in the meta table. */
 export function getMetaValue(key: string): string | undefined {
   const row = stmtGetMeta.get(key) as { value: string } | undefined;
@@ -519,10 +516,10 @@ export function savePushSubscription(
   const now = Date.now();
   transaction(() => {
     stmtUpsertPush.run(sub.endpoint, profileId, sub.p256dh, sub.auth, now, now);
-    const keep = (stmtListPush.all(profileId) as { endpoint: string }[]).slice(-MAX_PUSH_SUBSCRIPTIONS);
-    const keepSet = new Set(keep.map((row) => row.endpoint));
-    for (const row of stmtListPush.all(profileId) as { endpoint: string }[]) {
-      if (!keepSet.has(row.endpoint)) stmtDeletePushByEndpoint.run(row.endpoint);
+    const rows = stmtListPush.all(profileId) as { endpoint: string }[];
+    const keep = new Set(rows.slice(-MAX_PUSH_SUBSCRIPTIONS).map((row) => row.endpoint));
+    for (const row of rows) {
+      if (!keep.has(row.endpoint)) stmtDeletePushByEndpoint.run(row.endpoint);
     }
   });
 }
@@ -548,10 +545,6 @@ export function listPushSubscriptions(profileId: string): PushSubscriptionRow[] 
 export function hasPushSubscriptions(profileId: string): boolean {
   const row = stmtCountPush.get(profileId) as { count: number } | undefined;
   return Boolean(row && row.count > 0);
-}
-
-export function deleteAllPushSubscriptions(profileId: string): void {
-  stmtDeleteAllPush.run(profileId);
 }
 
 /** Profile ids with at least one subscribed device, for the daily reminder sweep. */
@@ -928,11 +921,6 @@ export function consumeEmailVerification(
   });
 }
 
-/** Drop every verification link for a profile, for example when the email changes. */
-export function clearEmailVerifications(profileId: string): void {
-  stmtDeleteEmailVerificationsByProfile.run(profileId);
-}
-
 /** Issue a new session token and invalidate the old one. */
 export function rotateSessionToken(record: ProfileRecord): string {
   const token = crypto.randomBytes(32).toString('hex');
@@ -1207,11 +1195,6 @@ export function searchProfiles(query: string): ProfileRecord[] {
   return out;
 }
 
-export function recentReportCount(reporterId: string, since: number): number {
-  const row = stmtCountReportsSince.get(reporterId, since) as { count: number } | undefined;
-  return row?.count ?? 0;
-}
-
 export function recordReport(report: Omit<ModerationReport, 'id' | 'createdAt'>): ModerationReport {
   const full: ModerationReport = {
     ...report,
@@ -1318,7 +1301,7 @@ export function loadLiveRooms(): { code: string; data: unknown }[] {
 }
 
 export function profileCount(): number {
-  const row = sqlite.prepare('SELECT COUNT(*) AS count FROM profiles').get() as { count: number } | undefined;
+  const row = stmtProfileCount.get() as { count: number } | undefined;
   return row?.count ?? 0;
 }
 

@@ -14,6 +14,7 @@ import { getTier } from '../../shared/catalog';
 import { ROOM_SEAT_COLORS } from '../../shared/ludo';
 import type { Profile, RoomState } from '../../shared/types';
 import type { ToastTone } from '../types';
+import { writeClipboard } from '../lib/clipboard';
 import { Avatar } from '../components/ui';
 import { useI18n } from '../i18n';
 
@@ -25,31 +26,6 @@ interface RoomScreenProps {
   onStart: () => Promise<void>;
   onLeave: () => void;
   onToast: (text: string, tone?: ToastTone) => void;
-}
-
-async function writeClipboard(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fall back to the older copy method below.
-  }
-  try {
-    const area = document.createElement('textarea');
-    area.value = text;
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.appendChild(area);
-    area.focus();
-    area.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(area);
-    return ok;
-  } catch {
-    return false;
-  }
 }
 
 export function RoomScreen({

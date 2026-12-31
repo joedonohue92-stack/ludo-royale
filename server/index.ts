@@ -386,22 +386,24 @@ const rateBuckets = new Map<string, RateBucket>();
 const socketRateLog = new Map<string, Map<string, number[]>>();
 const lastChatAt = new Map<string, number>();
 
-interface GoogleOAuthState {
+interface OAuthState {
   profileId: string;
   redirectUri: string;
   expiresAt: number;
 }
 
-interface GoogleLoginCode {
+interface OAuthLoginCode {
   profileId: string;
+  /** The device session that started this sign-in; only it may redeem the code. */
+  initiatorId: string;
   expiresAt: number;
 }
 
 /** Short-lived OAuth states and one-time login codes for each provider. */
-const googleOAuthStates = new Map<string, GoogleOAuthState>();
-const googleLoginCodes = new Map<string, GoogleLoginCode>();
-const microsoftOAuthStates = new Map<string, GoogleOAuthState>();
-const microsoftLoginCodes = new Map<string, GoogleLoginCode>();
+const googleOAuthStates = new Map<string, OAuthState>();
+const googleLoginCodes = new Map<string, OAuthLoginCode>();
+const microsoftOAuthStates = new Map<string, OAuthState>();
+const microsoftLoginCodes = new Map<string, OAuthLoginCode>();
 
 /** Sliding-window limiter for HTTP and socket actions. */
 function takeRate(key: string, limit: number, windowMs: number): boolean {
@@ -548,7 +550,7 @@ app.use('/api', (req, res, next) => {
       res.status(403).json({ error: 'Request origin is not allowed.' });
       return;
     }
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     res.setHeader(
       'Access-Control-Allow-Headers',
       'Content-Type, x-session-token, x-admin-token, Authorization'
@@ -753,15 +755,20 @@ app.post('/api/push/test', requireAuth, async (req, res) => {
   }
 });
 
+/** Compares two secrets without leaking length through timing, including non-ASCII text. */
+function secretsEqual(given: string, expected: string): boolean {
+  const actual = Buffer.from(given);
+  const wanted = Buffer.from(expected);
+  return actual.length === wanted.length && crypto.timingSafeEqual(actual, wanted);
+}
+
 /** True when a cron request may run: either no secret is set, or the request carries it. */
 function cronAuthorized(req: express.Request): boolean {
   if (!CRON_SECRET) return true;
   const given = String(req.header('x-cron-secret') || req.header('authorization') || '')
     .replace(/^Bearer\s+/i, '')
     .trim();
-  const expected = Buffer.from(CRON_SECRET);
-  const actual = Buffer.from(given);
-  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+  return secretsEqual(given, CRON_SECRET);
 }
 
 /**
@@ -949,7 +956,10 @@ app.post('/api/wallet/test-purchase', requireAuth, (req, res) => {
 /** Remove a profile from live games, rooms, sockets and storage. */
 function eraseAccount(id: string): void {
   const active = activeGameFor(id);
-  if (active) removeHumanFromGame(active, id, 'forfeit');
+  if (active) {
+    if (active.state.local) abandonLocalGame(active, id, 'forfeit');
+    else removeHumanFromGame(active, id, 'forfeit');
+  }
   removeFromQueues(id);
   removeProfileFromRooms(id);
   pendingNotices.delete(id);
@@ -1586,7 +1596,8 @@ app.get('/api/auth/google/callback', async (req, res) => {
         client_secret: GOOGLE_CLIENT_SECRET,
         redirect_uri: stored.redirectUri,
         grant_type: 'authorization_code'
-      })
+      }),
+      signal: AbortSignal.timeout(10_000)
     });
     if (!tokenRes.ok) {
       logEvent('auth.google.token.fail', { status: tokenRes.status });
@@ -1599,7 +1610,8 @@ app.get('/api/auth/google/callback', async (req, res) => {
       return;
     }
     const infoRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
-      headers: { Authorization: `Bearer ${tokenData.access_token}` }
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+      signal: AbortSignal.timeout(10_000)
     });
     if (!infoRes.ok) {
       logEvent('auth.google.userinfo.fail', { status: infoRes.status });
@@ -1679,7 +1691,11 @@ app.get('/api/auth/google/callback', async (req, res) => {
     }
 
     const loginCode = crypto.randomBytes(24).toString('base64url');
-    googleLoginCodes.set(loginCode, { profileId: target.id, expiresAt: Date.now() + 2 * 60 * 1000 });
+    googleLoginCodes.set(loginCode, {
+      profileId: target.id,
+      initiatorId: stored.profileId,
+      expiresAt: Date.now() + 2 * 60 * 1000
+    });
     logEvent('auth.google.signin', { profileId: target.id, created: createdFresh });
     res.redirect(`/?google_login=${encodeURIComponent(loginCode)}`);
   } catch (error) {
@@ -1698,6 +1714,11 @@ app.post('/api/auth/google/exchange', requireAuth, (req, res) => {
     return;
   }
   const currentRecord = getRecord((req as AuthedRequest).profileId!)!;
+  if (entry.initiatorId !== currentRecord.id) {
+    logEvent('auth.google.exchange.rejected');
+    res.status(400).json({ error: 'Google sign-in expired. Please try again.', code: 'google_expired' });
+    return;
+  }
   const target = getRecord(entry.profileId);
   if (!target) {
     res.status(404).json({ error: 'That account could not be found.', code: 'account_missing' });
@@ -1772,7 +1793,8 @@ app.get('/api/auth/microsoft/callback', async (req, res) => {
         client_secret: MICROSOFT_CLIENT_SECRET,
         redirect_uri: stored.redirectUri,
         grant_type: 'authorization_code'
-      })
+      }),
+      signal: AbortSignal.timeout(10_000)
     });
     if (!tokenRes.ok) {
       logEvent('auth.microsoft.token.fail', { status: tokenRes.status });
@@ -1786,7 +1808,10 @@ app.get('/api/auth/microsoft/callback', async (req, res) => {
     }
     const infoRes = await fetch(
       'https://graph.microsoft.com/v1.0/me?$select=id,mail,userPrincipalName,givenName,displayName',
-      { headers: { Authorization: `Bearer ${tokenData.access_token}` } }
+      {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` },
+        signal: AbortSignal.timeout(10_000)
+      }
     );
     if (!infoRes.ok) {
       logEvent('auth.microsoft.userinfo.fail', { status: infoRes.status });
@@ -1865,7 +1890,11 @@ app.get('/api/auth/microsoft/callback', async (req, res) => {
     }
 
     const loginCode = crypto.randomBytes(24).toString('base64url');
-    microsoftLoginCodes.set(loginCode, { profileId: target.id, expiresAt: Date.now() + 2 * 60 * 1000 });
+    microsoftLoginCodes.set(loginCode, {
+      profileId: target.id,
+      initiatorId: stored.profileId,
+      expiresAt: Date.now() + 2 * 60 * 1000
+    });
     logEvent('auth.microsoft.signin', { profileId: target.id, created: createdFresh });
     res.redirect(`/?microsoft_login=${encodeURIComponent(loginCode)}`);
   } catch (error) {
@@ -1884,6 +1913,11 @@ app.post('/api/auth/microsoft/exchange', requireAuth, (req, res) => {
     return;
   }
   const currentRecord = getRecord((req as AuthedRequest).profileId!)!;
+  if (entry.initiatorId !== currentRecord.id) {
+    logEvent('auth.microsoft.exchange.rejected');
+    res.status(400).json({ error: 'Microsoft sign-in expired. Please try again.', code: 'microsoft_expired' });
+    return;
+  }
   const target = getRecord(entry.profileId);
   if (!target) {
     res.status(404).json({ error: 'That account could not be found.', code: 'account_missing' });
@@ -2202,12 +2236,7 @@ const adminGuard: express.RequestHandler = (req, res, next) => {
     .replace(/^Bearer\s+/i, '')
     .trim();
   let actor: AdminActor | null = null;
-  if (
-    ADMIN_TOKEN &&
-    rootGiven &&
-    rootGiven.length === ADMIN_TOKEN.length &&
-    crypto.timingSafeEqual(Buffer.from(rootGiven), Buffer.from(ADMIN_TOKEN))
-  ) {
+  if (ADMIN_TOKEN && rootGiven && secretsEqual(rootGiven, ADMIN_TOKEN)) {
     actor = { name: 'admin token', root: true };
   } else {
     for (const candidate of [rootGiven, bearer]) {
@@ -2422,7 +2451,10 @@ app.post('/api/admin/profiles/:id/suspend', adminGuard, (req, res) => {
 
   // Remove the player from live play right away.
   const game = activeGameFor(record.id);
-  if (game) removeHumanFromGame(game, record.id, 'forfeit');
+  if (game) {
+    if (game.state.local) abandonLocalGame(game, record.id, 'forfeit');
+    else removeHumanFromGame(game, record.id, 'forfeit');
+  }
   removeFromQueues(record.id);
   const sockets = profileSockets.get(record.id);
   if (sockets) {
@@ -2508,10 +2540,17 @@ const staticHeaders = (res: express.Response, filePath: string) => {
   }
 };
 
-/* Content templates are rendered by the routes below. Do not serve the raw
-   files with unreplaced placeholders at /content/*.html. */
+/* Content and legal templates are rendered by the routes below. Do not serve
+   the raw files with unreplaced placeholders at /content/*.html or /legal/*.html. */
 app.use((req, res, next) => {
-  if (/^\/content\/[^/]+\.html$/i.test(req.path)) {
+  let pathname = req.path;
+  try {
+    pathname = decodeURIComponent(pathname);
+  } catch {
+    res.status(400).type('text/plain').send('Bad request');
+    return;
+  }
+  if (/^\/(?:content|legal)\/[^/]+\.html$/i.test(pathname)) {
     res.status(404).type('text/plain').send('Not found');
     return;
   }
@@ -4925,17 +4964,6 @@ io.on('connection', (socket) => {
     const tier = getTier(room.state.tierId);
     if (!tier) return respond(ack, { ok: false, error: 'This room has an unknown table.' });
 
-    // Host choice: fill every open seat with a bot so a private table can start
-    // with 2, 3 or 4 people. Bots pay no entry and win nothing.
-    if (room.state.fillBots) {
-      const usedNames = new Set(room.state.players.map((p) => p.name));
-      for (const color of ROOM_SEAT_COLORS) {
-        if (room.state.players.length >= room.state.maxPlayers) break;
-        if (room.state.players.some((p) => p.color === color)) continue;
-        room.state.players.push(botRoomSeat(makeBotPlayer(color, usedNames)));
-      }
-    }
-
     // Defensive: every human profile can hold only one seat at the table.
     const seenHumans = new Set<string>();
     const humanSeats: RoomSeat[] = [];
@@ -4955,6 +4983,18 @@ io.on('connection', (socket) => {
       }
       if (hasActiveGame(seat.id)) {
         return respond(ack, { ok: false, error: `${seat.name} is already in another game.` });
+      }
+    }
+
+    // Host choice: fill every open seat with a bot so a private table can start
+    // with 2, 3 or 4 people. Bots pay no entry and win nothing. Do this only
+    // after the human seats pass validation, so a rejected start leaves no bots.
+    if (room.state.fillBots) {
+      const usedNames = new Set(room.state.players.map((p) => p.name));
+      for (const color of ROOM_SEAT_COLORS) {
+        if (room.state.players.length >= room.state.maxPlayers) break;
+        if (room.state.players.some((p) => p.color === color)) continue;
+        room.state.players.push(botRoomSeat(makeBotPlayer(color, usedNames)));
       }
     }
     for (const seat of humanSeats) {

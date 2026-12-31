@@ -35,6 +35,23 @@ const dbFile = path.join(dataDir, process.env.DB_FILE || 'ludo.sqlite');
 fs.mkdirSync(dataDir, { recursive: true });
 
 if (fs.existsSync(dbFile)) {
+  // Fold any WAL data into the main file first, so the safety copy is complete.
+  let checkpointOk = false;
+  try {
+    const live = new DatabaseSync(dbFile);
+    try {
+      const result = live.prepare('PRAGMA wal_checkpoint(TRUNCATE)').get();
+      checkpointOk = !result || Number(result.busy) === 0;
+    } finally {
+      live.close();
+    }
+  } catch (error) {
+    console.error('Could not prepare a safety copy:', error instanceof Error ? error.message : error);
+  }
+  if (!checkpointOk) {
+    console.error('The database is busy. Stop the server cleanly before running restore. Nothing was changed.');
+    process.exit(1);
+  }
   const safety = `${dbFile}.pre-restore-${Date.now()}.bak`;
   fs.copyFileSync(dbFile, safety);
   console.log(`Current database saved as: ${safety}`);

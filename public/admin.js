@@ -36,6 +36,7 @@
   }
   if (session && typeof session !== 'object') session = null;
   let busy = false;
+  let reloadQueued = false;
 
   function el(tag, attrs = {}, ...children) {
     const node = document.createElement(tag);
@@ -358,7 +359,11 @@
   }
 
   async function load() {
-    if (!session || busy) return;
+    if (!session) return;
+    if (busy) {
+      reloadQueued = true;
+      return;
+    }
     busy = true;
     statusLine.textContent = 'Loading…';
     try {
@@ -384,6 +389,10 @@
       signOutIfAuthError(error);
     } finally {
       busy = false;
+      if (reloadQueued) {
+        reloadQueued = false;
+        void load();
+      }
     }
   }
 
@@ -499,8 +508,25 @@
     }
   });
 
+  function consoleFormFocused() {
+    const active = document.activeElement;
+    return Boolean(
+      active &&
+        consoleSection.contains(active) &&
+        (active.tagName === 'INPUT' || active.tagName === 'SELECT' || active.tagName === 'TEXTAREA')
+    );
+  }
+
   setInterval(() => {
-    if (session && !busy && !consoleSection.hidden && document.visibilityState === 'visible') void load();
+    if (
+      session &&
+      !busy &&
+      !consoleSection.hidden &&
+      document.visibilityState === 'visible' &&
+      !consoleFormFocused()
+    ) {
+      void load();
+    }
   }, 20_000);
 
   if (session) {

@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Crown,
-  Dices,
   House,
   Plus,
   ShoppingBag,
@@ -453,18 +451,4 @@ export function BoardSwatch({
       ))}
     </span>
   );
-}
-
-export function LevelPill({ level }: { level: number }) {
-  const { t } = useI18n();
-  return (
-    <span className="level-pill">
-      <Crown size={11} strokeWidth={2.4} />
-      {t('LV {level}', { level })}
-    </span>
-  );
-}
-
-export function DicesGlyph() {
-  return <Dices size={16} />;
 }

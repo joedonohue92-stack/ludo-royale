@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -37,7 +37,15 @@ function FairGameCard({ game, latest }: { game: FairGameRecord; latest: boolean 
   const [result, setResult] = useState<FairVerifyResult | null>(null);
   const [verifyError, setVerifyError] = useState('');
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
   const tier = getTier(game.tierId);
+
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    },
+    []
+  );
 
   const runVerify = async () => {
     if (checking) return;
@@ -70,7 +78,11 @@ function FairGameCard({ game, latest }: { game: FairGameRecord; latest: boolean 
     try {
       await navigator.clipboard.writeText(proof);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setCopied(false);
+      }, 1800);
     } catch {
       setCopied(false);
     }
